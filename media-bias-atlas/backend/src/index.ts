@@ -1,15 +1,18 @@
-import dotenv from 'dotenv';
-import path from 'path';
+import { loadEnvironment } from './infrastructure/config/environment';
 
-// Load variables properly
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+async function bootstrap(): Promise<void> {
+  const { port } = loadEnvironment();
+  // Server dependencies create clients during import, so load configuration first.
+  const { createServer } = await import('./infrastructure/http/server');
+  const app = createServer();
 
-import { createServer } from './infrastructure/http/server';
+  app.listen(port, () => {
+    console.log(`🚀 Media Bias Atlas API running on http://localhost:${port}`);
+    console.log(`📋 Health check: http://localhost:${port}/health`);
+  });
+}
 
-const PORT = process.env.PORT || 3001;
-const app = createServer();
-
-app.listen(PORT, () => {
-  console.log(`🚀 Media Bias Atlas API running on http://localhost:${PORT}`);
-  console.log(`📋 Health check: http://localhost:${PORT}/health`);
+void bootstrap().catch((error: unknown) => {
+  console.error('No se pudo iniciar Media Bias Atlas:', error instanceof Error ? error.message : 'Error desconocido');
+  process.exitCode = 1;
 });
