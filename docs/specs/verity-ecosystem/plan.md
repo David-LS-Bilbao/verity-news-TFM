@@ -1,6 +1,6 @@
 # Verity Ecosystem: plan inicial de integración
 
-Estado: **fase 1 validada localmente y en comprobación de reproducibilidad; fases funcionales posteriores no iniciadas**. Fecha: 2026-11-12.
+Estado: **fase 1 cerrada en entorno local con reproducción limpia; fases funcionales posteriores no iniciadas**. Fecha: 2026-11-12.
 Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
 
 ## 1. Preparación realizada y alcance autorizado
@@ -33,7 +33,7 @@ Dependencias: fase 1 antes de verificaciones que usen entorno; fase 2 antes de e
 
 ## 3. Catálogo de comandos contrastados documentalmente
 
-**No ejecutados en esta fase.** Ejecutar desde el directorio indicado, con dependencias locales preparadas en una fase autorizada. En PowerShell usar `npm.cmd`/`npx.cmd` si `npm.ps1` está bloqueado; en otros shells, `npm`/`npx`. `npx` no debe descargar herramientas imprevistas para suplir dependencias ausentes.
+**Catálogo inicial; resultados actuales en phase1-closeout.md.** Ejecutar desde el directorio indicado, con dependencias locales preparadas. En PowerShell usar `npm.cmd`/`npx.cmd` si `npm.ps1` está bloqueado; en otros shells, `npm`/`npx`. `npx` no debe descargar herramientas imprevistas para suplir dependencias ausentes.
 
 Fuentes: los cuatro `package.json` de módulos, sus lockfiles, `tsconfig.json`, configuraciones Vitest y `frontend/playwright.config.ts`. La raíz no es workspace; ahora incluye test:harness. Los comandos por paquete y el harness de DB se documentan en tests/harness/README.md.
 
@@ -51,8 +51,8 @@ Distinciones y precondiciones:
 - Node `>=20` declarado en Verity no basta para todos los paquetes: Prisma 7.3 requiere `^20.19 || ^22.12 || >=24.0`; jsdom 29 de MBA requiere `^20.19.0 || ^22.13.0 || >=24.0.0`. Proponer Node 24 con versión fijada y comprobar los demás engines antes de elegir entorno.
 - Hay lockfiles por paquete y en raíz. `npm ci` es candidato para instalación reproducible posterior; decidir qué necesita la raíz y verificar hooks antes de ejecutarlo. Verity backend tiene `postinstall` que genera Prisma Client.
 - Verity coverage necesita `@vitest/coverage-v8`, declarado en raíz; comprobar resolución local. MBA configura coverage, pero no declara proveedor propio compatible: comando y preparación de coverage MBA **pendientes**.
-- Verity Vitest contiene un `DATABASE_URL` de desarrollo en la configuración. No asumir que exportar una variable lo aísla: comprobar precedencia, mocks y destinos antes de cualquier suite que toque DB.
-- MBA Vitest usa `MBA_TEST_DATABASE_URL`, una base de test por defecto y `fileParallelism: false`. Sus integraciones ejecutan `deleteMany()`. Debe verificarse el destino aislado antes de ejecutarlas.
+- La base original de Verity fijaba DATABASE_URL de desarrollo; el lote 1B la sustituyó por URL inerte para unitarias y una configuración guardada separada para integración. No volver a introducir fallbacks hacia desarrollo.
+- MBA exige MBA_TEST_DATABASE_URL explícita y guardada para integración, con ejecución serial; las unitarias usan URL inerte. Las integraciones ejecutan deleteMany solo en la base desechable validada.
 - Playwright puede iniciar `npm run dev`; no ejecutarlo dentro de una tarea que prohíba servicios. Las pruebas de dos procesos necesitan configuración de puertos y disponibilidad acordadas.
 - No hay workflows versionados en `.github/workflows` en esta base. `render.yaml` es configuración de despliegue y no certifica CI. No utilizarlo para desplegar como parte de una validación ordinaria.
 
@@ -67,7 +67,7 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 ### Fase 1. Entorno reproducible y comprobaciones iniciales
 
-**Dependencia:** lote 1A autorizado según sección 1; completar D5 antes de arrancar servicios en un lote posterior.
+**Estado:** cerrada localmente; lotes 1A-1C y reproducción limpia documentados en phase1-closeout.md. D5 de puertos/herramientas/aislamiento resuelta; costes y retención se concretan en su fase dependiente.
 
 **Alcance en lotes pequeños:**
 
@@ -152,9 +152,9 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 **Evidencia de cierre:** paquete documental coherente, matriz AC completa, decisiones D1-D5 resueltas o exclusiones explícitas compatibles con el alcance, plan de migración/retorno ensayado y entrega lista para revisión. Publicación, merge y despliegue requieren la autorización aplicable a esa fase.
 
-## 5. Lote actual y siguiente decisión
+## 5. Estado actual y siguiente decisión
 
-Ejecutar el lote 1A definido en la sección 1 y documentarlo en `baseline.md`. Sus cambios de entorno quedan sin commit para revisión. Si aparecen fallos preexistentes, registrar causa y siguiente comprobación en vez de modificar lógica funcional. Después se decidirá el lote de corrección o de entorno aislado necesario; D2 sigue bloqueando la publicación administrativa, D3 la certificación RAG y D1 la navegación integrada.
+Fase 1 cerrada para entorno local: B01/B02 corregidos, herramientas/puertos fijados, esquemas nuevos preparados con guard, tipos/builds y suites verificadas desde copia limpia, cuatro servicios con HTTP 200 y recursos de prueba retirados. Evidencia en phase1-closeout.md. D2 bloquea publicar administración; D3 bloquea certificar RAG; D1 bloquea implementar navegación. El siguiente encargo debe concretar identidad/revocación administrativa antes de implementar fase 2.
 
 ## 6. Lote 1B - corrección local y preparación de pruebas
 
@@ -172,4 +172,4 @@ Resultados en `baseline.md`, apartado de seguimiento 1B. Las integraciones reale
 
 Autorización del usuario: consolidar ajustes en commits separados, cerrar B01/B02 y realizar los ajustes necesarios para culminar esta fase. Se autoriza preparación/ejecución local sobre contenedores y bases nuevas del harness; no acceso a datos de desarrollo/producción, IA real, push, merge ni despliegue.
 
-Resultados actuales y límites en [phase1-closeout.md](phase1-closeout.md). Los defaults MBA se alinearon en API 3002/UI 3004 y B02 carga backend/.env antes de importar dependencias. Se validaron las suites completas unitarias, integración aislada y los cuatro tipos/builds. Reproducción limpia en curso antes del cierre final de fase 1. El resto de D5 (consumo/retención) y D1-D4 pertenecen a sus fases dependientes.
+Resultados actuales y límites en [phase1-closeout.md](phase1-closeout.md). Los defaults MBA se alinearon en API 3002/UI 3004 y B02 carga backend/.env antes de importar dependencias. Se validaron las suites completas unitarias, integración aislada y los cuatro tipos/builds. Reproducción limpia completada sobre c566c85 y disponibilidad de los cuatro servicios verificada; fase 1 cerrada localmente. El resto de D5 (consumo/retención) y D1-D4 pertenecen a sus fases dependientes.

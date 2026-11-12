@@ -178,4 +178,4 @@ Revisión independiente del lote: rutas y preflight correctos, sin hallazgos blo
 
 ## 9. Seguimiento 1C y estado vigente
 
-El usuario autorizó consolidación y cierre de entorno en commits separados. B01 y B02 están corregidos y validados; el frontend MBA también usa 3002 por defecto. Las integraciones reales sobre DB desechable y los tipos/builds de los cuatro módulos pasan. La referencia de cierre actual está en [phase1-closeout.md](phase1-closeout.md); los apartados anteriores conservan el diagnóstico histórico y no describen pendientes ya resueltos. Reproducción limpia en curso antes de certificar cierre completo de fase 1.
+El usuario autorizó consolidación y cierre de entorno en commits separados. B01 y B02 están corregidos y validados; el frontend MBA también usa 3002 por defecto. Las integraciones reales sobre DB desechable y los tipos/builds de los cuatro módulos pasan. La referencia de cierre actual está en [phase1-closeout.md](phase1-closeout.md); los apartados anteriores conservan el diagnóstico histórico y no describen pendientes ya resueltos. Reproducción limpia completada y fase 1 cerrada localmente; detalle y límites en phase1-closeout.md.

@@ -1,6 +1,6 @@
 # Verity Ecosystem: especificación inicial
 
-Estado: **especificación inicial revisada; autorizado únicamente el lote 1A de preparación de entorno descrito en plan.md. Sin autorización de despliegue**.
+Estado: **fase 1 de entorno cerrada localmente; fases funcionales posteriores pendientes de sus decisiones. Sin autorización de despliegue**.
 Fecha de contraste: 2026-11-12. Ejecución prevista: [plan.md](plan.md).
 
 ## 1. Base y significado de las evidencias
@@ -132,7 +132,7 @@ Son pruebas de aceptación previstas. Los resultados reales del lote 1A se regis
 
 ## 8. Decisiones pendientes y recomendaciones
 
-D1-D4 siguen **abiertas**. D5 queda parcialmente acordada para el lote 1A: Verity API 3000/UI 3001, MBA API 3002/UI 3004; conservar Node 24.11.0 y npm 11.6.1 si cumplen los engines. Bases separadas y pruebas iniciales sin servicios ni proveedores IA reales. Consumo, retención y preparación de bases siguen pendientes. Resolver el resto antes de la fase dependiente; una recomendación no autoriza implementarla.
+D1-D4 siguen **abiertas**. D5 queda parcialmente acordada para el lote 1A: Verity API 3000/UI 3001, MBA API 3002/UI 3004; Node 24.11.0 y npm 11.6.1 verificados contra los engines. Bases separadas y pruebas iniciales sin servicios ni proveedores IA reales. Consumo, retención y preparación de bases siguen pendientes. Resolver el resto antes de la fase dependiente; una recomendación no autoriza implementarla.
 
 | ID | Alternativas breves | Recomendación inicial y evidencia | Decisión/evidencia pendiente |
 | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ D1-D4 siguen **abiertas**. D5 queda parcialmente acordada para el lote 1A: Verit
 | D2: identidad administrativa | Roles/claims Firebase verificados en servidor; lista de IDs autorizados en servidor; identidad operativa separada mediante proveedor/proxy privado. | Evaluar primero Firebase por la autenticación existente. Una lista de IDs puede servir de arranque controlado; un proxy privado añade aislamiento, pero no reemplaza permisos internos. | Elegir autoridad del rol, alta/revocación, caducidad, protección de MBA y credenciales de servicio. No hay mecanismo elegido. |
 | D3: embeddings | Modelo soportado con salida compatible de 768 dimensiones; nuevo espacio/dimensión con índice paralelo y reindexación; recuperación degradada explícita temporal. | No recomendar un modelo concreto sin comprobar proveedor y corpus. Recomendar identificar modelo/versión/dimensión, no mezclar espacios y preparar reindexación reanudable con retorno al índice anterior. El error 404 es antecedente, no verificación actual de disponibilidad. | Validar soporte real, calidad de recuperación, coste, cuotas, volumen y duración de reindexación; aprobar umbrales y corte. |
 | D4: muestra y frescura | Umbral temporal fijo; ventanas por medio/volumen; mostrar fechas sin etiqueta automática de caducidad. | Preservar mínimo de cinco y mostrar fechas/entrada real desde el inicio. No ampliar a cuerpo completo como requisito implícito. | Elegir umbral de antigüedad, periodo comparado, campos faltantes y política de actualización. |
-| D5: entorno y límites | Topología de memoria local reciente o alternativa coherente; límites por actor/operación y credenciales por servicio. | Proponer Verity API 3000/UI 3001, MBA API 3002/UI 3004 según la memoria posterior; los defaults MBA aún apuntan a 3001 y requieren configuración explícita. | Validar puertos, variables, destinos de DB, límites de consumo y retención efectiva. No se ha configurado ningún entorno. |
+| D5: entorno y límites | Topología de memoria local reciente o alternativa coherente; límites por actor/operación y credenciales por servicio. | Proponer Verity API 3000/UI 3001, MBA API 3002/UI 3004 según la memoria posterior; los defaults MBA aún apuntan a 3001 y requieren configuración explícita. | Puertos, herramientas y DB aisladas verificados en el apartado 10. Pendientes límites de consumo, retención y credenciales de servicio de la fase dependiente. |
 
 ## 9. Reconciliación de instrucciones históricas
 
@@ -151,3 +151,9 @@ Para esta versión, [AGENTS.md](../../../AGENTS.md) y este borrador contextualiz
 - Las referencias a React/Vite o Chroma no describen el stack principal actual. Los manifiestos y `backend/src/infrastructure/config/dependencies.ts` muestran Next y PgVectorClient; revisar utilidades legacy antes de reutilizarlas.
 - Los runbooks contienen dos distribuciones de puertos. Son antecedentes; D5 debe fijar un único mapa antes del arranque.
 - Se conservan Clean Architecture, validación, control de coste y [calidad](../../CALIDAD.md). Las comprobaciones se aplican proporcionalmente: una edición documental no exige ejecutar servicios o suites de aplicación.
+
+## 10. Registro D5 - entorno local verificado
+
+El lote 1C cierra preparación local: Node 24.11.0/npm 11.6.1; API/UI Verity 3000/3001 y MBA 3002/3004, con loader backend MBA corregido antes de importar clientes. Pruebas en bases distintas, loopback 55432/55433, esquema y propietario verificados; ningún historial se aplica al esquema del otro módulo. Reproducción desde git archive c566c85 y disponibilidad de los cuatro servicios verificadas; ver phase1-closeout.md.
+
+Se consolidaron únicamente cambios locales en commits separados, sin push/merge/despliegue. Esta decisión no elige navegación, autoridad administrativa, embeddings ni presupuestos/retención. D1-D4 y la parte funcional de D5 siguen abiertas. La matriz de permisos continúa siendo un requisito pendiente de implementación; el cierre del entorno no la da por cumplida.
