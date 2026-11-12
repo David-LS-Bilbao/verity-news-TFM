@@ -1,0 +1,37 @@
+# Instrucciones del repositorio
+
+## Alcance y fuentes
+
+- Verity (`backend/`, `frontend/`) es la experiencia principal de noticias. MBA (`media-bias-atlas/`) aporta la sección lectora de medios y conserva dominio, backend y base propios. AI Observer es administración privada transversal; una sesión de usuario no acredita permisos admin.
+- Consulta [spec.md](docs/specs/verity-ecosystem/spec.md) al cambiar comportamiento, permisos o contratos; consulta [plan.md](docs/specs/verity-ecosystem/plan.md) para ejecutar una fase o registrar su cierre. Distingue requisitos, código observado, antecedentes y decisiones pendientes. No es necesario leer el plan completo para un cambio menor. Navegación, identidad administrativa y modelo de embeddings siguen pendientes.
+- Las instrucciones explícitas del usuario delimitan el trabajo. Para esta versión, estas instrucciones contextualizan `docs/AI_RULES.md`, `.github/instructions/COPILOT_INSTRUCTIONS.instructions.md` y `agentesIA/`: se conserva separación de dominio/datos de MBA, pero no se exige producto o frontend separado. El código describe el presente, no invalida los cambios solicitados.
+- Los manifiestos describen Next.js, no Vite como aplicación; el contenedor de dependencias Verity usa pgvector. Revisa utilidades Chroma legacy antes de reutilizarlas. Los runbooks históricos no fijan puertos, ramas, resultados de tests ni permisos actuales. No ejecutes sus pasos fuera del encargo.
+
+## Protección del trabajo y de los datos
+
+- Comprueba estado, rama y diff antes y después. Conserva cambios ajenos; no uses reset, clean, stash, cambios de rama, commits, merges o publicación sin autorización aplicable. No hagas force push.
+- No muestres valores de secretos ni leas contenido de credenciales. No subas `.env`, service accounts, clientes Prisma generados ni resultados con datos sensibles. Usa nombres de variables y evidencia saneada.
+- No instales, arranques servicios, ejecutes migraciones/seeds/backfills o despliegues por inferencia de un runbook. Verifica alcance y destino de cada operación de datos; pruebas de integración usan bases aisladas. El Dockerfile Verity migra al arrancar y Playwright puede iniciar el frontend.
+
+## Desarrollo y comprobaciones
+
+- Conserva Clean Architecture, validación en infraestructura, contratos válidos y separación de migraciones. Ningún dominio escribe directamente en las tablas del otro. Evalúa coste, versión y posibilidad de caché antes de cambiar prompts o proveedores.
+- Aplica [docs/CALIDAD.md](docs/CALIDAD.md) proporcionalmente al cambio: documentación requiere revisión de fuentes, enlaces y diff; lógica requiere pruebas de comportamiento; auth/coste/paywall requieren casos positivos y negativos. Los gates previos a merge de aplicación siguen vigentes. No escribas tests que solo repitan la implementación.
+- Comandos contrastados con manifiestos/configuración, no certificados por ejecución; cada fila se ejecuta desde su directorio, con dependencias ya preparadas:
+
+| Directorio | Validación disponible |
+| --- | --- |
+| `backend` | `npm run typecheck`, `npx vitest run`, `npm run test:coverage`, `npm run build` |
+| `frontend` | `npx tsc --noEmit`, `npm run test:run`, `npm run lint`, `npm run build`, `npm run test:e2e:smoke` |
+| `media-bias-atlas/backend` | `npx tsc --noEmit`, `npx vitest run`, `npm run build` |
+| `media-bias-atlas/frontend` | `npx tsc --noEmit`, `npx vitest run`, `npm run lint`, `npm run build` |
+
+- En PowerShell usa `npm.cmd`/`npx.cmd` si los wrappers `.ps1` están bloqueados; no cambies la política para resolverlo. No permitas descargas imprevistas por `npx`. La raíz no tiene scripts/workspaces; consulta límites de coverage/lint y aislamiento en el plan.
+- No declares una prueba superada sin ejecutarla. Informa comando, resultado, commit/entorno y limitaciones; separa comprobación documental de tests, resultados históricos y evaluaciones IA reales. No publiques secretos en logs de validación.
+
+## Subagentes y edición paralela
+
+- Usa subagentes para tareas independientes cuando aporten valor y la sesión los permita; comprueba herramientas/capacidad reales. No cambies configuración ni instales un framework de agentes.
+- Antes de delegar edición, acuerda responsable y lista exclusiva de archivos por agente, contratos compartidos y orden de integración. Los subagentes pueden compartir archivos: no supongas aislamiento automático.
+- Si se necesitan worktrees, registra rama/ruta y propietario de cada uno, creados solo dentro del alcance autorizado; evita compartir archivos editables. Coordina también bases, servicios y puertos: un worktree no los aísla.
+- Reserva archivos comunes a un único editor. Cada agente devuelve diff y evidencia; el coordinador revisa el conjunto y resuelve conflictos sin sobrescribir trabajo ajeno. No hagas merges solo por recibir un resultado de subagente.

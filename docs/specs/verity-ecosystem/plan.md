@@ -1,0 +1,157 @@
+# Verity Ecosystem: plan inicial de integración
+
+Estado: **plan inicial revisado; lote 1A autorizado y en preparación; restantes lotes no iniciados**. Fecha: 2026-11-12.
+Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
+
+## 1. Preparación realizada y alcance autorizado
+
+- `integration/verity-ecosystem` creada y publicada desde `3366e1b8b824ce0369d00905ee1c047d7cfd0a0b`, con seguimiento de origin. `main` conserva `f081f4c`; no hubo merges.
+- La fase documental inicial autorizó solo `AGENTS.md`, `spec.md` y `plan.md`, sin instalaciones ni código. Terminó con esos documentos locales para revisión; esas restricciones son históricas, no reglas permanentes del repositorio.
+- Tras la revisión, el usuario autoriza consolidar y publicar un commit exclusivamente con los tres documentos iniciales y ejecutar el lote 1A directamente desde este chat.
+
+### Lote 1A. Preparación y línea base parcial
+
+Autorizado:
+
+- conservar Node 24.11.0/npm 11.6.1 si son compatibles, registrar versiones y fijar puertos: Verity API 3000/UI 3001; MBA API 3002/UI 3004;
+- ajustar solo scripts de desarrollo, ejemplos y documentación necesarios para ese mapa;
+- inspeccionar hooks, instalar con lockfiles existentes y generar clientes Prisma locales sin operaciones de datos;
+- comprobar tipos, unitarias aisladas y compilaciones sin servicios, bases de datos ni llamadas reales a IA;
+- registrar comandos y resultados en `baseline.md`. Dejar los cambios de entorno y baseline locales sin commit.
+
+Excluido: cambios funcionales, reparación de errores preexistentes, integración/E2E, servidores, contenedores, migraciones, seeds, reindexación, credenciales reales y despliegues. No regenerar lockfiles ni desactivar controles para obtener PASS. Los fallos se documentan.
+
+Este lote no cierra toda la fase 1: arranque, DB aisladas, integración y reproducción limpia requieren un lote posterior. D1-D4 siguen pendientes; D5 solo queda acordada para herramientas, puertos y aislamiento inicial. Ningún resultado histórico cuenta como comprobación actual.
+
+## 2. Fuentes y reglas de ejecución posterior
+
+Conservar [CALIDAD.md](../../CALIDAD.md), el [playbook Prisma/Render](../../incidents/PRE_MERGE_PLAYBOOK_RENDER_PRISMA.md), el [plan de observabilidad](../../../media-bias-atlas/docs/PLAN_FEATURE_AI_OBSERVABILITY_AUDIT.md) y sus fases en `docs/architecture/`.
+
+Cada lote futuro debe indicar archivos, responsable, criterios AC afectados, comprobaciones y evidencia de cierre. Separar cambios de configuración, permisos, datos y UI; evitar un parche global. Un fallo o comando no ejecutable se registra como bloqueo, nunca como prueba superada. D1-D4 y la parte restante de D5 siguen abiertas; véase el alcance del lote 1A y spec.md.
+
+Dependencias: fase 1 antes de verificaciones que usen entorno; fase 2 antes de exponer herramientas u operaciones; fase 3 antes de certificar recuperación semántica; D1 antes de la fase 4. La fase 4 puede diseñarse mientras se evalúa D3. Las pruebas se desarrollan con cada lote; la fase 5 consolida evidencia de todas las fases, no pospone el testing al final. La fase 6 depende del cierre de las anteriores.
+
+## 3. Catálogo de comandos contrastados documentalmente
+
+**No ejecutados en esta fase.** Ejecutar desde el directorio indicado, con dependencias locales preparadas en una fase autorizada. En PowerShell usar `npm.cmd`/`npx.cmd` si `npm.ps1` está bloqueado; en otros shells, `npm`/`npx`. `npx` no debe descargar herramientas imprevistas para suplir dependencias ausentes.
+
+Fuentes: los cuatro `package.json` de módulos, sus lockfiles, `tsconfig.json`, configuraciones Vitest y `frontend/playwright.config.ts`. El `package.json` raíz no tiene scripts ni workspaces; no existe un comando único de validación del ecosistema.
+
+| Directorio | Scripts existentes: desarrollo/compilación | Comprobaciones previstas |
+| --- | --- | --- |
+| `backend` | `npm run dev`; `npm run build`; `npm start` | `npm run typecheck`; `npx vitest run`; `npm run test:coverage`. `npm run lint` existe, pero su ESLint/configuración local deben resolverse antes de exigirlo. |
+| `frontend` | `npm run dev` o `npm run dev:stable` (3001); `npm run build`; `npm start` | `npx tsc --noEmit`; `npm run test:run`; `npm run lint`; `npm run test:e2e:smoke`; suite completa `npm run test:e2e` para cambios de UI/routing/auth. |
+| `media-bias-atlas/backend` | `npm run dev`; `npm run build`; `npm start` | `npx tsc --noEmit`; `npx vitest run`. No hay script `typecheck`, `lint` ni `test:coverage`; no inventarlos. |
+| `media-bias-atlas/frontend` | `npm run dev`; `npm run build`; `npm start` | `npx tsc --noEmit`; `npm run lint`; `npx vitest run` con su configuración existente. No hay script `test` ni Playwright propio. |
+
+Distinciones y precondiciones:
+
+- Los scripts backend de build generan Prisma Client, borran `dist` y compilan; `next build` genera artefactos. No son comprobaciones de solo lectura.
+- Los lockfiles fijan Prisma 7.3.0/Vitest 4.0.18 en Verity backend y Prisma 5.22.0/Vitest 1.6.1 en MBA backend; no unificar versiones incidentalmente. Ambos frontends usan Next 16.1.6/React 19.2.3.
+- Node `>=20` declarado en Verity no basta para todos los paquetes: Prisma 7.3 requiere `^20.19 || ^22.12 || >=24.0`; jsdom 29 de MBA requiere `^20.19.0 || ^22.13.0 || >=24.0.0`. Proponer Node 24 con versión fijada y comprobar los demás engines antes de elegir entorno.
+- Hay lockfiles por paquete y en raíz. `npm ci` es candidato para instalación reproducible posterior; decidir qué necesita la raíz y verificar hooks antes de ejecutarlo. Verity backend tiene `postinstall` que genera Prisma Client.
+- Verity coverage necesita `@vitest/coverage-v8`, declarado en raíz; comprobar resolución local. MBA configura coverage, pero no declara proveedor propio compatible: comando y preparación de coverage MBA **pendientes**.
+- Verity Vitest contiene un `DATABASE_URL` de desarrollo en la configuración. No asumir que exportar una variable lo aísla: comprobar precedencia, mocks y destinos antes de cualquier suite que toque DB.
+- MBA Vitest usa `MBA_TEST_DATABASE_URL`, una base de test por defecto y `fileParallelism: false`. Sus integraciones ejecutan `deleteMany()`. Debe verificarse el destino aislado antes de ejecutarlas.
+- Playwright puede iniciar `npm run dev`; no ejecutarlo dentro de una tarea que prohíba servicios. Las pruebas de dos procesos necesitan configuración de puertos y disponibilidad acordadas.
+- No hay workflows versionados en `.github/workflows` en esta base. `render.yaml` es configuración de despliegue y no certifica CI. No utilizarlo para desplegar como parte de una validación ordinaria.
+
+Operaciones de datos identificadas para planificación, **no autorizadas ahora**:
+
+- Verity: `npx prisma migrate deploy`, documentado y usado por el Dockerfile; revisar `backend/prisma.config.ts`, conexión directa y destino. El contenedor aplica migraciones en su arranque.
+- MBA: scripts reales `db:setup`, `db:migrate`, `db:seed`, `db:seed:manual` y seeds por país. `db:migrate` ejecuta `prisma migrate dev`, no una migración de producción. Revisar efectos antes de reutilizar.
+- Reindexación pgvector: **comando por definir**. `backend/scripts/backfill-embeddings.ts` existe, pero importa `ChromaClient` y escribe en Chroma; no usarlo como backfill pgvector validado.
+- Evaluaciones IA, nueva CI y E2E del ecosistema: **comandos por definir** tras diseñar el harness y acordar presupuestos. No hay resultado actual que los valide.
+
+## 4. Fases y condiciones de cierre
+
+### Fase 1. Entorno reproducible y comprobaciones iniciales
+
+**Dependencia:** lote 1A autorizado según sección 1; completar D5 antes de arrancar servicios en un lote posterior.
+
+**Alcance en lotes pequeños:**
+
+1. Inventariar Node/npm, lockfiles, hooks, puertos, variables necesarias y servicios realmente utilizados; no asumir que Chroma/Redis son necesarios por aparecer en Compose.
+2. Acordar mapa único. Recomendación pendiente: Verity API 3000/UI 3001 y MBA API 3002/UI 3004, según la memoria posterior. Registrar overrides explícitos de MBA y URLs de frontend/proxy.
+3. Separar bases lógicas y credenciales por módulo/entorno; verificar destinos de tests. Revisar historial de migraciones, drift y copia/recuperación antes de aplicar cambios en una fase autorizada.
+4. Preparar dependencias y establecer una línea base mediante los comandos aplicables del catálogo; no reparar fallos ajenos silenciosamente.
+
+**Comprobaciones previstas:** manifiestos frente a lockfiles; resolución de herramientas; cliente Prisma de cada versión; pruebas unitarias con externos simulados; integraciones solo sobre bases desechables. Tras autorización de servicios: health checks existentes `/health/check` de Verity y `/health` de MBA y disponibilidad de ambas UIs.
+
+**Evidencia de cierre:** versión exacta de herramientas, mapa de puertos/variables sin valores secretos, destinos de DB identificados sin credenciales, informe de drift y plan de recuperación, comandos y resultados reales por paquete. Si falla la línea base, registrar incidencia y criterio de desbloqueo. No declarar reproducible sin repetir el procedimiento en un entorno limpio y aislado. AC14.
+
+### Fase 2. Autorización de AI Observer y operaciones de MBA
+
+**Dependencias:** D2 y límites de D5 decididos; entorno de pruebas de fase 1.
+
+**Alcance en lotes pequeños:**
+
+1. Elegir verificación administrativa en servidor, provisión/revocación y credenciales de servicio. Inventariar rutas directas, proxies y jobs; revisar también rutas operativas de Verity como `/api/analyze/batch` para no crear una vía alternativa de consumo sin política explícita.
+2. Proteger página, cuatro endpoints agregados y acceso interno a fuentes; separar fallo de identidad de fallo de una fuente. Revisar bypasses de desarrollo y ausencia de secretos en cliente.
+3. Proteger cada POST MBA enumerado en spec; retirar controles de mantenimiento de vistas lectoras. Aplicar validación de URL/SSRF, concurrencia, límites y trazabilidad sin ampliar lectura pública a datos privados.
+
+**Comprobaciones previstas:** tests de permisos con visitante/token inválido/usuario/admin, llamadas directas y vía proxy, revocación, bypass en producción, abuso por repetición y URLs peligrosas. Afirmar cero escrituras, jobs y llamadas IA tras denegación. Simular servicio de identidad caído y fuentes caídas por separado. Usar suites backend y frontend del catálogo, con tests nuevos específicos según los archivos modificados.
+
+**Evidencia de cierre:** matriz endpoint/actor/status/efectos, pruebas 401/403 y positivas de todos los accesos, política de altas/revocación y servicio, límites medidos y revisión de redacción. Ninguna operación protegida se autoriza solo por ocultar su botón. AC03-AC06, AC09-AC10 y AC14.
+
+### Fase 3. Embeddings y estrategia de reindexación
+
+**Dependencias:** fase 1; D3 resuelta antes de cambiar modelo, dimensión o datos. Las ejecuciones reales necesitan presupuesto y entorno acordados.
+
+**Alcance en lotes pequeños:**
+
+1. Reproducir o descartar el antecedente 404 con una comprobación acotada y autorizada del proveedor. Medir corpus indexado, dimensiones, versión, ausencias y dependencia de búsqueda/chat.
+2. Comparar opciones D3 con un conjunto fijo de consultas/artículos y coste medido. Acordar calidad mínima, latencia, presupuesto y tolerancia de datos sin índice; no elegir modelo solo por devolver un vector.
+3. Diseñar identificación de espacio vectorial, índice paralelo o estrategia compatible, migración si procede, backfill reanudable/idempotente, límites, verificación, corte y retorno. Mantener el índice anterior hasta validar el nuevo.
+4. Implementar después por lotes separados configuración, escritura/lectura, herramienta de backfill y eventual corte; no ejecutar una reindexación global como prueba.
+
+**Comprobaciones previstas:** mocks del proveedor, dimensión y formato; indexación y consultas contra DB aislada; fallo/timeout y recuperación; continuidad tras interrupción; incompatibilidad entre espacios; evaluación de recuperación y respuestas sustentadas. Los comandos nuevos de backfill/evaluación son **pendientes**, no sustitutos del script legacy Chroma.
+
+**Evidencia de cierre:** decisión de modelo/versión/dimensión, dataset y métricas con umbrales aprobados, coste real de muestra, conteos antes/después, trazas sin contenido sensible y ensayo de retorno en entorno aislado. El cierre funcional exige recuperación semántica validada, no solo ausencia de error. AC01 y AC12.
+
+### Fase 4. Navegación e integración de la experiencia MBA
+
+**Dependencias:** D1 decidida; D4 para frescura/transparencia; fase 2 antes de exponer la nueva experiencia. No requiere fusionar bases de datos.
+
+**Alcance en lotes pequeños:**
+
+1. Acordar rutas, contexto compartido, retorno a noticias, enlaces existentes y accesibilidad; registrar por qué se elige una alternativa D1.
+2. Integrar catálogo y detalle de medios; después filtros y comparación. Consumir contratos MBA manteniendo su dominio separado; no cambiar reglas de análisis incidentalmente.
+3. Presentar muestra, periodo/fecha disponible, entrada realmente usada y metodología. Añadir estados vacíos, insuficientes, antiguos y fallos parciales, sin controles de operación para lectores.
+
+**Comprobaciones previstas:** suites de componentes y filtros MBA existentes, contratos de lectura sin efectos, móvil/teclado, enlaces directos, selección conservada y fallos MBA con Verity disponible. Adaptar Playwright o definir harness conjunto según D1; no suponer que ya existe un comando E2E de MBA.
+
+**Evidencia de cierre:** decisión D1, contratos y mapa de rutas, pruebas de componentes/contrato y capturas o recorrido revisable con los estados anteriores; verificación de los distintos actores. AC02, AC07-AC08, AC11 y AC13.
+
+### Fase 5. Pruebas, evaluaciones IA y CI
+
+**Dependencias:** fase 1 y lotes de fases 2-4 para la validación integrada. El diseño de pruebas puede comenzar antes.
+
+**Alcance en lotes pequeños:**
+
+1. Consolidar comandos por paquete y resolver los huecos identificados sin añadir dependencias por comodidad. Separar unitarias, integraciones con DB aislada y E2E con servicios.
+2. Añadir CI reproducible con versiones fijadas, herramientas locales, validación de tipos, compilación, lint donde exista soporte, tests y cobertura pertinente. Conservar gates Verity de `CALIDAD.md` y umbrales existentes; justificar y acordar gates MBA, sin atribuirle umbrales no configurados.
+3. Definir evaluaciones IA versionadas para recuperación y sesgo: entradas conocidas, corpus y etiquetas de referencia revisadas, muestras insuficientes, JSON inválido, abstención, idioma/país y límites del análisis de metadatos. Separar regresión determinista con mocks de evaluación real presupuestada.
+4. Consolidar pruebas de permisos, aislamiento, no exposición de secretos y degradación parcial de todo el ecosistema.
+
+**Comprobaciones previstas:** catálogo de la sección 3, smoke/E2E ampliado por UI/auth y evaluación IA cuyo comando queda pendiente. Cualquier ejecución real registra proveedor/modelo, versión de prompts, entradas permitidas, coste, latencia y fecha. `openai-compatible` solo se declara validado si se ejecuta o se excluye explícitamente del alcance de entrega.
+
+**Evidencia de cierre:** informe por AC con comando/commit/entorno/resultado, coverage de zonas críticas, umbrales acordados antes de medir, artifacts saneados y CI ejecutada en la rama de integración. Ningún resultado histórico se reutiliza como aprobación actual; no declarar PASS si existe fallo crítico o comprobación obligatoria sin ejecutar. AC01-AC14.
+
+### Fase 6. Documentación y preparación de entrega
+
+**Dependencias:** fases anteriores cerradas con evidencias y decisiones registradas.
+
+**Alcance en lotes pequeños:**
+
+1. Actualizar especificación/plan, manual lector, manual admin y runbook canónico; referenciar documentos históricos como antecedentes y retirar instrucciones contradictorias del recorrido operativo.
+2. Preparar lista de migraciones y orden por base, copias y retorno; distinguir cambio de frontend, backend, datos e índice vectorial. No convertir un build o arranque de contenedor en una migración accidental.
+3. Preparar descripción revisable de entrega/PR hacia main con alcance final, decisiones y evidencia. Detectar cambios nuevos de main y proponer reconciliación en una tarea posterior autorizada; no ejecutar merge o despliegue por cerrar documentación.
+
+**Comprobaciones previstas:** procedimiento limpio reproducible, revisión de enlaces y comandos, `git diff --check`, cobertura de todos los AC, riesgos residuales y separación de resultados locales/CI/evaluación real.
+
+**Evidencia de cierre:** paquete documental coherente, matriz AC completa, decisiones D1-D5 resueltas o exclusiones explícitas compatibles con el alcance, plan de migración/retorno ensayado y entrega lista para revisión. Publicación, merge y despliegue requieren la autorización aplicable a esa fase.
+
+## 5. Lote actual y siguiente decisión
+
+Ejecutar el lote 1A definido en la sección 1 y documentarlo en `baseline.md`. Sus cambios de entorno quedan sin commit para revisión. Si aparecen fallos preexistentes, registrar causa y siguiente comprobación en vez de modificar lógica funcional. Después se decidirá el lote de corrección o de entorno aislado necesario; D2 sigue bloqueando la publicación administrativa, D3 la certificación RAG y D1 la navegación integrada.
