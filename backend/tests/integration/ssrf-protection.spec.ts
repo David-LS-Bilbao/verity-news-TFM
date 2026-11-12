@@ -9,7 +9,20 @@
  * @module tests/integration/ssrf-protection
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('dns', async () => {
+  const actual = await vi.importActual<typeof import('dns')>('dns');
+  const resolve = async (hostname: string) => {
+    if (hostname === 'unresolvable.invalid') throw new Error('DNS fixture unavailable');
+    const host = hostname.replace(/^\[|\]$/g, '');
+    const address = host === 'internal-rebinding.example' ? '10.0.0.5'
+      : /^[0-9.]+$/.test(host) || host.includes(':') ? host : '93.184.216.34';
+    return { address, family: address.includes(':') ? 6 : 4 };
+  };
+  const lookup = Object.assign(vi.fn(), { [Symbol.for('nodejs.util.promisify.custom')]: resolve });
+  return { ...actual, lookup };
+});
 import { UrlValidator } from '../../src/shared/utils/url-validator';
 import { SecurityError } from '../../src/domain/errors/domain.error';
 
@@ -199,15 +212,11 @@ describe('SSRF Protection - UrlValidator', () => {
   });
 });
 
-describe('SSRF Protection - LocalSourceDiscoveryService Integration', () => {
-  it('should be tested with actual service integration', () => {
-    // TODO: Create integration test with LocalSourceDiscoveryService
-    // This would require mocking Prisma and GeminiClient
-    expect(true).toBe(true);
+describe('SSRF Protection - DNS boundary', () => {
+  it('rechaza un dominio público que resuelve a IP privada', async () => {
+    await expect(UrlValidator.validate('https://internal-rebinding.example')).rejects.toThrow(/internal network/);
   });
-
-  it('should log security warnings when blocking SSRF attempts', () => {
-    // TODO: Test that console.warn is called with security messages
-    expect(true).toBe(true);
+  it('devuelve error controlado cuando DNS falla', async () => {
+    await expect(UrlValidator.validate('https://unresolvable.invalid')).rejects.toThrow(/Failed to resolve hostname/);
   });
 });

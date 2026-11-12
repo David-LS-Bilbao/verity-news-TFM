@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "test:harness": "node --test tests/harness/*.test.cjs"
+  },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",

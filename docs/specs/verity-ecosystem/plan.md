@@ -1,6 +1,6 @@
 # Verity Ecosystem: plan inicial de integración
 
-Estado: **plan inicial revisado; lote 1A autorizado y en preparación; restantes lotes no iniciados**. Fecha: 2026-11-12.
+Estado: **fase 1 validada localmente y en comprobación de reproducibilidad; fases funcionales posteriores no iniciadas**. Fecha: 2026-11-12.
 Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
 
 ## 1. Preparación realizada y alcance autorizado
@@ -35,7 +35,7 @@ Dependencias: fase 1 antes de verificaciones que usen entorno; fase 2 antes de e
 
 **No ejecutados en esta fase.** Ejecutar desde el directorio indicado, con dependencias locales preparadas en una fase autorizada. En PowerShell usar `npm.cmd`/`npx.cmd` si `npm.ps1` está bloqueado; en otros shells, `npm`/`npx`. `npx` no debe descargar herramientas imprevistas para suplir dependencias ausentes.
 
-Fuentes: los cuatro `package.json` de módulos, sus lockfiles, `tsconfig.json`, configuraciones Vitest y `frontend/playwright.config.ts`. El `package.json` raíz no tiene scripts ni workspaces; no existe un comando único de validación del ecosistema.
+Fuentes: los cuatro `package.json` de módulos, sus lockfiles, `tsconfig.json`, configuraciones Vitest y `frontend/playwright.config.ts`. La raíz no es workspace; ahora incluye test:harness. Los comandos por paquete y el harness de DB se documentan en tests/harness/README.md.
 
 | Directorio | Scripts existentes: desarrollo/compilación | Comprobaciones previstas |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Distinciones y precondiciones:
 - Playwright puede iniciar `npm run dev`; no ejecutarlo dentro de una tarea que prohíba servicios. Las pruebas de dos procesos necesitan configuración de puertos y disponibilidad acordadas.
 - No hay workflows versionados en `.github/workflows` en esta base. `render.yaml` es configuración de despliegue y no certifica CI. No utilizarlo para desplegar como parte de una validación ordinaria.
 
-Operaciones de datos identificadas para planificación, **no autorizadas ahora**:
+Operaciones de datos identificadas inicialmente (su autorización vigente para bases desechables se limita al lote 1C):
 
 - Verity: `npx prisma migrate deploy`, documentado y usado por el Dockerfile; revisar `backend/prisma.config.ts`, conexión directa y destino. El contenedor aplica migraciones en su arranque.
 - MBA: scripts reales `db:setup`, `db:migrate`, `db:seed`, `db:seed:manual` y seeds por país. `db:migrate` ejecuta `prisma migrate dev`, no una migración de producción. Revisar efectos antes de reutilizar.
@@ -155,3 +155,21 @@ Operaciones de datos identificadas para planificación, **no autorizadas ahora**
 ## 5. Lote actual y siguiente decisión
 
 Ejecutar el lote 1A definido en la sección 1 y documentarlo en `baseline.md`. Sus cambios de entorno quedan sin commit para revisión. Si aparecen fallos preexistentes, registrar causa y siguiente comprobación en vez de modificar lógica funcional. Después se decidirá el lote de corrección o de entorno aislado necesario; D2 sigue bloqueando la publicación administrativa, D3 la certificación RAG y D1 la navegación integrada.
+
+## 6. Lote 1B - corrección local y preparación de pruebas
+
+Autorizado por el usuario el 12/11/2026: corregir errores locales de tipos y preparar las pruebas necesarias. Sin autorización de commit, push, migraciones o arranque de servicios.
+
+- Corregir únicamente mocks y gestión del entorno en `frontend/tests/lib/firebase.spec.ts`; añadir caso de configuración explícita en producción.
+- Separar suites unitarias/integración de ambos backends; retirar el destino de desarrollo de las unitarias y exigir URLs explícitas/puertos exclusivos/bases exactas antes de importar integraciones.
+- Añadir guard compartido sin dependencias, pruebas deterministas y comprobación de rechazo en las configuraciones reales.
+- Preparar compose de pruebas separado, sin volúmenes persistentes, validando sintaxis pero sin arrancarlo.
+- Actualizar guía de ejecución y gates para no confundir unitarias con integración completa.
+
+Resultados en `baseline.md`, apartado de seguimiento 1B. Las integraciones reales siguen pendientes de aislamiento de proveedores/autoingesta, esquema de DB desechable y ejecución autorizada. D1-D4 no se resuelven mediante estos cambios; no cambia funcionalidad de producto.
+
+## 7. Lote 1C - consolidación y cierre del entorno
+
+Autorización del usuario: consolidar ajustes en commits separados, cerrar B01/B02 y realizar los ajustes necesarios para culminar esta fase. Se autoriza preparación/ejecución local sobre contenedores y bases nuevas del harness; no acceso a datos de desarrollo/producción, IA real, push, merge ni despliegue.
+
+Resultados actuales y límites en [phase1-closeout.md](phase1-closeout.md). Los defaults MBA se alinearon en API 3002/UI 3004 y B02 carga backend/.env antes de importar dependencias. Se validaron las suites completas unitarias, integración aislada y los cuatro tipos/builds. Reproducción limpia en curso antes del cierre final de fase 1. El resto de D5 (consumo/retención) y D1-D4 pertenecen a sus fases dependientes.

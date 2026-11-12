@@ -8,6 +8,8 @@
     "build": "npx prisma generate && rimraf dist && tsc",
     "start": "node dist/index.js",
     "test": "vitest",
+    "test:unit": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:setup": "npx tsx scripts/setup-db.ts",
     "db:migrate": "npx prisma migrate dev",
     "db:seed": "npx prisma db seed",

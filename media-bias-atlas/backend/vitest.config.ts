@@ -1,14 +1,15 @@
-import { defineConfig } from 'vitest/config';
+import { defineConfig, configDefaults } from 'vitest/config';
 
 export default defineConfig({
   test: {
     globals: true,
+    exclude: [...configDefaults.exclude, 'tests/integration/**'],
     environment: 'node',
-    // Shared PostgreSQL integration tests mutate the same database, so files must
-    // run in series to avoid cross-suite cleanup races.
+    // Integración se ejecuta por separado con destino explícito y guard.
+    // Se conserva ejecución serial de las unitarias existentes.
     fileParallelism: false,
     env: {
-      DATABASE_URL: process.env.MBA_TEST_DATABASE_URL ?? 'postgresql://admin:adminpassword@localhost:5432/media_bias_atlas_test?schema=public',
+      DATABASE_URL: 'postgresql://unit_only:unit_only@127.0.0.1:1/media_bias_atlas_unit_test?connect_timeout=1',
       NODE_ENV: 'test',
       VITEST: 'true',
     },

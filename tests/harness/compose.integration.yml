@@ -1,0 +1,32 @@
+name: verity-integration-tests
+services:
+  verity-test-db:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_USER: verity_integration
+      POSTGRES_PASSWORD: integration_only
+      POSTGRES_DB: verity_news_integration_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verity_integration -d verity_news_integration_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+  mba-test-db:
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:55433:5432"
+    environment:
+      POSTGRES_USER: mba_integration
+      POSTGRES_PASSWORD: integration_only
+      POSTGRES_DB: media_bias_atlas_integration_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mba_integration -d media_bias_atlas_integration_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

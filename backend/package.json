@@ -11,6 +11,8 @@
     "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
+    "test:unit": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:dedup": "tsx tests/manual/test-deduplication.ts",

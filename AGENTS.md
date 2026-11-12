@@ -26,7 +26,8 @@
 | `media-bias-atlas/backend` | `npx tsc --noEmit`, `npx vitest run`, `npm run build` |
 | `media-bias-atlas/frontend` | `npx tsc --noEmit`, `npx vitest run`, `npm run lint`, `npm run build` |
 
-- En PowerShell usa `npm.cmd`/`npx.cmd` si los wrappers `.ps1` están bloqueados; no cambies la política para resolverlo. No permitas descargas imprevistas por `npx`. La raíz no tiene scripts/workspaces; consulta límites de coverage/lint y aislamiento en el plan.
+- En PowerShell usa `npm.cmd`/`npx.cmd` si los wrappers `.ps1` están bloqueados; no cambies la política para resolverlo. No permitas descargas imprevistas por `npx`. La raíz no es un workspace npm; dispone de test:harness. Consulta límites de coverage/lint y aislamiento en el plan.
+- El [harness de integración](tests/harness/README.md) exige destino explícito por módulo y base desechable local. Las configuraciones predeterminadas excluyen integración; `test:unit` no acredita el gate completo. Ejecuta `npm run test:harness` en raíz para comprobar el preflight sin DB. No ejecutar suites legacy con proveedores reales solo por tener un destino válido.
 - No declares una prueba superada sin ejecutarla. Informa comando, resultado, commit/entorno y limitaciones; separa comprobación documental de tests, resultados históricos y evaluaciones IA reales. No publiques secretos en logs de validación.
 
 ## Subagentes y edición paralela

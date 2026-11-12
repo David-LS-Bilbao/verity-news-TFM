@@ -48,6 +48,8 @@ Ejecutar exactamente:
 cd backend
 npm run typecheck
 npx vitest run
+# Integración separada: solo con DB desechable y proveedores aislados
+npm run test:integration
 npm run test:coverage
 ```
 
@@ -109,3 +111,9 @@ Registrar en informe final:
 - No tocar credenciales ni `.env`.
 - No comandos destructivos sobre datos/volumenes en QA regular.
 - Si un test falla por harness desalineado, primero corregir harness; luego validar bug real.
+
+## Separación de integración (lote 1B)
+
+La configuración predeterminada de los dos backends excluye `tests/integration/**`. Por tanto, un `vitest run` o coverage ordinario no acredita integración completa. El gate anterior requiere además la suite separada y su evidencia; si no puede ejecutarse por aislamiento pendiente, el gate global queda pendiente.
+
+El [harness compartido](../tests/harness/README.md) define destinos y preflight. `npm run test:harness` desde raíz valida el rechazo de destinos peligrosos sin conectar DB. El setup de integración Verity simula IA/RSS/autoingesta y SSRF usa DNS determinista; no ejecutar esas suites con la configuración predeterminada ni con proveedores reales. No rebajar umbrales ni llamar PASS a una integración sin ejecutar.

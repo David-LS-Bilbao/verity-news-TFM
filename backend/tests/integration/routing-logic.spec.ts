@@ -8,7 +8,7 @@
  * 2. Lógica de noticias locales (búsqueda por ubicación del usuario)
  * 3. Fallback cuando no hay autenticación/ubicación
  *
- * IMPORTANTE: Estos tests usan la base de datos PostgreSQL real (localhost:5433)
+ * IMPORTANTE: Estos tests usan la base de datos PostgreSQL real (base desechable validada por el harness)
  * y verifican la integración completa del flujo de datos.
  */
 
@@ -151,7 +151,7 @@ async function seedTestArticles() {
         content: 'La ciudad de Bilbao inaugura un innovador espacio cultural...',
         url: `${TEST_URL_PREFIX}/museo-bilbao-1`,
         source: 'ElCorreo',
-        category: 'cultura',
+        category: 'local',
         topicId: topicLocal.id,
         publishedAt: new Date(),
       },
@@ -171,12 +171,24 @@ async function seedTestArticles() {
         content: 'Madrid se convierte en el epicentro de las negociaciones climáticas...',
         url: `${TEST_URL_PREFIX}/cumbre-madrid-1`,
         source: 'ElPaís',
-        category: 'politica',
-        topicId: topicEspana.id,
+        category: 'local',
+        topicId: topicLocal.id,
         publishedAt: new Date(),
       },
     ],
     skipDuplicates: true,
+  });
+
+  // City-scoped queries require a sufficient local sample before falling back nationally.
+  await prisma.article.createMany({
+    data: ['Bilbao', 'Madrid'].flatMap((city) => Array.from({ length: 5 }, (_, index) => ({
+      title: `${TEST_PREFIX}Noticia local ${index} de ${city}`,
+      description: `Información municipal de ${city}`,
+      content: `Crónica local de ${city}`,
+      url: `${TEST_URL_PREFIX}/${city.toLowerCase()}-extra-${index}`,
+      source: `Fixture ${index}`, category: 'local', topicId: topicLocal.id,
+      publishedAt: new Date(),
+    }))),
   });
 
   // 5. Crear usuarios de prueba (los IDs deben coincidir con firebase.admin.mock.ts)
@@ -334,7 +346,7 @@ describe('🧪 Routing Logic Integration Tests - Sprint 23.2', () => {
     it('debe buscar artículos con "Bilbao" cuando user.location="Bilbao"', async () => {
       // ACT - El token test-token-bilbao se resuelve a UID test-user-bilbao
       //       El middleware sincroniza con la DB → location=Bilbao
-      //       El controller busca con searchArticles("Bilbao")
+      //       El controller usa searchLocalArticles y su fallback por tamaño de muestra.
       const response = await request(app)
         .get('/api/news')
         .set('Authorization', 'Bearer test-token-bilbao')
@@ -348,6 +360,7 @@ describe('🧪 Routing Logic Integration Tests - Sprint 23.2', () => {
       expect(response.body.meta).toBeDefined();
       expect(response.body.meta.location).toBe('Bilbao');
       expect(response.body.meta.message).toContain('Bilbao');
+      expect(response.body.meta.localMeta.scopeUsed).toBe('city');
 
       // ASSERT - Artículos contienen "Bilbao" en título, descripción o contenido
       const articles = response.body.data;
@@ -397,7 +410,8 @@ describe('🧪 Routing Logic Integration Tests - Sprint 23.2', () => {
         return title.includes('madrid') || content.includes('madrid');
       });
 
-      expect(madridArticles.length).toBeGreaterThan(0);
+      expect(madridArticles.length).toBe(articles.length);
+      expect(response.body.meta.localMeta.scopeUsed).toBe('city');
     });
 
     it('debe incluir hasMore en la paginación local', async () => {
@@ -431,7 +445,7 @@ describe('🧪 Routing Logic Integration Tests - Sprint 23.2', () => {
       // El middleware optionalAuthenticate permite acceso sin token,
       // pero "local" requiere user.location que solo está disponible autenticado
       // El controlador debe manejar este caso gracefully
-      expect([200, 400, 401]).toContain(response.status);
+      expect(response.status).toBe(401);
       expect(response.body).toHaveProperty('success');
     });
 
@@ -455,7 +469,8 @@ describe('🧪 Routing Logic Integration Tests - Sprint 23.2', () => {
         .query({ category: 'local', limit: 20 });
 
       // ASSERT - Debe devolver error o fallback (no crash)
-      expect([200, 400]).toContain(response.status);
+      expect(response.status).toBe(200);
+      expect(response.body.meta.location).toBe('Madrid');
       expect(response.body).toHaveProperty('success');
 
       if (response.status === 400) {
