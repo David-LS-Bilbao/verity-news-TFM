@@ -45,3 +45,6 @@
 - La integración DB automatizada usa tools/ci/integration.cjs, solo bases nuevas del compose de pruebas. Sin argumentos muestra el plan; run verity|mba incluye migraciones guardadas y limpieza. No usarlo para datos existentes ni confundirlo con Firebase real o E2E lector.
 
 - Firebase staging se valida mediante tools/firebase/validate.cjs y su guía, separado de CI. Plan/check sin conexión; run solo con configuración privada y proyecto de staging explícito. Nunca inspeccionar backend/.env.local ni registrar tokens; operar exclusivamente sobre identidades efímeras propias. Offline no acredita Firebase real.
+
+- La cadena local real está en tools/ci/ecosystem.cjs (plan inerte; run solo staging acordado, bases nuevas e identidades efímeras propias). No ejecutar a la vez con reader/integration/root harness ni otro build frontend; comparten locks/build. IA desactivada; Firebase real no acredita RAG ni aceptación humana.
+- Los ensayos IA de la campaña actual deben usar tools/test-budget/guard.cjs con estado canónico acumulado fuera de worktrees y máximo4EUR. No reinicializar, borrar ni devolver reservas para repetir. Los presupuestos históricos cerrados no se reutilizan; ese guard no es el presupuesto productivo TD-OPS-002.

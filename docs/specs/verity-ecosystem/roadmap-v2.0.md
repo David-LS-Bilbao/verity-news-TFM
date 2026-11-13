@@ -1,23 +1,23 @@
 # Verity News 2.0: roadmap revisado tras la auditoría
 
-Revisión2, 2026-11-13. Estado: propuesta corregida para revisión de David, sin implementación iniciada. Referencia documental 136fb35; código auditado 65f1df4. Rama integration/verity-ecosystem; main local f081f4c. V2-01 está cerrado como diagnóstico. Permanecen abiertas16 incidencias nuevas (12P1/4P2), las cuatro deudas TD-RAG/OPS y las verificaciones QA01–05.
+Revisión3, 2026-11-13. Ejecución local autorizada de 02A–F y de V2-03 técnico, con commits separados y pruebas. Base de esta ejecución:4f332af; auditoría histórica de código65f1df4. Rama integration/verity-ecosystem; main sigue en f081f4c. La autorización no incluye publicación, despliegue ni aceptación humana.
 
-Este es el único roadmap de planificación vigente; conserva los nueve IDs originales para no romper la trazabilidad. La revisión sustituye el orden anterior de correcciones, no los informes históricos, los hallazgos o sus pruebas. El encargo actual solo autoriza corregir/proponer el plan antes de implementar nada: no inicia cambios de aplicación, pruebas, servicios, proveedores, operaciones de datos, publicación o despliegue.
+Los nueve hitos conservan sus IDs. El [informe de ejecución local](v2-local-validation.md) es la referencia de cambios y resultados de esta revisión; las secciones de auditoría conservan los antecedentes. Las16 incidencias tienen correcciones implementadas; el cierre integrado y de calidad se acredita por separado. AUD010 pasa a P2 como endurecimiento defensivo: el servicio real ya capturaba errores DB ordinarios de telemetría. Distribución actual11P1/5P2 frente al histórico12/4. Las cuatro deudas TD-RAG/OPS no se cierran por estos ajustes.
 
 ## 1. Objetivo y situación real
 
 Entregar Verity News 2.0 con noticias, MBA integrado para lectores y AI Observer privado, aceptado en local, ensayado y finalmente desplegado en https://verity.davlos.es. V1 ya está publicada allí según David y continuará durante la preparación. El VPS IONOS comunicado tiene Ubuntu 24.04, 6 CPU, 8 GB RAM, 240 GB y n8n; no se ha inspeccionado el servidor ni identificado el commit/esquema/imágenes de V1. main no equivale automáticamente a lo desplegado.
 
-| Área | Evidencia disponible | Bloqueo/pendiente actual |
+| Área | Evidencia disponible vigente | Bloqueo/pendiente actual |
 | --- | --- | --- |
-| Diagnóstico | V2-01 terminado, revisión de código/tests y sondas offline con datos ficticios. | Las incidencias siguen abiertas; diagnóstico no significa producto aceptado. |
-| Calidad | Once checks de auditoría correctos:947 tests Verity backend,244 MBA backend,358 frontend,28 frontend MBA,263 harness, tipos y lint correspondientes. | Tests/medias globales no detectaron todos los fallos; cubrir controladores, contratos y zona crítica. Sin nuevas ejecuciones para esta revisión documental. |
-| Verity | Funciones existentes e implementaciones auditadas. | Exposición001, autenticación005, cuotas006/007/008, favoritos012 y consumo015. |
-| Cliente y sesión | Login email real y seis checks visuales locales; API de aplicación inerte en ese ensayo. | Caché/persistencia/perfil002/003/004, refresco009 y recuperación016; falta cadena conjunta. |
-| MBA | Lectura integrada, muestra/fechas y cinco recorridos previos con DB real de prueba, sin efectos durante lectura. | Integridad de análisis010, DTO público011 y avance de lotes014. |
-| Observer | Guardas administrativas y Firebase real comprobados en su alcance; datos parciales probados con fixtures. | Persistencia cliente003, fuente malformada013 y recorrido positivo conjunto pendiente. |
-| IA/RAG y operación | Prototipos/evaluaciones limitados, plazos180/30 con preview, límites por proceso. | TD-RAG-001/002 y TD-OPS-001/002 abiertas; no hay sustituto/índice seleccionado y validado ni techo monetario global. |
-| Entrega | Workflow de seis jobs y plan técnico preparados. | CI remoto final, recetas verificadas, arranque seguro, inspección V1/VPS, backups y ensayo de retorno. |
+| Diagnóstico | V2-01 cerrado y16 correcciones posteriores implementadas. | Cierre de producto sujeto a gates/aceptación, no al diagnóstico. |
+| Calidad |1158 tests backend Verity,266 MBA,408 frontend,28 frontend MBA,335 harness; tipos/build, lint sin errores y DB115/15 correctos. | QA-02 estricto100% crítico aún no acreditado;45 advertencias frontend visibles. |
+| Verity | DTO, identidad, cuotas atómicas, favoritos concurrentes y consumo propio corregidos. | RAG/espacio activo, validación independiente y controles productivos según alcance. |
+| Cliente/sesión | Caché/persistencia por identidad, perfil/entitlements tardíos, UI de cuotas y cambio real A→salida→B correctos. | Aceptación humana escritorio/móvil/teclado y revisión de candidata. |
+| MBA | DTO público, frontera de telemetría, lotes pendientes y lectura real5/5 con snapshots idénticos. | Calidad/operación de IA según alcance, revisión de deuda residual y UAT. |
+| Observer | Cuatro APIs y panel con administrador real; parcial real al detenerMBA; denegación de roles/revocación verificadas. | Configuración/privacidad y operación de la candidata final. |
+| IA/RAG/operación | Calibración V3 ambos candidatos16/16+16/16; presupuesto acumulado de pruebas4EUR implementado, reserva0,150626EUR. Retención probada en DB aislada. | D3 y reservado pendientes; no modelo/índice elegido. TD-RAG/OPS y TD-DEP-001/002 abiertas. |
+| Entrega | Plan/workflow preparados; todo este lote local y sin desplegar. | CI remoto, recetas/imágenes, inventarioV1/VPS, backup/retorno y aceptación. |
 
 Fuentes: [auditoría](v2-audit.md), [backlog](v2-backlog.md), [matriz AC](v2-acceptance-matrix.md), [deuda](technical-debt.md), [especificación](spec.md) y [CALIDAD](../../CALIDAD.md). Los límites y fechas de las evidencias se conservan en los informes originales.
 
@@ -36,8 +36,8 @@ Fuentes: [auditoría](v2-audit.md), [backlog](v2-backlog.md), [matriz AC](v2-acc
 | ID conservado | Estado / alcance revisado | Puerta para avanzar |
 | --- | --- | --- |
 | V2-01 Auditoría | Cerrado como diagnóstico. Base del backlog/matriz. | Entregables disponibles; no da por cerrados los AC del producto. |
-| V2-02 Correcciones | Pendiente. Contratos 02A, lotes 02B–02F y recorridos R/O de la sección5. | Doce P1 corregidos con evidencia; P2 cerrados o aceptados como deuda con mitigación; RAG/OPS resueltos según capacidades entregadas. |
-| V2-03 Integración local | Incremental por lote y consolidación final. | Cadena completa navegador→Next→Verity/MBA→DB/Observer con identidad real de prueba, fallos y privacidad; QA01/02 y QA03-local satisfechos. |
+| V2-02 Correcciones | 02A–F implementados y con regresiones locales; R/O y cierre de calidad en seguimiento. | Once P1 corregidos con evidencia; P2 cerrados o aceptados como deuda con mitigación; RAG/OPS resueltos según capacidades entregadas. |
+| V2-03 Integración local | Cadena real67 checkpoints PASS, lector5/5 y smoke10/10; cierre global pendiente de QA-02/RAG. | Cadena completa navegador→Next→Verity/MBA→DB/Observer con identidad real de prueba, fallos y privacidad; QA01/02 y QA03-local satisfechos. |
 | V2-04 Pruebas de uso | Preparar guion antes; aceptación formal tras el cierre técnico local. | David completa tareas y segunda ronda de correcciones en escritorio/móvil/teclado. Si aparece un P1, volver al lote correspondiente y repetir. |
 | V2-05 Candidata | Fijar alcance y SHA después de aceptación local. | AC aplicables con evidencia, sin P0/P1 abiertos, decisiones de deuda explícitas y notas de versión. Identificar v2.0.0-rc.N. |
 | V2-06 CI y revisión de entrega | Preparación/feedback puede empezar antes; cierre sobre resultado final. | Revisión completa y CI remoto verde sobre el SHA final. Si el merge cambia el SHA, repetir CI y comprobaciones afectadas antes de estable. |
@@ -49,7 +49,7 @@ La ruta de avance sigue siendo local → aceptación → candidata → entrega �
 
 ## 4. Desglose de V2-02 y asignación completa de incidencias
 
-AUDnnn abrevia V2-AUD-nnn. Todos siguen abiertos. Los lotes siguientes son propuesta de trabajo, no correcciones ejecutadas.
+AUDnnn abrevia V2-AUD-nnn. Los lotes02A–F ya tienen implementación local. Esta tabla conserva su alcance y pruebas exigidas; los estados por incidencia y el cierre de integración están en el informe de ejecución.
 
 | Subhito | Incidencias / tareas | Trabajo y prueba de cierre | Dependencias |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ AUDnnn abrevia V2-AUD-nnn. Todos siguen abiertos. Los lotes siguientes son propu
 | V2-02E Consumo coherente | AUD006/007/008/015 y contrato de TD-OPS-002. | Contador/periodo canónicos, cuota antes del proveedor, operaciones atómicas/reservas y métrica propia por usuario. Probar fronteras, cambio de periodo, dos peticiones simultáneas, fallo y reinicio; datos persistentes coherentes. | Decisión de contrato 02A; identidad 02B; coordinar ledger/presupuesto O2, evitando dos soluciones incompatibles. |
 | V2-02F Resiliencia y uso | AUD013/014/016; advertencias relevantes. | Validar fuente por contrato, parcial correcto, lotes acotados que progresan y perfil con error/reintento. Probar fuente200 malformada,501+ artículos, fallos500/red y recuperación. | 02A; mantener política de denegación y límites definidos. Puede adelantarse en archivos independientes. |
 
-No hay incidencias omitidas:02B=3,02C=4,02D=2,02E=4,02F=3; total16. Doce son P1 y cuatro P2. AUD015 se adelanta al lote de consumo por compartir su contrato, aunque su prioridad sea P2.
+No hay incidencias omitidas:02B=3,02C=4,02D=2,02E=4,02F=3; total16. La clasificación vigente es once P1 y cinco P2; el histórico de auditoría era12/4 antes de precisar AUD010. AUD015 se adelanta al lote de consumo por compartir su contrato, aunque su prioridad sea P2.
 
 Orden recomendado de arranque:02A →02B; después 02C y 02D con coordinación;02E tras su contrato, y 02F en cuanto no comparta archivos/recursos. El orden expresa dependencias y riesgo, no seis cambios masivos ni obligación de esperar a todas las tareas para ejecutar una prueba. Cada incidencia mantiene su propio commit/revisión/evidencia cuando resulte coherente.
 
@@ -84,11 +84,11 @@ Si David decide una v2.0 de alcance reducido, habrá que describir qué función
 | DTO y acceso a análisis | Lista de campos públicos, privados e internos; mismo comportamiento en noticias/búsqueda y API directa/proxy MBA. | Restaurar la separación exigida por spec; cualquier cambio de derecho/desbloqueo se presenta antes de implementar. |
 | Sesión y persistencia | Cuenta actual/revocación, respuestas tardías y allowlist de caché persistible. | Asegurar aislamiento por UID y denegar ante fallo de identidad; no crear una identidad alternativa a Firebase. |
 | Cuotas de análisis/chat | Tabla de plan, contador canónico y periodo según contrato vigente; aclarar divergencia mensual/diaria detectada. | Corregir conjuntamente paso controlador, reset y persistencia; no inventar una cuota comercial nueva. |
-| Reserva y coste | Mecanismo persistente que coordine cuota personal y presupuesto global sin contabilizar dos veces; fallo/reintento/reinicio definidos. | Importe/periodo aprobados antes de habilitar gasto compartido. Las llamadas de evaluación mantienen presupuestos independientes. |
+| Reserva y coste | Mecanismo persistente que coordine cuota personal y presupuesto global sin contabilizar dos veces; fallo/reintento/reinicio definidos. | Importe/periodo aprobados antes de habilitar gasto compartido. Los ensayos actuales conservan sus techos menores y comparten además el máximo acumulado de4EUR aprobado; las autorizaciones históricas siguen cerradas. |
 | Éxito y limpieza | Fallo de telemetría separado de resultado de dominio; favoritos protegidos hasta el borrado efectivo. | Prueba de DB concurrente y reintento, no solo mocks secuenciales. |
 | RAG y capacidades incluidas | Determinar rutas activas, evidencia y alcance pretendido. | Alcance final explícito; no declarar cerradas AC01/AC12 sin resolver sus condiciones. |
 
-David decide alcance, reglas de producto y presupuesto; el asistente prepara contratos técnicos, alternativas y evidencias. No es necesario interrumpir cada ajuste reversible de implementación una vez aprobado su alcance. El punto actual sigue siendo revisión de planificación solicitada por David.
+David decide alcance, reglas de producto y presupuesto; el asistente prepara contratos técnicos, alternativas y evidencias. No es necesario interrumpir cada ajuste reversible de implementación una vez aprobado su alcance. David aprobó mantener los límites mensuales existentes (500/5000 análisis;20/200 chats), corregir el texto de la interfaz y reservar hasta4EUR acumulados para esta campaña de pruebas. No se añade cuota diaria ni presupuesto productivo nuevo.
 
 ## 7. Pruebas, aceptación local y CI
 
@@ -125,4 +125,4 @@ Medir CPU/RAM/disco y carga de n8n antes de alojarV1/candidata a la vez; 8 GB no
 
 Objetivo final: alcance acordado y AC aplicables cerrados sobre el SHA/artefactos finales, aceptación local y desplegada, datos/identidad preservados, CI remoto correcto, ensayo de entrega/retorno y estabilización completados. Las deudas residuales se documentan y aceptan; no se oculta una función incluida rota.
 
-Ahora: revisión2 documental terminada para revisión. Las16 incidencias y cuatro deudas siguen abiertas; no se han ejecutado nuevas pruebas o acciones externas, ni implementado 02A–F/R/O. El siguiente paso propuesto, una vez validado el itinerario, es preparar V2-02A: contratos y casos de regresión, seguido del lote 02B. No empezar cambios de producto como consecuencia automática de haber redactado esta propuesta.
+Ahora: correcciones02A–F implementadas y pruebas técnicas en consolidación. El informe vinculado registra las ejecuciones reales y sus límites. La cadena real ya está validada en su alcance. No avanzar a V2-04 como aceptación formal mientras RAG/AC01/AC12 y QA-02 sigan abiertos. QA-05 reduce a cero los críticos reportados; TD-DEP-001/002 conservan dos avisos altos condicionados pendientes de revisión. TD-OPS-002 permanece como puerta antes de IA productiva compartida; el guard de4EUR es exclusivamente de pruebas. No se ha publicado, fusionado ni desplegado esta revisión.

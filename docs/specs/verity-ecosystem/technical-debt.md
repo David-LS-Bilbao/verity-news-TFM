@@ -4,14 +4,14 @@ Registro vigente: 2026-11-13. El usuario autoriza aplazar el bloqueo de RAG y av
 
 | ID | Estado / prioridad | Bloquea | Responsable / objetivo |
 | --- | --- | --- | --- |
-| TD-RAG-001 | Abierta, P1 | Validación y activación del nuevo RAG con evidencia. | Desarrollo Verity, sin asignación individual; antes de publicar ese RAG. |
+| TD-RAG-001 | Incompatibilidad resuelta y calibración real superada; cierre de validación pendiente, P1 | Validación y activación del nuevo RAG con evidencia. | Desarrollo Verity, sin asignación individual; antes de publicar ese RAG. |
 | TD-RAG-002 | Abierta, P1 | Declarar búsqueda/RAG listos para producción. | Desarrollo Verity, sin asignación individual; antes de la entrega final de RAG. |
 | TD-OPS-001 | Abierta, P1 | Certificar o activar retención efectiva de observabilidad. | Desarrollo/operación; antes de su activación productiva. |
 | TD-OPS-002 | Abierta, P1 | Habilitar IA compartida de pago con techo monetario global. | Desarrollo/operación y presupuesto de David; antes de habilitar ese consumo. |
 
 ## TD-RAG-001 — contadores del proveedor
 
-Una propuesta obtuvo HTTP 200, STOP y JSON interno analizable, pero el transporte rechazó usageMetadata. No se conservaron los contadores originales, por lo que no se identifica cuál falló ni se demuestra que la validación sea errónea. Ya se registran contadores saneados y motivo específico antes del guard. Los límites no se relajan. [Evidencia](phase3-evidence-diagnostic-results.md).
+Antecedente: una propuesta obtuvo HTTP200/STOP y JSON analizable, pero se rechazó usageMetadata sin conservar sus contadores. El nuevo diagnóstico autorizado identificó prompt449+candidates36+thoughts2=total487 pese a thinkingBudget0; su rechazo V2 se conserva. La V3 cuenta toda la salida facturable dentro del mismo techo, exige totales exactos y registra la desviación. Un diagnóstico nuevo y64 casos de calibración reales superan el protocolo; ambos candidatos16/16 positivos y16/16 negativas, sin reservado evaluado ni selección/activación. [Resultado vigente](phase3-evidence-v3-results.md). El fallo contable está corregido; la validación independiente y revisión factual antes de activación permanecen ligadas a D3/TD-RAG-002. [Antecedente histórico](phase3-evidence-diagnostic-results.md).
 
 Mitigación: prototipo de evidencia sin rutas ni activación en el producto; límites y estados de abstención/indisponibilidad conservados. No seleccionar modelo, puntuar reservado o reintentar ensayos cerrados.
 
@@ -47,4 +47,19 @@ El [backlog de auditoría](v2-backlog.md) registra16 incidencias nuevas con IDs 
 
 ## Planificación tras la auditoría — revisión2
 
-Las cuatro deudas permanecen abiertas. El [roadmap revisado](roadmap-v2.0.md) asigna TD-RAG-001/002 a R1/R2 desde el diseño temprano y como condición de AC01/AC12 antes de candidata. TD-OPS-002 se coordina con el contrato de consumo 02E y se cierra antes de habilitar gasto IA compartido. TD-OPS-001 tiene diseño/prueba de mantenimiento O1 antes de certificar retención y preparar operación; activar una purga real es una operación aparte. Esta asignación no autoriza nuevos presupuestos ni acepta una reducción de alcance.
+Las cuatro deudas mantienen sus puertas de cierre; TD-RAG-001 ya identifica y corrige la incompatibilidad y dispone de calibración real, sin equivaler a la entrega de RAG. El [roadmap revisado](roadmap-v2.0.md) asigna TD-RAG-001/002 a R1/R2 desde el diseño temprano y como condición de AC01/AC12 antes de candidata. TD-OPS-002 se coordina con el contrato de consumo 02E y se cierra antes de habilitar gasto IA compartido. TD-OPS-001 tiene diseño/prueba de mantenimiento O1 antes de certificar retención y preparar operación; activar una purga real es una operación aparte. Esta asignación no autoriza nuevos presupuestos ni acepta una reducción de alcance.
+
+## Ejecución local autorizada posterior — 2026-11-13
+
+David autoriza hasta4EUR **acumulados** para pruebas de esta campaña y mantener los controles de gasto previos. El [guard de pruebas](../../../tools/test-budget/README.md) reserva por petición antes de enviar, persiste fuera de los worktrees, no reinicia ni devuelve reservas inciertas. No es el presupuesto global de producción: TD-OPS-002 continúa abierta y no se inventa importe ni periodo productivo.
+
+O1 cuenta con pruebas de preview, límites exactos y aplicación idempotente en bases nuevas de ambos módulos. Esa evidencia prepara el mantenimiento; no activa borrado real ni cierra programación/alertas de producción. R1 dispone de un diagnóstico nuevo con contadores saneados y protocolo v3 de contabilidad reconciliada, preservando los ensayos rechazados. Resultados y puertas aún pendientes se recogen en el [informe local](v2-local-validation.md). TD-RAG-002 no se cierra por validar el transporte: modelo/espacio, evaluación y migración paralela siguen siendo requisitos independientes.
+
+## Dependencias residuales detectadas en QA-05
+
+El [lote de seguridad](v2-dependency-security.md) elimina todos los críticos reportados por npm en los cuatro módulos. Persisten dos avisos altos condicionados, además de moderados/bajos; no se aceptan silenciosamente ni se declara QA-05 cerrado.
+
+- TD-DEP-001: @grpc/grpc-js1.9.15 transitivo de Firestore del SDK Firebase frontend. La aplicación importa app/auth; no se observó uso de Firestore ni servidor gRPC/getAuthContext. No forzar override fuera del rango del padre ni activar nuevas capacidades Firebase afectadas sin revisar este bloqueo. Próximo cierre: versión del padre compatible y corregida o demostración de exclusión del artefacto/runtime, con regresión de autenticación.
+- TD-DEP-002: Zod3.25.76 en MBA backend. No se encontraron esquemas de colecciones asociados al advisory; el cuerpo JSON conserva límite100KiB. Requiere migración revisada a Zod4 y pruebas de contrato de errores o evidencia aplicable que resuelva el aviso. La mitigación observada no es una aceptación productiva de la deuda.
+
+Ambas son incidencias de revisión de entrega, no prueba de explotación confirmada. Los parches compatibles de esta fase y sus hashes están en la evidencia saneada; la aceptación residual corresponde a la revisión de candidata, antes de publicación.

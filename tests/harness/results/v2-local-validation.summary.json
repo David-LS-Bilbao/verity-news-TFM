@@ -1,0 +1,416 @@
+{
+  "version": "v2-local-validation-2026-11-13",
+  "applicationAndHarnessRevision": "1be99fef6ecb7c40ae4306631cb77c29ef07f96f",
+  "baseRevision": "4f332af",
+  "branch": "integration/verity-ecosystem",
+  "mainUnchanged": "f081f4c",
+  "runtime": {
+    "node": "24.11.0",
+    "npm": "11.6.1"
+  },
+  "checks": [
+    {
+      "module": "verity-backend",
+      "unit": 1158,
+      "files": 82,
+      "coverageExit": 0,
+      "globalCoverage": {
+        "statements": 85.8,
+        "branches": 85.33,
+        "functions": 86.98,
+        "lines": 86.08
+      },
+      "typesExit": 0,
+      "buildExit": 0
+    },
+    {
+      "module": "mba-backend",
+      "unit": 266,
+      "files": 33,
+      "coverageExit": 0,
+      "globalCoverage": {
+        "statements": 79.95,
+        "branches": 79.48,
+        "functions": 76.77,
+        "lines": 80.01
+      },
+      "coverageGate": "unchanged configured lines>=80",
+      "typesExit": 0,
+      "buildExit": 0
+    },
+    {
+      "module": "verity-frontend",
+      "unit": 408,
+      "files": 53,
+      "typesExit": 0,
+      "lintExit": 0,
+      "lintErrors": 0,
+      "lintWarnings": 45,
+      "buildExit": 0,
+      "profileMonthlyLimitsCorrectedAfterWholeChain": true
+    },
+    {
+      "module": "mba-frontend",
+      "unit": 28,
+      "files": 10,
+      "typesExit": 0,
+      "lintExit": 0,
+      "buildExit": 0
+    },
+    {
+      "module": "root-harness",
+      "tests": 335,
+      "exit": 0
+    },
+    {
+      "module": "verity-database-integration",
+      "tests": 115,
+      "files": 11,
+      "exit": 0
+    },
+    {
+      "module": "mba-database-integration",
+      "tests": 15,
+      "files": 3,
+      "exit": 0
+    },
+    {
+      "module": "reader-browser",
+      "tests": 5,
+      "exit": 0
+    },
+    {
+      "module": "isolated-browser-smoke",
+      "tests": 10,
+      "exit": 0
+    }
+  ],
+  "criticalCoverage": [
+    {
+      "file": "backend/src/application/services/paywall-detector.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/application/use-cases/analyze-article.usecase.ts",
+      "statements": 99.73,
+      "branches": 99.09,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/domain/services/quota.service.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/infrastructure/external/disabled-gemini.client.ts",
+      "statements": 100.0,
+      "branches": null,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini.client.ts",
+      "statements": 73.36,
+      "branches": 72.32,
+      "functions": 83.95
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/admin-auth.middleware.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/auth.middleware.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/infrastructure/monitoring/monthly-usage.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    },
+    {
+      "file": "backend/src/infrastructure/monitoring/token-taximeter.ts",
+      "statements": 100.0,
+      "branches": 100.0,
+      "functions": 100.0
+    }
+  ],
+  "qa02StrictCritical100Satisfied": false,
+  "ecosystem": {
+    "version": "verity-ecosystem/v1",
+    "status": "passed",
+    "failedStage": null,
+    "failedCheck": null,
+    "failureAssertion": null,
+    "failureResponse": null,
+    "networkEvidence": [
+      {
+        "service": "verity",
+        "available": true,
+        "authRequests": 130,
+        "blockedRequests": 0,
+        "blockedCategories": []
+      },
+      {
+        "service": "mba",
+        "available": true,
+        "stoppedAfterCapture": true,
+        "authRequests": 22,
+        "blockedRequests": 0,
+        "blockedCategories": []
+      }
+    ],
+    "checks": [
+      "anonymous_profile_denied",
+      "invalid_token_denied",
+      "own_profile_0",
+      "own_profile_1",
+      "profile_write_and_isolation",
+      "favorite_write_and_isolation",
+      "analysis_entitlement_and_private_reasoning",
+      "own_usage_not_global",
+      "reader_admin_denied",
+      "next_reader_admin_denied",
+      "next_admin_session",
+      "observer_both_sources_overview",
+      "observer_both_sources_runs",
+      "observer_both_sources_prompts",
+      "observer_both_sources_compare",
+      "admin_without_internal_secret_denied",
+      "mba_countries_public",
+      "mba_next_proxy_public",
+      "mba_public_outlet_profile",
+      "mba_anonymous_write_denied",
+      "mba_reader_write_denied",
+      "verity_reader_ingest_denied",
+      "browser_login_a_route",
+      "browser_login_a_form",
+      "browser_login_a_submit",
+      "browser_login_a_landing",
+      "browser_profile_a_route",
+      "browser_profile_a_value",
+      "browser_reload_a",
+      "browser_reload_a_identity",
+      "browser_logout_a_home",
+      "browser_logout_a_profile_ready",
+      "browser_logout_a_button",
+      "browser_logout_a_click",
+      "browser_logout_a_identity_cleared",
+      "browser_logout_a_login_route",
+      "browser_logout_a_login_form",
+      "browser_login_b_route",
+      "browser_login_b_form",
+      "browser_login_b_submit",
+      "browser_login_b_landing",
+      "browser_profile_b_route",
+      "browser_profile_b_value",
+      "browser_profile_b_not_a",
+      "browser_b_storage_no_a",
+      "browser_logout_b_home",
+      "browser_logout_b_profile_ready",
+      "browser_logout_b_button",
+      "browser_logout_b_click",
+      "browser_logout_b_identity_cleared",
+      "browser_logout_b_login_route",
+      "browser_logout_b_login_form",
+      "browser_login_admin_route",
+      "browser_login_admin_form",
+      "browser_login_admin_submit",
+      "browser_login_admin_landing",
+      "browser_admin_observer_route",
+      "browser_admin_observer_heading",
+      "revoked_admin_old_token_denied",
+      "mba_shutdown_isolated",
+      "news_survives_mba_shutdown",
+      "mba_proxy_unavailable_after_shutdown",
+      "observer_partial_after_mba_shutdown",
+      "disabled_reader_identity_denied",
+      "revoked_reader_old_token_denied",
+      "mba_database_unchanged",
+      "zero_non_auth_provider_attempts"
+    ],
+    "cleanup": "completed",
+    "privateValuesLogged": false,
+    "serverDiagnostics": [
+      {
+        "kind": "next",
+        "exitCode": null,
+        "exitSignal": "SIGTERM",
+        "spawnFailed": false,
+        "unexpectedStderr": true,
+        "startup": null
+      },
+      {
+        "kind": "mba",
+        "exitCode": null,
+        "exitSignal": "SIGTERM",
+        "spawnFailed": false,
+        "unexpectedStderr": false,
+        "startup": null
+      },
+      {
+        "kind": "verity",
+        "exitCode": null,
+        "exitSignal": "SIGTERM",
+        "spawnFailed": false,
+        "unexpectedStderr": true,
+        "startup": null
+      }
+    ],
+    "realFirebase": true,
+    "realApplicationServers": true,
+    "aiProvidersEnabled": false,
+    "deployed": false,
+    "userAcceptance": false,
+    "ragQuality": false
+  },
+  "ecosystemCheckpoints": 67,
+  "reader": {
+    "status": "passed",
+    "databaseUnchanged": true,
+    "snapshotSha256": "fe5220c5e6fa874e128cf53c067add2a04b09f8087302dbc2344b9120a7f6153",
+    "tables": [
+      {
+        "name": "ai_model_pricing",
+        "count": 2,
+        "sha256": "77c796521ba37e32f0f0482bd32b1e89a5f96f2852a423f378224be50d470a80"
+      },
+      {
+        "name": "ai_operation_runs",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "ai_prompt_versions",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "article_bias_analysis",
+        "count": 8,
+        "sha256": "7bbd559f15040655f074bb074dbfc3324545a2aa75ca0178bc66171404df3162"
+      },
+      {
+        "name": "articles",
+        "count": 8,
+        "sha256": "77160a796d7acc2da6657ec840ff5c8c0452fcfabbf96164990bf3f78af0254e"
+      },
+      {
+        "name": "countries",
+        "count": 2,
+        "sha256": "f411a7a99c83ddd93f3e750556ba901f29197f7a8a3446de493496cb12011cb3"
+      },
+      {
+        "name": "outlets",
+        "count": 2,
+        "sha256": "8d4e710369240b81ba24531656c8692ae8bf058665f65176f67f3cd53f683446"
+      },
+      {
+        "name": "rss_feeds",
+        "count": 2,
+        "sha256": "b88e5813917e6d3ba1bb3b9e94923024938ac86a13edd5de5b2aa15e8bdfcbc8"
+      }
+    ],
+    "network": {
+      "outboundFetchAttempts": 0,
+      "outboundHttpAttempts": 0,
+      "outboundHttpsAttempts": 0,
+      "providersDisabled": true
+    },
+    "browserTests": 5,
+    "apiResponsesMocked": false,
+    "realMba": true,
+    "realDisposableDatabase": true,
+    "realFirebaseValidated": false,
+    "cleanup": "completed"
+  },
+  "testBudget": {
+    "authorizationId": "verity-v2-tests-2026-11-13-eur4",
+    "capMicrosEUR": 4000000,
+    "reservedMicrosEUR": 150626,
+    "remainingMicrosEUR": 3849374,
+    "attempts": 98,
+    "statusCounts": {
+      "response_received": 98
+    }
+  },
+  "billedCostKnown": false,
+  "providerQuality": "synthetic calibration only; heldout not evaluated",
+  "UATCompleted": false,
+  "remoteCIExecuted": false,
+  "pushed": false,
+  "merged": false,
+  "deployed": false,
+  "productionDataAccessed": false,
+  "remainingGates": [
+    "D3 selection/criteria decision and heldout executor/evaluation",
+    "TD-RAG-002 parallel space/backfill/cutover/rollback",
+    "QA-02 strict critical coverage",
+    "TD-OPS-001 production scheduling/alerts/activation",
+    "TD-OPS-002 production aggregate budget",
+    "TD-DEP-001/002 conditional residual advisories",
+    "human acceptance, remote CI and delivery milestones"
+  ],
+  "localEvidenceSha256": {
+    "ecosystem-accepted.log": "cc0581abd0d4190bae6d5e4ec8eeb39d0a38a460a18c950b87feeb677d50909c",
+    "reader-verified.log": "b3ba8bff0cf5c76dd2971dc1fc236b09429d3f281411f9b86fbe6b06fc4e7b5b",
+    "browser-smoke-verified.log": "7926c06d7e2706349319b659b9b05b7e7b6b00d81c44685341b09428563a3f05",
+    "verity-backend-coverage-last.log": "65662117f4f2493cf279b5dd432ce4b66775a2f85aa32511049e32f578e60bf5",
+    "final-mba-backend-coverage.log": "32e4aa353d03eb982dd937a1cca674ae6e2d351ef273ee60dd7ad1050ce388f7",
+    "verified-verity-frontend-unit.log": "af9621de91bf8a8b21d4cbb9b3c9a87e088ee87e1428f7f8f3b64b2877837dd9",
+    "verified-verity-frontend-lint.log": "10acc9b122360014412d9e38f0be572a70b0d03b4e38210839978e808cf9afa8",
+    "root-unit-final-verified.log": "2979fd66244b9445be2f98189246b42484c7160f2101d3d4e76db8c9a8bccb65",
+    "verity-integration-after-update.log": "ec711e5c374b6baa941fc3a98181a70208773c8d75f9006d4114da74052213bc",
+    "mba-integration-after-update.log": "d2e61f9a2f320274375fb68a18d700b6972bd7f8873bcabab3db1b673ea780a3",
+    "profile-complete-frontend-unit.log": "ee9f376c63222b435890dd682dc551ca85f77e03685d8c24015a726eaf62966d",
+    "profile-verified-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "profile-verified-build.log": "8421ed98dedbb973b4cbc0eb6f2fd80745f4b1bf39877bf577574306810616b8",
+    "profile-verified-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "account-limit-all-green.log": "b10e6e1299c02b09b30287534aae36f9ecb91e21f0529d9009a66a0a94e75c0b",
+    "gemini-billable-global.log": "28e9b3ce59b4910d786065d842cdaf7f97c445ff515c95c83803c4653a00fb69",
+    "gemini-billable-green.log": "a9129b3589749984eb83d195f42124e1be08434bd4340309ffa91ac39ecd8490",
+    "gemini-repair-cost-red.log": "bb422000c5b27bc0db1d4a1795ce7ae830704449773c3980c77eb3417cc57509",
+    "billable-backend-build.log": "52dd73650543889f290c014e1b98f41e6e878a42980d143307cdbf893b39505b"
+  },
+  "validationScopeNote": "Whole-chain runtime evidence predates the final isolated account-limit/progress correction; that correction has separate whole-frontend unit, type, lint and build checks. No candidate/remote-CI certification is claimed.",
+  "profileCorrection": {
+    "unit": 408,
+    "files": 53,
+    "typesExit": 0,
+    "buildExit": 0,
+    "scopedLintExit": 0,
+    "affectedTests": 19,
+    "allVisibleUnlimitedAnalysisPromisesRemoved": true,
+    "revision": "9967069"
+  },
+  "ecosystemRuntimeSourceRevision": "c245402b84b85f9413dbc0f4bc7318558e298e52",
+  "billableTokenCorrection": {
+    "targetedTests": 127,
+    "backendTests": 1158,
+    "typesExit": 0,
+    "buildExit": 0,
+    "billedInput": "prompt+tool-use prompt",
+    "billedOutput": "candidates+thoughts",
+    "cachePolicy": "subset of prompt, conservative full input rate; no duplicated cache tokens",
+    "repairCallsIncludedInKnownUsage": true,
+    "unknownCostKeptUnknown": true,
+    "invoiceCertified": false,
+    "userQuotaOrModelChanged": false,
+    "helperCoverage": {
+      "statements": "18/18",
+      "branches": "24/24"
+    }
+  }
+}

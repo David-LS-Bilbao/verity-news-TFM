@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-13. Base65f1df4, rama integration/verity-ecosystem. Diagnóstico completado; correcciones de producto pendientes. [Roadmap vigente](roadmap-v2.0.md).
 
+Nota posterior de trazabilidad (2026-11-13): este informe describe la auditoría de65f1df4, sin reescribir sus resultados. La implementación posterior y la precisión de AUD010 están en el [informe local](v2-local-validation.md) y el backlog vigente:11P1/5P2. La sonda AUD010 empleó telemetría rechazante; el servicio real ya captura fallos DB ordinarios. No se afirma que se reprodujera una caída DB real.
+
 ## Conclusión
 
 Se registran **16 incidencias nuevas: 12 P1 y 4 P2**. No hay P0 confirmado, lo que no equivale a una certificación de ausencia de vulnerabilidades. Las cuatro deudas previas RAG/OPS continúan abiertas y no se duplican. La v2.0 necesita correcciones antes de aceptación local o entrega.

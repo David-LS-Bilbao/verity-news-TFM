@@ -1,6 +1,6 @@
 # Verity Ecosystem: plan inicial de integración
 
-Estado vigente (2026-11-13): el itinerario hasta entrega pasa a [roadmap-v2.0.md](roadmap-v2.0.md). Primero revisión, correcciones, integración y aceptación de uso en local; después candidata, CI, ensayo y sustitución controlada de la V1 existente en IONOS. Firebase real y login email local ya tienen evidencia; RAG/operación y cadena conjunta mantienen pendientes. Las fases y notas siguientes son el registro histórico, no una autorización de despliegue.
+Estado vigente (2026-11-13): el itinerario hasta entrega pasa a [roadmap-v2.0.md](roadmap-v2.0.md). Primero revisión, correcciones, integración y aceptación de uso en local; después candidata, CI, ensayo y sustitución controlada de la V1 existente en IONOS. Firebase real y login email local ya tienen evidencia; La cadena conjunta ya tiene67 checkpoints locales correctos con Firebase real; RAG/operación y los gates restantes mantienen pendientes según el [informe vigente](v2-local-validation.md). Las fases y notas siguientes son el registro histórico, no una autorización de despliegue.
 Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
 
 ## 1. Preparación realizada y alcance autorizado
