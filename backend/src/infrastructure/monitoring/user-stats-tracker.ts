@@ -1,136 +1,15 @@
-/**
- * User Stats Tracker
- * Utility to increment user usage statistics
- */
-
-import { getPrismaClient } from '../persistence/prisma.client';
-
-interface UsageStats {
-  articlesAnalyzed: number;
-  searchesPerformed: number;
-  chatMessages: number;
-}
-
+/** Persistent monthly accounting. All writers use the same PostgreSQL user-row lock. */
+import { reserveMonthlyUsage, settleMonthlyUsage, incrementMonthlyUsage, rolloverMonthlyUsage, personalMonthlyUsage, UsageReservation, UsageResource } from './monthly-usage';
 export class UserStatsTracker {
-  /**
-   * Increment articles analyzed counter
-   */
-  static async incrementArticlesAnalyzed(userId: string, count: number = 1): Promise<void> {
-    try {
-      const prisma = getPrismaClient();
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { usageStats: true }
-      });
-
-      if (!user) return;
-
-      const currentStats = (user.usageStats as unknown as UsageStats) || {
-        articlesAnalyzed: 0,
-        searchesPerformed: 0,
-        chatMessages: 0
-      };
-
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          usageStats: {
-            ...currentStats,
-            articlesAnalyzed: (currentStats.articlesAnalyzed || 0) + count
-          }
-        }
-      });
-    } catch (error) {
-      console.error('[UserStatsTracker] Error incrementing articlesAnalyzed:', error);
-      // No throw - tracking shouldn't break the main flow
-    }
+  static reserveUsage(userId: string, resource: UsageResource, requestId: string, payload: string): Promise<UsageReservation> {
+    return reserveMonthlyUsage(userId, resource, requestId, payload);
   }
-
-  /**
-   * Increment searches performed counter
-   */
-  static async incrementSearches(userId: string, count: number = 1): Promise<void> {
-    try {
-      const prisma = getPrismaClient();
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { usageStats: true }
-      });
-
-      if (!user) return;
-
-      const currentStats = (user.usageStats as unknown as UsageStats) || {
-        articlesAnalyzed: 0,
-        searchesPerformed: 0,
-        chatMessages: 0
-      };
-
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          usageStats: {
-            ...currentStats,
-            searchesPerformed: (currentStats.searchesPerformed || 0) + count
-          }
-        }
-      });
-    } catch (error) {
-      console.error('[UserStatsTracker] Error incrementing searches:', error);
-    }
-  }
-
-  /**
-   * Increment chat messages counter
-   */
-  static async incrementChatMessages(userId: string, count: number = 1): Promise<void> {
-    try {
-      const prisma = getPrismaClient();
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { usageStats: true }
-      });
-
-      if (!user) return;
-
-      const currentStats = (user.usageStats as unknown as UsageStats) || {
-        articlesAnalyzed: 0,
-        searchesPerformed: 0,
-        chatMessages: 0
-      };
-
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          usageStats: {
-            ...currentStats,
-            chatMessages: (currentStats.chatMessages || 0) + count
-          }
-        }
-      });
-    } catch (error) {
-      console.error('[UserStatsTracker] Error incrementing chatMessages:', error);
-    }
-  }
-
-  /**
-   * Reset monthly stats (for billing cycle)
-   * Call this at the beginning of each month
-   */
-  static async resetMonthlyStats(userId: string): Promise<void> {
-    try {
-      const prisma = getPrismaClient();
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          usageStats: {
-            articlesAnalyzed: 0,
-            searchesPerformed: 0,
-            chatMessages: 0
-          }
-        }
-      });
-    } catch (error) {
-      console.error('[UserStatsTracker] Error resetting monthly stats:', error);
-    }
-  }
+  static completeUsage(reservation: UsageReservation): Promise<void> { return settleMonthlyUsage(reservation, 'consumed'); }
+  static releaseUsage(reservation: UsageReservation): Promise<void> { return settleMonthlyUsage(reservation, 'not-started'); }
+  static getPersonalUsage(userId: string) { return personalMonthlyUsage(userId); }
+  static incrementArticlesAnalyzed(userId: string, count = 1): Promise<void> { return incrementMonthlyUsage(userId, 'articlesAnalyzed', count); }
+  static incrementSearches(userId: string, count = 1): Promise<void> { return incrementMonthlyUsage(userId, 'searchesPerformed', count); }
+  static incrementChatMessages(userId: string, count = 1): Promise<void> { return incrementMonthlyUsage(userId, 'chatMessages', count); }
+  /** Idempotent rollover only; never erase the active month's counters or reservations. */
+  static async resetMonthlyStats(userId: string): Promise<void> { await rolloverMonthlyUsage(userId); }
 }

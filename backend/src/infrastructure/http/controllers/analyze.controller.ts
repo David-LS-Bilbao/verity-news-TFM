@@ -13,6 +13,9 @@ import { Request, Response } from 'express';
 import { AnalyzeArticleUseCase } from '../../../application/use-cases/analyze-article.usecase';
 import { analyzeArticleSchema, analyzeBatchSchema } from '../schemas/analyze.schema';
 import { UserStatsTracker } from '../../monitoring/user-stats-tracker';
+import { EntityNotFoundError, PaywallBlockedError, QuotaExceededError, FeatureLockedError, UnauthorizedError } from '../../../domain/errors/domain.error';
+import { AiDisabledError } from '../../../domain/errors/infrastructure.error';
+import { sanitizeArticleAnalysis } from '../dto/article-analysis.dto';
 
 export class AnalyzeController {
   constructor(private readonly analyzeArticleUseCase: AnalyzeArticleUseCase) {}
@@ -32,8 +35,8 @@ export class AnalyzeController {
    */
   async analyzeArticle(req: Request, res: Response): Promise<void> {
     console.log(`\n[AnalyzeController] 🟣 POST /api/analyze/article received`);
-    console.log(`[AnalyzeController]    Body:`, req.body);
-    console.log(`[AnalyzeController]    User: ${req.user?.email || 'anonymous'} (uid: ${req.user?.uid?.substring(0, 8) || 'N/A'}...)`);
+
+
 
     // Validate request body with Zod (Shift Left Security)
     // Si hay error, Zod lanza ZodError que captura asyncHandler → errorHandler
@@ -57,7 +60,10 @@ export class AnalyzeController {
       return;
     }
 
+    if (!req.user) throw new UnauthorizedError();
     const requestId = this.resolveRequestId(req);
+    const reservation = await UserStatsTracker.reserveUsage(req.user.uid, 'analysis',
+      this.getHeaderValue(req, 'idempotency-key') ?? requestId, JSON.stringify(validatedInput));
     const correlationId = this.resolveCorrelationId(req, requestId);
 
     // Sprint 14: Pass user to use case for quota enforcement
@@ -78,14 +84,8 @@ export class AnalyzeController {
       user: req.user
         ? {
             id: req.user.uid,
-            subscriptionPlan: req.user.subscriptionPlan,
-            usageStats: req.user.usageStats
-              ? {
-                  articlesAnalyzed: req.user.usageStats.currentMonthUsage,
-                  chatMessages: 0, // No disponible en auth middleware
-                  searchesPerformed: 0, // No disponible en auth middleware
-                }
-              : null,
+            subscriptionPlan: reservation.subscriptionPlan,
+            usageStats: reservation.usageBefore,
           }
         : undefined,
     };
@@ -94,22 +94,26 @@ export class AnalyzeController {
 
     // Execute use case
     // Cualquier error (EntityNotFoundError, ExternalAPIError, QuotaExceededError, etc.) se propaga
-    const result = await this.analyzeArticleUseCase.execute(input);
+    let result;
+    try {
+      result = await this.analyzeArticleUseCase.execute(input);
+      await UserStatsTracker.completeUsage(reservation);
+    } catch (error) {
+      // These errors are guaranteed before provider execution in this use case.
+      if (error instanceof EntityNotFoundError || error instanceof PaywallBlockedError ||
+          error instanceof QuotaExceededError || error instanceof FeatureLockedError || error instanceof AiDisabledError) {
+        await UserStatsTracker.releaseUsage(reservation);
+      }
+      // Unknown/provider/DB outcomes remain reserved across retries and restarts.
+      throw error;
+    }
     console.log(`[AnalyzeController]    ✅ Use case returned result:`, {
       articleId: result.articleId.substring(0, 8),
       summary: result.summary?.substring(0, 40),
       biasScore: result.biasScore,
     });
 
-    // Track user stats (if authenticated, non-blocking)
-    if (req.user?.uid) {
-      UserStatsTracker.incrementArticlesAnalyzed(req.user.uid, 1).catch(err =>
-        console.error('[AnalyzeController] Failed to track article analysis:', err)
-      );
-    }
-
-    // Exclude internal_reasoning from analysis object (AI_RULES.md: XAI auditing only)
-    const { internal_reasoning, ...publicAnalysis } = result.analysis;
+    const publicAnalysis = sanitizeArticleAnalysis(result.analysis);
 
     console.log(`[AnalyzeController]    📤 Sending response (200 OK)`);
 
@@ -137,9 +141,7 @@ export class AnalyzeController {
 
     // Track user stats (if authenticated, non-blocking)
     if (req.user?.uid && result.successful > 0) {
-      UserStatsTracker.incrementArticlesAnalyzed(req.user.uid, result.successful).catch(err =>
-        console.error('[AnalyzeController] Failed to track batch analysis:', err)
-      );
+      await UserStatsTracker.incrementArticlesAnalyzed(req.user.uid, result.successful);
     }
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

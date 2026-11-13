@@ -30,9 +30,10 @@ declare global {
 // MOCKS (hoisted)
 // ============================================================================
 
-const { mockFindUnique, mockUpdate } = vi.hoisted(() => ({
+const { mockFindUnique, mockUpdate, mockPersonalUsage } = vi.hoisted(() => ({
   mockFindUnique: vi.fn(),
   mockUpdate: vi.fn(),
+  mockPersonalUsage: vi.fn(),
 }));
 
 vi.mock('../../../../src/infrastructure/persistence/prisma.client', () => ({
@@ -43,6 +44,8 @@ vi.mock('../../../../src/infrastructure/persistence/prisma.client', () => ({
     },
   }),
 }));
+
+vi.mock('../../../../src/infrastructure/monitoring/user-stats-tracker',()=>({UserStatsTracker:{getPersonalUsage:mockPersonalUsage}}));
 
 import { UserController } from '../../../../src/infrastructure/http/controllers/user.controller';
 
@@ -56,6 +59,7 @@ function createRes() {
   const res = {
     status: statusMock as any,
     json: jsonMock as any,
+    setHeader: vi.fn(),
   } as Partial<Response>;
   return { res, jsonMock, statusMock };
 }
@@ -220,19 +224,20 @@ describe('UserController', () => {
       expect(statusMock).toHaveBeenCalledWith(401);
     });
 
-    it('200 si devuelve reporte de sesion', async () => {
+    it('200 con consumo propio sin informe global de proceso', async () => {
       const { res, jsonMock } = createRes();
       const req = { user: { uid: 'user-1' } } as Request;
 
-      geminiClient.getSessionCostReport.mockReturnValueOnce({ totalTokens: 123 });
+      mockPersonalUsage.mockResolvedValueOnce({scope:'user',period:'2026-11',usageStats:{articlesAnalyzed:1,chatMessages:0,searchesPerformed:2},session:null,tokens:null,cost:null});
 
       await controller.getTokenUsage(req, res as Response);
+      expect(mockPersonalUsage).toHaveBeenCalledWith('user-1');expect(geminiClient.getSessionCostReport).not.toHaveBeenCalled();
 
       expect(jsonMock).toHaveBeenCalledWith(
         expect.objectContaining({
           success: true,
           data: expect.objectContaining({
-            session: { totalTokens: 123 },
+            scope:'user',session:null,tokens:null,cost:null,
           }),
         })
       );
@@ -242,9 +247,7 @@ describe('UserController', () => {
       const { res, statusMock } = createRes();
       const req = { user: { uid: 'user-1' } } as Request;
 
-      geminiClient.getSessionCostReport.mockImplementationOnce(() => {
-        throw new Error('Gemini error');
-      });
+      mockPersonalUsage.mockRejectedValueOnce(new Error('Usage database unavailable'));
 
       await controller.getTokenUsage(req, res as Response);
 

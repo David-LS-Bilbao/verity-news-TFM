@@ -10,13 +10,15 @@ import { AnalyzeController } from '../../../../src/infrastructure/http/controlle
 // MOCKS (hoisted)
 // ============================================================================
 
-const { mockIncrementArticlesAnalyzed } = vi.hoisted(() => ({
+const { mockIncrementArticlesAnalyzed, mockReserveUsage, mockCompleteUsage, mockReleaseUsage } = vi.hoisted(() => ({
   mockIncrementArticlesAnalyzed: vi.fn(),
+  mockReserveUsage: vi.fn(), mockCompleteUsage: vi.fn(), mockReleaseUsage: vi.fn(),
 }));
 
 vi.mock('../../../../src/infrastructure/monitoring/user-stats-tracker', () => ({
   UserStatsTracker: {
     incrementArticlesAnalyzed: mockIncrementArticlesAnalyzed,
+    reserveUsage: mockReserveUsage, completeUsage: mockCompleteUsage, releaseUsage: mockReleaseUsage,
   },
 }));
 
@@ -53,6 +55,8 @@ describe('AnalyzeController', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIncrementArticlesAnalyzed.mockResolvedValue(undefined);
+    mockReserveUsage.mockResolvedValue({userId:'user-1',resource:'analysis',period:'2026-11',key:'reserved-key',fingerprint:'payload-hash',subscriptionPlan:'PREMIUM',usageBefore:{articlesAnalyzed:0,chatMessages:0,searchesPerformed:0}});
+    mockCompleteUsage.mockResolvedValue(undefined);mockReleaseUsage.mockResolvedValue(undefined);
     analyzeUseCase = {
       execute: vi.fn(),
       executeBatch: vi.fn(),
@@ -95,7 +99,7 @@ describe('AnalyzeController', () => {
     expect(statusMock).toHaveBeenCalledWith(200);
     const payload = jsonMock.mock.calls[0][0];
     expect(payload.data.analysis.internal_reasoning).toBeUndefined();
-    expect(mockIncrementArticlesAnalyzed).toHaveBeenCalledWith('user-1', 1);
+    expect(mockReserveUsage).toHaveBeenCalled();expect(mockCompleteUsage).toHaveBeenCalled();expect(mockIncrementArticlesAnalyzed).not.toHaveBeenCalled();
   });
 
   it('analyzeArticle responde 403 en modo deep sin entitlement', async () => {
@@ -265,6 +269,39 @@ describe('AnalyzeController', () => {
       })
     );
   });
+  it('uses fresh canonical articles count returned by reservation rather than currentMonthUsage',async()=>{
+    mockReserveUsage.mockResolvedValueOnce({userId:'user-1',resource:'analysis',period:'2026-11',key:'reserved-key',fingerprint:'payload-hash',subscriptionPlan:'FREE',usageBefore:{articlesAnalyzed:499,chatMessages:2,searchesPerformed:3}});
+    analyzeUseCase.execute.mockResolvedValueOnce({articleId:validArticleId,analysis:{summary:'ok'}});
+    const {res}=createRes();await controller.analyzeArticle({body:{articleId:validArticleId},user:{uid:'user-1',subscriptionPlan:'FREE',usageStats:{articlesAnalyzed:499,currentMonthUsage:0}}} as Request,res as Response);
+    expect(analyzeUseCase.execute.mock.calls[0][0].user.usageStats).toEqual({articlesAnalyzed:499,chatMessages:2,searchesPerformed:3});
+    expect(mockReserveUsage.mock.invocationCallOrder[0]).toBeLessThan(analyzeUseCase.execute.mock.invocationCallOrder[0]);
+  });
+  it('does not call the use case when persistent reservation refuses quota',async()=>{
+    const {QuotaExceededError}=await import('../../../../src/domain/errors/domain.error');mockReserveUsage.mockRejectedValueOnce(new QuotaExceededError());
+    const {res}=createRes();await expect(controller.analyzeArticle({body:{articleId:validArticleId},user:{uid:'user-1',subscriptionPlan:'FREE'}} as Request,res as Response)).rejects.toMatchObject({httpStatusCode:429});
+    expect(analyzeUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('releases only failures known to precede provider execution',async()=>{
+    const {PaywallBlockedError}=await import('../../../../src/domain/errors/domain.error');
+    analyzeUseCase.execute.mockRejectedValueOnce(new PaywallBlockedError());
+    const {res}=createRes();await expect(controller.analyzeArticle({body:{articleId:validArticleId},user:{uid:'user-1',subscriptionPlan:'FREE'}}as Request,res as Response)).rejects.toMatchObject({httpStatusCode:422});
+    expect(mockReleaseUsage).toHaveBeenCalledOnce();expect(mockCompleteUsage).not.toHaveBeenCalled();
+  });
+  it('releases the safe AI-disabled refusal without consuming quota', async () => {
+    const { AiDisabledError } = await import('../../../../src/domain/errors/infrastructure.error');
+    analyzeUseCase.execute.mockRejectedValueOnce(new AiDisabledError());
+    const { res } = createRes();
+    await expect(controller.analyzeArticle({ body: { articleId: validArticleId }, user: { uid: 'user-1', subscriptionPlan: 'FREE' } } as Request, res as Response)).rejects.toBeInstanceOf(AiDisabledError);
+    expect(mockReleaseUsage).toHaveBeenCalledOnce();
+    expect(mockCompleteUsage).not.toHaveBeenCalled();
+  });
+  it('retains reservation after an unknown failure and never retries provider work',async()=>{
+    analyzeUseCase.execute.mockRejectedValueOnce(Error('unknown provider outcome'));
+    const {res}=createRes();await expect(controller.analyzeArticle({body:{articleId:validArticleId},user:{uid:'user-1',subscriptionPlan:'FREE'}}as Request,res as Response)).rejects.toThrow('unknown provider outcome');
+    expect(analyzeUseCase.execute).toHaveBeenCalledOnce();expect(mockReleaseUsage).not.toHaveBeenCalled();
+  });
+
 });
 
 

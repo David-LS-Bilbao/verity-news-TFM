@@ -79,7 +79,7 @@ export const UserUsageStatsSchema = z.object({
 
   // Uso del mes actual
   currentMonthUsage: z.number().int().nonnegative().default(0).optional(),
-}).strict();
+}).strip(); // Internal reservation metadata is never part of the public usage DTO.
 
 /**
  * Safe parse con fallback a defaults

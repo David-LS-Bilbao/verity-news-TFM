@@ -5,8 +5,9 @@
 
 import { Request, Response } from 'express';
 import { getPrismaClient } from '../../persistence/prisma.client';
-import { GeminiClient } from '../../external/gemini.client';
+import type { IGeminiClient } from '../../../domain/services/gemini-client.interface';
 import type { Prisma } from '@prisma/client';
+import { UserStatsTracker } from '../../monitoring/user-stats-tracker';
 import {
   safeParseUserEntitlements,
   safeParseUserPreferences,
@@ -26,7 +27,7 @@ type UserWithCounts = Prisma.UserGetPayload<{
 }>;
 
 export class UserController {
-  constructor(private geminiClient: GeminiClient) {}
+  constructor(_geminiClient: IGeminiClient) {}
 
   private formatUserProfile(user: UserWithCounts) {
     const preferences = safeParseUserPreferences(user.preferences);
@@ -204,16 +205,9 @@ export class UserController {
         return;
       }
 
-      // Obtener estadísticas de la sesión actual
-      const sessionReport = this.geminiClient.getSessionCostReport();
-
-      res.json({
-        success: true,
-        data: {
-          session: sessionReport,
-          note: 'Estas estadísticas corresponden a la sesión actual del servidor. Para estadísticas históricas por usuario, consulta usageStats en el perfil.'
-        }
-      });
+      const report = await UserStatsTracker.getPersonalUsage(userId);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ success: true, data: report });
     } catch (error) {
       console.error('Error fetching token usage:', error);
       res.status(500).json({ 

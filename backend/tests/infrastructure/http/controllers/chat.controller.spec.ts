@@ -12,13 +12,15 @@ import { ExternalAPIError, DatabaseError, InfrastructureError } from '../../../.
 // MOCKS (hoisted)
 // ============================================================================
 
-const { mockIncrementChatMessages } = vi.hoisted(() => ({
+const { mockIncrementChatMessages, mockReserveUsage, mockCompleteUsage, mockReleaseUsage } = vi.hoisted(() => ({
   mockIncrementChatMessages: vi.fn(),
+  mockReserveUsage: vi.fn(), mockCompleteUsage: vi.fn(), mockReleaseUsage: vi.fn(),
 }));
 
 vi.mock('../../../../src/infrastructure/monitoring/user-stats-tracker', () => ({
   UserStatsTracker: {
     incrementChatMessages: mockIncrementChatMessages,
+    reserveUsage: mockReserveUsage, completeUsage: mockCompleteUsage, releaseUsage: mockReleaseUsage,
   },
 }));
 
@@ -53,7 +55,7 @@ describe('ChatController', () => {
   let controller: ChatController;
   let chatArticleUseCase: { execute: ReturnType<typeof vi.fn> };
   let chatGeneralUseCase: { execute: ReturnType<typeof vi.fn> };
-  let quotaService: { canAccessChat: ReturnType<typeof vi.fn> };
+  let quotaService: { canAccessChat: ReturnType<typeof vi.fn>; verifyQuota: ReturnType<typeof vi.fn> };
   const authUser = {
     uid: 'user-1',
     subscriptionPlan: 'PREMIUM' as const,
@@ -63,9 +65,11 @@ describe('ChatController', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockIncrementChatMessages.mockResolvedValue(undefined);
+    mockReserveUsage.mockResolvedValue({userId:'user-1',resource:'chat',period:'2026-11',key:'reserved-key',fingerprint:'payload-hash',subscriptionPlan:'PREMIUM',usageBefore:{articlesAnalyzed:0,chatMessages:0,searchesPerformed:0}});
+    mockCompleteUsage.mockResolvedValue(undefined);mockReleaseUsage.mockResolvedValue(undefined);
     chatArticleUseCase = { execute: vi.fn() };
     chatGeneralUseCase = { execute: vi.fn() };
-    quotaService = { canAccessChat: vi.fn() };
+    quotaService = { canAccessChat: vi.fn(), verifyQuota: vi.fn() };
     controller = new ChatController(chatArticleUseCase as any, chatGeneralUseCase as any, quotaService as any);
   });
 
@@ -92,7 +96,7 @@ describe('ChatController', () => {
         subscriptionPlan: 'PREMIUM',
         entitlements: { deepAnalysis: true },
       });
-      expect(mockIncrementChatMessages).toHaveBeenCalledWith('user-1', 1);
+      expect(mockReserveUsage).toHaveBeenCalled();expect(mockCompleteUsage).toHaveBeenCalled();expect(mockIncrementChatMessages).not.toHaveBeenCalled();
       expect(jsonMock).toHaveBeenCalledWith(
         expect.objectContaining({
           success: true,
@@ -211,7 +215,7 @@ describe('ChatController', () => {
       await controller.chatGeneral(req, res as Response);
 
       expect(statusMock).toHaveBeenCalledWith(200);
-      expect(mockIncrementChatMessages).toHaveBeenCalledWith('user-1', 1);
+      expect(mockReserveUsage).toHaveBeenCalled();expect(mockCompleteUsage).toHaveBeenCalled();expect(mockIncrementChatMessages).not.toHaveBeenCalled();
       expect(jsonMock).toHaveBeenCalledWith(
         expect.objectContaining({
           success: true,
@@ -254,6 +258,27 @@ describe('ChatController', () => {
       });
     });
   });
+  it.each(['chatWithArticle','chatGeneral'] as const)('denies exhausted quota before the provider in %s',async method=>{
+    const {QuotaExceededError}=await import('../../../../src/domain/errors/domain.error');
+    mockReserveUsage.mockRejectedValueOnce(new QuotaExceededError());
+    const {res,statusMock}=createRes();await controller[method]({body:method==='chatGeneral'?validGeneralBody:validArticleBody,user:authUser} as Request,res as Response);
+    expect(statusMock).toHaveBeenCalledWith(429);expect(chatArticleUseCase.execute).not.toHaveBeenCalled();expect(chatGeneralUseCase.execute).not.toHaveBeenCalled();
+  });
+  it.each(['chatWithArticle', 'chatGeneral'] as const)('releases the safe AI-disabled refusal in %s', async method => {
+    const { AiDisabledError } = await import('../../../../src/domain/errors/infrastructure.error');
+    (method === 'chatGeneral' ? chatGeneralUseCase : chatArticleUseCase).execute.mockRejectedValueOnce(new AiDisabledError());
+    const { res, statusMock } = createRes();
+    await controller[method]({ body: method === 'chatGeneral' ? validGeneralBody : validArticleBody, user: authUser } as Request, res as Response);
+    expect(statusMock).toHaveBeenCalledWith(503);
+    expect(mockReleaseUsage).toHaveBeenCalledOnce();
+    expect(mockCompleteUsage).not.toHaveBeenCalled();
+  });
+  it('keeps unknown provider outcome reserved instead of refunding',async()=>{
+    chatGeneralUseCase.execute.mockRejectedValueOnce(new ExternalAPIError('Gemini','uncertain',503));
+    const {res}=createRes();await controller.chatGeneral({body:validGeneralBody,user:authUser} as Request,res as Response);
+    expect(mockReserveUsage).toHaveBeenCalledOnce();expect(mockReleaseUsage).not.toHaveBeenCalled();expect(mockCompleteUsage).not.toHaveBeenCalled();
+  });
+
 });
 
 

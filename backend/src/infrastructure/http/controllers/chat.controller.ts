@@ -9,15 +9,17 @@ import { Request, Response } from 'express';
 import { ChatArticleUseCase } from '../../../application/use-cases/chat-article.usecase';
 import { ChatGeneralUseCase } from '../../../application/use-cases/chat-general.usecase';
 import { chatArticleSchema, chatGeneralSchema } from '../schemas/chat.schema';
-import { ValidationError, EntityNotFoundError, LowRelevanceError, FeatureLockedError } from '../../../domain/errors/domain.error';
+import { ValidationError, EntityNotFoundError, LowRelevanceError, FeatureLockedError, QuotaExceededError, DomainError } from '../../../domain/errors/domain.error';
 import {
   ExternalAPIError,
+  AiDisabledError,
   DatabaseError,
   InfrastructureError,
 } from '../../../domain/errors/infrastructure.error';
 import { ZodError } from 'zod';
 import { UserStatsTracker } from '../../monitoring/user-stats-tracker';
 import { QuotaService } from '../../../domain/services/quota.service';
+import type { UsageReservation } from '../../monitoring/monthly-usage';
 
 export class ChatController {
   constructor(
@@ -32,6 +34,7 @@ export class ChatController {
    * Sprint 30: Premium gate (plan or entitlement)
    */
   async chatWithArticle(req: Request, res: Response): Promise<void> {
+    let reservation: UsageReservation | undefined;
     try {
       // =========================================================================
       // PREMIUM GATE (Sprint 30): Verify chat access eligibility
@@ -51,6 +54,10 @@ export class ChatController {
       const validatedInput = chatArticleSchema.parse(req.body);
       const requestId = this.resolveRequestId(req);
       const correlationId = this.resolveCorrelationId(req, requestId);
+      reservation = await UserStatsTracker.reserveUsage(req.user.uid, 'chat',
+        this.getHeaderValue(req, 'idempotency-key') ?? requestId, JSON.stringify(validatedInput));
+      this.quotaService.verifyQuota({ id: req.user.uid, subscriptionPlan: reservation.subscriptionPlan,
+        entitlements: req.user.entitlements, usageStats: reservation.usageBefore }, 'chat');
 
       // Execute use case
       const result = await this.chatArticleUseCase.execute({
@@ -68,12 +75,7 @@ export class ChatController {
         },
       });
 
-      // Track user stats (if authenticated)
-      if (req.user?.uid) {
-        UserStatsTracker.incrementChatMessages(req.user.uid, 1).catch(err =>
-          console.error('[ChatController] Failed to track chat message:', err)
-        );
-      }
+      await UserStatsTracker.completeUsage(reservation);
 
       res.status(200).json({
         success: true,
@@ -85,6 +87,11 @@ export class ChatController {
         message: 'Chat response generated successfully',
       });
     } catch (error) {
+      if (reservation) {
+        if (error instanceof LowRelevanceError) await UserStatsTracker.completeUsage(reservation);
+        else if (error instanceof EntityNotFoundError || error instanceof FeatureLockedError || error instanceof QuotaExceededError || error instanceof AiDisabledError)
+          await UserStatsTracker.releaseUsage(reservation);
+      }
       this.handleError(error, res);
     }
   }
@@ -96,6 +103,7 @@ export class ChatController {
    * Sprint 30: Premium gate (plan or entitlement)
    */
   async chatGeneral(req: Request, res: Response): Promise<void> {
+    let reservation: UsageReservation | undefined;
     try {
       // =========================================================================
       // PREMIUM GATE (Sprint 30): Verify chat access eligibility
@@ -115,6 +123,10 @@ export class ChatController {
       const validatedInput = chatGeneralSchema.parse(req.body);
       const requestId = this.resolveRequestId(req);
       const correlationId = this.resolveCorrelationId(req, requestId);
+      reservation = await UserStatsTracker.reserveUsage(req.user.uid, 'chat',
+        this.getHeaderValue(req, 'idempotency-key') ?? requestId, JSON.stringify(validatedInput));
+      this.quotaService.verifyQuota({ id: req.user.uid, subscriptionPlan: reservation.subscriptionPlan,
+        entitlements: req.user.entitlements, usageStats: reservation.usageBefore }, 'chat');
 
       // Execute use case
       const result = await this.chatGeneralUseCase.execute({
@@ -132,12 +144,7 @@ export class ChatController {
         },
       });
 
-      // Track user stats (if authenticated)
-      if (req.user?.uid) {
-        UserStatsTracker.incrementChatMessages(req.user.uid, 1).catch(err =>
-          console.error('[ChatController] Failed to track chat message:', err)
-        );
-      }
+      await UserStatsTracker.completeUsage(reservation);
 
       res.status(200).json({
         success: true,
@@ -147,6 +154,11 @@ export class ChatController {
         message: 'General chat response generated successfully',
       });
     } catch (error) {
+      if (reservation) {
+        if (error instanceof LowRelevanceError) await UserStatsTracker.completeUsage(reservation);
+        else if (error instanceof EntityNotFoundError || error instanceof FeatureLockedError || error instanceof QuotaExceededError || error instanceof AiDisabledError)
+          await UserStatsTracker.releaseUsage(reservation);
+      }
       this.handleError(error, res);
     }
   }
@@ -229,6 +241,12 @@ export class ChatController {
         error: 'Validation Error',
         message: error.message,
       });
+      return;
+    }
+
+    if (error instanceof DomainError) {
+      res.status(error.httpStatusCode).json({ success: false, error: error.errorCode, code: error.errorCode,
+        message: error.message, details: error.details });
       return;
     }
 
