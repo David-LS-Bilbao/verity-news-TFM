@@ -213,3 +213,7 @@ Se preparan adaptador, prompts y ejecutor aislados, con calibración de 64 casos
 ## 16. Ensayo de evidencia autorizado e interrumpido — 2026-11-13
 
 Autorizado el nuevo techo de 0,20 USD, se ejecuta una sola vez el plan congelado. El primer intento queda fallido y produce indisponibilidad; se detiene sin reintentos. Reserva 0,001229 USD, facturación desconocida, sin métricas de calidad. Se corrige el diagnóstico local con categorías seguras y pruebas simuladas, sin nuevas peticiones. [Informe](phase3-evidence-evaluation-results.md). El permiso queda cerrado; cualquier diagnóstico real requiere un plan y autorización nuevos. D3 sigue abierta.
+
+## 17. Diagnóstico mínimo preparado — 2026-11-13
+
+La persistencia local pasa y una consulta de lectura de la ficha del modelo responde HTTP 200 con generateContent admitido, sin generación. Se prepara una sola propuesta idéntica a la primera del ensayo fallido, con diagnóstico de forma de respuesta, máximo un intento y techo nuevo de 0,002 USD. Las 179 pruebas del harness pasan. [Plan exacto y límites](phase3-evidence-diagnostic-plan.md). Sin autorización de generación adicional ni repetición del ensayo; D3 sigue abierta.

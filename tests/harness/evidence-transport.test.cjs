@@ -43,3 +43,32 @@ test('invalid outer JSON and invalid model JSON remain distinguishable locally',
  for(const [i,r]of responses.entries()){const x=setup({fetchImpl:async()=>r});await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.ledger.attempts[0].failureCode,i===0?'invalid_response_json':'invalid_model_json');assert.equal(x.ledger.attempts[0].httpStatus,200);}
 });
 test('failure to save reservation is classified without attempting the network',async()=>{const x=setup({save:async()=>{throw Error('sensitive-path');}});await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.ledger.attempts[0].failureCode,'persistence_failed');assert.equal(x.calls.length,0);});
+
+test('single-call diagnostic limits reserve once and forbid a second stage or another proposal',async()=>{
+ const limits={maxAttempts:1,budgetMicrosUSD:2000};const ledger=freshLedger('a'.repeat(64),limits);const x=setup({ledger,limits});
+ assert.equal(ledger.maxAttempts,1);assert.equal(ledger.budgetMicrosUSD,2000);
+ await x.transport.generate('proposal',payload('proposal'));
+ await assert.rejects(x.transport.generate('verification',payload('verification')));
+ await assert.rejects(x.transport.generate('proposal',payload('proposal')));
+ assert.equal(x.calls.length,1);assert.equal(ledger.attempts.length,1);assert.equal(ledger.attempts[0].reservation,1229);
+});
+test('invalid or inflated diagnostic limits fail before any dispatch',()=>{
+ const invalid=[null,{},[],{maxAttempts:0,budgetMicrosUSD:2000},{maxAttempts:129,budgetMicrosUSD:200000},{maxAttempts:1.5,budgetMicrosUSD:2000},{maxAttempts:1,budgetMicrosUSD:1228},{maxAttempts:2,budgetMicrosUSD:2000},{maxAttempts:1,budgetMicrosUSD:200001},{maxAttempts:1,budgetMicrosUSD:Infinity},{maxAttempts:1,budgetMicrosUSD:2000,extra:true},Object.create({maxAttempts:1,budgetMicrosUSD:2000})];
+ for(const limits of invalid){assert.throws(()=>freshLedger('a'.repeat(64),limits));assert.throws(()=>setup({limits}));}
+ let accessed=false;const getter={budgetMicrosUSD:2000};Object.defineProperty(getter,'maxAttempts',{get(){accessed=true;return 1;},enumerable:true});
+ assert.throws(()=>freshLedger('a'.repeat(64),getter));assert.equal(accessed,false);
+});
+test('mutating caller-owned limits cannot expand an existing diagnostic transport',async()=>{
+ const limits={maxAttempts:1,budgetMicrosUSD:2000};const ledger=freshLedger('a'.repeat(64),limits);const x=setup({ledger,limits});
+ limits.maxAttempts=128;limits.budgetMicrosUSD=200000;
+ await x.transport.generate('proposal',payload('proposal'));await assert.rejects(x.transport.generate('verification',payload('verification')));
+ assert.equal(x.calls.length,1);assert.equal(ledger.maxAttempts,1);assert.equal(ledger.budgetMicrosUSD,2000);
+});
+test('diagnostic ledger must match the snapshotted limits before dispatch',async()=>{
+ const limits={maxAttempts:1,budgetMicrosUSD:2000};const ledger=freshLedger('a'.repeat(64),limits);const x=setup({ledger,limits});ledger.maxAttempts=128;ledger.budgetMicrosUSD=200000;
+ await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.calls.length,0);assert.equal(ledger.attempts.length,0);
+});
+test('tampering with diagnostic ledger limits during pacing cannot bypass checks',async()=>{
+ const limits={maxAttempts:1,budgetMicrosUSD:2000};const ledger=freshLedger('a'.repeat(64),limits);const x=setup({ledger,limits,wait:async()=>{ledger.maxAttempts=128;ledger.budgetMicrosUSD=200000;}});
+ await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.calls.length,0);assert.equal(ledger.attempts.length,0);
+});

@@ -189,3 +189,7 @@ Los adaptadores aislados y el [protocolo de calibración](phase3-evidence-evalua
 ## Resultado del ensayo de evidencia — 2026-11-13
 
 El [ensayo autorizado](phase3-evidence-evaluation-results.md) se interrumpe por indisponibilidad en el primer intento. No permite evaluar calidad ni elegir modelo. La corrección posterior del diagnóstico no cambia el producto ni acredita funcionamiento del proveedor. El conjunto reservado permanece sin puntuar.
+
+## Diagnóstico posterior al ensayo — 2026-11-13
+
+La consulta de metadatos confirma acceso a la ficha del modelo, sin acreditar generación o explicar el fallo anterior. Se prepara un [diagnóstico aislado de una sola propuesta](phase3-evidence-diagnostic-plan.md) con límites propios y nuevo presupuesto pendiente. No cambia el contrato funcional del producto.

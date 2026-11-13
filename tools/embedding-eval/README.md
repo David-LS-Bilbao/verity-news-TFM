@@ -83,3 +83,7 @@ La ampliación separa calibración y validación en datos nuevos, con negativos 
 `node tools/embedding-eval/evidence-run.cjs plan` genera el plan sin red a partir del ledger local anterior y los adaptadores TypeScript, usando ts-node ya instalado en backend. `apply` exige huella exacta y presupuesto nuevo. Máximo 128 llamadas sin reintentos ni reanudación; calibración únicamente. [Protocolo, precio, comandos y límites](../../docs/specs/verity-ecosystem/phase3-evidence-evaluation-plan.md). No ejecutar apply por disponer de una clave: los permisos de los ensayos anteriores están cerrados.
 
 El ensayo evidence-calibration-v1 fue autorizado y se interrumpió en el primer intento. No repetir apply ni borrar su ledger: el permiso está cerrado. El diagnóstico local se ha mejorado después, por lo que la huella actual también difiere del plan histórico. [Resultado y siguiente paso](../../docs/specs/verity-ecosystem/phase3-evidence-evaluation-results.md).
+
+## Diagnóstico de una sola propuesta
+
+`node tools/embedding-eval/evidence-diagnostic.cjs plan` prepara sin red la primera propuesta idéntica al ensayo anterior. Su apply exige nueva huella y techo explícito de 0,002 USD; máximo una generación, sin verificación ni reintentos. Registra únicamente categorías y forma de respuesta saneadas. [Plan y comprobación de metadatos ya realizada](../../docs/specs/verity-ecosystem/phase3-evidence-diagnostic-plan.md).

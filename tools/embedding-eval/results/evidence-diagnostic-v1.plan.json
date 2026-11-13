@@ -1,0 +1,24 @@
+{
+  "version": "evidence-diagnostic/v1",
+  "parentPlanHash": "01254e16f9bec38361ebbd71bc8a6db3f28e94a6bd9e69bd03c3d480b60c2fb8",
+  "model": "gemini-2.5-flash-lite",
+  "profile": {
+    "model": "gemini-2.5-flash-lite",
+    "inputMicrosPerMillion": 100000,
+    "outputMicrosPerMillion": 400000,
+    "maxInputTokens": 8192,
+    "maxOutputTokens": 1024
+  },
+  "maxAttempts": 1,
+  "maxBudgetMicrosUSD": 2000,
+  "reservationMicrosUSD": 1229,
+  "caseHash": "d2774916c497c2c0582eecf7b902a1e8cb77720c6082dbc3c9905a65189a1606",
+  "requestHash": "d3d308c19a7d226caffbd3c494c2c5d9a5d474e4a777a4cb898ee06e469d4be5",
+  "executionHash": "7e6cd0e487c3fba9bb91fea2918113b219f2fac562340cbf1c561c54f25f36e9",
+  "planHash": "9a742f7cfda5a277bb7dd3633f9b0bfe05d4a77792ef3ce0cbdcc458d760f37c",
+  "promptHash": "b3c9d6e97db80980cfd9b841ff54c1ae706748a567715c552bc75c7b31295270",
+  "requiresNewExplicitBudget": true,
+  "networkExecuted": false,
+  "qualityEvaluated": false,
+  "validationEvaluated": false
+}

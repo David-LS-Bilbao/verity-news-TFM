@@ -31,9 +31,21 @@ async function readJson(response){
  let value;try{value=JSON.parse(candidate.content.parts[0].text);}catch{throw failure('invalid_model_json');}
  return {value,usage:result.usageMetadata};
 }
-function freshLedger(planHash){if(!/^[a-f0-9]{64}$/.test(planHash))throw Error('Invalid plan');return {version:'evidence-live/v1',planHash,executionMode:'live',maxAttempts:MAX_ATTEMPTS,budgetMicrosUSD:MAX_BUDGET,attempts:[],results:[]};}
-function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,prompts,wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now()}){
+function executionLimits(limits={maxAttempts:MAX_ATTEMPTS,budgetMicrosUSD:MAX_BUDGET}){
+ if(!limits||typeof limits!=='object'||Array.isArray(limits)||![Object.prototype,null].includes(Object.getPrototypeOf(limits))||Object.getOwnPropertySymbols(limits).length)throw Error('Invalid execution limits');
+ const keys=Object.getOwnPropertyNames(limits);
+ if(keys.length!==2||!keys.every(key=>['maxAttempts','budgetMicrosUSD'].includes(key)&&Object.hasOwn(Object.getOwnPropertyDescriptor(limits,key),'value')))throw Error('Invalid execution limits');
+ const {maxAttempts,budgetMicrosUSD}=limits;
+ if(!Number.isSafeInteger(maxAttempts)||maxAttempts<1||maxAttempts>MAX_ATTEMPTS||!Number.isSafeInteger(budgetMicrosUSD)||budgetMicrosUSD<RESERVATION*maxAttempts||budgetMicrosUSD>MAX_BUDGET)throw Error('Invalid execution limits');
+ return Object.freeze({maxAttempts,budgetMicrosUSD});
+}
+function freshLedger(planHash,limits){if(!/^[a-f0-9]{64}$/.test(planHash))throw Error('Invalid plan');const bound=executionLimits(limits);return {version:'evidence-live/v1',planHash,executionMode:'live',maxAttempts:bound.maxAttempts,budgetMicrosUSD:bound.budgetMicrosUSD,attempts:[],results:[]};}
+function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,prompts,limits,wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now()}){
  if(!caseId||!caseHash||!ledger||typeof save!=='function'||typeof fetchImpl!=='function'||typeof apiKey!=='string'||!apiKey||!prompts)throw Error('Explicit execution context required');
+ const bound=executionLimits(limits);
+ const checkBudget=()=>{
+  if(ledger.executionMode!=='live'||ledger.budgetMicrosUSD!==bound.budgetMicrosUSD||ledger.maxAttempts!==bound.maxAttempts||!Array.isArray(ledger.attempts)||ledger.attempts.some(a=>a.status!=='completed'||!Number.isSafeInteger(a.reservation)||a.reservation<1)||ledger.attempts.length>=bound.maxAttempts||ledger.attempts.reduce((n,a)=>n+a.reservation,0)+RESERVATION>bound.budgetMicrosUSD)throw Error('Budget or uncertain attempt');
+ };
  let active=false;
  return {async generate(stage,payload,signal){
   if(active||ACTIVE_LEDGERS.has(ledger))throw Error('Concurrent request forbidden');active=true;ACTIVE_LEDGERS.add(ledger);
@@ -41,12 +53,13 @@ function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,p
   const persist=async()=>{try{await save(structuredClone(ledger));}catch{throw failure('persistence_failed');}};
   try{
    if(signal?.aborted)throw Error('Aborted');
-   if(ledger.executionMode!=='live'||ledger.budgetMicrosUSD!==MAX_BUDGET||ledger.maxAttempts!==MAX_ATTEMPTS||ledger.attempts.some(a=>a.status!=='completed')||ledger.attempts.length>=MAX_ATTEMPTS||ledger.attempts.reduce((n,a)=>n+a.reservation,0)+RESERVATION>MAX_BUDGET)throw Error('Budget or uncertain attempt');
+   checkBudget();
    const prior=ledger.attempts.filter(a=>a.caseId===caseId);
    if(stage==='proposal'?prior.length!==0:stage!=='verification'||prior.length!==1||prior[0].stage!=='proposal')throw Error('No duplicate or reordered attempts');
    const body=requestBody(stage,payload,prompts);
    // Pace every dispatch, including the first. Abort must prevent dispatch after waiting.
    await wait(2100);if(signal?.aborted)throw Error('Aborted');
+   checkBudget();
    attempt={caseId,caseHash,stage,requestHash:hash(body),reservation:RESERVATION,status:'reserved'};
    ledger.attempts.push(attempt);await persist();
    if(signal?.aborted)throw failure('aborted');
