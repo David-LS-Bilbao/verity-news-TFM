@@ -43,3 +43,5 @@
 - El plan de CI está en tools/ci/checks.cjs: por defecto solo imprime; ejecutar únicamente checks enumerados. No confundir código del workflow con ejecución remota, ni unitarias/cobertura con integración o E2E. Conservar umbrales y ejecutar las pruebas aisladas requeridas antes de merge.
 
 - La integración DB automatizada usa tools/ci/integration.cjs, solo bases nuevas del compose de pruebas. Sin argumentos muestra el plan; run verity|mba incluye migraciones guardadas y limpieza. No usarlo para datos existentes ni confundirlo con Firebase real o E2E lector.
+
+- Firebase staging se valida mediante tools/firebase/validate.cjs y su guía, separado de CI. Plan/check sin conexión; run solo con configuración privada y proyecto de staging explícito. Nunca inspeccionar backend/.env.local ni registrar tokens; operar exclusivamente sobre identidades efímeras propias. Offline no acredita Firebase real.

@@ -253,3 +253,7 @@ Se añade matriz CI para ambos backends y ejecutor de bases nuevas con limpieza 
 ## 26. Recorrido lector automatizado — 2026-11-13
 
 Nuevo job CI y ejecutor con DB nueva; cinco recorridos reales, snapshots íntegros iguales y contadores externos cero, cleanup completo. 232 harness al cierre del lote lector. [Informe](reader-ci-validation.md). Sin ejecución remota. El usuario está creando un proyecto Firebase separado de staging; su configuración y validación reales son la siguiente dependencia.
+
+## 27. Firebase staging preparado — 2026-11-13
+
+El usuario confirma verity-news-staging-768c7 y está completando configuración privada. Protocolo real preparado con dos identidades efímeras; once pruebas específicas offline y 243 harness pasan. [Alcance y estado](firebase-staging-readiness.md). Sin conexión real o cambios Firebase todavía; no confundir readiness con validación cloud, UI o despliegue.

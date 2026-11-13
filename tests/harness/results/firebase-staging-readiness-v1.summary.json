@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-13",
+  "baseCommit": "fe6297e",
+  "projectId": "verity-news-staging-768c7",
+  "status": "prepared_awaiting_private_configuration",
+  "offlineTests": {
+    "harnessPassed": 243,
+    "firebaseProtocolTests": 11,
+    "realSdkFactoriesInitializedWithEphemeralKey": true,
+    "networkAttemptsInOfflineAdapterTest": 0
+  },
+  "realFirebaseExecuted": false,
+  "cloudUsersCreated": 0,
+  "secretsCommitted": false,
+  "realValidationScope": "two temporary identities, both installed Admin SDKs and actual authorization middleware factories; no UI/bootstrap/database/deployment"
+}
