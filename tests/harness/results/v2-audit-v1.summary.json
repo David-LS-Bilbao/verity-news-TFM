@@ -1,0 +1,751 @@
+{
+  "date": "2026-11-13",
+  "baseCommit": "65f1df4",
+  "branch": "integration/verity-ecosystem",
+  "milestone": "V2-01",
+  "scope": "local static audit, safe checks and offline memory probes; no application fixes",
+  "checks": [
+    {
+      "module": "verity-backend",
+      "check": "coverage",
+      "exitCode": 0,
+      "durationSeconds": 36.91,
+      "log": "tmp\\v2-audit\\verity-backend-coverage.log"
+    },
+    {
+      "module": "mba-backend",
+      "check": "coverage",
+      "exitCode": 0,
+      "durationSeconds": 21.33,
+      "log": "tmp\\v2-audit\\mba-backend-coverage.log"
+    },
+    {
+      "module": "verity-frontend",
+      "check": "unit",
+      "exitCode": 0,
+      "durationSeconds": 93.33,
+      "log": "tmp\\v2-audit\\verity-frontend-unit.log"
+    },
+    {
+      "module": "mba-frontend",
+      "check": "unit",
+      "exitCode": 0,
+      "durationSeconds": 21.22,
+      "log": "tmp\\v2-audit\\mba-frontend-unit.log"
+    },
+    {
+      "module": "root",
+      "check": "unit",
+      "exitCode": 0,
+      "durationSeconds": 7.19,
+      "log": "tmp\\v2-audit\\root-unit.log"
+    },
+    {
+      "module": "verity-backend",
+      "check": "types",
+      "exitCode": 0,
+      "durationSeconds": 5.64,
+      "log": "tmp\\v2-audit\\verity-backend-types.log"
+    },
+    {
+      "module": "mba-backend",
+      "check": "types",
+      "exitCode": 0,
+      "durationSeconds": 2.42,
+      "log": "tmp\\v2-audit\\mba-backend-types.log"
+    },
+    {
+      "module": "verity-frontend",
+      "check": "types",
+      "exitCode": 0,
+      "durationSeconds": 4.64,
+      "log": "tmp\\v2-audit\\verity-frontend-types.log"
+    },
+    {
+      "module": "mba-frontend",
+      "check": "types",
+      "exitCode": 0,
+      "durationSeconds": 2.64,
+      "log": "tmp\\v2-audit\\mba-frontend-types.log"
+    },
+    {
+      "module": "verity-frontend",
+      "check": "lint",
+      "exitCode": 0,
+      "durationSeconds": 13.14,
+      "log": "tmp\\v2-audit\\verity-frontend-lint.log"
+    },
+    {
+      "module": "mba-frontend",
+      "check": "lint",
+      "exitCode": 0,
+      "durationSeconds": 8.03,
+      "log": "tmp\\v2-audit\\mba-frontend-lint.log"
+    }
+  ],
+  "testCounts": {
+    "verityBackend": 947,
+    "mbaBackend": 244,
+    "verityFrontend": 358,
+    "mbaFrontend": 28,
+    "harness": 263
+  },
+  "coverage": {
+    "verity": {
+      "lines": {
+        "total": 4780,
+        "covered": 3979,
+        "skipped": 0,
+        "pct": 83.24
+      },
+      "statements": {
+        "total": 5001,
+        "covered": 4158,
+        "skipped": 0,
+        "pct": 83.14
+      },
+      "functions": {
+        "total": 813,
+        "covered": 689,
+        "skipped": 0,
+        "pct": 84.74
+      },
+      "branches": {
+        "total": 3418,
+        "covered": 2759,
+        "skipped": 0,
+        "pct": 80.71
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": "Unknown"
+      }
+    },
+    "mba": {
+      "lines": {
+        "total": 5003,
+        "covered": 4031,
+        "skipped": 0,
+        "pct": 80.57
+      },
+      "statements": {
+        "total": 5003,
+        "covered": 4031,
+        "skipped": 0,
+        "pct": 80.57
+      },
+      "functions": {
+        "total": 174,
+        "covered": 136,
+        "skipped": 0,
+        "pct": 78.16
+      },
+      "branches": {
+        "total": 770,
+        "covered": 651,
+        "skipped": 0,
+        "pct": 84.54
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": "Unknown"
+      }
+    }
+  },
+  "lint": {
+    "verityFrontend": {
+      "errors": 0,
+      "warnings": 45
+    },
+    "mbaFrontend": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "V2-AUD-001",
+      "priority": "P1",
+      "status": "open",
+      "title": "Búsqueda semántica pública entrega análisis y razonamiento interno",
+      "owner": "Verity backend",
+      "acceptance": [
+        "AC01",
+        "AC14"
+      ],
+      "evidenceType": "controlador real con dependencias ficticias en memoria",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/http/routes/search.routes.ts",
+          "line": 13
+        },
+        {
+          "path": "backend/src/infrastructure/http/controllers/search.controller.ts",
+          "line": 75
+        },
+        {
+          "path": "backend/src/domain/entities/news-article.entity.ts",
+          "line": 267
+        }
+      ],
+      "trigger": "Consultar /api/search sin sesión con un resultado cuyo análisis contiene campos internos.",
+      "observed": "El controlador devuelve analysis completo; la sonda anónima devuelve200 y conserva internal_reasoning. La vía normal de noticias sí aplica enmascarado.",
+      "closure": "Unificar DTO público/privado y derechos de desbloqueo. Probar anónimo, usuario no autorizado y autorizado, descartando campos internos en todas las vías; revisar tests que actualmente esperan el análisis completo."
+    },
+    {
+      "id": "V2-AUD-002",
+      "priority": "P1",
+      "status": "open",
+      "title": "Detalle y búsqueda reutilizan caché entre identidades",
+      "owner": "Frontend",
+      "acceptance": [
+        "AC01",
+        "AC14"
+      ],
+      "evidenceType": "QueryClient instalado en memoria + seguimiento de hooks",
+      "sources": [
+        {
+          "path": "frontend/hooks/useArticle.ts",
+          "line": 21
+        },
+        {
+          "path": "frontend/hooks/useNewsSearch.ts",
+          "line": 57
+        },
+        {
+          "path": "frontend/context/AuthContext.tsx",
+          "line": 147
+        }
+      ],
+      "trigger": "A carga una respuesta personalizada; logout y acceso B/anónimo con el mismo artículo o consulta dentro del staleTime.",
+      "observed": "Las claves omiten UID y logout no purga consultas; QueryClient conserva el marcador ficticio A y no invoca la consulta B. No se ha reproducido aún el recorrido completo en navegador.",
+      "closure": "Claves y estado vinculados a identidad; cancelar/purgar consultas privadas al cambiar sesión. Regresión A→anónimo→B con caché caliente y respuesta tardía; comprobar datos y almacenamiento."
+    },
+    {
+      "id": "V2-AUD-003",
+      "priority": "P1",
+      "status": "open",
+      "title": "La persistencia global incluye consultas administrativas",
+      "owner": "Frontend/Observer",
+      "acceptance": [
+        "AC03",
+        "AC14"
+      ],
+      "evidenceType": "dehydrate real en memoria + configuración de persistencia",
+      "sources": [
+        {
+          "path": "frontend/components/providers/query-provider.tsx",
+          "line": 40
+        },
+        {
+          "path": "frontend/components/providers/query-provider.tsx",
+          "line": 143
+        },
+        {
+          "path": "frontend/hooks/useAiUsage.ts",
+          "line": 27
+        }
+      ],
+      "trigger": "Un administrador abre Observer y la consulta exitosa sigue montada al persistirse el cliente; cierre abrupto.",
+      "observed": "La persistencia24h usa una clave común y carece de allowlist; dehydrate incluye la consulta admin aun con gcTime0. No se afirma PII concreta expuesta ni bypass de servidor.",
+      "closure": "Persistir únicamente consultas públicas permitidas; excluir Observer y datos personalizados; limpiar almacenamiento previo. Probar serialización, cierre/logout y cambio de cuenta sin métricas privadas persistidas."
+    },
+    {
+      "id": "V2-AUD-004",
+      "priority": "P1",
+      "status": "open",
+      "title": "Una respuesta de perfil anterior puede reemplazar el estado de la nueva sesión",
+      "owner": "Frontend",
+      "acceptance": [
+        "AC01",
+        "AC14"
+      ],
+      "evidenceType": "seguimiento estático del estado y promesas",
+      "sources": [
+        {
+          "path": "frontend/hooks/useProfile.ts",
+          "line": 28
+        },
+        {
+          "path": "frontend/hooks/useProfile.ts",
+          "line": 63
+        },
+        {
+          "path": "frontend/components/ads/adsense-script.tsx",
+          "line": 40
+        }
+      ],
+      "trigger": "Cambiar A→B mientras sigue pendiente una carga de perfil A y devolver respuestas en orden invertido.",
+      "observed": "El hook no resetea perfil/token/carga ni invalida promesas por UID; una respuesta A tardía puede reemplazar B y afectar preferencias/publicidad. El guardado usa el token actual con un estado potencialmente anterior.",
+      "closure": "Asociar estado/guardado al UID y cancelar o invalidar cargas anteriores. Probar cambios rápidos, respuestas invertidas, error y limpieza al salir."
+    },
+    {
+      "id": "V2-AUD-005",
+      "priority": "P1",
+      "status": "open",
+      "title": "La sesión ordinaria no comprueba revocación ni cuenta actual",
+      "owner": "Verity backend",
+      "acceptance": [
+        "AC01",
+        "AC14"
+      ],
+      "evidenceType": "seguimiento estático de middleware activo",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/http/middleware/auth.middleware.ts",
+          "line": 111
+        },
+        {
+          "path": "backend/src/infrastructure/http/middleware/auth.middleware.ts",
+          "line": 242
+        }
+      ],
+      "trigger": "Usar un ID token firmado aún vigente después de revocar o deshabilitar su cuenta en rutas de usuario.",
+      "observed": "verifyIdToken no solicita checkRevoked y no se consulta getUser antes de perfil/favoritos/análisis/chat. El middleware administrativo D2 sí hace ambas comprobaciones y no se considera roto. No se ha ejecutado Firebase real en esta auditoría.",
+      "closure": "Definir y aplicar la comprobación de cuenta/revocación en autenticación ordinaria antes de upsert/efectos. Tests válidos, revocados, deshabilitados y servicio no disponible; integrar en la cadena real de usuario."
+    },
+    {
+      "id": "V2-AUD-006",
+      "priority": "P1",
+      "status": "open",
+      "title": "La cuota de análisis usa contador y periodo incoherentes",
+      "owner": "Verity backend",
+      "acceptance": [
+        "AC01"
+      ],
+      "evidenceType": "controlador real en memoria + seguimiento del reset",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/http/controllers/analyze.controller.ts",
+          "line": 84
+        },
+        {
+          "path": "backend/src/infrastructure/monitoring/user-stats-tracker.ts",
+          "line": 39
+        },
+        {
+          "path": "backend/src/infrastructure/jobs/quota-reset.job.ts",
+          "line": 32
+        },
+        {
+          "path": "backend/src/domain/services/quota.service.ts",
+          "line": 45
+        }
+      ],
+      "trigger": "FREE con articlesAnalyzed500 y currentMonthUsage0 solicita otro análisis; comparar además cuota mensual y reset diario.",
+      "observed": "El controlador pasa0 al dominio y la sonda permite200; el tracker incrementa otra propiedad. El job borra articlesAnalyzed diariamente mientras el servicio usa monthlyAnalysisLimit.",
+      "closure": "Fijar contador y periodo canónicos y alinear controlador, persistencia, dominio y reset. Probar frontera mensual, cambios de día/mes y cuenta ya agotada; corregir solo una referencia no cierra el problema."
+    },
+    {
+      "id": "V2-AUD-007",
+      "priority": "P1",
+      "status": "open",
+      "title": "Los dos chats omiten comprobar su cuota de mensajes",
+      "owner": "Verity backend",
+      "acceptance": [
+        "AC01"
+      ],
+      "evidenceType": "dos métodos del controlador real con proveedor ficticio en memoria",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/http/controllers/chat.controller.ts",
+          "line": 44
+        },
+        {
+          "path": "backend/src/infrastructure/http/controllers/chat.controller.ts",
+          "line": 108
+        }
+      ],
+      "trigger": "PREMIUM con200 mensajes consumidos solicita chat de artículo y chat general.",
+      "observed": "Se comprueba canAccessChat pero no verifyQuota(chat). Ambas sondas responden200, sin verificaciones de cuota y con dos invocaciones ficticias del proveedor.",
+      "closure": "Aplicar cuota antes del proveedor en ambas rutas, incluidos entitlements promocionales y reserva concurrente. Probar límite−1/límite/límite+1 y cero trabajo de pago tras denegar."
+    },
+    {
+      "id": "V2-AUD-008",
+      "priority": "P1",
+      "status": "open",
+      "title": "Los contadores de consumo pierden incrementos concurrentes",
+      "owner": "Verity backend",
+      "acceptance": [
+        "AC01"
+      ],
+      "evidenceType": "seguimiento estático read-modify-write",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/monitoring/user-stats-tracker.ts",
+          "line": 21
+        },
+        {
+          "path": "backend/src/infrastructure/monitoring/user-stats-tracker.ts",
+          "line": 88
+        },
+        {
+          "path": "backend/src/infrastructure/http/controllers/analyze.controller.ts",
+          "line": 104
+        },
+        {
+          "path": "backend/src/infrastructure/http/controllers/chat.controller.ts",
+          "line": 71
+        }
+      ],
+      "trigger": "Dos peticiones leen el mismo JSON de estadísticas y escriben sus incrementos o campos en paralelo.",
+      "observed": "La escritura del mapa completo no es atómica; puede perder incrementos/campos. Los controladores incrementan tras el proveedor y sin esperar. Es distinto del presupuesto global TD-OPS-002.",
+      "closure": "Reserva/actualización persistente atómica, tratamiento de fallos y espera donde corresponda. Probar concurrencia con barreras y fallo de proveedor sobre DB desechable."
+    },
+    {
+      "id": "V2-AUD-009",
+      "priority": "P1",
+      "status": "open",
+      "title": "Actualizar fuentes no envía la credencial administrativa",
+      "owner": "Frontend",
+      "acceptance": [
+        "AC01",
+        "AC06"
+      ],
+      "evidenceType": "contrato estático entre botón, hook y ruta",
+      "sources": [
+        {
+          "path": "frontend/components/layout/sidebar.tsx",
+          "line": 65
+        },
+        {
+          "path": "frontend/hooks/useNews.ts",
+          "line": 149
+        },
+        {
+          "path": "backend/src/infrastructure/http/routes/ingest.routes.ts",
+          "line": 39
+        }
+      ],
+      "trigger": "Un administrador autenticado pulsa el refresco global de fuentes.",
+      "observed": "El hook POST /api/ingest/trigger no adjunta Bearer; la ruta exige requireAdministrator y deniega401. El test AutoIngestProvider no cubre este hook; sus intentos legacy sin token se revisarán en el mismo lote.",
+      "closure": "Enviar el ID token actual sin usar un secreto cron como identidad. Probar401 anónimo,403 lector y operación admin autorizada, error/estado UI y ausencia de autoingesta pública."
+    },
+    {
+      "id": "V2-AUD-010",
+      "priority": "P1",
+      "status": "open",
+      "title": "Una caída de observabilidad sobrescribe un análisis MBA correcto",
+      "owner": "MBA backend",
+      "acceptance": [
+        "AC06"
+      ],
+      "evidenceType": "use case real con repositorio/proveedor ficticios en memoria",
+      "sources": [
+        {
+          "path": "media-bias-atlas/backend/src/application/use-cases/bias-analysis/AnalyzeArticleBiasUseCase.ts",
+          "line": 153
+        },
+        {
+          "path": "media-bias-atlas/backend/src/application/use-cases/bias-analysis/AnalyzeArticleBiasUseCase.ts",
+          "line": 179
+        }
+      ],
+      "trigger": "El resultado se persiste COMPLETED, después completeRun de observabilidad rechaza y el failRun posterior responde correctamente.",
+      "observed": "El catch lo trata como respuesta inválida y persiste FAILED. Sonda: PENDING→COMPLETED→FAILED; repetir vuelve al proveedor y no reutiliza el análisis.",
+      "closure": "Separar el éxito de dominio del fallo de telemetría; conservar COMPLETED y evitar nueva facturación. Probar completeRun y failRun fallidos y repetición del mismo recurso."
+    },
+    {
+      "id": "V2-AUD-011",
+      "priority": "P1",
+      "status": "open",
+      "title": "Rutas públicas MBA devuelven diagnóstico y respuesta cruda",
+      "owner": "MBA backend",
+      "acceptance": [
+        "AC14"
+      ],
+      "evidenceType": "seguimiento estático ruta→controlador/repositorio→proveedor",
+      "sources": [
+        {
+          "path": "media-bias-atlas/backend/src/infrastructure/http/routes.ts",
+          "line": 60
+        },
+        {
+          "path": "media-bias-atlas/backend/src/infrastructure/http/routes.ts",
+          "line": 69
+        },
+        {
+          "path": "media-bias-atlas/backend/src/infrastructure/http/controllers/BiasAnalysisController.ts",
+          "line": 87
+        },
+        {
+          "path": "media-bias-atlas/backend/src/infrastructure/database/PrismaArticleRepository.ts",
+          "line": 32
+        },
+        {
+          "path": "media-bias-atlas/backend/src/infrastructure/ai/OpenAICompatibleArticleBiasAIProvider.ts",
+          "line": 104
+        }
+      ],
+      "trigger": "Consultar directamente análisis de artículo o artículos de un feed con rawJson/errorMessage almacenados.",
+      "observed": "Se devuelve la entidad completa; el proveedor conserva hasta300 caracteres de su cuerpo de error. El DTO del proxy lector no protege la API directa. No se ha observado una filtración real de credenciales.",
+      "closure": "DTO público explícito y diagnóstico restringido/redactado, conservando transparencia útil. Probar ambas vías directas con marcadores sensibles ficticios y errores públicos genéricos."
+    },
+    {
+      "id": "V2-AUD-012",
+      "priority": "P1",
+      "status": "open",
+      "title": "La limpieza puede borrar un favorito creado después de su consulta",
+      "owner": "Verity backend/operación",
+      "acceptance": [
+        "AC01"
+      ],
+      "evidenceType": "flujo real en memoria con modelo de cascada + esquema inspeccionado",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/jobs/cleanup-news.job.ts",
+          "line": 65
+        },
+        {
+          "path": "backend/src/infrastructure/jobs/cleanup-news.job.ts",
+          "line": 95
+        },
+        {
+          "path": "backend/prisma/schema.prisma",
+          "line": 128
+        }
+      ],
+      "trigger": "La limpieza consulta favoritos; otra petición guarda uno de los artículos seleccionados antes del deleteMany.",
+      "observed": "El borrado filtra solo por IDs ya calculados y no revalida la relación. El esquema tiene onDelete Cascade. El contraejemplo en memoria pierde el favorito recién insertado; falta ensayo concurrente real en DB desechable.",
+      "closure": "Operación de borrado con protección relacional/concurrencia que preserve favoritos hasta su ejecución; verificar SQL/aislamiento. Prueba con barrera de concurrencia y cascada real; nunca probar borrados en datos del producto."
+    },
+    {
+      "id": "V2-AUD-013",
+      "priority": "P2",
+      "status": "open",
+      "title": "Una fuente Observer con contrato inválido elimina el resultado sano",
+      "owner": "Proxy/Observer",
+      "acceptance": [
+        "AC09",
+        "AC10"
+      ],
+      "evidenceType": "GET real de overview con fuentes simuladas en memoria",
+      "sources": [
+        {
+          "path": "frontend/lib/server/ai-usage-admin.ts",
+          "line": 264
+        },
+        {
+          "path": "frontend/lib/ai-usage.ts",
+          "line": 208
+        }
+      ],
+      "trigger": "Identidad válida, Verity correcto y MBA responde200 con data vacío.",
+      "observed": "El payload se marca disponible sin validar y mergeOverview lanza TypeError; la sonda devuelve500 en lugar de conservar Verity y señalar MBA como no disponible.",
+      "closure": "Validar esquema por fuente antes de disponible. Probar parcial200 con contrato inválido, ambas caídas y mantener denegación global para401/403 o fallo de identidad."
+    },
+    {
+      "id": "V2-AUD-014",
+      "priority": "P2",
+      "status": "open",
+      "title": "Los lotes de 500 no alcanzan artículos antiguos pendientes",
+      "owner": "MBA backend",
+      "acceptance": [
+        "AC06",
+        "AC07"
+      ],
+      "evidenceType": "selección y filtrado estáticos",
+      "sources": [
+        {
+          "path": "media-bias-atlas/backend/src/application/use-cases/bias-analysis/AnalyzeFeedBiasUseCase.ts",
+          "line": 30
+        },
+        {
+          "path": "media-bias-atlas/backend/src/application/use-cases/classification/ClassifyPoliticalFeedUseCase.ts",
+          "line": 17
+        },
+        {
+          "path": "media-bias-atlas/backend/src/infrastructure/database/PrismaArticleRepository.ts",
+          "line": 37
+        }
+      ],
+      "trigger": "Hay500 artículos recientes completos y otro más antiguo pendiente; repetir la operación de feed.",
+      "observed": "Se seleccionan primero los últimos500 y luego se omiten completados, por lo que el pendiente antiguo no entra en el lote.",
+      "closure": "Seleccionar pendientes antes del límite o implementar cursor/reanudación con hasMore; mantener lote/consumo acotados y probar501+ artículos."
+    },
+    {
+      "id": "V2-AUD-015",
+      "priority": "P2",
+      "status": "open",
+      "title": "El consumo del usuario muestra el agregado global del proceso",
+      "owner": "Verity backend",
+      "acceptance": [
+        "AC01"
+      ],
+      "evidenceType": "seguimiento estático del singleton y endpoint",
+      "sources": [
+        {
+          "path": "backend/src/infrastructure/http/controllers/user.controller.ts",
+          "line": 208
+        },
+        {
+          "path": "backend/src/infrastructure/external/gemini.client.ts",
+          "line": 2889
+        }
+      ],
+      "trigger": "Dos usuarios generan actividad y uno consulta su token-usage.",
+      "observed": "El endpoint no filtra por UID y retorna el informe del taxímetro compartido. El payload reconoce que es sesión del servidor, sin resolver la semántica del consumo propio. No se identifica PII directa.",
+      "closure": "Decidir consumo propio persistente o restringir la métrica global a administración, con etiquetas correctas. Regresión de aislamiento A/B y reinicio de proceso."
+    },
+    {
+      "id": "V2-AUD-016",
+      "priority": "P2",
+      "status": "open",
+      "title": "Un fallo de perfil deja una página vacía sin recuperación persistente",
+      "owner": "Frontend",
+      "acceptance": [
+        "AC01"
+      ],
+      "evidenceType": "seguimiento estático del estado y render",
+      "sources": [
+        {
+          "path": "frontend/hooks/useProfile.ts",
+          "line": 43
+        },
+        {
+          "path": "frontend/app/profile/page.tsx",
+          "line": 90
+        }
+      ],
+      "trigger": "La carga del perfil de un usuario válido termina en fallo de red/500 tras reintentos.",
+      "observed": "El hook conserva profile null y loading false; la página devuelve null. Puede aparecer un toast pero no un error/reintento persistente en la vista.",
+      "closure": "Estado de error distinto de sin sesión, reintento y retorno visibles. Probar fallo transitorio y recuperación sin cambiar de identidad."
+    }
+  ],
+  "findingCounts": {
+    "P0Confirmed": 0,
+    "P1": 12,
+    "P2": 4,
+    "totalNew": 16
+  },
+  "offlineProbes": {
+    "verity-core-probes-result.json": {
+      "mode": "offline_controller_probes",
+      "sourceChanged": false,
+      "databaseUsed": false,
+      "outboundAttempts": 0,
+      "findings": [
+        {
+          "id": "analysis-counter-mismatch",
+          "storedArticlesAnalyzed": 500,
+          "forwardedArticlesAnalyzed": 0,
+          "quotaAllowed": true,
+          "status": 200
+        },
+        {
+          "id": "chat-quota-not-enforced",
+          "storedChatMessages": 200,
+          "statuses": [
+            200,
+            200
+          ],
+          "quotaChecks": 0,
+          "stubbedProviderCalls": 2
+        },
+        {
+          "id": "anonymous-search-analysis-disclosure",
+          "authenticated": false,
+          "status": 200,
+          "analysisReturned": true,
+          "internalReasoningReturned": true
+        }
+      ]
+    },
+    "frontend-cache-probes.json": {
+      "version": "verity-v2-frontend-cache-probes/v1",
+      "date": "2026-11-13",
+      "scope": "installed QueryClient behavior in memory, not browser or backend reproduction",
+      "networkAttempts": 0,
+      "cases": [
+        {
+          "case": "article-key-without-uid",
+          "sameKeyAcrossIdentities": true,
+          "secondQueryInvoked": false,
+          "retainedFirstIdentityMarker": true
+        },
+        {
+          "case": "search-key-without-uid",
+          "sameKeyAcrossIdentities": true,
+          "secondQueryInvoked": false,
+          "retainedFirstIdentityMarker": true
+        },
+        {
+          "case": "default-dehydration-of-mounted-admin-query",
+          "queryHasGcTimeZero": true,
+          "adminQueryIncluded": true,
+          "fictionalMetricPresent": true
+        }
+      ]
+    },
+    "mba-observer-probes.json": {
+      "baseCommit": "65f1df4",
+      "mode": "offline in-memory production use-case and route probes",
+      "applicationFilesModified": false,
+      "realDatabaseAccess": false,
+      "networkAttempts": 0,
+      "results": [
+        {
+          "finding": "MBA-OBSERVABILITY-OVERWRITES-SUCCESS",
+          "confirmed": true,
+          "firstReturnedStatus": "FAILED",
+          "persistedStatuses": [
+            "PENDING",
+            "COMPLETED",
+            "FAILED",
+            "PENDING",
+            "COMPLETED"
+          ],
+          "providerInvocationsAfterRepeat": 2,
+          "expected": "Preserve successful analysis and reuse it despite observability failure"
+        },
+        {
+          "finding": "OBSERVER-MALFORMED-SOURCE-DROPS-HEALTHY-SOURCE",
+          "confirmed": true,
+          "httpStatus": 500,
+          "simulatedSourceResponses": {
+            "identity": 200,
+            "verity": 200,
+            "mba": 200
+          },
+          "mbaPayload": "valid JSON with missing data fields",
+          "expected": "Keep healthy Verity source and mark MBA unavailable rather than fail entire response"
+        }
+      ]
+    },
+    "cleanup-race-probe-result.json": {
+      "kind": "offline-control-flow-with-schema-cascade-model",
+      "favoriteInsertedAfterSelection": true,
+      "deleteRechecksFavorites": false,
+      "articleDeleted": true,
+      "newFavoriteLost": true,
+      "result": {
+        "deletedCount": 1,
+        "preservedCount": 0
+      },
+      "networkAttempts": 0,
+      "databaseContacted": false
+    }
+  },
+  "knownDebt": [
+    "TD-RAG-001",
+    "TD-RAG-002",
+    "TD-OPS-001",
+    "TD-OPS-002"
+  ],
+  "notExecuted": [
+    "application startup",
+    "database integration",
+    "browser/UAT",
+    "Firebase cloud",
+    "AI providers",
+    "dependency advisory scan",
+    "VPS inspection",
+    "deployment",
+    "remote CI"
+  ],
+  "applicationFilesModified": false
+}

@@ -1,6 +1,6 @@
 # Verity News 2.0: plan maestro hasta producción
 
-Fecha: 2026-11-13. Estado: plan vigente, pendiente de ejecución desde V2-01. Base local revisada: eb2fb01, rama integration/verity-ecosystem, árbol limpio antes de este cambio documental. main local permanece en f081f4c. Este documento sustituye el itinerario anterior para los trabajos futuros; los informes previos conservan su valor y sus límites históricos.
+Fecha: 2026-11-13. Estado: V2-01 completado como diagnóstico; V2-02 de correcciones pendiente. Base local revisada: eb2fb01, rama integration/verity-ecosystem, árbol limpio antes de este cambio documental. main local permanece en f081f4c. Este documento sustituye el itinerario anterior para los trabajos futuros; los informes previos conservan su valor y sus límites históricos.
 
 ## Objetivo y reglas de avance
 
@@ -10,7 +10,7 @@ David confirma que la versión anterior ya está desplegada en ese dominio, en u
 
 La versión actual seguirá atendiendo tráfico durante revisión, correcciones y pruebas locales. El orden obligatorio es: revisión local → correcciones/deuda → integración conjunta → pruebas de uso con David → candidata aceptada → CI y ensayo de despliegue → sustitución controlada → comprobación y estabilización. No sustituir la versión antigua antes del cierre local y del ensayo de retorno.
 
-El trabajo inmediato es V2-01. Este plan no ejecuta código, proveedores, inspección remota, migraciones, publicación o despliegue. Las operaciones externas se concretarán con destino, alcance y revisión aplicables; presupuestos IA anteriores permanecen cerrados.
+El diagnóstico V2-01 ya tiene [informe](v2-audit.md), [backlog](v2-backlog.md) y [matriz AC](v2-acceptance-matrix.md); el siguiente trabajo es V2-02. Este plan no ejecuta código, proveedores, inspección remota, migraciones, publicación o despliegue. Las operaciones externas se concretarán con destino, alcance y revisión aplicables; presupuestos IA anteriores permanecen cerrados.
 
 ## 1. Punto de partida: evidencias y límites
 
@@ -122,4 +122,4 @@ La v2.0 está entregada cuando el alcance acordado y los AC aplicables tienen ev
 
 ## 9. Próxima tarea ejecutable
 
-Iniciar V2-01: auditoría local integral y creación del backlog/matriz AC. Entregable concreto: lista de incidencias y decisiones de alcance, orden de corrección y guion UAT adaptado al producto real. No avanzar ahora al VPS, a nuevas llamadas IA de pago o a reemplazar V1 por el simple hecho de disponer de este plan.
+V2-01 se cierra con16 incidencias nuevas (12P1/4P2), cuatro deudas existentes y matriz de aceptación abierta. Iniciar V2-02 por el lote de privacidad/DTO y separación de identidad descrito en [v2-backlog.md](v2-backlog.md), con regresiones antes de dar cada corrección por cerrada. No avanzar ahora al VPS, a nuevas llamadas IA de pago o a reemplazar V1 por el simple hecho de disponer de este plan.

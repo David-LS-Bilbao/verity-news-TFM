@@ -229,3 +229,7 @@ El [ensayo de staging](firebase-staging-validation.md) confirma doce casos por b
 ## Inicio de sesión visual real — 2026-11-13
 
 El [ensayo local de navegador](firebase-browser-validation.md) acredita email/contraseña con Firebase staging, persistencia y logout, sin mocks de identidad ni sesión inyectada. No cambia lógica de producto. No cubre Google, registro visual o bootstrap/API/DB del despliegue. El proyecto del producto conserva su configuración; publicación y despliegue permanecen pendientes.
+
+## Auditoría V2-01 — 2026-11-13
+
+El [diagnóstico local](v2-audit.md) registra16 incidencias nuevas (12P1/4P2) y confirma que los controles actuales no bastan para aceptar el producto. [Backlog](v2-backlog.md) y [matriz AC](v2-acceptance-matrix.md) son la referencia de correcciones y cierre de candidata. La evidencia anterior mantiene sus alcances; no se certifica la cadena completa o la entrega por tener esos lotes verdes.

@@ -269,3 +269,7 @@ Se habilita correo/contraseña solo en Firebase staging y se comprueba formulari
 ## 30. Nuevo itinerario v2.0 — 2026-11-13
 
 David confirma V1 en https://verity.davlos.es/login y acuerda revisar/corregir/probar en local antes de sustituirla. El [roadmap maestro](roadmap-v2.0.md) fija nueve hitos desde auditoría hasta estabilización en producción, con preservación de datos/identidad y n8n. La siguiente tarea es V2-01; este lote solo documenta el plan, sin ejecutar pruebas o acciones externas.
+
+## 31. V2-01 completado: auditoría local — 2026-11-13
+
+Base65f1df4: once controles pasan y sondas offline documentan fallos fuera de su cobertura. Se registran16 incidencias nuevas (12P1/4P2), cuatro deudas previas y tareas de validación. [Informe](v2-audit.md), [backlog](v2-backlog.md) y [matriz AC](v2-acceptance-matrix.md). Sin código de producto modificado ni servicios/DB/cloud/VPS. Siguiente: V2-02, empezando por exposición y separación de datos; aceptación local y despliegue siguen pendientes.

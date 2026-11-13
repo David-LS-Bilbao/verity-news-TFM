@@ -40,3 +40,7 @@ Cierre: procedimiento de mantenimiento con identidad y destino explícitos, prev
 Abierta, P1 antes de certificar un techo monetario de operaciones IA en producción. Las cuotas de usuario y límites de peticiones/concurrencia ya existen; no garantizan un presupuesto global entre módulos, reinicios o réplicas. No se ha elegido un importe de producción ni se inventa como decisión técnica.
 
 Cierre: importe y periodo aprobados, reserva atómica antes de proveedor, tratamiento de coste desconocido/fallos, contabilidad persistente y pruebas de concurrencia. Hasta entonces no presentar los rate limits como un límite de factura; cualquier ensayo real sigue limitado a su autorización independiente. El alcance inicial de despliegue es una instancia por backend; escalar requiere coordinación compartida. No bloquea completar vistas lectoras sin IA.
+
+## Auditoría V2-01 — 2026-11-13
+
+El [backlog de auditoría](v2-backlog.md) registra16 incidencias nuevas con IDs V2-AUD, evidencia y condiciones de cierre. Se mantienen separadas de TD-RAG/OPS para no duplicar las deudas existentes. La [matriz AC](v2-acceptance-matrix.md) continúa abierta; el diagnóstico no autoriza desplegar o aplazar los bloqueos identificados.
