@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { BudgetedRagGateway, type IRagRequestBudget, type RagBudgetRequest } from '../../../src/infrastructure/rag/budgeted-rag.gateway';
 import { EVIDENCE_PROMPTS } from '../../../src/infrastructure/external/gemini-evidence.adapter';
 import { PASSAGE_EVIDENCE_PROMPTS } from '../../../src/infrastructure/external/gemini-passage-evidence.adapter';
+import { SENTENCE_EVIDENCE_PROMPTS } from '../../../src/infrastructure/external/gemini-sentence-evidence.adapter';
+import { RagObservability } from '../../../src/infrastructure/rag/rag-observability';
 import { AiDisabledError } from '../../../src/domain/errors/infrastructure.error';
 const core = require('../../../../tools/embedding-eval/core.cjs');
 const v3 = require('../../../../tools/embedding-eval/evidence-transport-v3.cjs');
@@ -30,7 +32,7 @@ describe('budgeted RAG HTTP boundary', () => {
   const f = fixture({ embedding: { values: Array.from({ length: 768 }, (_, i) => i + 1) }, usageMetadata: { promptTokenCount: 12, totalTokenCount: 12 } });
   const result = await f.gateway.embed('query', 'Consulta'); expect(result).toHaveLength(768); expect(Math.hypot(...result)).toBeCloseTo(1, 6); expect(result.every(v => Math.fround(v) === v)).toBe(true);
  });
- it.each(['', 'a'.repeat(1001), 'ÃƒÆ’Ã‚Â±'.repeat(501)])('rejects an invalid embedding input before reservation or HTTP', async text => {
+ it.each(['', 'a'.repeat(1001), 'ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â±'.repeat(501)])('rejects an invalid embedding input before reservation or HTTP', async text => {
   const f = fixture({ embedding: { values: vector } }); await expect(f.gateway.embed('query', text)).rejects.toThrow(); expect(f.budget.dispatch).not.toHaveBeenCalled(); expect(f.fetchImpl).not.toHaveBeenCalled();
  });
  it.each([Array(767).fill(1), Array(768).fill(0), [null, ...Array(767).fill(1)], Array(768).fill(1e308)].map(values => ({ values })))('rejects invalid embedding vectors without a retry', async ({ values }) => {
@@ -133,5 +135,25 @@ it('rejects passage prompts in verification and modified passage proposals befor
  const f=fixture(generated());
  await expect(f.gateway.generate('verification',{...payload,systemInstruction:PASSAGE_EVIDENCE_PROMPTS.proposal})).rejects.toThrow();
  await expect(f.gateway.generate('proposal',{...payload,systemInstruction:PASSAGE_EVIDENCE_PROMPTS.proposal+' '})).rejects.toThrow();
+ expect(f.budget.dispatch).not.toHaveBeenCalled();expect(f.fetchImpl).not.toHaveBeenCalled();
+});
+
+
+it('passes only the fixed sentence proposal literally and registers its static version without changing transport limits',async()=>{
+ const f=fixture(generated()),observer={startRun:vi.fn(async()=> 'sentence-run'),completeRun:vi.fn(async()=>{}),failRun:vi.fn(async()=>{})};
+ const prompts={registerPromptVersion:vi.fn(async()=>({id:'sentence-prompt',templateHash:'a'.repeat(64)}))};
+ const observability=new RagObservability(observer,undefined,prompts),gateway=new BudgetedRagGateway({apiKey:'fixture',budget:f.budget,fetchImpl:f.fetchImpl as typeof fetch,observability});
+ const input={systemInstruction:SENTENCE_EVIDENCE_PROMPTS.proposal,input:{version:SENTENCE_EVIDENCE_PROMPTS.version,question:'Pregunta',sources:[]}};
+ await expect(gateway.generate('proposal',input)).resolves.toBeDefined();
+ const [url,init]=f.fetchImpl.mock.calls[0] as unknown as [string,RequestInit],body=JSON.parse(init.body as string);
+ expect(url).toContain('/gemini-2.5-flash-lite:generateContent');expect(body.systemInstruction.parts[0].text).toBe(SENTENCE_EVIDENCE_PROMPTS.proposal);expect(body.contents[0].parts[0].text).toBe(JSON.stringify(input.input));
+ expect(body.generationConfig).toEqual(v3.requestBody('proposal',payload,EVIDENCE_PROMPTS).generationConfig);expect(init.redirect).toBe('error');expect(f.reservations[0]).toMatchObject({kind:'evidence-proposal',reservationMicrosEUR:1537});
+ expect(prompts.registerPromptVersion).toHaveBeenCalledWith({module:'verity',promptKey:'rag.evidence.proposal',version:SENTENCE_EVIDENCE_PROMPTS.version,template:SENTENCE_EVIDENCE_PROMPTS.proposal,sourceFile:'backend/src/infrastructure/external/gemini-sentence-evidence.adapter.ts'});
+ expect(observer.startRun).toHaveBeenCalledWith(expect.objectContaining({promptVersionId:'sentence-prompt',model:'gemini-2.5-flash-lite'}));expect(f.fetchImpl).toHaveBeenCalledOnce();
+});
+it('rejects sentence prompts in verification and modified sentence proposals before reserving work',async()=>{
+ const f=fixture(generated());
+ await expect(f.gateway.generate('verification',{...payload,systemInstruction:SENTENCE_EVIDENCE_PROMPTS.proposal})).rejects.toThrow();
+ await expect(f.gateway.generate('proposal',{...payload,systemInstruction:SENTENCE_EVIDENCE_PROMPTS.proposal+' '})).rejects.toThrow();
  expect(f.budget.dispatch).not.toHaveBeenCalled();expect(f.fetchImpl).not.toHaveBeenCalled();
 });

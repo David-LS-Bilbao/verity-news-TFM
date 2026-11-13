@@ -5,6 +5,7 @@ import type { IRagEmbeddingProvider } from '../../domain/services/semantic-retri
 import type { EvidenceGenerationPayload, EvidenceGenerationStage, IEvidenceGenerationTransport } from '../external/gemini-evidence.adapter';
 import { EVIDENCE_PROMPTS } from '../external/gemini-evidence.adapter';
 import { PASSAGE_EVIDENCE_PROMPTS } from '../external/gemini-passage-evidence.adapter';
+import { SENTENCE_EVIDENCE_PROMPTS } from '../external/gemini-sentence-evidence.adapter';
 import { AiDisabledError } from '../../domain/errors/infrastructure.error';
 
 export type RagRequestKind = 'embedding-document' | 'embedding-query' | 'evidence-proposal' | 'evidence-verification';
@@ -139,7 +140,7 @@ export class BudgetedRagGateway implements IRagEmbeddingProvider, IEvidenceGener
     }, undefined, context) as Promise<number[]>;
   }
   async generate(stage: EvidenceGenerationStage, payload: EvidenceGenerationPayload, signal?: AbortSignal): Promise<unknown> {
-    if (!['proposal', 'verification'].includes(stage) || !record(payload) || Object.keys(payload).sort().join(',') !== 'input,systemInstruction' || (payload.systemInstruction !== EVIDENCE_PROMPTS[stage] && !(stage === 'proposal' && payload.systemInstruction === PASSAGE_EVIDENCE_PROMPTS.proposal))) invalid();
+    if (!['proposal', 'verification'].includes(stage) || !record(payload) || Object.keys(payload).sort().join(',') !== 'input,systemInstruction' || (payload.systemInstruction !== EVIDENCE_PROMPTS[stage] && !(stage === 'proposal' && (payload.systemInstruction === PASSAGE_EVIDENCE_PROMPTS.proposal || payload.systemInstruction === SENTENCE_EVIDENCE_PROMPTS.proposal)))) invalid();
     const input = JSON.stringify(payload.input), system = payload.systemInstruction;
     if (typeof input !== 'string' || typeof system !== 'string' || !system || Buffer.byteLength(system + input, 'utf8') > INPUT_TOKENS - 1024) invalid();
     const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: input }] }],
@@ -154,7 +155,7 @@ export class BudgetedRagGateway implements IRagEmbeddingProvider, IEvidenceGener
       const drift = record(wire.usageMetadata) && (counter(wire.usageMetadata, 'thoughtsTokenCount') ?? 0) > 0;
       if (drift) try { this.options.onUsageWarning?.('thinking_budget_zero_drift'); } catch { /* diagnostics never buy a retry */ }
       return value;
-    }, signal, undefined, { version: system === PASSAGE_EVIDENCE_PROMPTS.proposal ? PASSAGE_EVIDENCE_PROMPTS.version : EVIDENCE_PROMPTS.version, template: system,
-      sourceFile: system === PASSAGE_EVIDENCE_PROMPTS.proposal ? 'backend/src/infrastructure/external/gemini-passage-evidence.adapter.ts' : 'backend/src/infrastructure/external/gemini-evidence.adapter.ts' });
+    }, signal, undefined, { version: system === SENTENCE_EVIDENCE_PROMPTS.proposal ? SENTENCE_EVIDENCE_PROMPTS.version : system === PASSAGE_EVIDENCE_PROMPTS.proposal ? PASSAGE_EVIDENCE_PROMPTS.version : EVIDENCE_PROMPTS.version, template: system,
+      sourceFile: system === SENTENCE_EVIDENCE_PROMPTS.proposal ? 'backend/src/infrastructure/external/gemini-sentence-evidence.adapter.ts' : system === PASSAGE_EVIDENCE_PROMPTS.proposal ? 'backend/src/infrastructure/external/gemini-passage-evidence.adapter.ts' : 'backend/src/infrastructure/external/gemini-evidence.adapter.ts' });
   }
 }

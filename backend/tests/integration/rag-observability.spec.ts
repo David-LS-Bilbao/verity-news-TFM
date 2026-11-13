@@ -13,7 +13,7 @@ import { DEFAULT_DESCRIPTOR, ParallelEmbeddingIndex } from '../../src/infrastruc
 import { ParallelSemanticContextAdapter } from '../../src/infrastructure/rag/parallel-semantic-context.adapter';
 import { SemanticEvidenceService } from '../../src/application/services/semantic-evidence.service';
 import { AnswerFromEvidenceUseCase } from '../../src/application/use-cases/answer-from-evidence.usecase';
-import { GeminiPassageEvidenceAdapter, PASSAGE_EVIDENCE_PROMPTS } from '../../src/infrastructure/external/gemini-passage-evidence.adapter';
+import { GeminiSentenceEvidenceAdapter, SENTENCE_EVIDENCE_PROMPTS } from '../../src/infrastructure/external/gemini-sentence-evidence.adapter';
 import { EVIDENCE_PROMPTS } from '../../src/infrastructure/external/gemini-evidence.adapter';
 import { Sha256EvidenceFingerprinter } from '../../src/infrastructure/security/sha256-evidence-fingerprinter';
 
@@ -63,15 +63,15 @@ async function fixture(options:{unknownEmbedding?:boolean;brokenProposal?:boolea
   if(String(url).endsWith('/gemini-embedding-001:embedContent')){expect(body.taskType).toBe('RETRIEVAL_QUERY');expect(reservations.at(-1)!.reservationMicrosEUR).toBe(385);response={embedding:{values:vector()},...(options.unknownEmbedding?{}:{usageMetadata:{promptTokenCount:100,totalTokenCount:100}})};}
   else{
    expect(String(url)).toMatch(/\/gemini-2\.5-flash-lite:generateContent$/);expect(reservations.at(-1)!.reservationMicrosEUR).toBe(1537);expect(body.generationConfig.maxOutputTokens).toBe(1024);
-   const input=JSON.parse(body.contents[0].parts[0].text),proposal=body.systemInstruction.parts[0].text===PASSAGE_EVIDENCE_PROMPTS.proposal;
+   const input=JSON.parse(body.contents[0].parts[0].text),proposal=body.systemInstruction.parts[0].text===SENTENCE_EVIDENCE_PROMPTS.proposal;
    if(!proposal)expect(body.systemInstruction.parts[0].text).toBe(EVIDENCE_PROMPTS.verification);
    const source=input.sources[0],passage=proposal?source.passages.find((item:{text:string})=>item.text===quote):undefined;
-   const text=proposal?(options.brokenProposal?'PRIVATE_BROKEN_JSON':JSON.stringify({decision:'answer',sourceId:source.id,passageId:passage.id})):JSON.stringify({decision:'supported'});
+   const text=proposal?(options.brokenProposal?'PRIVATE_BROKEN_JSON':JSON.stringify({decision:'answer',sourceId:source.id,startPassageId:passage.id,endPassageId:passage.id})):JSON.stringify({decision:'supported'});
    response={candidates:[{finishReason:'STOP',content:{parts:[{text}]}}],usageMetadata:{promptTokenCount:100,candidatesTokenCount:20,totalTokenCount:120}};
   }
   return new Response(JSON.stringify(response),{headers:{'content-type':'application/json'}});
  });
- const gateway=new BudgetedRagGateway({apiKey:'synthetic-offline-key',budget,fetchImpl:fetchImpl as typeof fetch,observability:observer}),adapter=new GeminiPassageEvidenceAdapter(gateway);
+ const gateway=new BudgetedRagGateway({apiKey:'synthetic-offline-key',budget,fetchImpl:fetchImpl as typeof fetch,observability:observer}),adapter=new GeminiSentenceEvidenceAdapter(gateway);
  const service=new SemanticEvidenceService(new ParallelSemanticContextAdapter(index),gateway,new AnswerFromEvidenceUseCase(adapter,adapter,new Sha256EvidenceFingerprinter()),observer);
  const answer=()=>service.answerArticle({...article,articleId:article.id,question:'Â¿CuÃ¡l es el presupuesto aprobado?',context});
  return {context,answer,fetchImpl,reservations,dispatch,load};
@@ -79,7 +79,7 @@ async function fixture(options:{unknownEmbedding?:boolean;brokenProposal?:boolea
 async function runs(requestId:string){return prisma.aiOperationRun.findMany({where:{requestId},include:{promptVersion:true},orderBy:{createdAt:'asc'}});}
 function privacy(rows:Awaited<ReturnType<typeof runs>>){
  const serialized=JSON.stringify(rows,(_key,value)=>typeof value==='bigint'?String(value):value);
- for(const text of [quote,'Â¿CuÃ¡l es el presupuesto aprobado?','PRIVATE_METADATA_SENTINEL','PRIVATE_TEMPLATE_SENTINEL','PRIVATE_BROKEN_JSON',PASSAGE_EVIDENCE_PROMPTS.proposal,EVIDENCE_PROMPTS.verification])expect(serialized).not.toContain(text);
+ for(const text of [quote,'Â¿CuÃ¡l es el presupuesto aprobado?','PRIVATE_METADATA_SENTINEL','PRIVATE_TEMPLATE_SENTINEL','PRIVATE_BROKEN_JSON',SENTENCE_EVIDENCE_PROMPTS.proposal,EVIDENCE_PROMPTS.verification])expect(serialized).not.toContain(text);
  for(const row of rows){expect(row.debugPayloadJson).toBeNull();expect(row.metadataJson).toMatchObject({usageKnown:row.totalTokens!==null});}
 }
 describe('RAG Observer integration on disposable persistence',()=>{
@@ -90,7 +90,7 @@ describe('RAG Observer integration on disposable persistence',()=>{
   expect(rows.map(row=>row.operationKey).sort()).toEqual(['rag.embedding.query','rag.evidence.proposal','rag.evidence.verification']);
   for(const row of rows){expect(row).toMatchObject({userId:f.context.userId,requestId:f.context.requestId,correlationId:f.context.correlationId,entityId:article.id,status:'COMPLETED',promptTokens:100});if(row.operationKey==='rag.embedding.query'){expect(row).toMatchObject({model:'gemini-embedding-001',completionTokens:0,totalTokens:100,promptVersionId:null});}else expect(row).toMatchObject({model:'gemini-2.5-flash-lite',completionTokens:20,totalTokens:120});}
   const proposal=rows.find(row=>row.operationKey==='rag.evidence.proposal')!,verification=rows.find(row=>row.operationKey==='rag.evidence.verification')!;
-  expect(proposal.promptVersion).toMatchObject({version:PASSAGE_EVIDENCE_PROMPTS.version,templateHash:createHash('sha256').update(PASSAGE_EVIDENCE_PROMPTS.proposal).digest('hex')});
+  expect(proposal.promptVersion).toMatchObject({version:SENTENCE_EVIDENCE_PROMPTS.version,templateHash:createHash('sha256').update(SENTENCE_EVIDENCE_PROMPTS.proposal).digest('hex')});
   expect(verification.promptVersion).toMatchObject({version:EVIDENCE_PROMPTS.version,templateHash:createHash('sha256').update(EVIDENCE_PROMPTS.verification).digest('hex')});privacy(rows);
  });
  it('persists unknown embedding usage and cost as null while retaining its full reservation',async()=>{
