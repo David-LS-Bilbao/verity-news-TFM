@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -50,14 +50,16 @@ export function PricingModal({
 
   const normalizedCode = useMemo(() => code.trim().toUpperCase(), [code]);
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
     if (!isOpen) {
       setCode('');
       setHasError(false);
       setIsSubmitting(false);
       setIsCanceling(false);
     }
-  }, [isOpen]);
+  }
 
   const handleRedeem = async (event?: React.FormEvent) => {
     event?.preventDefault();

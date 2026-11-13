@@ -63,41 +63,24 @@ async function pingHealth(): Promise<boolean> {
 }
 
 export function BackendStatusProvider({ children }: { children: React.ReactNode }) {
-  const [status, setStatus] = useState<BackendStatus>('checking');
-  const [retryCount, setRetryCount] = useState(0);
+  const [{ status, retryCount }, setState] = useState<{ status: BackendStatus; retryCount: number }>({ status: 'checking', retryCount: 0 });
   const retryTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const mountedRef = useRef(true);
+  const generation = useRef(0);
+  const invalidate = useCallback(() => { mountedRef.current = false; ++generation.current; }, []);
 
   const check = useCallback(async (isRetry = false) => {
     if (!mountedRef.current) return;
 
+    const request = ++generation.current;
     const ok = await pingHealth();
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || request !== generation.current) return;
 
-    if (ok) {
-      console.log('✅ Backend warmed up successfully!');
-      setStatus('ready');
-      setRetryCount(0);
-      return;
-    }
-
-    if (!isRetry) {
-      console.log('🔥 Starting backend warm-up process...');
-      setStatus('warming');
-      setRetryCount(1);
-    } else {
-      setRetryCount((prev) => {
-        const next = prev + 1;
-        console.log(`🔄 Retry ${next}/${MAX_RETRIES}...`);
-
-        if (next > MAX_RETRIES) {
-          console.error('❌ Backend failed to warm up after max retries');
-          setStatus('down');
-        }
-        return next;
-      });
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    setState(previous => {
+      if (ok) return { status: 'ready', retryCount: 0 };
+      const next = isRetry ? previous.retryCount + 1 : 1;
+      return { status: next > MAX_RETRIES ? 'down' : 'warming', retryCount: next };
+    });
   }, []);
 
   // Auto-retry cuando está en warming
@@ -119,15 +102,14 @@ export function BackendStatusProvider({ children }: { children: React.ReactNode 
     check(false);
 
     return () => {
-      mountedRef.current = false;
+      invalidate();
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     };
-  }, [check]);
+  }, [check, invalidate]);
 
   const retry = useCallback(() => {
     console.log('🔄 Manual retry requested');
-    setStatus('checking');
-    setRetryCount(0);
+    setState({ status: 'checking', retryCount: 0 });
     check(false);
   }, [check]);
 

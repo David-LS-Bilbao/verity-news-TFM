@@ -106,3 +106,22 @@ describe('useEntitlements', () => {
     expect(result.current.entitlements.deepAnalysis).toBe(true);
   });
 });
+
+
+describe('entitlement session isolation', () => {
+ it('rejects a late load from another UID and clears access on logout', async () => {
+  let resolve!: (data: { deepAnalysis: boolean }) => void;
+  mockGetToken.mockReset().mockResolvedValue('token');mockGetEntitlements.mockReset().mockReturnValueOnce(new Promise(done => { resolve = done; })).mockResolvedValue({ deepAnalysis: false });
+  const { result, rerender } = renderHook(({ uid }) => useEntitlements(uid ? { uid } : null, false, mockGetToken), { initialProps: { uid: 'A' as string | null } });
+  await waitFor(() => expect(mockGetEntitlements).toHaveBeenCalledTimes(1));rerender({ uid: 'B' });expect(result.current.entitlements.deepAnalysis).toBe(false);
+  await waitFor(() => expect(result.current.loading).toBe(false));await act(async () => resolve({ deepAnalysis: true }));expect(result.current.entitlements.deepAnalysis).toBe(false);
+  rerender({ uid: null });expect(result.current.entitlements.deepAnalysis).toBe(false);expect(result.current.loading).toBe(false);
+ });
+ it('does not use a token that arrives after switching accounts', async () => {
+  let resolve!: (token: string) => void;
+  mockGetToken.mockReset().mockReturnValueOnce(new Promise(done => { resolve = done; })).mockResolvedValue('token-B');mockGetEntitlements.mockReset().mockResolvedValue({ deepAnalysis: false });
+  const { result, rerender } = renderHook(({ uid }) => useEntitlements({ uid }, false, mockGetToken), { initialProps: { uid: 'A' } });
+  rerender({ uid: 'B' });await waitFor(() => expect(result.current.loading).toBe(false));await act(async () => resolve('token-A'));
+  expect(mockGetEntitlements).toHaveBeenCalledTimes(1);expect(mockGetEntitlements).toHaveBeenCalledWith('token-B');
+ });
+});

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, useEffectEvent } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -115,7 +115,10 @@ export default function NewsDetailPage() {
   // BENEFICIO: Maintains consistent UX, creates anticipation, and preserves
   // perceived value of AI analysis regardless of cache status.
   // =========================================================================
-  const [isRevealing, setIsRevealing] = useState(false);
+  const [revealedAnalysisKey, setRevealedAnalysisKey] = useState<string | null>(null);
+  const revealKey = shouldAutoAnalyze && article?.analyzedAt && !isAnalyzing
+    ? `${id}:${article.analyzedAt}` : null;
+  const isRevealing = revealKey !== null && revealedAnalysisKey !== revealKey;
 
   // =========================================================================
   // SPRINT 29: GRACEFUL DEGRADATION - General Chat Fallback
@@ -131,22 +134,24 @@ export default function NewsDetailPage() {
   }, [isError, queryError, router]);
 
   // Auto-trigger state (must be declared before handleAnalyze for hooks order)
-  const [autoAnalyzeTriggered, setAutoAnalyzeTriggered] = useState(false);
+  const autoAnalyzeArticleRef = useRef<string | null>(null);
 
   // Sanitize HTML content to prevent XSS attacks
   // Must be before any conditional returns to follow Rules of Hooks
+  const articleContent = article?.content;
   const sanitizedContent = useMemo(() => {
-    if (!article?.content) return '';
-    return DOMPurify.sanitize(article.content, {
+    if (!articleContent) return '';
+    return DOMPurify.sanitize(articleContent, {
       ALLOWED_TAGS: ['p', 'br', 'b', 'i', 'em', 'strong', 'a', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'],
       ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
       ALLOWED_URI_REGEXP: /^(?:https?|mailto):/i, // Only HTTP(S) and mailto URLs
     });
-  }, [article?.content]);
+  }, [articleContent]);
 
   const handleAnalyze = async (
     analysisMode: AnalysisMode = 'moderate',
-    mode: AnalyzeDepthMode = 'standard'
+    mode: AnalyzeDepthMode = 'standard',
+    providedToken?: string | null
   ) => {
     if (!article) {
       return;
@@ -185,7 +190,7 @@ export default function NewsDetailPage() {
 
     try {
       // Get authentication token
-      const token = await getToken();
+      const token = providedToken === undefined ? await getToken() : providedToken;
       if (!token) {
         setAnalyzeError('No se pudo obtener el token de autenticación');
         return;
@@ -222,48 +227,33 @@ export default function NewsDetailPage() {
     }
   };
 
-  // Auto-trigger analysis when navigating from card with ?analyze=true
+  // Token resolution is an external event; reuse it instead of requesting another token.
+  const analyzeWithToken = useEffectEvent((token: string | null, articleId: string, uid: string | undefined) => {
+    if (articleId !== id || uid !== user?.uid) return;
+    return handleAnalyze('moderate', 'standard', token);
+  });
+  const reportAutoAnalyzeError = useEffectEvent((error: unknown, articleId: string, uid: string | undefined) => {
+    if (articleId !== id || uid !== user?.uid) return;
+    setAnalyzeError(error instanceof Error ? error.message : 'Error al analizar');
+  });
+
   useEffect(() => {
-    if (!shouldAutoAnalyze || autoAnalyzeTriggered || !article || isAnalyzing) {
-      return;
+    if (!shouldAutoAnalyze || !article || isAnalyzing || autoAnalyzeArticleRef.current === id) return;
+    if (!article.analyzedAt || !article.isFavorite) {
+      autoAnalyzeArticleRef.current = id;
+      getToken().then(
+        token => { void analyzeWithToken(token, id, user?.uid); },
+        error => reportAutoAnalyzeError(error, id, user?.uid),
+      );
     }
+  }, [shouldAutoAnalyze, article, isAnalyzing, id, getToken, user?.uid]);
 
-    // Case 1: Article not analyzed at all → trigger fresh analysis
-    // Case 2: Article analyzed globally but user hasn't seen it → trigger to add auto-favorite
-    if (!article.analyzedAt || (article.analyzedAt && !article.isFavorite)) {
-      setAutoAnalyzeTriggered(true);
-      handleAnalyze();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldAutoAnalyze, autoAnalyzeTriggered, article]);
-
-  // =========================================================================
-  // SPRINT 18.3: Artificial Reveal Delay for Pre-loaded Analysis
-  // =========================================================================
-  // When user comes with ?analyze=true but analysis is already available
-  // (user has it unlocked from before), apply fake delay to maintain UX value
-  // =========================================================================
+  // Keep the existing reveal interval once per available analysis, including cached data.
   useEffect(() => {
-    // Only apply reveal delay if:
-    // 1. User came with ?analyze=true intent
-    // 2. Article is already analyzed (data available)
-    // 3. Not currently analyzing (no API call in progress)
-    // 4. Not already revealing
-    const shouldReveal = shouldAutoAnalyze && article?.analyzedAt && !isAnalyzing && !isRevealing;
-
-    if (!shouldReveal) {
-      return;
-    }
-
-    setIsRevealing(true);
-
-    const REVEAL_DELAY = 1800; // 1.8 seconds
-    const timer = setTimeout(() => {
-      setIsRevealing(false);
-    }, REVEAL_DELAY);
-
+    if (revealKey === null) return;
+    const timer = setTimeout(() => setRevealedAnalysisKey(revealKey), 1800);
     return () => clearTimeout(timer);
-  }, [shouldAutoAnalyze, article?.analyzedAt, isAnalyzing, isRevealing]);
+  }, [revealKey]);
 
   if (isLoading) {
     return <ArticleSkeleton />;

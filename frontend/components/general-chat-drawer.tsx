@@ -38,7 +38,7 @@ export function GeneralChatDrawer({ isOpen, onOpenChange, initialQuestion }: Gen
   const router = useRouter();
   const { getToken } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputValue, setInputValue] = useState('');
+  const [inputValue, setInputValue] = useState(isOpen ? initialQuestion ?? '' : '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -72,11 +72,11 @@ export function GeneralChatDrawer({ isOpen, onOpenChange, initialQuestion }: Gen
   }, [isOpen]);
 
   // Sprint 29: Pre-fill input when opened with initialQuestion (fallback from News Chat)
-  useEffect(() => {
-    if (isOpen && initialQuestion) {
-      setInputValue(initialQuestion);
-    }
-  }, [isOpen, initialQuestion]);
+  const [inputContext, setInputContext] = useState({ isOpen, initialQuestion });
+  if (inputContext.isOpen !== isOpen || inputContext.initialQuestion !== initialQuestion) {
+    setInputContext({ isOpen, initialQuestion });
+    if (isOpen && initialQuestion) setInputValue(initialQuestion);
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

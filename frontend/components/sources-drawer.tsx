@@ -7,7 +7,7 @@
  * Gestiona fuentes RSS con auto-descubrimiento IA y persistencia local.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -375,11 +375,23 @@ function SourceItem({ source, onToggle, onDelete }: SourceItemProps) {
   );
 }
 
+function readSourcesStorage(): string | null | undefined {
+  try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+}
+function serverSourcesStorage(): undefined { return undefined; }
+function subscribeSourcesStorage(notify: () => void) {
+  const listener = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) notify();
+  };
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
+
 export function SourcesDrawer({ isOpen, onOpenChange }: SourcesDrawerProps) {
   const { user, loading: authLoading, getToken } = useAuth();
   const { profile } = useProfile(user, authLoading, getToken);
 
-  const [sources, setSources] = useState<RssSource[]>([]);
+  const [editedSources, setSources] = useState<RssSource[] | null>(null);
   const [newName, setNewName] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -390,40 +402,24 @@ export function SourcesDrawer({ isOpen, onOpenChange }: SourcesDrawerProps) {
   const [discoveredSources, setDiscoveredSources] = useState<DiscoveredLocalSource[]>([]);
   const [selectedDiscovered, setSelectedDiscovered] = useState<Set<number>>(new Set());
 
-  // Cargar fuentes desde localStorage al montar + migración automática de nuevas fuentes
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const storedSources: RssSource[] = JSON.parse(stored);
-
-        // Sprint 32: Auto-migration - Detectar nuevas fuentes en DEFAULT_SOURCES
-        // y añadirlas automáticamente al localStorage existente
-        const storedIds = new Set(storedSources.map(s => s.id));
-        const newSources = DEFAULT_SOURCES.filter(defaultSource => !storedIds.has(defaultSource.id));
-
-        if (newSources.length > 0) {
-          console.log(`[SourcesDrawer] 🔄 Añadiendo ${newSources.length} nuevas fuentes: ${newSources.map(s => s.name).join(', ')}`);
-          const mergedSources = [...storedSources, ...newSources];
-          setSources(mergedSources);
-          // El useEffect de guardado automático se encargará de persistir los cambios
-        } else {
-          setSources(storedSources);
-        }
-      } catch {
-        setSources(DEFAULT_SOURCES);
-      }
-    } else {
-      setSources(DEFAULT_SOURCES);
+  const storedSources = useSyncExternalStore(subscribeSourcesStorage, readSourcesStorage, serverSourcesStorage);
+  const sources = useMemo(() => {
+    if (editedSources !== null) return editedSources;
+    try {
+      const stored: RssSource[] = storedSources ? JSON.parse(storedSources) : [];
+      const ids = new Set(stored.map(source => source.id));
+      return [...stored, ...DEFAULT_SOURCES.filter(source => !ids.has(source.id))];
+    } catch {
+      return DEFAULT_SOURCES;
     }
-  }, []);
+  }, [editedSources, storedSources]);
 
-  // Guardar fuentes en localStorage cuando cambien
+  // Do not overwrite browser storage with the server snapshot during hydration.
   useEffect(() => {
-    if (sources.length > 0) {
+    if (storedSources !== undefined && sources.length > 0) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sources));
     }
-  }, [sources]);
+  }, [sources, storedSources]);
 
   /**
    * Auto-descubre la URL del RSS usando IA (Gemini) y añade la fuente automáticamente

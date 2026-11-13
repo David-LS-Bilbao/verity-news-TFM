@@ -8,19 +8,16 @@ export function useAdminAccess() {
   const { user, loading, getToken } = useAuth();
   const uid = user?.uid;
   const tokenGetter = useRef(getToken);
-  tokenGetter.current = getToken;
+  useEffect(() => { tokenGetter.current = getToken; }, [getToken]);
   const [state, setState] = useState<{ uid?: string; admin: boolean; pending: boolean; status?: number }>({ admin: false, pending: true });
   const generation = useRef(0);
-  const check = useCallback(async () => {
+  const invalidate = useCallback(() => { ++generation.current; }, []);
+  const verify = useCallback(async () => {
     const attempt = ++generation.current;
-    if (!uid || loading) {
-      setState({ uid, admin: false, pending: loading });
-      return;
-    }
-    // Hide old data while permission is being rechecked, including after focus.
-    setState({ uid, admin: false, pending: true });
+    if (!uid || loading) return;
     try {
       const token = await tokenGetter.current();
+      if (attempt !== generation.current) return;
       if (!token) throw new Error('No session');
       const response = await fetch('/api/internal/ai-usage/session', {
         headers: { Authorization: `Bearer ${token}` }, cache: 'no-store',
@@ -34,19 +31,23 @@ export function useAdminAccess() {
       if (attempt === generation.current) setState({ uid, admin: false, pending: false, status: 503 });
     }
   }, [uid, loading]);
+  const check = useCallback(() => {
+    setState({ uid, admin: false, pending: Boolean(uid) || loading });
+    return verify();
+  }, [uid, loading, verify]);
   useEffect(() => {
-    void check();
-    const deny = () => { ++generation.current; setState({ uid, admin: false, pending: false, status: 403 }); };
+    void verify();
+    const deny = () => { invalidate(); setState({ uid, admin: false, pending: false, status: 403 }); };
     const focus = () => { void check(); };
     window.addEventListener('focus', focus);
     window.addEventListener('verity:admin-access-denied', deny);
     return () => {
-      ++generation.current;
+      invalidate();
       window.removeEventListener('focus', focus);
       window.removeEventListener('verity:admin-access-denied', deny);
     };
-  }, [check, uid]);
-  return { isAdmin: Boolean(uid && state.uid === uid && state.admin),
-    pending: loading || (Boolean(uid) && state.uid !== uid) || state.pending,
+  }, [check, verify, uid, invalidate]);
+  return { isAdmin: Boolean(!loading && uid && state.uid === uid && state.admin),
+    pending: loading || (Boolean(uid) && (state.uid !== uid || state.pending)),
     status: state.uid === uid ? state.status : undefined, recheck: check };
 }

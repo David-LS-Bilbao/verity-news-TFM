@@ -1,10 +1,11 @@
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import NewsDetailPage from '@/app/news/[id]/page';
 
+let mockAnalyzeIntent = false;
 const mockPush = vi.fn();
 const mockAnalyzeArticleWithMode = vi.fn();
 const mockUseArticle = vi.fn();
@@ -18,7 +19,7 @@ vi.mock('next/navigation', () => ({
     push: mockPush,
   }),
   useSearchParams: () => ({
-    get: () => null,
+    get: () => mockAnalyzeIntent ? 'true' : null,
   }),
 }));
 
@@ -118,6 +119,7 @@ function renderPage() {
 describe('NewsDetailPage premium gating', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockAnalyzeIntent = false;
 
     mockGetToken.mockResolvedValue('jwt-token');
 
@@ -193,5 +195,34 @@ describe('NewsDetailPage premium gating', () => {
     ).toBeInTheDocument();
     expect(screen.queryByTestId('promo-modal')).not.toBeInTheDocument();
   });
+  it('reveals cached analysis once when the existing reveal interval ends', async () => {
+    vi.useFakeTimers();
+    try {
+      mockAnalyzeIntent = true;
+      renderPage();
+      expect(screen.queryByText('Resumen previo')).not.toBeInTheDocument();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1800); });
+      expect(screen.getByText('Resumen previo')).toBeInTheDocument();
+      await act(async () => { await vi.advanceTimersByTimeAsync(1800); });
+      expect(screen.getByText('Resumen previo')).toBeInTheDocument();
+      expect(mockAnalyzeArticleWithMode).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+  it('automatic analysis waits for the token and dispatches once across rerenders', async () => {
+    mockAnalyzeIntent = true;
+    let resolveToken!: (token: string) => void;
+    mockGetToken.mockReturnValue(new Promise<string>(resolve => { resolveToken = resolve; }));
+    mockUseArticle.mockReturnValue({ data: { ...mockArticle, analyzedAt: null, isFavorite: false }, isLoading: false, isError: false, error: null });
+    const view = renderPage();
+    expect(mockAnalyzeArticleWithMode).not.toHaveBeenCalled();
+    await act(async () => { resolveToken('automatic-token'); });
+    await waitFor(() => expect(mockAnalyzeArticleWithMode).toHaveBeenCalledTimes(1));
+    expect(mockAnalyzeArticleWithMode).toHaveBeenCalledWith(mockArticle.id, 'automatic-token', 'moderate', 'standard');
+    expect(mockGetToken).toHaveBeenCalledTimes(1);
+    view.rerender(<QueryClientProvider client={new QueryClient()}><NewsDetailPage /></QueryClientProvider>);
+    await act(async () => {});
+    expect(mockAnalyzeArticleWithMode).toHaveBeenCalledTimes(1);
+  });
+
 });
 

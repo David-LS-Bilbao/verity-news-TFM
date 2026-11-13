@@ -8,7 +8,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore, useEffect } from 'react';
 
 export type FontSize = 'sm' | 'base' | 'lg' | 'xl';
 export type ViewMode = 'compact' | 'comfortable';
@@ -30,79 +30,58 @@ const DEFAULT_PREFERENCES: Preferences = {
   maxContentWidth: 'normal', // 800px por defecto
 };
 
-/**
- * Hook para gestionar preferencias de visualización del usuario
- */
+// Appearance preferences form a browser external store. React reads a stable
+// snapshot, and subscribes to both cross-tab and same-window changes.
+let cachedRaw: string | null | undefined;
+let cachedPreferences = DEFAULT_PREFERENCES;
+let memoryOnly = false;
+const CHANGE_EVENT = 'verity:preferences-changed';
+function readPreferences(): Preferences {
+  if (typeof window === 'undefined') return DEFAULT_PREFERENCES;
+  if (memoryOnly) return cachedPreferences;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== cachedRaw) {
+      cachedRaw = raw;
+      const value = raw ? JSON.parse(raw) : {};
+      cachedPreferences = {
+        fontSize: ['sm', 'base', 'lg', 'xl'].includes(value?.fontSize) ? value.fontSize : DEFAULT_PREFERENCES.fontSize,
+        reduceMotion: typeof value?.reduceMotion === 'boolean' ? value.reduceMotion : DEFAULT_PREFERENCES.reduceMotion,
+        viewMode: ['compact', 'comfortable'].includes(value?.viewMode) ? value.viewMode : DEFAULT_PREFERENCES.viewMode,
+        maxContentWidth: ['narrow', 'normal', 'wide', 'full'].includes(value?.maxContentWidth) ? value.maxContentWidth : DEFAULT_PREFERENCES.maxContentWidth,
+      };
+    }
+  } catch { cachedPreferences = DEFAULT_PREFERENCES; }
+  return cachedPreferences;
+}
+function subscribePreferences(notify: () => void) {
+  const storage = (event: StorageEvent) => { if (event.key === STORAGE_KEY || event.key === null) { memoryOnly = false; notify(); } };
+  window.addEventListener('storage', storage);
+  window.addEventListener(CHANGE_EVENT, notify);
+  return () => { window.removeEventListener('storage', storage); window.removeEventListener(CHANGE_EVENT, notify); };
+}
+const serverPreferences = () => DEFAULT_PREFERENCES;
+const clientLoaded = () => true;
+const serverLoaded = () => false;
+function writePreferences(changes: Partial<Preferences>) {
+  const next = { ...readPreferences(), ...changes };
+  const raw = JSON.stringify(next);
+  try { window.localStorage.setItem(STORAGE_KEY, raw); memoryOnly = false; }
+  catch { memoryOnly = true; }
+  cachedPreferences = next; cachedRaw = raw;
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
 export function usePreferences() {
-  const [preferences, setPreferences] = useState<Preferences>(DEFAULT_PREFERENCES);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  // Load preferences from localStorage on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as Preferences;
-        setPreferences(parsed);
-        console.log('[Preferences] Loaded from localStorage:', parsed);
-      }
-    } catch (error) {
-      console.error('[Preferences] Error loading from localStorage:', error);
-    } finally {
-      setIsLoaded(true);
-    }
-  }, []);
-
-  // Save preferences to localStorage whenever they change
-  useEffect(() => {
-    if (!isLoaded) return; // Don't save on initial load
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
-      console.log('[Preferences] Saved to localStorage:', preferences);
-
-      // Apply preferences to document
-      applyPreferencesToDocument(preferences);
-    } catch (error) {
-      console.error('[Preferences] Error saving to localStorage:', error);
-    }
-  }, [preferences, isLoaded]);
-
-  // Apply preferences on mount (after loading)
-  useEffect(() => {
-    if (isLoaded) {
-      applyPreferencesToDocument(preferences);
-    }
-  }, [isLoaded, preferences]);
-
-  const updateFontSize = (fontSize: FontSize) => {
-    setPreferences(prev => ({ ...prev, fontSize }));
-  };
-
-  const updateReduceMotion = (reduceMotion: boolean) => {
-    setPreferences(prev => ({ ...prev, reduceMotion }));
-  };
-
-  const updateViewMode = (viewMode: ViewMode) => {
-    setPreferences(prev => ({ ...prev, viewMode }));
-  };
-
-  const updateMaxContentWidth = (maxContentWidth: MaxContentWidth) => {
-    setPreferences(prev => ({ ...prev, maxContentWidth }));
-  };
-
-  const resetToDefaults = () => {
-    setPreferences(DEFAULT_PREFERENCES);
-  };
-
+  const preferences = useSyncExternalStore(subscribePreferences, readPreferences, serverPreferences);
+  const isLoaded = useSyncExternalStore(subscribePreferences, clientLoaded, serverLoaded);
+  useEffect(() => { applyPreferencesToDocument(preferences); }, [preferences]);
   return {
-    preferences,
-    isLoaded,
-    updateFontSize,
-    updateReduceMotion,
-    updateViewMode,
-    updateMaxContentWidth,
-    resetToDefaults,
+    preferences, isLoaded,
+    updateFontSize: (fontSize: FontSize) => writePreferences({ fontSize }),
+    updateReduceMotion: (reduceMotion: boolean) => writePreferences({ reduceMotion }),
+    updateViewMode: (viewMode: ViewMode) => writePreferences({ viewMode }),
+    updateMaxContentWidth: (maxContentWidth: MaxContentWidth) => writePreferences({ maxContentWidth }),
+    resetToDefaults: () => writePreferences(DEFAULT_PREFERENCES),
   };
 }
 

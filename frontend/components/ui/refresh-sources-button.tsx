@@ -5,7 +5,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -25,6 +25,13 @@ export function RefreshSourcesButton({
 }: RefreshSourcesButtonProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastRefreshTime, setLastRefreshTime] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (lastRefreshTime === null) return;
+    const remaining = Math.max(0, lastRefreshTime + 5 * 60 * 1000 - Date.now());
+    const timer = setTimeout(() => setLastRefreshTime(null), remaining);
+    return () => clearTimeout(timer);
+  }, [lastRefreshTime]);
 
   // Check if cooldown period (5 minutes) has passed
   const canRefresh = () => {
@@ -85,7 +92,7 @@ export function RefreshSourcesButton({
     }
   };
 
-  const isDisabled = isRefreshing || !canRefresh();
+  const isDisabled = isRefreshing || lastRefreshTime !== null;
 
   return (
     <Button

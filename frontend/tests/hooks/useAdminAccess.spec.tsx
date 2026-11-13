@@ -1,5 +1,5 @@
 import { renderHook, waitFor, act } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useAdminAccess } from '@/hooks/useAdminAccess';
 const auth = vi.hoisted(() => ({ user: { uid: 'a' } as { uid: string } | null, loading: false, getToken: vi.fn() }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
