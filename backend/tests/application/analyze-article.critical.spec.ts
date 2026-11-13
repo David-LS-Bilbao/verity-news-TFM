@@ -150,3 +150,56 @@ describe('analysis evidence and access boundaries',()=>{
   expect(x.gemini.analyzeArticle).toHaveBeenCalledOnce();
  });
 });
+
+describe('additional analysis recovery contracts',()=>{
+ it('uses the cached analysis summary when its duplicate article field is absent',async()=>{
+  const item=article({summary:null,biasScore:0,analysis:JSON.stringify(analysis()),analyzedAt:new Date()});
+  const x=setup(item);expect((await x.useCase.execute({articleId:item.id})).summary).toBe(summary);
+  expect(x.gemini.analyzeArticle).not.toHaveBeenCalled();
+ });
+ it('handles an ordinary metadata Error without repeating model work',async()=>{
+  const x=setup(article({urlToImage:null}));x.metadata.extractMetadata.mockRejectedValue(Error('metadata unavailable'));
+  expect((await x.useCase.execute({articleId:'critical-fixture'})).summary).toBe(summary);
+  expect(x.gemini.analyzeArticle).toHaveBeenCalledOnce();
+ });
+ it('defaults absent model fact-check and factuality to insufficient evidence',async()=>{
+  const x=setup(article(),analysis({factCheck:undefined,factualityStatus:undefined,biasRaw:undefined,biasScore:0.2}));
+  const result=await x.useCase.execute({articleId:'critical-fixture'});
+  expect(result.analysis.factCheck).toMatchObject({claims:[],verdict:'InsufficientEvidenceInArticle'});
+  expect(result.analysis.factualityStatus).toBe('no_determinable');expect(result.analysis.biasRaw).toBe(0);
+ });
+ it('does not assign an unknown model ideology to a reader',async()=>{
+  const biasIndicators=['Encuadre: "perspectiva primera"','Selección: "perspectiva segunda"','Lenguaje: "perspectiva tercera"'];
+  const x=setup(article(),analysis({biasIndicators,articleLeaning:'unrecognized',traceabilityScore:70}));
+  expect((await x.useCase.execute({articleId:'critical-fixture'})).analysis.articleLeaning).toBe('neutral');
+ });
+ it('requires explicit quoted extremist evidence before retaining an extremist classification',async()=>{
+  const biasIndicators=['Lenguaje: "eliminar al enemigo interno"','Encuadre: "una plaga sin excepcion"','Retórica: "deshumaniza a las personas"'];
+  const x=setup(article(),analysis({biasIndicators,articleLeaning:'extremista',traceabilityScore:70,biasRaw:8}));
+  const result=await x.useCase.execute({articleId:'critical-fixture'});
+  expect(result.analysis.articleLeaning).toBe('extremista');expect(result.analysis.biasLeaning).toBe('otra');
+ });
+ it('rejects metadata-like claims as deep quotations and preserves meaningful analysis',async()=>{
+  const x=setup(article(),analysis({factCheck:{claims:['trackingId: fixture','Un hecho relevante'],verdict:'SupportedByArticle',reasoning:'Presente en el texto'},deep:{sections:{known:['Hecho relevante'],unknown:['Sin fuente externa'],quotes:[],risks:[]}}}));
+  const result=await x.useCase.execute({articleId:'critical-fixture',mode:'deep'});
+  expect(result.analysis.deep?.sections.quotes.join(' ')).not.toContain('trackingId');
+  expect(result.analysis.deep?.sections.quotes.join(' ')).toContain('Un hecho relevante');
+ });
+ it('recovers text after empty preferred wrapper fields and strips HTML entities',async()=>{
+  const wrapped=JSON.stringify({content:null,text:[],data:{description:null,body:[],rawText:'El informe dice &#241; y &#xE1;, con &amp; evidencia. '.repeat(30)}});
+  const x=setup(article({content:wrapped}));await x.useCase.execute({articleId:'critical-fixture'});
+  const prompt=x.gemini.analyzeArticle.mock.calls[0][0].content;
+  expect(prompt).toContain('dice ñ y á, con & evidencia');expect(prompt).not.toContain('rawText');
+ });
+ it('keeps multiply corrupted text bounded without crashing analysis recovery',async()=>{
+  let corrupt='©';for(let i=0;i<4;i++)corrupt=Buffer.from(corrupt,'utf8').toString('latin1');
+  const x=setup(article(),analysis({mainTopics:[corrupt]}));
+  const result=await x.useCase.execute({articleId:'critical-fixture'});
+  expect(result.analysis.mainTopics[0]).not.toContain('Ã');expect(result.summary).toBe(summary);
+ });
+ it('filters residual metadata lines while retaining readable source text',async()=>{
+  const x=setup(article({content:'trackingId = fixture\n'+text}));await x.useCase.execute({articleId:'critical-fixture'});
+  const prompt=x.gemini.analyzeArticle.mock.calls[0][0].content;
+  expect(prompt).not.toContain('trackingId');expect(prompt).toContain('El informe describe');
+ });
+});

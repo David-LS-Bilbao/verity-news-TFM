@@ -1520,9 +1520,6 @@ export class AnalyzeArticleUseCase {
           return false;
         }
 
-        if (/^["'{[]/.test(line) && /[:=]/.test(line) && INTERNAL_METADATA_LINE_PATTERN.test(line)) {
-          return false;
-        }
 
         return true;
       });
@@ -1534,7 +1531,7 @@ export class AnalyzeArticleUseCase {
     return content
       .replace(/\\u([0-9a-fA-F]{4})/g, (_match, hexCode) => {
         const parsedCode = Number.parseInt(hexCode, 16);
-        return Number.isNaN(parsedCode) ? _match : String.fromCodePoint(parsedCode);
+        return String.fromCodePoint(parsedCode);
       })
       .replace(/\\n/g, '\n')
       .replace(/\\r/g, '\n')
@@ -1582,11 +1579,11 @@ export class AnalyzeArticleUseCase {
 
     decoded = decoded.replace(/&#(\d+);/g, (_match, decimalCode) => {
       const parsedCode = Number.parseInt(decimalCode, 10);
-      return Number.isNaN(parsedCode) ? _match : String.fromCodePoint(parsedCode);
+      return String.fromCodePoint(parsedCode);
     });
     decoded = decoded.replace(/&#x([0-9a-fA-F]+);/g, (_match, hexCode) => {
       const parsedCode = Number.parseInt(hexCode, 16);
-      return Number.isNaN(parsedCode) ? _match : String.fromCodePoint(parsedCode);
+      return String.fromCodePoint(parsedCode);
     });
 
     return decoded;
@@ -2021,9 +2018,6 @@ export class AnalyzeArticleUseCase {
     const unique = new Set<string>();
     for (const quote of merged) {
       const compact = quote.replace(/\s+/g, ' ').trim();
-      if (!compact) {
-        continue;
-      }
       if (this.isGarbageQuote(compact)) {
         continue;
       }
@@ -2045,9 +2039,6 @@ export class AnalyzeArticleUseCase {
     const unique = new Set<string>();
     for (const rawMatch of matches) {
       const compact = rawMatch.replace(/\s+/g, ' ').trim();
-      if (!compact) {
-        continue;
-      }
       unique.add(this.limitSummaryWords(compact, 24));
       if (unique.size >= 4) {
         break;
