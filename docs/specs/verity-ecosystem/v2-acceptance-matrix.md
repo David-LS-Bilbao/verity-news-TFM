@@ -1,12 +1,12 @@
 # Matriz de aceptación v2.0 tras V2-01
 
-**Actualización Hito3:** AC01/AC12 siguen abiertos. Ya existe índice paralelo/backfill y conexión de rutas probados con datos sintéticos, pero la validación reservada real quedó incompleta. No existe aprobación de calidad ni aceptación de candidata. [Evidencia y límites](hito3-local-results.md). Los estados históricos inferiores no convierten esta implementación en una función productiva aprobada.
+**Actualización de cierre Hito3:** AC01/AC12 verificados técnicamente en local con evaluación real independiente y replay SQL. QA-02 cerrado en su alcance crítico. La aceptación de producto/candidata continúa pendiente de David en Hito4. [Evidencia y límites](hito3-closure.md).
 
 Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md); incidencias en [v2-backlog.md](v2-backlog.md). AUDnnn abrevia V2-AUD-nnn. Esta matriz distingue evidencia histórica, inspección y sondas actuales de aceptación final. Ningún AC se da por cerrado para la candidata completa en este hito.
 
 | Criterio | Estado vigente | Objetivo | Evidencia / bloqueo | Comprobación restante |
 | --- | --- | --- | --- | --- |
-| AC01 | Parcial; RAG pendiente | Flujos Verity y aislamiento | Correcciones auditadas y cadena Firebase real A/B correctas; cuotas/concurrencia en DB desechable; parser reforzado. | Cerrar RAG/espacio, QA-02 y aceptación integral antes de candidata. |
+| AC01 | Verificado técnicamente en local; UAT pendiente | Flujos Verity y aislamiento | Cadena Firebase A/B, cuotas/concurrencia, parser100%, RAG independiente V2 y replay SQL correctos. | Revisión factual y aceptación integral de David antes de candidata. |
 | AC02 | Lector local validado; UAT pendiente | Lectura MBA sin efectos | Cinco recorridos reales,8 tablas idénticas y contadores externos0 en el backend; cadena conjunta sin cambios MBA. | Aceptación de la candidata final con David. |
 | AC03 | Regresiones y cadena local correctas | Observer denegado a no-admin | Persistencia limitada a público, purga por UID; denegaciones reales de lector/anónimo y ausencia de datosA tras loginB. | Revisión final de privacidad y aceptación, sin confundir acceso lector con rol admin. |
 | AC04 | Cadena local positiva validada | Observer administrativo | Cuatro APIs agregadas con ambas fuentes/DB y panel visible con Firebase real; sin secreto interno deniega. | Revisión de entrega/configuración sobre artefacto candidato. |
@@ -17,7 +17,7 @@ Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md
 | AC09 | Parcial validado localmente | Observer con fuente caída | Regresión de fuente200 malformada y fallo real MBA detenido:200 agregado conserva Verity y marca MBA no disponible. | Repetir si cambian contratos/operación. |
 | AC10 | Evidencia local diferenciada | Fallos e identidad | Caída real MBA, cuenta desactivada401 y token revocado401; errores de identidad/ambas fuentes cubiertos por pruebas aisladas. | No atribuir a Firebase real los fallos simulados de indisponibilidad; revisión de entrega. |
 | AC11 | Caída aislada comprobada | Independencia noticias/MBA | MBA detenido: noticias200, proxy lector503 y Observer parcial200. | Ensayo de recuperación/operación y aceptación según candidata. |
-| AC12 | Bloqueado por D3/RAG | Búsqueda/chat/espacio | Calibración V3 elegible sin elección ni reservado evaluado; modelo/índice activo sin cambio. | Decisión D3, validación independiente, namespace/backfill paralelo y corte/retorno probado. |
+| AC12 | Verificado técnicamente en local; corte productivo pendiente | Búsqueda/chat/espacio |001/768/L2 y frases verificadas:31/32positivas,32/32negativas; namespace/backfill/retorno y64vectores/96consultas en SQL. | Revisión factual/UAT; presupuesto operativo, inventario y migración/corte autorizados antes de producción. |
 | AC13 | Técnica local parcial; UAT pendiente | Navegación y uso | Filtros rápidos corregidos; historial/retorno/móvil del lector5/5; cambio real de cuenta correcto. | Guion de David en escritorio/móvil/teclado y segunda ronda de correcciones. |
 | AC14 | Correcciones funcionales verificadas; cierre final pendiente | Privacidad y permisos | DTO privado excluido, UID/cache/perfil, autenticación actual y pruebas reales de almacenamiento/denegación. | Revisión global de logs/configuración y privacidad de la candidata; no certificada por recuento de tests. |
 
@@ -25,7 +25,7 @@ Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md
 
 Los16 hallazgos tienen implementación local con regresiones. El [informe de ejecución](v2-local-validation.md) distingue tests unitarios, DB desechable, Firebase/navegador y evaluación IA real; no se conserva la afirmación de «sin nuevas pruebas» como estado vigente. La tabla recoge la evidencia local vigente; el diagnóstico histórico de65f1df4 permanece en la auditoría y sus reproducciones. Ningún estado de prueba sustituye la aceptación de una candidata completa.
 
-AC01/AC12 siguen abiertos por RAG/espacio/migración, aunque sus defectos auditados de sesión/cuota/DTO estén corregidos. AC03/09/14 disponen de nuevas regresiones de persistencia/contratos/identidad. AC02/04/05/10/11 necesitan la evidencia final de cadena y fallos, además de las pruebas parciales. AC07/08/13 conservan revisión de comprensión y UAT de David. Ningún AC se declara aceptado para candidata por el recuento global.
+AC01/AC12 han cerrado la verificación técnica local de RAG/espacio; permanecen abiertos como aceptación de producto y entrega. AC03/09/14 disponen de nuevas regresiones de persistencia/contratos/identidad. AC02/04/05/10/11 disponen de cadena final y fallos acreditados; conservan revisión de candidata/aceptación en sus alcances. AC07/08/13 conservan revisión de comprensión y UAT de David. Ningún AC se declara aceptado para candidata por el recuento global.
 
 ## Dependencias revisadas de cierre
 

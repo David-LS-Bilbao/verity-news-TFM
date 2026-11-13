@@ -1,8 +1,14 @@
-# D3 — propuesta de espacios vectoriales y migración paralela
+# D3 — decisión local de espacio vectorial y migración paralela
 
-Estado: **borrador, sin modelo elegido ni migración autorizada para datos reales**. Fecha: 2026-11-12. Preparación y evidencia: [fase 3A](../specs/verity-ecosystem/phase3-readiness.md).
+Estado: **aceptado para integración técnica local; activación/migración productiva pendientes**. Actualizado:2026-11-13. [Expediente de Hito3](../specs/verity-ecosystem/hito3-closure.md). Se conserva el nombre de archivo para no romper referencias históricas.
 
-## Problema y alternativas
+## Decisión vigente y alcance
+
+Gemini Embedding001/768/L2 en namespace9d45054381772042006f1052ab96dc3f6175a4bb1875eaac2461b3192c10ee86, con recetas explícitas y generación/verificación Flash-Lite2.5. Se adopta evidence-sentences/v1: título como contexto de la misma fuente y selección de una a tres frases literales contiguas, con verificador independiente. La validación real nueva supera31/32positivas y32/32negativas; replay SQL de64vectores/96consultas, backfill durable y retornooff comprobados. No se mezclan espacios ni se modifica la columna legacy. La configuración permanece cerrada fuera del entorno de pruebas acordado; D3 local no es un corte productivo.
+
+La aceptación factual/UAT, presupuesto operativo, inventario/migración y entrega siguen pendientes. Las propuestas y restricciones inferiores documentan los antecedentes de2026-11-12/13; el expediente vinculado fija el estado vigente.
+
+## Antecedentes: problema y alternativas
 
 La columna actual `articles.embedding` es `vector(768)` y carece de procedencia/versionado. El modelo configurado está retirado de Gemini API. Cambiar solo su nombre podría mezclar espacios incompatibles con la misma dimensión. Los dos candidatos del piloto son propuestas de evaluación, no configuración activa.
 

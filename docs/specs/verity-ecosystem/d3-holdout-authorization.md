@@ -7,3 +7,6 @@ El registro concreto y su validador coinciden con la propuesta congelada. Regist
 Tarifas del transporte reconfirmadas contra la documentación oficial:0,10USD/M entrada y0,40USD/M salida, incluido razonamiento, sin herramientas/caché. Fuente: https://aistudio.google.com/docs/pricing#gemini-2.5-flash-lite . Reserva por petición1229microUSD/1537microEUR. La campaña comienza este lote con150626microEUR ya reservados; no se reinicia el estado canónico.
 
 Se mantiene la aceptación humana y la revisión de datos/calidad antes de publicar; la integración/backfill posterior solo utilizará bases locales desechables y datos sintéticos durante Hito3. [Propuesta inmutable](v2-rag-validation-proposal.md).
+
+
+Confirmación expresa posterior de David: «Aprobar la propuesta D3» en respuesta a la revisión663b54e (32preguntas,15/16positivas,16/16negativas,0,10USD dentro4EUR). La confirmación no reinicia ni reabre el ensayo original consumido; su parada y las evaluaciones independientes posteriores permanecen registradas por separado. No autoriza un corte de producto ni modifica el máximo acumulado.

@@ -1,0 +1,798 @@
+{
+  "version": "hito3-closure/v1",
+  "date": "2026-11-13",
+  "hito": "V2-03",
+  "status": "technical-local-complete",
+  "userAcceptance": false,
+  "productionReady": false,
+  "deployed": false,
+  "pushed": false,
+  "mainUnchanged": "f081f4caf0371a7662f0153e0e86006a9fdee59d",
+  "applicationCommit": "8fdc002",
+  "budgetFixCommit": "0364cbf",
+  "criticalCoverage": {
+    "wholeFiles": [
+      {
+        "file": "backend/src/application/use-cases/analyze-article.usecase.ts",
+        "sourceSha256": "76adca9a61edeffd6a5bf996474d35d6a6059f70c8df770113f4773fe3b27be1",
+        "statements": {
+          "hit": 725,
+          "total": 725
+        },
+        "branches": {
+          "hit": 647,
+          "total": 647
+        },
+        "functions": {
+          "hit": 95,
+          "total": 95
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/application/services/paywall-detector.ts",
+        "sourceSha256": "fa3df59c9d0220132b82957231bd9a9101887df6c936a6d5f5a3df28eb414805",
+        "statements": {
+          "hit": 68,
+          "total": 68
+        },
+        "branches": {
+          "hit": 59,
+          "total": 59
+        },
+        "functions": {
+          "hit": 9,
+          "total": 9
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/application/use-cases/answer-from-evidence.usecase.ts",
+        "sourceSha256": "dbea2a9c854c8ef6e809ef1d19f2812ca3eda1895a99b91ca07ed82aadaa3bf2",
+        "statements": {
+          "hit": 125,
+          "total": 125
+        },
+        "branches": {
+          "hit": 117,
+          "total": 117
+        },
+        "functions": {
+          "hit": 28,
+          "total": 28
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/domain/services/quota.service.ts",
+        "sourceSha256": "8a94b9d84ee08b402b34b771b79a9ab16dc1dac7ba148160e86e2977f54863cb",
+        "statements": {
+          "hit": 17,
+          "total": 17
+        },
+        "branches": {
+          "hit": 20,
+          "total": 20
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/http/middleware/auth.middleware.ts",
+        "sourceSha256": "313f9bc759d943dcc17c7c9077f48d5e66c3204608585f2a941cde3eebbc6a51",
+        "statements": {
+          "hit": 51,
+          "total": 51
+        },
+        "branches": {
+          "hit": 45,
+          "total": 45
+        },
+        "functions": {
+          "hit": 7,
+          "total": 7
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/http/middleware/admin-auth.middleware.ts",
+        "sourceSha256": "b058676277133928528a4584aca08c6026d6941a2ee568df90ae3ba9cf875b16",
+        "statements": {
+          "hit": 29,
+          "total": 29
+        },
+        "branches": {
+          "hit": 32,
+          "total": 32
+        },
+        "functions": {
+          "hit": 3,
+          "total": 3
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/monitoring/token-taximeter.ts",
+        "sourceSha256": "ab88943f35583476ce9927a2d982e4234fbb04613d5adb934fdb56ca47efe4e7",
+        "statements": {
+          "hit": 64,
+          "total": 64
+        },
+        "branches": {
+          "hit": 10,
+          "total": 10
+        },
+        "functions": {
+          "hit": 9,
+          "total": 9
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+        "sourceSha256": "9f672ac0afb955121a048cc30e6adb12d80fa717098f0915219e607bdf014460",
+        "statements": {
+          "hit": 95,
+          "total": 95
+        },
+        "branches": {
+          "hit": 83,
+          "total": 83
+        },
+        "functions": {
+          "hit": 18,
+          "total": 18
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/external/gemini-passage-evidence.adapter.ts",
+        "sourceSha256": "cca9e6f20772b8f82dc1748206d81c02def73fc2a6063feeb15a6fd586d749aa",
+        "statements": {
+          "hit": 49,
+          "total": 49
+        },
+        "branches": {
+          "hit": 39,
+          "total": 39
+        },
+        "functions": {
+          "hit": 12,
+          "total": 12
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/external/gemini-sentence-evidence.adapter.ts",
+        "sourceSha256": "06b0d40747b46826a64d9c9bcddeaf57df1ab5e08395dd08f79ffa7c0bebaf38",
+        "statements": {
+          "hit": 60,
+          "total": 60
+        },
+        "branches": {
+          "hit": 47,
+          "total": 47
+        },
+        "functions": {
+          "hit": 13,
+          "total": 13
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/external/schemas/analysis-response.schema.ts",
+        "sourceSha256": "4b0261db4702e80c9ba74c6e45c1032b4be1b2fe8365cce15799d6526521248b",
+        "statements": {
+          "hit": 14,
+          "total": 14
+        },
+        "branches": {
+          "hit": 7,
+          "total": 7
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/rag/budgeted-rag.gateway.ts",
+        "sourceSha256": "7c1cbc11a9f98f7f4641058ce86142ed1c3d993b582bab55db5893413b27ebd8",
+        "statements": {
+          "hit": 154,
+          "total": 154
+        },
+        "branches": {
+          "hit": 173,
+          "total": 173
+        },
+        "functions": {
+          "hit": 27,
+          "total": 27
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/rag/local-test-budget.adapter.ts",
+        "sourceSha256": "89783e834b169d30dba727d7609ea7d38fd379fd2e8b3a9c6dd5a5e40732a574",
+        "statements": {
+          "hit": 33,
+          "total": 33
+        },
+        "branches": {
+          "hit": 40,
+          "total": 40
+        },
+        "functions": {
+          "hit": 5,
+          "total": 5
+        },
+        "linesNotExcluded": true
+      },
+      {
+        "file": "backend/src/infrastructure/rag/rag-observability.ts",
+        "sourceSha256": "be51670a1947a4e05cc0ecffb8005eb9625df0e5cddd8d373f11aefe85833810",
+        "statements": {
+          "hit": 44,
+          "total": 44
+        },
+        "branches": {
+          "hit": 34,
+          "total": 34
+        },
+        "functions": {
+          "hit": 7,
+          "total": 7
+        },
+        "linesNotExcluded": true
+      }
+    ],
+    "geminiFile": "backend/src/infrastructure/external/gemini.client.ts",
+    "geminiSourceSha256": "6b7bf3a7cb04de9bbc23fc716799b094dcb2f5c5259ff4f067b317a2b3f8b2fc",
+    "scopes": [
+      {
+        "function": "billableTokenUsage",
+        "startLine": 234,
+        "endLine": 259,
+        "statements": {
+          "hit": 18,
+          "total": 18
+        },
+        "branches": {
+          "hit": 24,
+          "total": 24
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        }
+      },
+      {
+        "function": "executeWithRetry",
+        "startLine": 309,
+        "endLine": 350,
+        "statements": {
+          "hit": 15,
+          "total": 15
+        },
+        "branches": {
+          "hit": 10,
+          "total": 10
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        }
+      },
+      {
+        "function": "parseAnalysisResponse",
+        "startLine": 1303,
+        "endLine": 1524,
+        "statements": {
+          "hit": 55,
+          "total": 55
+        },
+        "branches": {
+          "hit": 65,
+          "total": 65
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "tryJsonRepair",
+        "startLine": 1526,
+        "endLine": 1634,
+        "statements": {
+          "hit": 26,
+          "total": 26
+        },
+        "branches": {
+          "hit": 15,
+          "total": 15
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        }
+      },
+      {
+        "function": "repairAnalysisPayload",
+        "startLine": 1636,
+        "endLine": 1741,
+        "statements": {
+          "hit": 37,
+          "total": 37
+        },
+        "branches": {
+          "hit": 29,
+          "total": 29
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "buildFallbackSummary",
+        "startLine": 1743,
+        "endLine": 1757,
+        "statements": {
+          "hit": 9,
+          "total": 9
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "coerceStringArray",
+        "startLine": 1759,
+        "endLine": 1783,
+        "statements": {
+          "hit": 11,
+          "total": 11
+        },
+        "branches": {
+          "hit": 8,
+          "total": 8
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "coerceValueToString",
+        "startLine": 1785,
+        "endLine": 1826,
+        "statements": {
+          "hit": 19,
+          "total": 19
+        },
+        "branches": {
+          "hit": 24,
+          "total": 24
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "normalizeStringArray",
+        "startLine": 1840,
+        "endLine": 1848,
+        "statements": {
+          "hit": 6,
+          "total": 6
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 4,
+          "total": 4
+        }
+      },
+      {
+        "function": "normalizeShortComment",
+        "startLine": 1850,
+        "endLine": 1857,
+        "statements": {
+          "hit": 4,
+          "total": 4
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "normalizeArticleLeaning",
+        "startLine": 1859,
+        "endLine": 1862,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "toLegacyBiasLeaning",
+        "startLine": 1864,
+        "endLine": 1870,
+        "statements": {
+          "hit": 3,
+          "total": 3
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "normalizeSentiment",
+        "startLine": 1872,
+        "endLine": 1878,
+        "statements": {
+          "hit": 4,
+          "total": 4
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "calibrateEvidenceScores",
+        "startLine": 1880,
+        "endLine": 1953,
+        "statements": {
+          "hit": 16,
+          "total": 16
+        },
+        "branches": {
+          "hit": 16,
+          "total": 16
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "hasThreeQuotedBiasIndicators",
+        "startLine": 1955,
+        "endLine": 1957,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 0,
+          "total": 0
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "extractQuotedBiasIndicators",
+        "startLine": 1959,
+        "endLine": 1962,
+        "statements": {
+          "hit": 3,
+          "total": 3
+        },
+        "branches": {
+          "hit": 1,
+          "total": 1
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        }
+      },
+      {
+        "function": "normalizeDeepSections",
+        "startLine": 2084,
+        "endLine": 2118,
+        "statements": {
+          "hit": 8,
+          "total": 8
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        }
+      },
+      {
+        "function": "limitWords",
+        "startLine": 2120,
+        "endLine": 2127,
+        "statements": {
+          "hit": 4,
+          "total": 4
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "resolveTokenUsage",
+        "startLine": 2470,
+        "endLine": 2479,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 0,
+          "total": 0
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "estimateRunCostMicrosEur",
+        "startLine": 2571,
+        "endLine": 2598,
+        "statements": {
+          "hit": 7,
+          "total": 7
+        },
+        "branches": {
+          "hit": 7,
+          "total": 7
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      },
+      {
+        "function": "validateVerdict",
+        "startLine": 2622,
+        "endLine": 2625,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        }
+      }
+    ],
+    "wholeGeminiClient100Claimed": false,
+    "thresholdsLowered": false,
+    "criticalCodeExcluded": false
+  },
+  "checks": {
+    "backend": {
+      "tests": 1538,
+      "files": 97,
+      "coverage": {
+        "statements": 87.52,
+        "branches": 87.44,
+        "functions": 88.34,
+        "lines": 87.57
+      },
+      "coverageSha256": "41ddbc7e174974760ed9f1c29adc1d0dc91634fdf7afbfa94b0f49ed87cca477",
+      "typecheck": "passed",
+      "build": "passed"
+    },
+    "rootHarness": {
+      "tests": 467,
+      "failed": 0,
+      "skipped": 0
+    },
+    "database": {
+      "testsPassed": 145,
+      "skipped": 1,
+      "skip": "Historical V1 paid-vector replay intentionally disabled because V1 quality_failed; current V2 replay executed.",
+      "replayedVectors": 64,
+      "replayedQueries": 96,
+      "newAICalls": 0,
+      "cleanup": "completed"
+    },
+    "ecosystem": {
+      "status": "passed",
+      "checks": [
+        "anonymous_profile_denied",
+        "invalid_token_denied",
+        "own_profile_0",
+        "own_profile_1",
+        "profile_write_and_isolation",
+        "favorite_write_and_isolation",
+        "analysis_entitlement_and_private_reasoning",
+        "own_usage_not_global",
+        "reader_admin_denied",
+        "next_reader_admin_denied",
+        "next_admin_session",
+        "observer_both_sources_overview",
+        "observer_both_sources_runs",
+        "observer_both_sources_prompts",
+        "observer_both_sources_compare",
+        "admin_without_internal_secret_denied",
+        "mba_countries_public",
+        "mba_next_proxy_public",
+        "mba_public_outlet_profile",
+        "mba_anonymous_write_denied",
+        "mba_reader_write_denied",
+        "verity_reader_ingest_denied",
+        "browser_login_a_route",
+        "browser_login_a_form",
+        "browser_login_a_submit",
+        "browser_login_a_landing",
+        "browser_profile_a_route",
+        "browser_profile_a_value",
+        "browser_reload_a",
+        "browser_reload_a_identity",
+        "browser_logout_a_home",
+        "browser_logout_a_profile_ready",
+        "browser_logout_a_button",
+        "browser_logout_a_click",
+        "browser_logout_a_identity_cleared",
+        "browser_logout_a_login_route",
+        "browser_logout_a_login_form",
+        "browser_login_b_route",
+        "browser_login_b_form",
+        "browser_login_b_submit",
+        "browser_login_b_landing",
+        "browser_profile_b_route",
+        "browser_profile_b_value",
+        "browser_profile_b_not_a",
+        "browser_b_storage_no_a",
+        "browser_logout_b_home",
+        "browser_logout_b_profile_ready",
+        "browser_logout_b_button",
+        "browser_logout_b_click",
+        "browser_logout_b_identity_cleared",
+        "browser_logout_b_login_route",
+        "browser_logout_b_login_form",
+        "browser_login_admin_route",
+        "browser_login_admin_form",
+        "browser_login_admin_submit",
+        "browser_login_admin_landing",
+        "browser_admin_observer_route",
+        "browser_admin_observer_heading",
+        "revoked_admin_old_token_denied",
+        "mba_shutdown_isolated",
+        "news_survives_mba_shutdown",
+        "mba_proxy_unavailable_after_shutdown",
+        "observer_partial_after_mba_shutdown",
+        "disabled_reader_identity_denied",
+        "revoked_reader_old_token_denied",
+        "mba_database_unchanged",
+        "zero_non_auth_provider_attempts"
+      ],
+      "realFirebase": true,
+      "aiProvidersEnabled": false,
+      "cleanup": "completed"
+    }
+  },
+  "qualification": {
+    "planHash": "b4679c23362eb5f1c8871a55d15921287ccdf45c2f461f3a9c2600fc15c21c83",
+    "status": "passed_limited_synthetic",
+    "metrics": {
+      "calibration": {
+        "positives": 16,
+        "negatives": 16,
+        "correctPositives": 16,
+        "negativeAbstentions": 16,
+        "positiveAbstentions": 0,
+        "unsupported": 0,
+        "unavailable": 0,
+        "malformed": 0,
+        "passed": true,
+        "search": {
+          "positives": 16,
+          "recallAt3": 1,
+          "mrrAt3": 1,
+          "passed": true
+        }
+      },
+      "validation": {
+        "positives": 32,
+        "negatives": 32,
+        "correctPositives": 31,
+        "negativeAbstentions": 32,
+        "positiveAbstentions": 1,
+        "unsupported": 0,
+        "unavailable": 0,
+        "malformed": 0,
+        "passed": true,
+        "search": {
+          "positives": 32,
+          "recallAt3": 1,
+          "mrrAt3": 1,
+          "passed": true
+        }
+      }
+    },
+    "attempts": 304,
+    "reservedMicrosEUR": 282928,
+    "namespace": "9d45054381772042006f1052ab96dc3f6175a4bb1875eaac2461b3192c10ee86"
+  },
+  "budget": {
+    "authorizationId": "verity-v2-tests-2026-11-13-eur4",
+    "capMicrosEUR": 4000000,
+    "reservedMicrosEUR": 601147,
+    "remainingMicrosEUR": 3398853,
+    "attempts": 571,
+    "statusCounts": {
+      "response_received": 571
+    }
+  },
+  "actualBilledCost": null,
+  "remainingGates": [
+    "Hito4 factual review and human UAT on desktop/mobile/keyboard",
+    "Production budget TD-OPS-002 before enabling paid shared AI",
+    "Retention scheduling/alerts and authorization before real purge",
+    "Residual dependency review and final candidate/remote CI",
+    "VPS/V1 inventory, migration/backup/restore rehearsal, authorized cut and stabilization"
+  ],
+  "limitations": [
+    "Limited synthetic corpus and literal-reference proxy; no population-accuracy certificate.",
+    "One positive validation abstention, within the preregistered 30/32 bound.",
+    "No full end-to-end real-provider Firebase/HTTP request is claimed; separate boundary, DB, provider and browser evidence is composed.",
+    "Historical stopped and failed trials preserved unchanged.",
+    "Windows EPERM reproduced in temporary budget; only local file commit retries added, never provider replay."
+  ],
+  "qualificationCommit": "e5ff083",
+  "codeAndHarnessReference": "e5ff083",
+  "budgetPersistence": {
+    "lockPresent": false,
+    "pendingNextFile": false,
+    "initializationMarkerPresent": true
+  }
+}

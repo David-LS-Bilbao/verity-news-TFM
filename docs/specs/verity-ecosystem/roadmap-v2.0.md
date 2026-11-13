@@ -1,6 +1,6 @@
 # Verity News 2.0: roadmap revisado tras la auditoría
 
-**Actualización posterior de Hito3 (2026-11-13):** la integración paralela se ha implementado y ensayado en local, pero la única evaluación reservada se detuvo en el caso13 sin puntuación. No se cierra Hito3 ni AC01/AC12, no se repite el conjunto ni se avanza a aceptación formal. El [resultado de esta tanda](hito3-local-results.md) prevalece sobre los estados de D3/reservado pendientes de ejecución de la revisión3 que se conserva debajo. No hay corte ni selección productiva del modelo.
+**Revisión4 — Hito 3 técnico cerrado (2026-11-13):** evaluación independiente V2 superada, replay SQL y cadena Firebase correctos; QA-02 acreditado en su alcance crítico. [Informe de cierre](hito3-closure.md). Corresponde Hito4 de revisión factual y uso con David. No hay aceptación humana ni habilitación productiva. Las referencias de revisión3 se conservan como antecedentes.
 
 Revisión3, 2026-11-13. Ejecución local autorizada de 02A–F y de V2-03 técnico, con commits separados y pruebas. Base de esta ejecución:4f332af; auditoría histórica de código65f1df4. Rama integration/verity-ecosystem; main sigue en f081f4c. La autorización no incluye publicación, despliegue ni aceptación humana.
 
@@ -13,12 +13,12 @@ Entregar Verity News 2.0 con noticias, MBA integrado para lectores y AI Observer
 | Área | Evidencia disponible vigente | Bloqueo/pendiente actual |
 | --- | --- | --- |
 | Diagnóstico | V2-01 cerrado y16 correcciones posteriores implementadas. | Cierre de producto sujeto a gates/aceptación, no al diagnóstico. |
-| Calidad |1158 tests backend Verity,266 MBA,408 frontend,28 frontend MBA,335 harness; tipos/build, lint sin errores y DB115/15 correctos. | QA-02 estricto100% crítico aún no acreditado;45 advertencias frontend visibles. |
-| Verity | DTO, identidad, cuotas atómicas, favoritos concurrentes y consumo propio corregidos. | RAG/espacio activo, validación independiente y controles productivos según alcance. |
+| Calidad |1538 pruebas backend,467 harness,145 integración Verity con replay actual y67 checkpoints Firebase; tipos/build correctos. QA-02 crítico100% documentado. MBA/frontend conservan evidencia anterior sin cambios de código. | Aceptación humana, revisión de candidata y45 advertencias frontend visibles. |
+| Verity | DTO, identidad, cuotas/favoritos y RAG local con namespace/modelo explícitos, evidencia y retorno probado. | Revisión factual/UAT y controles/corte productivos. |
 | Cliente/sesión | Caché/persistencia por identidad, perfil/entitlements tardíos, UI de cuotas y cambio real A→salida→B correctos. | Aceptación humana escritorio/móvil/teclado y revisión de candidata. |
 | MBA | DTO público, frontera de telemetría, lotes pendientes y lectura real5/5 con snapshots idénticos. | Calidad/operación de IA según alcance, revisión de deuda residual y UAT. |
 | Observer | Cuatro APIs y panel con administrador real; parcial real al detenerMBA; denegación de roles/revocación verificadas. | Configuración/privacidad y operación de la candidata final. |
-| IA/RAG/operación | Calibración V3 ambos candidatos16/16+16/16; presupuesto acumulado de pruebas4EUR implementado, reserva0,150626EUR. Retención probada en DB aislada. | D3 y reservado pendientes; no modelo/índice elegido. TD-RAG/OPS y TD-DEP-001/002 abiertas. |
+| IA/RAG/operación | D3 local001/768/L2; calibración16/16+16/16 y validación31/32+32/32; replay64vectores/96consultas. Reserva acumulada0,601147EUR de4EUR. | Aceptación/corte de RAG; OPS productivos y TD-DEP-001/002 permanecen con sus puertas. |
 | Entrega | Plan/workflow preparados; todo este lote local y sin desplegar. | CI remoto, recetas/imágenes, inventarioV1/VPS, backup/retorno y aceptación. |
 
 Fuentes: [auditoría](v2-audit.md), [backlog](v2-backlog.md), [matriz AC](v2-acceptance-matrix.md), [deuda](technical-debt.md), [especificación](spec.md) y [CALIDAD](../../CALIDAD.md). Los límites y fechas de las evidencias se conservan en los informes originales.
@@ -38,9 +38,9 @@ Fuentes: [auditoría](v2-audit.md), [backlog](v2-backlog.md), [matriz AC](v2-acc
 | ID conservado | Estado / alcance revisado | Puerta para avanzar |
 | --- | --- | --- |
 | V2-01 Auditoría | Cerrado como diagnóstico. Base del backlog/matriz. | Entregables disponibles; no da por cerrados los AC del producto. |
-| V2-02 Correcciones | 02A–F implementados y con regresiones locales; R/O y cierre de calidad en seguimiento. | Once P1 corregidos con evidencia; P2 cerrados o aceptados como deuda con mitigación; RAG/OPS resueltos según capacidades entregadas. |
-| V2-03 Integración local | Cadena real67 checkpoints PASS, lector5/5 y smoke10/10; cierre global pendiente de QA-02/RAG. | Cadena completa navegador→Next→Verity/MBA→DB/Observer con identidad real de prueba, fallos y privacidad; QA01/02 y QA03-local satisfechos. |
-| V2-04 Pruebas de uso | Preparar guion antes; aceptación formal tras el cierre técnico local. | David completa tareas y segunda ronda de correcciones en escritorio/móvil/teclado. Si aparece un P1, volver al lote correspondiente y repetir. |
+| V2-02 Correcciones | 02A–F y consolidación técnica local completadas; controles productivos mantienen puertas propias. | Once P1 corregidos con evidencia; P2 cerrados o aceptados como deuda con mitigación; RAG/OPS resueltos según capacidades entregadas. |
+| V2-03 Integración local | Cerrado técnicamente: cadena67, calidad crítica, cualificación IA real V2 y replay SQL correctos. | Cadena completa navegador→Next→Verity/MBA→DB/Observer con identidad real de prueba, fallos y privacidad; QA01/02 y QA03-local satisfechos. |
+| V2-04 Pruebas de uso | Siguiente hito; guion preparado y pendiente de ejecución con David. | David completa tareas y segunda ronda de correcciones en escritorio/móvil/teclado. Si aparece un P1, volver al lote correspondiente y repetir. |
 | V2-05 Candidata | Fijar alcance y SHA después de aceptación local. | AC aplicables con evidencia, sin P0/P1 abiertos, decisiones de deuda explícitas y notas de versión. Identificar v2.0.0-rc.N. |
 | V2-06 CI y revisión de entrega | Preparación/feedback puede empezar antes; cierre sobre resultado final. | Revisión completa y CI remoto verde sobre el SHA final. Si el merge cambia el SHA, repetir CI y comprobaciones afectadas antes de estable. |
 | V2-07 Ensayo de entrega | Solo tras puertas locales, con destino/configuración concretos. | Paquete verificado, staging separado si capacidad lo permite, migraciones y restauración ensayadas, identidad/datos preservados y convivencia con V1/n8n. |
@@ -107,7 +107,7 @@ En 02B/C: aislamiento A→anónimo→B en navegador y almacenamiento, respuestas
 | QA-04 Pruebas de David | Guion temprano, ejecución formal V2-04 después de P1/gates locales: primera ronda y repetición de correcciones; anotar dispositivos, tareas y resultados. |
 | QA-05 Dependencias/CI | Revisar avisos/dependencias durante correcciones y compatibilidad antes de candidata. Preparar CI pronto; ejecutarlo remotamente al autorizar publicación y cerrar sobre SHA final. |
 
-La consolidación local exige cerrar los12P1, las dependencias RAG/OPS aplicables y la cobertura de comportamiento crítica. Los P2 se corrigen o se aceptan expresamente con responsable/mitigación/condición de revisión; si impiden una tarea UAT o un AC incluido, no pueden aplazarse para aprobarlo.
+La consolidación local exige cerrar los11P1 vigentes (12 históricos antes de reclasificar AUD010), las dependencias RAG/OPS aplicables y la cobertura de comportamiento crítica. Los P2 se corrigen o se aceptan expresamente con responsable/mitigación/condición de revisión; si impiden una tarea UAT o un AC incluido, no pueden aplazarse para aprobarlo.
 
 No hay aceptación global por sumar tests. David acepta tareas del [guion local](v2-acceptance-matrix.md) y alcance final; una incidencia nueva puede reabrir lote o hito. Toda corrección posterior a candidata repite los checks afectados y CI sobre su nuevo SHA.
 
@@ -127,4 +127,4 @@ Medir CPU/RAM/disco y carga de n8n antes de alojarV1/candidata a la vez; 8 GB no
 
 Objetivo final: alcance acordado y AC aplicables cerrados sobre el SHA/artefactos finales, aceptación local y desplegada, datos/identidad preservados, CI remoto correcto, ensayo de entrega/retorno y estabilización completados. Las deudas residuales se documentan y aceptan; no se oculta una función incluida rota.
 
-Ahora: correcciones02A–F implementadas y pruebas técnicas en consolidación. El informe vinculado registra las ejecuciones reales y sus límites. La cadena real ya está validada en su alcance. No avanzar a V2-04 como aceptación formal mientras RAG/AC01/AC12 y QA-02 sigan abiertos. QA-05 reduce a cero los críticos reportados; TD-DEP-001/002 conservan dos avisos altos condicionados pendientes de revisión. TD-OPS-002 permanece como puerta antes de IA productiva compartida; el guard de4EUR es exclusivamente de pruebas. No se ha publicado, fusionado ni desplegado esta revisión.
+Ahora: V2-03 cerrado técnicamente según el [expediente de cierre](hito3-closure.md). AC01/AC12 están verificados técnicamente en local y conservan aceptación de producto/corte posterior; QA-02 crítico acreditado. Corresponde ejecutar V2-04 con David, sin presentar los tests como aceptación humana. QA-05 reduce a cero los críticos reportados; TD-DEP-001/002 conservan dos avisos altos condicionados pendientes de revisión. TD-OPS-002 permanece como puerta antes de IA productiva compartida; el guard de4EUR es exclusivamente de pruebas. No se ha publicado, fusionado ni desplegado esta revisión.

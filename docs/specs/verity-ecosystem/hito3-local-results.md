@@ -1,6 +1,8 @@
-# Hito 3: integración local y bloqueo de validación RAG
+# Hito 3: antecedente de integración y bloqueo RAG
 
-Fecha: 2026-11-13. Rama integration/verity-ecosystem, base de esta tanda85dec53. Estado: **avance técnico local; Hito 3 NO cerrado**. La instrucción de David permite continuar hasta completar el hito; no permite dar por válida una evaluación incompleta ni desplegar.
+**Antecedente preservado. Estado vigente:** [Hito3 cerrado técnicamente en local](hito3-closure.md) mediante un protocolo independiente posterior. El contenido inferior conserva la parada y los límites de esta tanda; no se sobrescriben sus resultados.
+
+Fecha:2026-11-13. Rama integration/verity-ecosystem, base85dec53. Estado de esta tanda histórica:avance técnico local sin cierre.
 
 ## Evaluación reservada: resultado definitivo de esta autorización
 

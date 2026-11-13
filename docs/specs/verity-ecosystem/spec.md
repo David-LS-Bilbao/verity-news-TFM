@@ -1,7 +1,7 @@
 # Verity Ecosystem: especificación
 
-Estado vigente (2026-11-13): entorno, permisos y lectura MBA implementados localmente; D4, autorización Firebase real y login email/contraseña local validados en sus alcances. RAG/D3, operación efectiva, aceptación conjunta/local de usuario y entrega mantienen pendientes. Itinerario actual: [roadmap-v2.0.md](roadmap-v2.0.md). V1 continúa en IONOS hasta completar la v2.0 y su sustitución controlada. Sin despliegue ejecutado en este lote.
-Actualización V2-02/03: las16 correcciones auditadas tienen implementación local y regresiones; cadena real Firebase, aislamiento A/B y degradación MBA validados. [Informe vigente](v2-local-validation.md). QA-02, D3/espacio/migración, operación productiva y aceptación/entrega conservan sus puertas. Las observaciones de la base y las decisiones iniciales siguientes son históricas; prevalecen las decisiones posteriores registradas y los ADR, sin alterar requisitos pendientes.
+Estado vigente (2026-11-13): V2-03 completado técnicamente en local; entorno, permisos, MBA, Observer y RAG disponen de evidencia diferenciada. D3 local001/768/L2 y QA-02 crítico validados según [cierre de Hito3](hito3-closure.md). La revisión factual y aceptación humana corresponden a Hito4; operación productiva y entrega mantienen sus puertas. V1 continúa en IONOS sin sustitución.
+Actualización V2-02/03:16 correcciones auditadas y consolidación local completadas. Cadena Firebase/aislamiento/degradación, cualificación IA independiente y replay SQL acreditados; no equivalen a aceptación humana ni despliegue. El [roadmap vigente](roadmap-v2.0.md) y el expediente de cierre prevalecen sobre las observaciones históricas siguientes, sin alterar los requisitos.
 
 Base contrastada: 2026-11-12; seguimiento vigente: 2026-11-13. Ejecución: [plan.md](plan.md).
 

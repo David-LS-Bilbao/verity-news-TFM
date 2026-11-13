@@ -1,11 +1,11 @@
 # Deuda técnica y bloqueos de entrega
 
-Registro vigente: 2026-11-13. El usuario autoriza aplazar el bloqueo de RAG y avanzar con MBA. No autoriza publicar RAG sin resolver sus bloqueos ni consumir presupuesto nuevo.
+Registro vigente:2026-11-13. Hito3 cerrado técnicamente en local según el [expediente](hito3-closure.md). Las deudas distinguen esa evidencia de aceptación humana y activación productiva; ninguna aprobación permite repetir ensayos consumidos o reiniciar el techo acumulado4EUR.
 
 | ID | Estado / prioridad | Bloquea | Responsable / objetivo |
 | --- | --- | --- | --- |
-| TD-RAG-001 | Incompatibilidad resuelta y calibración real superada; cierre de validación pendiente, P1 | Validación y activación del nuevo RAG con evidencia. | Desarrollo Verity, sin asignación individual; antes de publicar ese RAG. |
-| TD-RAG-002 | Abierta, P1 | Declarar búsqueda/RAG listos para producción. | Desarrollo Verity, sin asignación individual; antes de la entrega final de RAG. |
+| TD-RAG-001 | Cierre técnico local acreditado; aceptación factual/productiva pendiente | Declarar calidad poblacional o activar producto sin revisión. | Desarrollo Verity, sin asignación individual; antes de publicar ese RAG. |
+| TD-RAG-002 | Cierre técnico local acreditado; migración/corte productivos pendientes, P1 de entrega | Declarar búsqueda/RAG listos para producción. | Desarrollo Verity, sin asignación individual; antes de la entrega final de RAG. |
 | TD-OPS-001 | Abierta, P1 | Certificar o activar retención efectiva de observabilidad. | Desarrollo/operación; antes de su activación productiva. |
 | TD-OPS-002 | Abierta, P1 | Habilitar IA compartida de pago con techo monetario global. | Desarrollo/operación y presupuesto de David; antes de habilitar ese consumo. |
 
@@ -19,7 +19,7 @@ Cierre: evidencia saneada que identifique la incompatibilidad mediante un protoc
 
 ## TD-RAG-002 — embeddings soportados y migración evaluada
 
-El código activo conserva text-embedding-004, cuya retirada ya documenta D3. No se ha seleccionado sustituto ni cambiado el índice. El ensayo no encontró umbral que cumpliera recuperación y abstención en calibración. [Diagnóstico](phase3-readiness.md), [resultado](phase3-validation-results.md) y [migración pendiente](../../adrs/ADR-002-embedding-migration-draft.md).
+La composición local utiliza001/768/L2 con índice paralelo y frases verificadas; el modo predeterminado quedaoff y no recurre al modelo retirado. La columna y adaptadores legacy se conservan aislados. El antiguo ensayo de umbral no resolvió recuperación/abstención, y se mantiene como antecedente; la evidencia vigente separa recuperación temática y verificación factual. [Diagnóstico](phase3-readiness.md), [resultado](phase3-validation-results.md) y [migración pendiente](../../adrs/ADR-002-embedding-migration-draft.md).
 
 Mitigación: no mezclar espacios, reindexar ni declarar RAG listo para producción. La indisponibilidad debe seguir siendo explícita.
 
@@ -70,3 +70,10 @@ Ambas son incidencias de revisión de entrega, no prueba de explotación confirm
 TD-RAG-001 sigue abierta: el transporte completa19HTTP200, pero la propuesta del caso13 es rechazada después y el ensayo termina sin puntuación. No se conserva texto crudo; la causa exacta del rechazo contractual no es demostrable. Preparar diagnóstico por causas enumeradas, sin texto ni secretos, y un protocolo independiente revisado; no repetir ni puntuar parcialmente el conjunto consumido. Se conserva la referencia congelada y el bloqueo permanente de la autorización.
 
 TD-RAG-002 tiene implementación y ensayo local de migración aditiva, namespace, frescura, concurrencia, backfill, interrupción y retorno apagado. Continúa abierta: no hay validación completa de calidad, aprobación de la receta multi-fragmento, inventario/backfill de datos reales ni corte productivo. El candidato del ensayo no es una selección productiva aceptada. La IA compartida de pago sigue cerrada sin el presupuesto operativo de TD-OPS-002; los4EUR son solo pruebas. [Informe de Hito3](hito3-local-results.md).
+
+
+## Cierre técnico local de R1/R2 — Hito3
+
+Cualificación independiente V2:calibración16/16+16/16; validación31/32positivas y32/32negativas,0sin respaldo/malformadas/indisponibles; búsquedaRecall@3/MRR@3=1. Replay SQL64vectores/96consultas sin nuevas llamadas. QA-02 crítico, rutas, composición, permisos y cadena Firebase acreditados; runtime paralelo local y retornooff probados. [Expediente](hito3-closure.md). Los ensayos anteriores permanecen rechazados/cerrados, sin repetición.
+
+El defecto contable original está resuelto y la selección literal/contextual tiene nueva evaluación válida; no se certifica factualidad poblacional. TD-RAG-001/002 conservan revisión humana y puertas productivas antes de publicar. OPS-001/002 y dependencias residuales mantienen sus condiciones; ninguna purga ni presupuesto productivo se activa. La reserva acumulada de pruebas es0,601147EUR de4EUR, no factura.

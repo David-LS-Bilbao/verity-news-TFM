@@ -110,3 +110,8 @@ La corrección final de contabilidad (1be99fe) suma prompt+tool-use como entrada
 ## Tanda posterior: ejecución hasta Hito3
 
 [Informe de resultados y bloqueo](hito3-local-results.md). Se implementan índice paralelo, backfill y composición local protegida; se amplían las pruebas críticas. La única validación reservada autorizada se detiene en la propuesta del caso13, tras19llamadas, sin puntuación ni repetición. La reserva acumulada queda en0,179829EUR. Hito3/AC01/AC12 permanecen abiertos; no se inicia aceptación formal ni despliegue. Los recuentos de la tanda anterior se conservan como evidencia histórica, no como medición del nuevo código.
+
+
+## Cierre técnico posterior de V2-03
+
+[Expediente vigente de Hito3](hito3-closure.md):1538pruebas backend,467harness,145integraciónconreplayactual,67checkpointsFirebase; QA-02 crítico100%enalcance documentado. Cualificación real independiente31/32positivas y32/32negativas; los fallos históricos inferiores se conservan. Reserva acumulada0,601147EUR de4EUR. SigueHito4 humano; sin publicación, aceptación de candidata ni despliegue.
