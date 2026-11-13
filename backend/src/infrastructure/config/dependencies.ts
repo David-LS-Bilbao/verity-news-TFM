@@ -1,3 +1,5 @@
+import { createSemanticRuntime } from '../rag/semantic-runtime.factory';
+import { DeferredArticleEmbeddingClient } from '../rag/deferred-article-embedding.client';
 import { DisabledJinaClient } from '../external/disabled-jina.client';
 import { DisabledGeminiClient } from '../external/disabled-gemini.client';
 import type { IGeminiClient } from '../../domain/services/gemini-client.interface';
@@ -113,6 +115,8 @@ export class DependencyContainer {
     this.topicRepository = new PrismaTopicRepository(this.prisma);
     this.ingestionTracker = new IngestionTrackerRepository(this.prisma); // Sprint 35
 
+    const semantic = createSemanticRuntime(this.prisma, startupPolicy.aiEnabled);
+
     // Domain Services
     const quotaService = new QuotaService();
 
@@ -133,7 +137,7 @@ export class DependencyContainer {
 
     const analyzeArticleUseCase = new AnalyzeArticleUseCase(
       this.newsRepository,
-      this.geminiClient,
+      new DeferredArticleEmbeddingClient(this.geminiClient),
       jinaReaderClient,
       metadataExtractor,
       this.vectorClient,
@@ -143,7 +147,8 @@ export class DependencyContainer {
     const chatArticleUseCase = new ChatArticleUseCase(
       this.newsRepository,
       this.geminiClient,
-      this.vectorClient // Añadido para RAG
+      this.vectorClient, // Legacy retained for isolated regression only.
+      semantic
     );
 
     const chatGeneralUseCase = new ChatGeneralUseCase(
@@ -153,7 +158,8 @@ export class DependencyContainer {
     const searchNewsUseCase = new SearchNewsUseCase(
       this.newsRepository,
       this.geminiClient,
-      this.vectorClient
+      this.vectorClient,
+      semantic
     );
 
     const toggleFavoriteUseCase = new ToggleFavoriteUseCase(this.newsRepository);

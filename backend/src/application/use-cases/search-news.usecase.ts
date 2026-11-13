@@ -1,3 +1,4 @@
+import type { ISemanticRetrieval } from '../../domain/services/semantic-retrieval.interface';
 /**
  * SearchNewsUseCase (Application Layer)
  * Semantic search using pgvector in PostgreSQL
@@ -30,7 +31,8 @@ export class SearchNewsUseCase {
   constructor(
     private readonly articleRepository: INewsArticleRepository,
     private readonly geminiClient: IGeminiClient,
-    private readonly vectorClient: IVectorClient
+    private readonly vectorClient: IVectorClient,
+    private readonly semantic?: ISemanticRetrieval
   ) {}
 
   async execute(input: SearchNewsInput): Promise<SearchNewsOutput> {
@@ -46,6 +48,12 @@ export class SearchNewsUseCase {
     }
 
     console.log(`\n🔍 [Search] Query: "${query}" (limit: ${limit})`);
+
+    if (this.semantic) {
+      const ids = await this.semantic.searchIds(query, limit, observabilityContext);
+      const results = this.preserveRelevanceOrder(ids, await this.articleRepository.findByIds(ids));
+      return { query, results, totalFound: results.length };
+    }
 
     // 1. Generate embedding for the search query
     console.log(`   🧠 Generando embedding para la query...`);

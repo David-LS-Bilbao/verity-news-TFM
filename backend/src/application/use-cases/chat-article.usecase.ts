@@ -1,3 +1,4 @@
+import type { ISemanticRetrieval } from '../../domain/services/semantic-retrieval.interface';
 /**
  * ChatArticleUseCase (Application Layer)
  * Implements RAG (Retrieval-Augmented Generation) for article Q&A
@@ -81,7 +82,8 @@ export class ChatArticleUseCase {
   constructor(
     private readonly articleRepository: INewsArticleRepository,
     private readonly geminiClient: IGeminiClient,
-    private readonly vectorClient: IVectorClient
+    private readonly vectorClient: IVectorClient,
+    private readonly semantic?: ISemanticRetrieval
   ) {}
 
   /**
@@ -115,6 +117,12 @@ export class ChatArticleUseCase {
 
     console.log(`\n💬 [RAG Chat] Pregunta sobre: "${article.title}"`);
     console.log(`   📝 Pregunta: "${userQuestion.substring(0, 100)}..."`);
+
+    if (this.semantic) {
+      const response = await this.semantic.answerArticle({ articleId: article.id, title: article.title,
+        url: article.url, question: userQuestion, context: observabilityContext });
+      return { articleId: article.id, articleTitle: article.title, response };
+    }
 
     // 2. RETRIEVAL: Generate embedding and query pgvector
     let retrievedContext: string;

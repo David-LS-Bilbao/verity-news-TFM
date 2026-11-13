@@ -21,12 +21,12 @@ import { errorHandler } from './middleware/error.handler';
 import { requestLogger } from './middleware/request.logger';
 import { EntityNotFoundError } from '../../domain/errors/domain.error';
 
-export function createServer(): Application {
+export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController'>> = {}): Application {
   const app = express();
   app.set('trust proxy', 1);
 
   // Initialize dependencies
-  const container = DependencyContainer.getInstance();
+  const container = { ...DependencyContainer.getInstance(), ...overrides };
 
   // Request Logger - PRIMERO para capturar todas las peticiones desde el inicio
   app.use(requestLogger);

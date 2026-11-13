@@ -91,7 +91,7 @@ export interface IGeminiClient {
   ): Promise<string>;
 
   /**
-   * Generate embedding vector for text using text-embedding-004
+   * Legacy embedding API retained for regression compatibility. Active routes use IRagEmbeddingProvider.
    * @param text The text to embed
    * @returns Array of numbers representing the embedding vector
    * @throws ExternalAPIError if API call fails

@@ -98,6 +98,7 @@ model Article {
 
   // Relations
   favorites Favorite[]
+  ragEmbeddingJobs RagEmbeddingJob[]
 
   @@index([publishedAt])
   @@index([source])
@@ -310,4 +311,42 @@ model AiOperationRun {
   @@index([entityType, entityId, createdAt], map: "idx_ai_operation_runs_entity_created")
   @@index([correlationId], map: "idx_ai_operation_runs_correlation_id")
   @@map("ai_operation_runs")
+}
+
+
+// Parallel provenance-aware embedding index; legacy Article.embedding is untouched.
+model RagEmbeddingSpace {
+  jobs RagEmbeddingJob[]
+  id String @id
+  descriptor Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@map("rag_embedding_spaces")
+}
+model RagEmbeddingJob {
+  space RagEmbeddingSpace @relation(fields: [spaceId], references: [id])
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  chunks RagEmbeddingChunk[]
+  spaceId String @map("space_id")
+  articleId String @map("article_id")
+  sourceHash String @map("source_hash")
+  state String
+  claimId String @map("claim_id") @db.Uuid
+  claimedAt DateTime @default(now()) @map("claimed_at") @db.Timestamptz
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+  @@id([spaceId, articleId])
+  @@index([spaceId,state,articleId], map: "rag_embedding_jobs_state")
+  @@index([articleId], map: "rag_embedding_jobs_article")
+  @@map("rag_embedding_jobs")
+}
+model RagEmbeddingChunk {
+  job RagEmbeddingJob @relation(fields: [spaceId,articleId], references: [spaceId,articleId], onDelete: Cascade)
+  spaceId String @map("space_id")
+  articleId String @map("article_id")
+  chunkIndex Int @map("chunk_index")
+  sourceHash String @map("source_hash")
+  inputHash String @map("input_hash")
+  chunkText String @map("chunk_text")
+  embedding Unsupported("vector(768)")
+  @@id([spaceId,articleId,chunkIndex])
+  @@map("rag_embedding_chunks")
 }
