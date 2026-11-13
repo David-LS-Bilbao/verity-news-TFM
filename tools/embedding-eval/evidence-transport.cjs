@@ -1,0 +1,57 @@
+"use strict";
+const {performance}=require('node:perf_hooks');
+const {hash}=require('./core.cjs');
+const PROFILE=Object.freeze({model:'gemini-2.5-flash-lite',inputMicrosPerMillion:100000,outputMicrosPerMillion:400000,maxInputTokens:8192,maxOutputTokens:1024});
+const MAX_ATTEMPTS=128, MAX_BUDGET=200000;
+const ACTIVE_LEDGERS=new WeakSet();
+const RESERVATION=Math.ceil((PROFILE.maxInputTokens*PROFILE.inputMicrosPerMillion+PROFILE.maxOutputTokens*PROFILE.outputMicrosPerMillion)/1e6);
+function requestBody(stage,payload,prompts){
+ if(!['proposal','verification'].includes(stage)||!payload||Object.keys(payload).sort().join(',')!=='input,systemInstruction'||payload.systemInstruction!==prompts[stage])throw Error('Invalid request');
+ const input=JSON.stringify(payload.input),system=payload.systemInstruction;
+ // UTF-8 byte ceiling plus 1024 tokens reserved for message framing; no tools, files or cache.
+ if(typeof system!=='string'||!system||Buffer.byteLength(system+input,'utf8')>PROFILE.maxInputTokens-1024)throw Error('Input ceiling exceeded');
+ return {systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:input}]}],generationConfig:{temperature:0,candidateCount:1,maxOutputTokens:PROFILE.maxOutputTokens,responseMimeType:'application/json',thinkingConfig:{thinkingBudget:0}}};
+}
+async function readJson(response){
+ if(!response.ok||!response.body||!response.headers.get('content-type')?.toLowerCase().includes('application/json'))throw Error('Provider unavailable');
+ const reader=response.body.getReader();let size=0;const chunks=[];
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536)throw Error('Response too large');chunks.push(Buffer.from(value));}}
+ finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
+ const result=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ if(result.promptFeedback?.blockReason||!Array.isArray(result.candidates)||result.candidates.length!==1)throw Error('Blocked response');
+ const candidate=result.candidates[0];
+ if(candidate.finishReason!=='STOP'||!Array.isArray(candidate.content?.parts)||candidate.content.parts.length!==1||Object.keys(candidate.content.parts[0]).join(',')!=='text'||typeof candidate.content.parts[0].text!=='string')throw Error('Incomplete response');
+ return {value:JSON.parse(candidate.content.parts[0].text),usage:result.usageMetadata};
+}
+function freshLedger(planHash){if(!/^[a-f0-9]{64}$/.test(planHash))throw Error('Invalid plan');return {version:'evidence-live/v1',planHash,executionMode:'live',maxAttempts:MAX_ATTEMPTS,budgetMicrosUSD:MAX_BUDGET,attempts:[],results:[]};}
+function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,prompts,wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now()}){
+ if(!caseId||!caseHash||!ledger||typeof save!=='function'||typeof fetchImpl!=='function'||typeof apiKey!=='string'||!apiKey||!prompts)throw Error('Explicit execution context required');
+ let active=false;
+ return {async generate(stage,payload,signal){
+  if(active||ACTIVE_LEDGERS.has(ledger))throw Error('Concurrent request forbidden');active=true;ACTIVE_LEDGERS.add(ledger);
+  let attempt;
+  try{
+   if(signal?.aborted)throw Error('Aborted');
+   if(ledger.executionMode!=='live'||ledger.budgetMicrosUSD!==MAX_BUDGET||ledger.maxAttempts!==MAX_ATTEMPTS||ledger.attempts.some(a=>a.status!=='completed')||ledger.attempts.length>=MAX_ATTEMPTS||ledger.attempts.reduce((n,a)=>n+a.reservation,0)+RESERVATION>MAX_BUDGET)throw Error('Budget or uncertain attempt');
+   const prior=ledger.attempts.filter(a=>a.caseId===caseId);
+   if(stage==='proposal'?prior.length!==0:stage!=='verification'||prior.length!==1||prior[0].stage!=='proposal')throw Error('No duplicate or reordered attempts');
+   const body=requestBody(stage,payload,prompts);
+   // Pace every dispatch, including the first. Abort must prevent dispatch after waiting.
+   await wait(2100);if(signal?.aborted)throw Error('Aborted');
+   attempt={caseId,caseHash,stage,requestHash:hash(body),reservation:RESERVATION,status:'reserved'};
+   ledger.attempts.push(attempt);await save(structuredClone(ledger));
+   if(signal?.aborted)throw Error('Aborted');
+   const started=now();
+   const response=await fetchImpl('https://generativelanguage.googleapis.com/v1beta/models/'+PROFILE.model+':generateContent',{method:'POST',redirect:'error',headers:{'content-type':'application/json','x-goog-api-key':apiKey},body:JSON.stringify(body),signal});
+   const parsed=await readJson(response);if(signal?.aborted)throw Error('Aborted');
+   const u=parsed.usage;
+   if(!u||!Number.isSafeInteger(u.promptTokenCount)||u.promptTokenCount<0||u.promptTokenCount>PROFILE.maxInputTokens||!Number.isSafeInteger(u.candidatesTokenCount)||u.candidatesTokenCount<0||u.candidatesTokenCount>PROFILE.maxOutputTokens||(u.thoughtsTokenCount??0)!==0)throw Error('Unexpected token usage');
+   attempt.status='completed';attempt.latencyMs=Math.max(0,now()-started);attempt.usage={promptTokenCount:u.promptTokenCount,candidatesTokenCount:u.candidatesTokenCount};
+   await save(structuredClone(ledger));return parsed.value;
+  }catch{
+   if(attempt){attempt.status='failed';try{await save(structuredClone(ledger));}catch{}}
+   throw Error('Evidence transport stopped');
+  }finally{active=false;ACTIVE_LEDGERS.delete(ledger);}
+ }};
+}
+module.exports={PROFILE,RESERVATION,MAX_ATTEMPTS,MAX_BUDGET,requestBody,readJson,freshLedger,createBudgetedTransport};

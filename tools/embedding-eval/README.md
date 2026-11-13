@@ -77,3 +77,7 @@ La ampliación separa calibración y validación en datos nuevos, con negativos 
 ## Contexto local para el prototipo de evidencia
 
 `node tools/embedding-eval/evidence-calibration-context.cjs <candidato> <consulta-calibracion>` se ejecuta desde la raíz con el ledger completo ya guardado. No hace llamadas de red y rechaza consultas reservadas. Imprime solo la pregunta y las tres fuentes recuperadas con identificadores opacos y hashes. No envíes el sobre interno con etiquetas o correspondencias al proveedor. No selecciona un modelo ni evalúa soporte semántico real. Véase el [contrato](../../docs/specs/verity-ecosystem/evidence-contract.md).
+
+## Evaluación de evidencia preparada
+
+`node tools/embedding-eval/evidence-run.cjs plan` genera el plan sin red a partir del ledger local anterior y los adaptadores TypeScript, usando ts-node ya instalado en backend. `apply` exige huella exacta y presupuesto nuevo. Máximo 128 llamadas sin reintentos ni reanudación; calibración únicamente. [Protocolo, precio, comandos y límites](../../docs/specs/verity-ecosystem/phase3-evidence-evaluation-plan.md). No ejecutar apply por disponer de una clave: los permisos de los ensayos anteriores están cerrados.

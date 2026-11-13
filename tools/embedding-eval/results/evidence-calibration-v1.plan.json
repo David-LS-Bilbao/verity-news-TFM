@@ -1,0 +1,100 @@
+{
+  "protocol": {
+    "version": "evidence-calibration/v1",
+    "split": "calibration",
+    "cases": 64,
+    "maxAttempts": 128,
+    "maxBudgetMicrosUSD": 200000,
+    "positivesPerCandidate": 16,
+    "negativesPerCandidate": 16,
+    "minCorrectPositives": 15,
+    "minNegativeAbstentions": 16,
+    "maxUnsupportedAnswers": 0,
+    "maxUnavailable": 0,
+    "maxMalformed": 0,
+    "selection": "none-calibration-only",
+    "validationEvaluated": false,
+    "metric": "full-reference-literal-coverage-proxy-not-semantic-certification"
+  },
+  "datasetHash": "d76e3990d8e885475186a56367d71367f99bb1d3a5201e70be7ea851ea4df4aa",
+  "reviewHash": "0770039cd82160fe5787f0f6e23d1ff9f94fc29c5c3e852e88b1bef351a1d75b",
+  "sourceLedgerHash": "438ae04b7f707bc406fd0885a3d7ca79dbf332675ff2df2961f7a9678bf6eb19",
+  "executionSpec": {
+    "version": "evidence-execution/v1",
+    "files": [
+      [
+        "tools/embedding-eval/evidence-run.cjs",
+        "ec9c992d28d0345ea44ab0c296decb76ecc2b1f41c170f9b2609aca52b9b0fe1"
+      ],
+      [
+        "tools/embedding-eval/evidence-transport.cjs",
+        "d0bb166c9148d33dc351c79818dd589f05729dc4c18099bfaaa3537ad0993160"
+      ],
+      [
+        "tools/embedding-eval/evidence-protocol.cjs",
+        "5f4c797e2e3a88378f3cc61f1ea6be3fdf583be5dfd7c0c04f4603c3fbae5563"
+      ],
+      [
+        "tools/embedding-eval/evidence-calibration-context.cjs",
+        "9d87cf40534f0012f24059b8d258830a436b8a3e6b2f818e9738e2dd7780f233"
+      ],
+      [
+        "tools/embedding-eval/core.cjs",
+        "67ba5758de0b8f7e91349438c2d11ee90e9aa8f237b0bc23023bd2ddf28de4e2"
+      ],
+      [
+        "tools/embedding-eval/validation-protocol.cjs",
+        "5f6e45fad4ffc502b9050f3f3dab66338fd5b6d38d3ccbc9832f109b3d7c4ed4"
+      ],
+      [
+        "tools/embedding-eval/ledger-engine.cjs",
+        "05f330356d4ac9dc2fc3e1ee9f679f8c4836c33a61d3d241e675e080faaa41d3"
+      ],
+      [
+        "tools/embedding-eval/analyze-saved.cjs",
+        "eeca3d54842debc26428d99726f2286b56f723ed9f9881eb6f2225de2ad2cffc"
+      ],
+      [
+        "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+        "cbf2e29ad4fcfbd78440ca43fb245c47e5fbc7d3f1d66fd578215c383f4e49b1"
+      ],
+      [
+        "backend/src/application/use-cases/answer-from-evidence.usecase.ts",
+        "a88e854fd08194ca417fabf47ced9740b62802bacdeb49041bac2c5d8c6254f8"
+      ],
+      [
+        "backend/src/domain/services/evidence-answer.interface.ts",
+        "1013660870f1c9fc7a6d0f11e1b1681f9eb94b8685bbb797ad4969a63ea1824e"
+      ],
+      [
+        "backend/src/infrastructure/security/sha256-evidence-fingerprinter.ts",
+        "4a866d5ea1f00215282e763853ddc38bd0a53c0ca972a6e588a162fdf69597a8"
+      ],
+      [
+        "backend/tsconfig.json",
+        "73a2e7fdb6a624387cf0e62e2193d4d1622e108a63ffd3c79232829ec30be70f"
+      ]
+    ]
+  },
+  "executionHash": "a899fee9aeacf830c36755816583fbe87ad15488e0a2ea46842d5cdab29da527",
+  "profile": {
+    "model": "gemini-2.5-flash-lite",
+    "inputMicrosPerMillion": 100000,
+    "outputMicrosPerMillion": 400000,
+    "maxInputTokens": 8192,
+    "maxOutputTokens": 1024
+  },
+  "profileHash": "92daadf4d0edccf8ba95a3f82c40de786c88ccb1c099ae323b5dadb057e47d11",
+  "promptHash": "b3c9d6e97db80980cfd9b841ff54c1ae706748a567715c552bc75c7b31295270",
+  "contextsHash": "a8747c350b3406c651c2c144778e834c4d846b033a5d8830c77054bf28d4f1b4",
+  "reservationPerAttemptMicrosUSD": 1229,
+  "reservedMicrosUSD": 157312,
+  "maxAttempts": 128,
+  "maxBudgetMicrosUSD": 200000,
+  "requiresNewExplicitBudget": true,
+  "networkExecuted": false,
+  "applicationIndexChanged": false,
+  "validationEvaluated": false,
+  "planHash": "01254e16f9bec38361ebbd71bc8a6db3f28e94a6bd9e69bd03c3d480b60c2fb8",
+  "caseCount": 64
+}

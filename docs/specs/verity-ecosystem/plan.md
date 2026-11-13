@@ -205,3 +205,7 @@ El usuario autoriza hasta 0,20 USD para la única ejecución de 192 peticiones. 
 ## 14. Consolidación y prototipo de evidencia — 2026-11-13
 
 Se consolidan los lotes anteriores en tres commits locales y se añade un prototipo aislado de citas, verificación semántica obligatoria y abstención. El contexto offline elimina las etiquetas de referencia. Sin conexión al chat ni nuevas llamadas reales; D3 sigue abierta y el conjunto reservado sin puntuar. Contrato en [evidence-contract.md](evidence-contract.md); resultados y siguiente puerta de calidad en [phase3-evidence-readiness.md](phase3-evidence-readiness.md). Este es el estado vigente sobre las notas históricas de cambios sin commit.
+
+## 15. Evaluación de evidencia preparada — 2026-11-13
+
+Se preparan adaptador, prompts y ejecutor aislados, con calibración de 64 casos, máximo 128 llamadas y reserva propuesta de 0,157312 USD bajo techo de 0,20 USD. Tipos, compilación, pruebas y ensayo completo con respuestas simuladas comprobados. No se ejecuta IA real ni se consume el permiso de pilotos anteriores. [Plan exacto y criterios](phase3-evidence-evaluation-plan.md). El siguiente paso requiere autorizar este nuevo presupuesto; D3 y la evaluación reservada siguen abiertas.

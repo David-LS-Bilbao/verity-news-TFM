@@ -1,6 +1,6 @@
 # Contrato local de respuesta con evidencia
 
-Fecha: 2026-11-13. Estado: prototipo aislado, sin adaptador real ni activación en el producto. D3 permanece abierta.
+Fecha: 2026-11-13. Estado: prototipo aislado, sin activación en el producto; adaptadores de evaluación preparados posteriormente y aún sin ensayo real. D3 permanece abierta.
 
 ## Propósito y límite de confianza
 
@@ -48,3 +48,7 @@ Solo su campo `input` puede enviarse al caso de uso: pregunta literal y fuentes 
 No se han añadido rutas, registro de dependencias, SDK de modelo, configuración Firebase ni acceso a bases. El chat activo y su modelo e índice conservan su comportamiento anterior; este prototipo no soluciona por sí solo el adaptador legacy retirado.
 
 Antes de activar cualquier respuesta: definir y versionar adaptadores reales y prompts, referencia revisada, criterios de evidencia correcta y abstención, presupuesto máximo y plan de ejecución sin filtración de etiquetas. Calibrar primero y congelar configuración antes de puntuar el conjunto reservado. Mantener D3 bloqueada si no supera los criterios. Una nueva evaluación real requiere un plan y presupuesto propios; los permisos de los dos pilotos cerrados no se reutilizan.
+
+## Preparación posterior de evaluación
+
+El [plan de calibración real](phase3-evidence-evaluation-plan.md) añade un adaptador Gemini y un transporte HTTP aislados del producto. El modelo propone citas; los offsets y hashes se calculan localmente. El puerto de verificación sigue vinculado a requestDigest, pero el modelo recibe solo pregunta/textos/citas y devuelve una decisión: el adaptador vincula esa respuesta al contexto actual. Los prompts y código están ligados a la huella del plan. Su presencia no acredita acceso al proveedor, calidad real ni autorización de gasto.

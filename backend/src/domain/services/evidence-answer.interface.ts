@@ -1,4 +1,4 @@
-/** Local prototype only: no provider adapter or application route is connected to these ports. */
+/** Local prototype only: no provider or application route is wired into the product. */
 export const EVIDENCE_ANSWER_VERSION = 'evidence-answer/v1' as const;
 export const EVIDENCE_SUPPORT_VERSION = 'evidence-support/v1' as const;
 

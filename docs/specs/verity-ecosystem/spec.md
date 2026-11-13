@@ -181,3 +181,7 @@ La [ejecución ampliada](phase3-validation-results.md), autorizada aparte hasta 
 ## Prototipo de evidencia — 2026-11-13
 
 Se prepara un mecanismo aislado con citas verificables y verificación semántica obligatoria, documentado en [evidence-contract.md](evidence-contract.md). Es un contrato experimental probado con dobles, sin adaptadores reales ni cambio del producto. No acredita calidad de respuestas reales ni cierra D3. Consolidación local y comprobaciones en [phase3-evidence-readiness.md](phase3-evidence-readiness.md).
+
+## Evaluación de evidencia preparada — 2026-11-13
+
+Los adaptadores aislados y el [protocolo de calibración](phase3-evidence-evaluation-plan.md) permiten preparar una nueva evaluación presupuestada sin cambiar el producto. Se diferencia cobertura literal de referencia de exactitud semántica general. No se activa un proveedor ni se considera seleccionada una configuración por pasar pruebas con respuestas simuladas.
