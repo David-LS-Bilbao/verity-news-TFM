@@ -1,0 +1,100 @@
+# Plan de despliegue de staging en VPS
+
+Fecha: 2026-11-13. Estado: preparación documental basada en el repositorio observado. El usuario confirma VPS IONOS con Ubuntu 24.04, 6 CPU, 8 GB de RAM, 240 GB y n8n existente. Dominio y mecanismo de acceso todavía pendientes; estos datos proceden del usuario, sin inspección remota. Este documento no constituye un paquete Docker terminado, una autorización de acceso remoto ni evidencia de despliegue.
+
+## Destino confirmado y convivencia con n8n
+
+Mantener un proyecto Compose, redes, volúmenes y nombres de servicio exclusivos de Verity staging. Antes de instalar o publicar, inventariar el proxy/TLS y los puertos ya usados por n8n; no reemplazar sus contenedores, certificados, reglas de red o archivos de configuración por inferencia. El dominio de staging debe tener enrutamiento propio. La RAM/CPU indicadas son inventario, no una prueba de capacidad: medir consumo y construir imágenes de forma secuencial o fuera del VPS si compiten con n8n.
+
+El acceso al servidor, su arquitectura efectiva, espacio libre, estado de Docker/proxy y backups siguen sin verificar. No se ha conectado ni modificado el VPS. El login email/contraseña con Firebase real ya se ha comprobado localmente según [firebase-browser-validation.md](firebase-browser-validation.md); debe repetirse desde el dominio desplegado.
+
+## Topología que se preparará
+
+La experiencia principal es frontend Verity con `/medios`; requiere backend Verity y backend MBA, cada uno con su propia base y migraciones. El frontend MBA legado es un cuarto módulo que debe conservar build y pruebas, pero su publicación será opcional: D1 no obliga a exponer una segunda interfaz. Véanse [ADR-003](../../adrs/ADR-003-mba-reader-navigation.md) y [spec.md](spec.md).
+
+| Servicio | Alcance de staging |
+| --- | --- |
+| Frontend Verity | Única entrada web principal y proxy servidor para MBA/AI Observer. |
+| Backend Verity | API de noticias, sesión y administración; PostgreSQL con pgvector. |
+| Backend MBA | Catálogo y perfiles calculados, con dominio y PostgreSQL propios. |
+| Frontend MBA legado | Build y validación conservados; sin publicación pública por defecto. |
+| Reverse proxy | Único servicio publicado mediante HTTPS; enrutamiento explícito hacia UI/API. |
+| Bases de datos | Usuarios y volúmenes separados; sin puertos públicos ni datos del producto. |
+
+Usar un proyecto/stack de staging independiente del compose de desarrollo. Las redes internas conectarán aplicaciones y bases; únicamente el proxy publicará puertos web. El nombre real de host, dominio y destino del proxy se concretará con la información del VPS. No se propone abrir PostgreSQL, Redis o Chroma a Internet.
+
+## Construcción reproducible
+
+Mantener Node 24.11.0 y npm 11.6.1, versiones utilizadas en [CI](../../../tools/ci/README.md). Instalar cada paquete desde su lockfile y generar cada cliente Prisma con su versión local: Verity Prisma7 y MBA Prisma5. La raíz no es un workspace npm; cualquier dependencia compartida necesaria debe quedar explícita en la receta de build.
+
+El Dockerfile actual de Verity usa Node20, instala y migra al arrancar y define healthcheck3001, mientras el servidor usa3000 por defecto. El compose principal solo contiene infraestructura de desarrollo con puertos/credenciales fixture. No reutilizarlos como despliegue profesional sin adaptación. No hay Dockerfiles de los otros tres módulos; tampoco salida Next standalone configurada. Deben prepararse y probarse recetas concretas antes de afirmar que el paquete está listo.
+
+Next incorpora las variables NEXT_PUBLIC al compilar: su cambio necesita nuevo build. No tratar `.env.staging.local` como archivo cargado automáticamente por Next. Las variables privadas se inyectarán en runtime mediante el mecanismo de secretos elegido para el VPS; nunca como argumentos públicos de build o archivos versionados.
+
+## Matriz de configuración
+
+Los nombres siguientes expresan requisitos, sin valores de credenciales o dominios inventados.
+
+| Variable / grupo | Destino | Momento y condición |
+| --- | --- | --- |
+| NODE_ENV, PORT | Cada aplicación | Runtime production y puertos internos explícitos, coherentes con proxy y healthchecks. |
+| DATABASE_URL | Cada backend | Runtime; destino de staging propio del módulo, usuario y base separados. |
+| DIRECT_URL / DATABASE_URL_UNPOOLED | Verity migraciones | Conexión directa cuando exista pooler; nunca cambiar silenciosamente de base. |
+| FIREBASE_PROJECT_ID | Ambos backends | Runtime; mismo proyecto de staging confirmado verity-news-staging-768c7. |
+| FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY | Ambos backends | Secretos servidor de staging, fuera del repositorio; sin prefijo NEXT_PUBLIC. |
+| NEXT_PUBLIC_FIREBASE_API_KEY, NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, NEXT_PUBLIC_FIREBASE_PROJECT_ID | Frontend Verity | Build; configuración pública del mismo proyecto de staging. |
+| NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET, NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID, NEXT_PUBLIC_FIREBASE_APP_ID | Frontend Verity | Build; el cliente actual requiere los seis campos, aunque el ensayo Admin previo no los necesitara todos. |
+| NEXT_PUBLIC_API_URL | Frontend Verity | Build; URL pública HTTPS de Verity API resuelta desde el navegador. |
+| MBA_API_BASE_URL | Servidor Next Verity | Runtime; destino interno MBA terminado en `/api`, obligatorio en producción para `/medios`. |
+| AI_USAGE_VERITY_API_URL, AI_USAGE_MBA_API_URL | Servidor Next Verity | Runtime; direcciones internas explícitas de las dos fuentes administrativas. |
+| ADMIN_API_SECRET | Next Verity y ambos backends | Secreto servidor coincidente; no concede identidad/rol de usuario. |
+| CORS_ORIGIN | Backend Verity | Runtime; origen HTTPS exacto del frontend, sin heredar localhost de desarrollo. |
+| NEXT_PUBLIC_API_BASE_URL | Frontend MBA legado | Build solo si se publica; URL pública HTTPS MBA terminada en `/api`. |
+| VERITY_ADMIN_WRITES_PER_MINUTE, VERITY_ADMIN_MAX_CONCURRENT_OPERATIONS | Backend Verity | Runtime; preservar límites aprobados y una instancia inicial. |
+| MBA_ADMIN_WRITES_PER_MINUTE, MBA_ADMIN_MAX_CONCURRENT_OPERATIONS | Backend MBA | Runtime; controles por proceso, sin promesa de coordinación entre réplicas. |
+| VERITY_AI_RUN_RETENTION_DAYS, VERITY_AI_DEBUG_RETENTION_DAYS | Backend Verity | Runtime; configuración y preview según ADR-005, sin job de limpieza nuevo. |
+| MBA_AI_RUN_RETENTION_DAYS, MBA_AI_DEBUG_RETENTION_DAYS | Backend MBA | Runtime; mismo alcance, independiente de noticias y backups. |
+| BIAS_AI_PROVIDER | Backend MBA | Runtime; mantener deshabilitado en el staging inicial sin ensayos IA aprobados. |
+| GEMINI_API_KEY, GOOGLE_API_KEY, JINA_API_KEY y otras claves externas | Servicios que las utilicen | Ausentes en el arranque de validación salvo plan/autorización específica; no reutilizar presupuestos cerrados. |
+| SENTRY_DSN / NEXT_PUBLIC_SENTRY_DSN y configuración asociada | Servicios correspondientes | Opcional y explícita por entorno; no heredar destino de producción ni token de subida en imágenes runtime. |
+
+La configuración existente de Firebase del ensayo local no es todavía un manifiesto completo de despliegue. Auth real y roles ya se comprobaron en [Firebase staging](firebase-staging-validation.md). El flujo visual email/contraseña está en validación separada; habilitar ese proveedor no acredita Google OAuth. El dominio público final deberá registrarse en la configuración autorizada de Firebase antes del recorrido de navegador desplegado.
+
+## Migraciones y efectos de arranque
+
+1. Confirmar destino/propietario de ambas bases nuevas y registrar versiones y backup inicial cuando corresponda.
+2. Ejecutar cada `migrate deploy` como paso explícito y separado, con el binario Prisma local y esquema del módulo; no usar migrate dev, reset o seeds como parte del arranque normal.
+3. Arrancar procesos solamente después de confirmar migraciones y configuración. Las recetas nuevas no deben ejecutar migraciones implícitas por cada reinicio o réplica.
+4. Revisar los efectos actuales del bootstrap: Verity arranca automáticamente jobs de reseteo de cuotas y limpieza de noticias; MBA asegura catálogo de precios mediante un import que puede escribir. Separar/condicionar esos efectos antes de prometer un arranque sin mutaciones.
+5. Definir activación, propietario y zona horaria de cada job. Los comentarios que dicen UTC no sustituyen timezone explícita. No habilitar limpieza sobre datos reales por disponer del método.
+
+Los jobs de noticias/cuotas existentes son diferentes de la retención de observabilidad de D5. [TD-OPS-001/002](technical-debt.md) siguen pendientes; no se presenta rate limiting como presupuesto monetario global ni se activan procesos de ingesta/IA por el hecho de desplegar. Los fixtures de [integración](../../../tests/harness/README.md) pertenecen a bases desechables y no son seeds autorizados de staging.
+
+## Salud, red y acceso
+
+- Alinear los puertos configurados con proceso y proxy; no usar el healthcheck3001 del Dockerfile actual sin corregir su contrato.
+- Verity tiene `/health` y `/health/readiness`; la segunda consulta DB. MBA `/health` acredita proceso, pero necesita comprobación de DB separada antes de declarar ready.
+- Comprobar HTTPS, CORS y cadena Next/proxy/API desde el dominio real. MBA mantiene cors() global; el proxy y política de exposición deben concretarse, sin considerar CORS una frontera de autorización.
+- Mantener AI Observer privado y exigir Firebase más secreto servidor en cada fuente. Una identidad lectora no puede operar por disponer de sesión o plan comercial.
+- Arrancar inicialmente una instancia por backend mientras los límites sean por proceso. Escalar exige coordinación compartida y revisión operativa.
+
+## Backup y rollback
+
+Antes de aplicar cambios a un staging que ya tenga datos, guardar backups separados de ambas bases, versión de migraciones y referencia inmutable de las imágenes/commit. Probar restauración en un destino nuevo; no considerar la existencia de un archivo como prueba de recuperación.
+
+Rollback de aplicación: conservar la imagen anterior y la configuración compatible, retirar tráfico o sustituir el servicio de forma controlada y comprobar salud/auth. Rollback de datos: no asumir migraciones reversibles ni ejecutar resets; decidir entre corrección hacia delante o restauración revisada según la migración y el backup. Definir también retención, acceso y destino de los backups sin mezclarlos con el preview de observabilidad.
+
+## Puertas antes de desplegar
+
+| Puerta | Evidencia necesaria |
+| --- | --- |
+| Destino VPS | IONOS/Ubuntu24.04/6CPU/8GB/240GB confirmados por el usuario; acceso, arquitectura efectiva, proxy/n8n y mecanismo de entrega aún por verificar. |
+| Dominios | Dominio/subdominios elegidos, DNS dirigido al staging y responsable del certificado TLS. |
+| Configuración privada | Valores por módulo almacenados fuera de Git, mismo proyecto Firebase y URLs coherentes build/runtime. |
+| Paquete | Dockerfiles/compose específicos preparados y revisados, build limpio, migraciones separadas y efectos de bootstrap controlados. |
+| Calidad | Controles locales y primera ejecución remota de CI tras publicación autorizada; no confundir workflow preparado con Actions verde. |
+| Datos y operación | Bases/usuarios/volúmenes separados, prueba de backup/restauración y política de jobs explícita. |
+| Acceso real | Login visual desde el dominio desplegado, persistencia/logout y denegación de administración para lectores; permisos/revocación ya probados se volverán a comprobar en la cadena desplegada. |
+| Aprobación final | Revisión del paquete/destino concreto antes de publicar o desplegar. |
+
+Actualmente bloquean el despliegue el acceso y la inspección autorizada del VPS, dominio/DNS, paquete de imágenes todavía no construido y control explícito del bootstrap/jobs. No se ha ejecutado ningún paso de infraestructura, migración, seed, publicación o despliegue como consecuencia de este documento. El recorrido visual local ya está comprobado. El siguiente trabajo es preparar las recetas revisables y concretar dominio/acceso sin inventar datos del servidor.

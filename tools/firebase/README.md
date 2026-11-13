@@ -26,3 +26,22 @@ El ensayo usa los SDK Firebase Admin instalados y las fábricas reales de autori
 Es una validación de identidad y autorización contra Firebase real, no un despliegue de staging ni el recorrido visual completo del frontend. Configurar posteriormente ambos backends con el mismo proyecto de staging y la configuración pública del frontend al compilar su build de producción; Next no carga automáticamente un archivo .env.staging.local. Las bases, dominios, secretos internos y despliegue necesitan su propia preparación.
 
 Fuentes oficiales: [custom tokens](https://firebase.google.com/docs/auth/admin/create-custom-tokens), [REST de Authentication](https://firebase.google.com/docs/reference/rest/auth), [sesiones y revocación](https://firebase.google.com/docs/auth/admin/manage-sessions), [planes Firebase](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans).
+
+## Inicio de sesión visual con Firebase real
+
+El protocolo visual está separado del ensayo de roles. Requiere correo/contraseña habilitado en Authentication del proyecto de staging. Ese método se habilitó únicamente en verity-news-staging-768c7 para este lote; no se activa Google, teléfonos, Analytics o facturación.
+
+Desde raíz:
+
+```text
+node --env-file=backend/.env.local tools/firebase/web-config.cjs run
+node --env-file=backend/.env.local tools/firebase/browser.cjs run
+```
+
+Sin argumentos ambos ejecutores muestran un plan inerte. web-config consulta Management API en modo lectura, exige una aplicación web inequívoca del proyecto y una API Key coherente, y guarda únicamente sus seis campos públicos en tmp/firebase-browser/web-config.json. No muestra sus valores ni escribe tokens o credenciales privadas. Si la cuenta no tiene acceso a esos metadatos, falla sin modificar permisos.
+
+browser compila Next en production con la configuración pública, inicia loopback3156 y crea una identidad de email/contraseña aleatoria sin dirección real. Comprueba formulario, contraseña incorrecta, acceso correcto, persistencia tras recarga, redirección desde login con sesión y logout por interfaz. El navegador solo permite el origen local y los hosts de Firebase enumerados; API de aplicación, publicidad y proveedores IA quedan fuera de la prueba. No se simula Firebase ni se inyecta una sesión en el navegador.
+
+La contraseña y tokens no se registran ni se almacenan, no se generan trazas o capturas con datos de sesión, y Next no recibe secretos Firebase Admin. La identidad propia se comprueba por UID, marca y email antes de borrar; se retiran navegador, Next y bloqueo local. El resultado debe acreditar cleanup y puerto cerrado. No compartir el build frontend con otra ejecución. Las pruebas con dobles se etiquetan como simuladas.
+
+El alcance es login email/contraseña en navegador local y Firebase real. No acredita Google popup, registro visual, API/DB de aplicación, bootstrap de credenciales backend o un dominio desplegado. [Plan de staging](../../docs/specs/verity-ecosystem/staging-deployment-plan.md).

@@ -158,7 +158,7 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 ## 5. Estado actual y siguiente decisión
 
-Entorno local cerrado; D2 implementada y núcleo de autorización validado frente a Firebase real de staging; login visual y despliegue completo siguen pendientes según [firebase-staging-validation.md](firebase-staging-validation.md). D1 integra lectura MBA bajo /medios con backend separado, validada con DB desechable real; D4 adopta fechas observadas y cobertura sin caducidad automática, también validada. Véase [phase4-sample-dates.md](phase4-sample-dates.md). D3 sigue abierta y [TD-RAG-001/002](technical-debt.md) bloquean certificar RAG para producción. D5 dispone ya de configuración y preview validados y CI preparada, según [phase5-operational-quality.md](phase5-operational-quality.md); cumplimiento de retención, presupuesto global y entrega remota siguen pendientes. Sin publicación o despliegue autorizado.
+Entorno local cerrado; D2 implementada y núcleo de autorización validado frente a Firebase real de staging; login visual email/contraseña local ya validado; despliegue completo sigue pendiente según [firebase-staging-validation.md](firebase-staging-validation.md). D1 integra lectura MBA bajo /medios con backend separado, validada con DB desechable real; D4 adopta fechas observadas y cobertura sin caducidad automática, también validada. Véase [phase4-sample-dates.md](phase4-sample-dates.md). D3 sigue abierta y [TD-RAG-001/002](technical-debt.md) bloquean certificar RAG para producción. D5 dispone ya de configuración y preview validados y CI preparada, según [phase5-operational-quality.md](phase5-operational-quality.md); cumplimiento de retención, presupuesto global y entrega remota siguen pendientes. Sin publicación o despliegue autorizado.
 
 ## 6. Lote 1B - corrección local y preparación de pruebas
 
@@ -261,3 +261,7 @@ El usuario confirma verity-news-staging-768c7 y está completando configuración
 ## 28. Firebase real validado — 2026-11-13
 
 Authentication de staging ya inicializado por el usuario. Ensayo real: 24 comprobaciones en ambos middlewares, limpieza completa y consulta posterior con cero usuarios temporales. Se corrige el contrato REST del ejecutor y se amplía diagnóstico saneado; 14 pruebas específicas y 246 harness pasan. [Informe y alcance](firebase-staging-validation.md). Las menciones previas a Firebase real pendiente quedan superadas solo para este núcleo de identidad/autorización. Login visual, bootstrap y despliegue completo de staging, ejecución remota CI y deuda RAG/OPS siguen pendientes.
+
+## 29. Login visual real y destino staging — 2026-11-13
+
+Se habilita correo/contraseña solo en Firebase staging y se comprueba formulario real sin sesión inyectada: seis checks, cleanup completo y lectura independiente con cero identidades efímeras. 263 harness pasan. [Informe y límites](firebase-browser-validation.md). VPS IONOS/Ubuntu24.04/6CPU/8GB/240GB con n8n confirmado por usuario; [plan](staging-deployment-plan.md) preparado sin conectar o desplegar. Pendientes dominio/acceso y recetas verificadas; login desde dominio desplegado y bootstrap de aplicación no se consideran cubiertos por el ensayo local.

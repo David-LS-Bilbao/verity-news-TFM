@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-13",
+  "baseCommit": "aae1221",
+  "projectId": "verity-news-staging-768c7",
+  "execution": "local production Next build, Chromium and real Firebase Authentication",
+  "result": {
+    "version": "verity-firebase-browser-result/v1",
+    "status": "passed",
+    "evidence": "real_staging_firebase_and_browser",
+    "cases": [
+      "login_form",
+      "wrong_password",
+      "valid_login",
+      "reload_persistence",
+      "signed_in_login_redirect",
+      "visual_logout"
+    ],
+    "failedStage": null,
+    "cleanupFailed": false,
+    "temporaryUserDeleted": true,
+    "privateValuesLogged": false,
+    "backendApiValidated": false,
+    "databaseValidated": false,
+    "googlePopupValidated": false,
+    "deployed": false
+  },
+  "independentCleanupCheck": {
+    "temporaryValidationUsers": 0,
+    "localPort3156Closed": true
+  },
+  "offlineTests": {
+    "harness": 263,
+    "browserRunner": 12,
+    "metadataReader": 5
+  },
+  "providerConfiguration": {
+    "projectId": "verity-news-staging-768c7",
+    "previous": {
+      "enabled": false,
+      "passwordRequired": false
+    },
+    "emailPasswordEnabled": true,
+    "passwordRequired": true,
+    "scope": "staging only; no other provider configuration changed"
+  },
+  "scope": {
+    "firebaseIdentityMocked": false,
+    "sessionInjected": false,
+    "backendApiValidated": false,
+    "databaseValidated": false,
+    "googlePopupValidated": false,
+    "registrationUiValidated": false,
+    "vpsConnected": false,
+    "githubPublished": false,
+    "deployment": false,
+    "paidAiCalls": 0
+  }
+}

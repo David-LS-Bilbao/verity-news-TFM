@@ -225,3 +225,7 @@ Se adopta [ADR-005](../../adrs/ADR-005-operational-controls.md): plazos existent
 ## D2: evidencia Firebase real — 2026-11-13
 
 El [ensayo de staging](firebase-staging-validation.md) confirma doce casos por backend con SDK e identidad reales: lector/admin, renovación tras alta, retirada del rol, revocación, deshabilitación y eliminación. Dos identidades efímeras retiradas; lectura independiente confirma cero remanentes. Valida las fábricas de autorización, sin acreditar bootstrap, login visual o despliegue. Supera las notas anteriores de Firebase pendiente únicamente en este alcance; RAG/OPS y entrega remota conservan sus pendientes.
+
+## Inicio de sesión visual real — 2026-11-13
+
+El [ensayo local de navegador](firebase-browser-validation.md) acredita email/contraseña con Firebase staging, persistencia y logout, sin mocks de identidad ni sesión inyectada. No cambia lógica de producto. No cubre Google, registro visual o bootstrap/API/DB del despliegue. El proyecto del producto conserva su configuración; publicación y despliegue permanecen pendientes.
