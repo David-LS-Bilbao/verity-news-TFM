@@ -201,3 +201,7 @@ A petición del usuario, se amplía la muestra a 32 noticias ficticias/64 pregun
 ## 13. Ensayo independiente D3 ejecutado y detenido por calidad
 
 El usuario autoriza hasta 0,20 USD para la única ejecución de 192 peticiones. Todas devuelven HTTP 200, sin reintentos; reserva conservadora 0,186912 USD y facturación real desconocida. Ningún umbral satisface recuperación y abstención a la vez en calibración. Se respeta `calibration_blocked`: sin elección ni métricas reservadas, sin cambios del modelo/índice. El siguiente diseño debe separar recuperación y comprobación de evidencia, manteniendo el conjunto reservado sin puntuar. Informe: [phase3-validation-results.md](phase3-validation-results.md). D3 no se da por cerrada.
+
+## 14. Consolidación y prototipo de evidencia — 2026-11-13
+
+Se consolidan los lotes anteriores en tres commits locales y se añade un prototipo aislado de citas, verificación semántica obligatoria y abstención. El contexto offline elimina las etiquetas de referencia. Sin conexión al chat ni nuevas llamadas reales; D3 sigue abierta y el conjunto reservado sin puntuar. Contrato en [evidence-contract.md](evidence-contract.md); resultados y siguiente puerta de calidad en [phase3-evidence-readiness.md](phase3-evidence-readiness.md). Este es el estado vigente sobre las notas históricas de cambios sin commit.

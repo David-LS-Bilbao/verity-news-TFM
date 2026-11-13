@@ -73,3 +73,7 @@ Recalcula métricas sobre todos los documentos relevantes en cada umbral. La eje
 ## Ensayo independiente posterior preparado
 
 La ampliación separa calibración y validación en datos nuevos, con negativos cercanos y selección congelada antes de medir el conjunto reservado. Tiene presupuesto y ledger propios; no reabre los 72 intentos del primer piloto. Véase [VALIDATION.md](VALIDATION.md). Preparar/ver el plan no hace llamadas ni usa credenciales.
+
+## Contexto local para el prototipo de evidencia
+
+`node tools/embedding-eval/evidence-calibration-context.cjs <candidato> <consulta-calibracion>` se ejecuta desde la raíz con el ledger completo ya guardado. No hace llamadas de red y rechaza consultas reservadas. Imprime solo la pregunta y las tres fuentes recuperadas con identificadores opacos y hashes. No envíes el sobre interno con etiquetas o correspondencias al proveedor. No selecciona un modelo ni evalúa soporte semántico real. Véase el [contrato](../../docs/specs/verity-ecosystem/evidence-contract.md).

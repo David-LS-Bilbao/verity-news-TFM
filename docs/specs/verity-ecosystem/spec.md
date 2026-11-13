@@ -177,3 +177,7 @@ El usuario pide ampliar muestra y validar abstención. El [ensayo independiente]
 ## Resultado del ensayo independiente D3
 
 La [ejecución ampliada](phase3-validation-results.md), autorizada aparte hasta 0,20 USD, completa 192 respuestas correctas pero no obtiene configuración elegible en calibración. No se calcula calidad reservada, no se selecciona modelo y no se modifica el producto. El siguiente mecanismo deberá acreditar evidencia/abstención además de recuperación temática; esa propuesta necesita protocolo propio antes de evaluarse. D3 continúa abierta.
+
+## Prototipo de evidencia — 2026-11-13
+
+Se prepara un mecanismo aislado con citas verificables y verificación semántica obligatoria, documentado en [evidence-contract.md](evidence-contract.md). Es un contrato experimental probado con dobles, sin adaptadores reales ni cambio del producto. No acredita calidad de respuestas reales ni cierra D3. Consolidación local y comprobaciones en [phase3-evidence-readiness.md](phase3-evidence-readiness.md).
