@@ -154,3 +154,41 @@ jobs:
         run: node tools/ci/checks.cjs run verity-frontend build
       - name: Smoke and anonymous administration
         run: node tools/ci/checks.cjs run verity-frontend browser
+
+  database-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: verity
+            directory: backend
+          - module: mba
+            directory: media-bias-atlas/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.0
+          check-latest: false
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            media-bias-atlas/backend/package-lock.json
+      - run: npm install --global npm@11.6.1
+      - run: npm ci
+      - run: npm ci
+        working-directory: ${{ matrix.directory }}
+      - name: Run disposable database integration
+        run: node tools/ci/integration.cjs run '${{ matrix.module }}'
+      - name: Remove this job's disposable resources even on cancellation
+        if: always()
+        shell: bash
+        run: |
+          if [ -f 'tmp/verity-ci-integration-${{ matrix.module }}.owned' ]; then
+            docker compose -p 'verity-ci-integration-${{ matrix.module }}' -f tests/harness/compose.integration.yml down --timeout 10
+          fi

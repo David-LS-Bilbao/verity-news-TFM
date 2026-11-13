@@ -245,3 +245,7 @@ La política de fechas observadas queda implementada y validada: 160 unitarias M
 ## 24. D5 y calidad local — 2026-11-13
 
 Configuración de retención y preview en ambos backends comprobadas sobre PostgreSQL desechables, sin mutaciones durante preview. Límites administrativos estrictos, cobertura existente superada sin rebajas y cuatro módulos con tipos/build/tests correctos; lint frontend sin errores. Workflow de cuatro jobs preparado y checks ejecutados localmente, sin ejecución remota. [Informe, evidencia y límites](phase5-operational-quality.md). D5 no acredita limpieza activada ni presupuesto monetario global: TD-OPS-001/002 pendientes. Siguiente lote: integración DB en CI y preparación de staging/Firebase real, sin reabrir consumo IA o despliegue implícitos.
+
+## 25. Integración DB automatizada — 2026-11-13
+
+Se añade matriz CI para ambos backends y ejecutor de bases nuevas con limpieza y guardas. Comprobado localmente: 108 integraciones Verity, 14 MBA y 221 harness; recursos de prueba retirados. [Evidencia y límites](database-ci-validation.md). Sin publicación o ejecución remota. Siguiente lote: recorrido lector real en CI y preparación de staging/Firebase. No se reabren presupuestos IA ni se activan cambios de producción.

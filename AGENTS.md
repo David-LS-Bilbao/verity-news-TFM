@@ -41,3 +41,5 @@
 
 - D5 conserva límites por proceso y retención 180/30 por defecto, con configuración estricta y vista previa sin borrado (docs/adrs/ADR-005-operational-controls.md). No activar limpieza sobre datos reales por disponer del método; TD-OPS-001/002 siguen pendientes.
 - El plan de CI está en tools/ci/checks.cjs: por defecto solo imprime; ejecutar únicamente checks enumerados. No confundir código del workflow con ejecución remota, ni unitarias/cobertura con integración o E2E. Conservar umbrales y ejecutar las pruebas aisladas requeridas antes de merge.
+
+- La integración DB automatizada usa tools/ci/integration.cjs, solo bases nuevas del compose de pruebas. Sin argumentos muestra el plan; run verity|mba incluye migraciones guardadas y limpieza. No usarlo para datos existentes ni confundirlo con Firebase real o E2E lector.

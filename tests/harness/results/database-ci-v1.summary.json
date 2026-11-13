@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-13",
+  "baseCommit": "353a5de",
+  "branch": "integration/verity-ecosystem",
+  "execution": "local Windows Node 24.11.0/npm 11.6.1 with Docker Linux PostgreSQL",
+  "checks": {
+    "verityIntegration": {
+      "passed": 108,
+      "files": 8,
+      "exitCode": 0
+    },
+    "mbaIntegration": {
+      "passed": 14,
+      "files": 2,
+      "exitCode": 0
+    },
+    "harness": {
+      "passed": 221,
+      "exitCode": 0,
+      "newRunnerTests": 16
+    }
+  },
+  "cleanup": {
+    "projectContainersNetworksVolumesAbsent": true,
+    "portsClosed": [
+      55432,
+      55433
+    ],
+    "ownershipMarkersRemoved": true
+  },
+  "scope": {
+    "realDisposableDatabases": true,
+    "realHttp": true,
+    "externalProvidersIsolated": true,
+    "realFirebaseValidated": false,
+    "paidAiCalls": 0,
+    "readerBrowserE2eExecutedThisLot": false,
+    "remoteActionsExecuted": false,
+    "published": false,
+    "deployed": false
+  },
+  "limitations": [
+    "Legacy assertions include permissive checks; exact environment smoke also runs.",
+    "No new real Firebase or AI quality certification.",
+    "Actions Linux host execution pending publication.",
+    "TD-RAG-001/002 and TD-OPS-001/002 remain open."
+  ]
+}

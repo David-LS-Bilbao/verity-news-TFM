@@ -44,7 +44,7 @@ function plan() {
  return { version: 'verity-ecosystem-ci/v1', runtime: RUNTIME, networkProviders: false, databaseServices: false,
   modules: Object.entries(MODULES).map(([id, value]) => ({ id, directory: value.directory,
    checks: Object.entries(value.checks).map(([check, steps]) => ({ check, steps })) })),
-  limitations: ['No database integration or real Firebase authentication is certified by this workflow; browser checks cover smoke and anonymous administration only.',
+  limitations: ['Basic checks do not run database integration; tools/ci/integration.cjs handles that separate workflow job. Real Firebase and the reader browser chain remain outside these checks.',
    'No real AI evaluation, production credentials, seed or migration is permitted.',
    'Coverage thresholds come unchanged from each package configuration; failures block the job.'] };
 }
