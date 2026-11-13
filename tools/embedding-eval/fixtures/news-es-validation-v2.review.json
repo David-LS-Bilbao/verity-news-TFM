@@ -1,0 +1,18 @@
+{
+  "version": "news-es-validation-v2-review-v1",
+  "datasetHash": "d76e3990d8e885475186a56367d71367f99bb1d3a5201e70be7ea851ea4df4aa",
+  "status": "independent-agent-reviewed",
+  "humanReviewed": false,
+  "documentsReviewed": 32,
+  "queriesReviewed": 64,
+  "unanswerableReviewed": 32,
+  "methodology": "Independent original author, independent semantic reviewer and coordinator adjudication before any new embedding call.",
+  "adjudications": [
+    {
+      "queryId": "val-plaza-azufaifo-unknown-2",
+      "change": "Replaced an explicitly denied approval-date premise with a genuinely absent pavement thickness question."
+    }
+  ],
+  "metadataNormalization": "Publication timestamps reduced to ISO dates before the manifest was fixed.",
+  "productionQualityCertified": false
+}

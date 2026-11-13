@@ -1,0 +1,331 @@
+{
+  "version": "news-es-synthetic-v1",
+  "notice": "Corpus original ficticio, sin noticias reales ni datos personales. Etiquetas iniciales pendientes de revisión humana para decidir el modelo.",
+  "documents": [
+    {
+      "id": "bilbao-tram-2026",
+      "title": "Bilbao amplía el tranvía",
+      "text": "El ayuntamiento destina 12 millones de euros a dos nuevas paradas del tranvía. Las obras comenzarán en febrero de 2027.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2026-10-20"
+    },
+    {
+      "id": "madrid-buses",
+      "title": "Madrid incorpora autobuses eléctricos",
+      "text": "La ciudad incorpora dieciocho autobuses eléctricos por 9 millones de euros. Circularán en enero de 2027.",
+      "city": "Madrid",
+      "language": "es",
+      "publishedAt": "2026-10-21"
+    },
+    {
+      "id": "bilbao-library",
+      "title": "La biblioteca de Deusto reabre",
+      "text": "La biblioteca municipal de Deusto reabre el 4 de noviembre tras renovar su sala infantil. La obra ha costado 600000 euros.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2026-10-25"
+    },
+    {
+      "id": "sevilla-water",
+      "title": "Sevilla limita el riego de jardines",
+      "text": "El riego de jardines públicos se reduce a dos noches por semana por la sequía. El agua potable doméstica mantiene su suministro.",
+      "city": "Sevilla",
+      "language": "es",
+      "publishedAt": "2026-10-22"
+    },
+    {
+      "id": "valencia-solar",
+      "title": "Valencia instala placas solares en colegios",
+      "text": "Ocho colegios municipales tendrán paneles solares. La producción prevista es de 400 megavatios hora al año.",
+      "city": "Valencia",
+      "language": "es",
+      "publishedAt": "2026-10-20"
+    },
+    {
+      "id": "madrid-housing",
+      "title": "Madrid abre ayudas al alquiler",
+      "text": "Las ayudas al alquiler se dirigen a menores de 35 años. El plazo de solicitud finaliza el 30 de noviembre.",
+      "city": "Madrid",
+      "language": "es",
+      "publishedAt": "2026-10-23"
+    },
+    {
+      "id": "bilbao-toll",
+      "title": "Bilbao descarta un peaje urbano",
+      "text": "El pleno rechazó implantar un peaje de entrada al centro. La propuesta no se aplicará en 2027.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2026-10-24"
+    },
+    {
+      "id": "barcelona-ai",
+      "title": "Barcelona debate sobre inteligencia artificial",
+      "text": "Una comisión municipal pide revisar los sistemas de inteligencia artificial usados para conceder becas. No ha aprobado prohibirlos.",
+      "city": "Barcelona",
+      "language": "es",
+      "publishedAt": "2026-10-23"
+    },
+    {
+      "id": "coruna-fishing",
+      "title": "A Coruña revisa las cuotas de pesca",
+      "text": "La cofradía solicita elevar un diez por ciento la cuota de sardina. El ministerio aún no ha decidido.",
+      "city": "A Coruña",
+      "language": "es",
+      "publishedAt": "2026-10-19"
+    },
+    {
+      "id": "bilbao-health",
+      "title": "Bilbao amplía consultas de pediatría",
+      "text": "El centro sanitario de Santutxu abre consultas de pediatría dos tardes más por semana desde diciembre.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2026-10-26"
+    },
+    {
+      "id": "granada-history",
+      "title": "Granada conserva un mosaico romano",
+      "text": "Un mosaico romano hallado durante obras se conservará en el museo arqueológico. La pieza no se trasladará a Madrid.",
+      "city": "Granada",
+      "language": "es",
+      "publishedAt": "2026-10-18"
+    },
+    {
+      "id": "madrid-water",
+      "title": "Madrid renueva tuberías",
+      "text": "El plan de renovación de tuberías reducirá las fugas en tres barrios. Las obras no modifican las restricciones de riego de Sevilla.",
+      "city": "Madrid",
+      "language": "es",
+      "publishedAt": "2026-10-22"
+    },
+    {
+      "id": "bilbao-tram-2024",
+      "title": "El antiguo proyecto del tranvía de Bilbao",
+      "text": "Un borrador de 2024 proponía cuatro paradas y 30 millones de euros para el tranvía. La propuesta quedó archivada.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2024-05-10"
+    },
+    {
+      "id": "bilbao-train-en",
+      "title": "Bilbao train proposal",
+      "text": "A railway proposal mentions twenty million euros and three stations. It concerns commuter rail rather than the city tram.",
+      "city": "Bilbao",
+      "language": "en",
+      "publishedAt": "2026-10-20"
+    },
+    {
+      "id": "bilbao-tram-vote",
+      "title": "El pleno respalda dos paradas de tranvía",
+      "text": "La votación confirma 12 millones para dos paradas del tranvía de Bilbao. La construcción está prevista para febrero de 2027.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2026-10-21"
+    },
+    {
+      "id": "bilbao-bus-fares",
+      "title": "Bilbao mantiene descuentos de autobús",
+      "text": "El descuento del autobús municipal se mantiene hasta diciembre. La medida no cambia las tarifas del tranvía.",
+      "city": "Bilbao",
+      "language": "es",
+      "publishedAt": "2026-10-22"
+    }
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "text": "¿Qué cantidad reservará el consistorio para prolongar el transporte sobre raíles?",
+      "relevantIds": [
+        "bilbao-tram-2026",
+        "bilbao-tram-vote"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q02",
+      "text": "¿Cuándo arrancarán las obras de ampliación del tranvía?",
+      "relevantIds": [
+        "bilbao-tram-2026",
+        "bilbao-tram-vote"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q03",
+      "text": "¿Cuántos autobuses eléctricos se incorporan?",
+      "relevantIds": [
+        "madrid-buses"
+      ],
+      "city": "Madrid",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q04",
+      "text": "¿Cuándo reabre la biblioteca de Deusto?",
+      "relevantIds": [
+        "bilbao-library"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q05",
+      "text": "¿Cuántas noches se permite regar los jardines públicos?",
+      "relevantIds": [
+        "sevilla-water"
+      ],
+      "city": "Sevilla",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q06",
+      "text": "¿Cuántos colegios recibirán paneles solares?",
+      "relevantIds": [
+        "valencia-solar"
+      ],
+      "city": "Valencia",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q07",
+      "text": "¿Qué día se cierra la convocatoria para ayudar a pagar una vivienda arrendada?",
+      "relevantIds": [
+        "madrid-housing"
+      ],
+      "city": "Madrid",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q08",
+      "text": "¿Se cobrará un peaje de entrada al centro en 2027?",
+      "relevantIds": [
+        "bilbao-toll"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q09",
+      "text": "¿Se han prohibido los algoritmos para conceder becas?",
+      "relevantIds": [
+        "barcelona-ai"
+      ],
+      "city": "Barcelona",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q10",
+      "text": "¿Se ha aprobado ya el aumento de cuota de sardina?",
+      "relevantIds": [
+        "coruna-fishing"
+      ],
+      "city": "A Coruña",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q11",
+      "text": "¿Qué atención para niños tendrá más citas en horario vespertino?",
+      "relevantIds": [
+        "bilbao-health"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q12",
+      "text": "¿Dónde se conservará la pieza romana descubierta?",
+      "relevantIds": [
+        "granada-history"
+      ],
+      "city": "Granada",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q13",
+      "text": "¿Qué harán las obras para reducir las fugas de agua?",
+      "relevantIds": [
+        "madrid-water"
+      ],
+      "city": "Madrid",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q14",
+      "text": "¿El plan vigente contempla cuatro paradas y treinta millones?",
+      "relevantIds": [
+        "bilbao-tram-2026",
+        "bilbao-tram-vote"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q15",
+      "text": "¿Hasta cuándo se mantienen los descuentos del autobús?",
+      "relevantIds": [
+        "bilbao-bus-fares"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q16",
+      "text": "¿Qué zona dedicada a los pequeños se ha modernizado?",
+      "relevantIds": [
+        "bilbao-library"
+      ],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q17",
+      "text": "¿Cuál será el ganador del campeonato de ajedrez de 2028?",
+      "relevantIds": [],
+      "city": "Bilbao",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q18",
+      "text": "¿Qué precio tendrá el petróleo el próximo año?",
+      "relevantIds": [],
+      "city": "Madrid",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q19",
+      "text": "¿Cuál es la contraseña de la red wifi del museo?",
+      "relevantIds": [],
+      "city": "Granada",
+      "language": "es",
+      "minDate": "2026-10-01"
+    },
+    {
+      "id": "q20",
+      "text": "¿Cuántos habitantes tendrá Marte en 2050?",
+      "relevantIds": [],
+      "city": "Valencia",
+      "language": "es",
+      "minDate": "2026-10-01"
+    }
+  ]
+}

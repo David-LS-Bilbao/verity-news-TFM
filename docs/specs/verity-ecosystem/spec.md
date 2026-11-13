@@ -64,7 +64,7 @@ Preservar funcionalidad válida no exige conservar accesos inseguros. Los cierre
 
 ## 4. Matriz objetivo de permisos
 
-Esta matriz es normativa para el borrador; el mecanismo que acredita al administrador sigue pendiente en D2. Ser premium, estar autenticado o conocer una ruta no equivale a ser administrador.
+Esta matriz es normativa para el borrador; el mecanismo que acredita al administrador se resuelve en D2 mediante Firebase Auth y claims verificados en servidor. Ser premium, estar autenticado o conocer una ruta no equivale a ser administrador.
 
 | Acción | Visitante | Usuario autenticado sin rol admin | Administrador autorizado |
 | --- | --- | --- | --- |
@@ -132,12 +132,12 @@ Son pruebas de aceptación previstas. Los resultados reales del lote 1A se regis
 
 ## 8. Decisiones pendientes y recomendaciones
 
-D1-D4 siguen **abiertas**. D5 queda parcialmente acordada para el lote 1A: Verity API 3000/UI 3001, MBA API 3002/UI 3004; Node 24.11.0 y npm 11.6.1 verificados contra los engines. Bases separadas y pruebas iniciales sin servicios ni proveedores IA reales. Consumo, retención y preparación de bases siguen pendientes. Resolver el resto antes de la fase dependiente; una recomendación no autoriza implementarla.
+D1, D3 y D4 siguen **abiertas**; D2 está decidida y validada localmente según su ADR y el cierre de fase 2. D5 quedó parcialmente acordada para el lote 1A: Verity API 3000/UI 3001, MBA API 3002/UI 3004; Node 24.11.0 y npm 11.6.1 verificados contra los engines. Bases separadas y pruebas iniciales sin servicios ni proveedores IA reales. Consumo, retención y preparación de bases siguen pendientes. Resolver el resto antes de la fase dependiente; una recomendación no autoriza implementarla.
 
 | ID | Alternativas breves | Recomendación inicial y evidencia | Decisión/evidencia pendiente |
 | --- | --- | --- | --- |
 | D1: navegación MBA | Enlace contextual a app separada; montaje bajo ruta común por proxy; vistas MBA dentro del frontend Verity consumiendo su API. | Recomendar explorar vistas lectoras en el frontend Verity con backend MBA separado: ambos frontends usan Next 16/React 19 y ya existe API MBA. El enlace actual sirve de transición, pero por sí solo no demuestra experiencia integrada. | Elegir rutas, reutilización de componentes, enlaces antiguos y coste de despliegue; comparar una propuesta pequeña de cada opción sin implementación en esta fase. |
-| D2: identidad administrativa | Roles/claims Firebase verificados en servidor; lista de IDs autorizados en servidor; identidad operativa separada mediante proveedor/proxy privado. | Evaluar primero Firebase por la autenticación existente. Una lista de IDs puede servir de arranque controlado; un proxy privado añade aislamiento, pero no reemplaza permisos internos. | Elegir autoridad del rol, alta/revocación, caducidad, protección de MBA y credenciales de servicio. No hay mecanismo elegido. |
+| D2: identidad administrativa | Roles/claims Firebase verificados en servidor; lista de IDs autorizados en servidor; identidad operativa separada mediante proveedor/proxy privado. | Evaluar primero Firebase por la autenticación existente. Una lista de IDs puede servir de arranque controlado; un proxy privado añade aislamiento, pero no reemplaza permisos internos. | **Decidida por el usuario:** Firebase Auth; `admin === true` en token verificado con revocación y registro actual. Alta/baja privilegiada, secretos de servicio separados. Véase [ADR D2](../../adrs/ADR-001-firebase-administrative-identity.md). |
 | D3: embeddings | Modelo soportado con salida compatible de 768 dimensiones; nuevo espacio/dimensión con índice paralelo y reindexación; recuperación degradada explícita temporal. | No recomendar un modelo concreto sin comprobar proveedor y corpus. Recomendar identificar modelo/versión/dimensión, no mezclar espacios y preparar reindexación reanudable con retorno al índice anterior. El error 404 es antecedente, no verificación actual de disponibilidad. | Validar soporte real, calidad de recuperación, coste, cuotas, volumen y duración de reindexación; aprobar umbrales y corte. |
 | D4: muestra y frescura | Umbral temporal fijo; ventanas por medio/volumen; mostrar fechas sin etiqueta automática de caducidad. | Preservar mínimo de cinco y mostrar fechas/entrada real desde el inicio. No ampliar a cuerpo completo como requisito implícito. | Elegir umbral de antigüedad, periodo comparado, campos faltantes y política de actualización. |
 | D5: entorno y límites | Topología de memoria local reciente o alternativa coherente; límites por actor/operación y credenciales por servicio. | Proponer Verity API 3000/UI 3001, MBA API 3002/UI 3004 según la memoria posterior; los defaults MBA aún apuntan a 3001 y requieren configuración explícita. | Puertos, herramientas y DB aisladas verificados en el apartado 10. Pendientes límites de consumo, retención y credenciales de servicio de la fase dependiente. |
@@ -156,4 +156,24 @@ Para esta versión, [AGENTS.md](../../../AGENTS.md) y este borrador contextualiz
 
 El lote 1C cierra preparación local: Node 24.11.0/npm 11.6.1; API/UI Verity 3000/3001 y MBA 3002/3004, con loader backend MBA corregido antes de importar clientes. Pruebas en bases distintas, loopback 55432/55433, esquema y propietario verificados; ningún historial se aplica al esquema del otro módulo. Reproducción desde git archive c566c85 y disponibilidad de los cuatro servicios verificadas; ver phase1-closeout.md.
 
-Se consolidaron únicamente cambios locales en commits separados, sin push/merge/despliegue. Esta decisión no elige navegación, autoridad administrativa, embeddings ni presupuestos/retención. D1-D4 y la parte funcional de D5 siguen abiertas. La matriz de permisos continúa siendo un requisito pendiente de implementación; el cierre del entorno no la da por cumplida.
+Se consolidaron únicamente cambios locales en commits separados, sin push/merge/despliegue. Al cerrar la fase 1, esta decisión no elegía navegación, autoridad administrativa, embeddings ni presupuestos/retención y no implementaba la matriz de permisos. La decisión y ejecución posteriores de D2 se registran a continuación; el cierre del entorno por sí solo no las acreditaba.
+
+## Decisión D2 y ejecución de fase 2 — 2026-11-12
+
+El usuario confirma Firebase y autoriza continuar el plan. D2 queda resuelta según [ADR D2](../../adrs/ADR-001-firebase-administrative-identity.md). Esta decisión sustituye los antecedentes que indicaban autoridad administrativa pendiente; no cierra D1, D3, D4 ni los presupuestos/retención de D5. La fase 2 se implementa y prueba en local, sin asignar roles reales, publicar cambios ni desplegar.
+
+## Preparación D3 — 2026-11-12
+
+Diagnóstico y correcciones preliminares registrados en [phase3-readiness.md](phase3-readiness.md), con evaluación [embedding-eval](../../../tools/embedding-eval/README.md). D3 sigue sin decidir modelo, espacio, fragmentación o migración: los dos modelos del piloto son candidatos. No hay llamadas reales a IA, inventario de datos de producción ni reindexación. El [ADR D3](../../adrs/ADR-002-embedding-migration-draft.md) es un borrador sujeto a evaluación y aceptación.
+
+## Piloto D3 ejecutado — 2026-11-12
+
+Tras autorización de hasta 0,10 USD y habilitación privada de la clave, se completa el único piloto previsto: 72 peticiones correctas, sin reintentos ni cambios del producto. Resultado y límites en [phase3-pilot-results.md](phase3-pilot-results.md). La ejecución exploratoria no decide D3 ni valida el umbral de producción o la reindexación; el análisis posterior utiliza únicamente vectores guardados.
+
+## Validación independiente D3 preparada — 2026-11-12
+
+El usuario pide ampliar muestra y validar abstención. El [ensayo independiente](phase3-validation-plan.md) separa calibración/validación, añade negativos cercanos y fija criterios antes de medir. Un posible éxito sigue siendo evidencia sintética limitada, sin activar un modelo o modificar índices. La ejecución requiere un presupuesto nuevo; el permiso del piloto anterior no se amplía implícitamente.
+
+## Resultado del ensayo independiente D3
+
+La [ejecución ampliada](phase3-validation-results.md), autorizada aparte hasta 0,20 USD, completa 192 respuestas correctas pero no obtiene configuración elegible en calibración. No se calcula calidad reservada, no se selecciona modelo y no se modifica el producto. El siguiente mecanismo deberá acreditar evidencia/abstención además de recuperación temática; esa propuesta necesita protocolo propio antes de evaluarse. D3 continúa abierta.

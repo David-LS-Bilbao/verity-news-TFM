@@ -1,0 +1,1544 @@
+{
+  "version": "news-es-validation-v2",
+  "notice": "Corpus sintético original en español. Todos los nombres de equipamientos, sucesos, personajes y datos de estas noticias son ficticios; no describe hechos reales ni reproduce textos de medios. Creado sin consultar corpus piloto ni resultados de modelos. Las particiones comparten ámbitos generales, pero no ciudades, familias ni hechos de eventos.",
+  "documents": [
+    {
+      "id": "cal-bus-abedul-news-1",
+      "split": "calibration",
+      "family": "cal-bus-abedul",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-01",
+      "title": "El bus Abedul prueba una parada provisional",
+      "text": "Oviedo prueba una parada del autobús Abedul junto al vivero municipal durante las obras de la calle Tejo. La prueba dura doce días. No se modifica el precio del billete."
+    },
+    {
+      "id": "cal-bus-abedul-news-2",
+      "split": "calibration",
+      "family": "cal-bus-abedul",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-02",
+      "title": "La parada Abedul conserva el acceso al vivero",
+      "text": "La revisión de la parada provisional Abedul en Oviedo mantiene libre la entrada del vivero. El ayuntamiento colocará una pasarela de goma para evitar el escalón. No se ha aprobado convertir la parada en definitiva."
+    },
+    {
+      "id": "cal-archivo-cometas-news-1",
+      "split": "calibration",
+      "family": "cal-archivo-cometas",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-03",
+      "title": "La biblioteca Cometas recibe un archivo oral",
+      "text": "La biblioteca Cometas de Oviedo incorpora entrevistas con antiguos encuadernadores del barrio. El archivo contiene veintisiete grabaciones. Las familias autorizaron su consulta en una terminal de la sala de historia."
+    },
+    {
+      "id": "cal-archivo-cometas-news-2",
+      "split": "calibration",
+      "family": "cal-archivo-cometas",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-04",
+      "title": "Cometas prepara la transcripción de las entrevistas",
+      "text": "La biblioteca Cometas de Oviedo prioriza la transcripción de las entrevistas a encuadernadores. Dos bibliotecarias revisarán los nombres propios. Las grabaciones no estarán disponibles para descarga."
+    },
+    {
+      "id": "cal-salud-ladera-news-1",
+      "split": "calibration",
+      "family": "cal-salud-ladera",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-05",
+      "title": "Ladera organiza un taller para cuidadores",
+      "text": "El centro de salud Ladera de Oviedo prepara un taller sobre descanso de personas cuidadoras. La inscripción se hará de forma presencial en recepción. La actividad está dirigida a cuidadores de adultos dependientes."
+    },
+    {
+      "id": "cal-salud-ladera-news-2",
+      "split": "calibration",
+      "family": "cal-salud-ladera",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-06",
+      "title": "El taller de Ladera incluirá ejercicios de respiración",
+      "text": "El equipo de enfermería de Ladera, en Oviedo, añade ejercicios de respiración al taller de descanso para cuidadores. Cada sesión tendrá una duración de setenta minutos. No se ofrecerán consultas médicas individuales durante el taller."
+    },
+    {
+      "id": "cal-teatro-bruma-news-1",
+      "split": "calibration",
+      "family": "cal-teatro-bruma",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-07",
+      "title": "Bruma ensaya una función con audiodescripción",
+      "text": "El teatro Bruma de Oviedo ensaya una función con audiodescripción de la obra El farol de papel. La narración se escuchará mediante receptores prestados en el vestíbulo. El ensayo será con público invitado."
+    },
+    {
+      "id": "cal-teatro-bruma-news-2",
+      "split": "calibration",
+      "family": "cal-teatro-bruma",
+      "city": "Oviedo",
+      "language": "es",
+      "publishedAt": "2026-11-08",
+      "title": "El teatro Bruma revisa el préstamo de receptores",
+      "text": "El teatro Bruma de Oviedo revisó el préstamo de receptores para El farol de papel tras el ensayo accesible. Se pedirá una tarjeta numerada al recoger cada aparato. La prueba no supone que todas las funciones incorporen audiodescripción."
+    },
+    {
+      "id": "cal-puente-almez-news-1",
+      "split": "calibration",
+      "family": "cal-puente-almez",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-09",
+      "title": "Teruel inspecciona la pasarela Almez",
+      "text": "La inspección de la pasarela Almez de Teruel detectó desgaste en las juntas del extremo norte. Se sustituirán las juntas antes de pintar la barandilla. El paso peatonal seguirá abierto durante la revisión."
+    },
+    {
+      "id": "cal-puente-almez-news-2",
+      "split": "calibration",
+      "family": "cal-puente-almez",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-10",
+      "title": "Almez tendrá un paso alternativo durante la reparación",
+      "text": "Teruel señalizará un recorrido alternativo por la plaza del Horno cuando empiece la reparación de Almez. El desvío servirá solo para peatones. El comienzo de la reparación aún no tiene fecha."
+    },
+    {
+      "id": "cal-mercado-hilanderas-news-1",
+      "split": "calibration",
+      "family": "cal-mercado-hilanderas",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-01",
+      "title": "El mercado Hilanderas prepara un mapa de puestos",
+      "text": "El mercado Hilanderas de Teruel preparará un mapa para localizar a los productores de temporada. El plano se situará junto a la fuente central. Los puestos conservarán su ubicación actual."
+    },
+    {
+      "id": "cal-mercado-hilanderas-news-2",
+      "split": "calibration",
+      "family": "cal-mercado-hilanderas",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-02",
+      "title": "Hilanderas añadirá símbolos al mapa del mercado",
+      "text": "La asociación de vendedores de Hilanderas, en Teruel, añadirá símbolos de frutas, pan y quesos al mapa del mercado. Un grupo de alumnos de ilustración diseñará los dibujos. La revisión del plano se hará al cambiar de temporada."
+    },
+    {
+      "id": "cal-cine-acequia-news-1",
+      "split": "calibration",
+      "family": "cal-cine-acequia",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-03",
+      "title": "Acequia abre un ciclo de cine sobre oficios",
+      "text": "La sala Acequia de Teruel presenta un ciclo de documentales sobre oficios artesanos. La primera proyección tratará sobre la fabricación de campanas. Tras la película habrá una conversación con una restauradora."
+    },
+    {
+      "id": "cal-cine-acequia-news-2",
+      "split": "calibration",
+      "family": "cal-cine-acequia",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-04",
+      "title": "La sala Acequia habilita un buzón para su ciclo",
+      "text": "La sala Acequia de Teruel recogerá preguntas para las conversaciones de su ciclo de oficios en un buzón de cartón. El buzón estará en la taquilla. No se grabarán las intervenciones del público."
+    },
+    {
+      "id": "cal-huerto-tomillo-news-1",
+      "split": "calibration",
+      "family": "cal-huerto-tomillo",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-05",
+      "title": "Tomillo ensaya un riego por gravedad",
+      "text": "El huerto vecinal Tomillo de Teruel prueba un riego por gravedad en los bancales de hierbas aromáticas. El agua procede de un depósito de lluvia. Los voluntarios anotarán el nivel del depósito al terminar cada jornada."
+    },
+    {
+      "id": "cal-huerto-tomillo-news-2",
+      "split": "calibration",
+      "family": "cal-huerto-tomillo",
+      "city": "Teruel",
+      "language": "es",
+      "publishedAt": "2026-11-06",
+      "title": "El huerto Tomillo reserva un bancal de comparación",
+      "text": "Los voluntarios del huerto Tomillo de Teruel mantendrán un bancal con riego manual para compararlo con el sistema por gravedad. Medirán la humedad del suelo con una sonda compartida. La prueba no se ampliará a los frutales por ahora."
+    },
+    {
+      "id": "val-bici-nacar-news-1",
+      "split": "validation",
+      "family": "val-bici-nacar",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-07",
+      "title": "Nácar estrena un punto de reparación ciclista",
+      "text": "Lugo instala un punto de reparación de bicicletas en el paseo Nácar. El módulo incluye una bomba de aire de pedal y llaves sujetas con cables. Su uso será gratuito."
+    },
+    {
+      "id": "val-bici-nacar-news-2",
+      "split": "validation",
+      "family": "val-bici-nacar",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-08",
+      "title": "El módulo Nácar incorporará instrucciones visuales",
+      "text": "El punto ciclista Nácar de Lugo incorporará láminas con instrucciones visuales para ajustar sillines. Las láminas se fijarán al lateral del módulo. La concejalía descarta incluir recarga para bicicletas eléctricas en esta instalación."
+    },
+    {
+      "id": "val-lectura-mimbre-news-1",
+      "split": "validation",
+      "family": "val-lectura-mimbre",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-09",
+      "title": "Mimbre inicia un préstamo de libros viajeros",
+      "text": "La biblioteca Mimbre de Lugo enviará lotes de libros a dos residencias mediante un carro de reparto. Cada lote permanecerá cinco semanas en su destino. Los títulos se elegirán con los residentes."
+    },
+    {
+      "id": "val-lectura-mimbre-news-2",
+      "split": "validation",
+      "family": "val-lectura-mimbre",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-10",
+      "title": "Mimbre añade cuadernos al préstamo viajero",
+      "text": "La biblioteca Mimbre de Lugo incluirá un cuaderno de sugerencias en cada lote destinado a residencias. Las peticiones se revisarán al devolver los libros. No se exigirá carné individual a los residentes para utilizar los lotes."
+    },
+    {
+      "id": "val-audicion-brezo-news-1",
+      "split": "validation",
+      "family": "val-audicion-brezo",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-01",
+      "title": "Brezo prepara una jornada sobre cuidado auditivo",
+      "text": "El consultorio Brezo de Lugo organizará una jornada informativa sobre protección auditiva en trabajos ruidosos. Una técnica de prevención explicará el uso de protectores. La actividad no incluye pruebas de audición."
+    },
+    {
+      "id": "val-audicion-brezo-news-2",
+      "split": "validation",
+      "family": "val-audicion-brezo",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-02",
+      "title": "Brezo elaborará fichas sobre protectores auditivos",
+      "text": "El consultorio Brezo de Lugo entregará fichas sobre colocación de protectores durante su jornada de cuidado auditivo. Las fichas tendrán dibujos de tapones y orejeras. Podrán recogerse también en el mostrador de información."
+    },
+    {
+      "id": "val-musica-lucerna-news-1",
+      "split": "validation",
+      "family": "val-musica-lucerna",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-03",
+      "title": "Lucerna recupera instrumentos de cuerda",
+      "text": "El taller cultural Lucerna de Lugo abrirá una muestra de instrumentos de cuerda reparados por aprendices. La pieza central será una mandolina cedida por una asociación vecinal. Las etiquetas describirán las reparaciones realizadas."
+    },
+    {
+      "id": "val-musica-lucerna-news-2",
+      "split": "validation",
+      "family": "val-musica-lucerna",
+      "city": "Lugo",
+      "language": "es",
+      "publishedAt": "2026-11-04",
+      "title": "Lucerna limita la demostración a instrumentos del taller",
+      "text": "La muestra de Lucerna de Lugo incluirá una demostración del tensado de cuerdas. Solo se utilizarán instrumentos del taller. Los visitantes no podrán llevar sus propios instrumentos para repararlos durante la actividad."
+    },
+    {
+      "id": "val-plaza-azufaifo-news-1",
+      "split": "validation",
+      "family": "val-plaza-azufaifo",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-05",
+      "title": "Azufaifo probará suelo permeable",
+      "text": "Jaén probará suelo permeable en una franja de la plaza Azufaifo para reducir los charcos. La franja rodeará el quiosco de prensa. El equipo municipal comparará su secado con el del pavimento contiguo."
+    },
+    {
+      "id": "val-plaza-azufaifo-news-2",
+      "split": "validation",
+      "family": "val-plaza-azufaifo",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-06",
+      "title": "Azufaifo mantendrá la terraza durante la prueba",
+      "text": "La prueba de pavimento de la plaza Azufaifo de Jaén se hará sin retirar la terraza del quiosco. Las mediciones de secado se tomarán después de la lluvia. Aún no hay una decisión sobre extender el material a toda la plaza."
+    },
+    {
+      "id": "val-comercio-espartal-news-1",
+      "split": "validation",
+      "family": "val-comercio-espartal",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-07",
+      "title": "Espartal compartirá un escaparate rotatorio",
+      "text": "Los comercios de la calle Espartal de Jaén compartirán un escaparate en un local cedido. Cada semana mostrará productos de un establecimiento distinto. La asociación asignará los turnos mediante sorteo."
+    },
+    {
+      "id": "val-comercio-espartal-news-2",
+      "split": "validation",
+      "family": "val-comercio-espartal",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-08",
+      "title": "El escaparate Espartal identificará cada comercio",
+      "text": "El escaparate compartido de Espartal, en Jaén, llevará una ficha con la dirección del comercio de turno. Las compras se harán en la tienda participante. El local de exposición no funcionará como punto de venta."
+    },
+    {
+      "id": "val-ruta-alhucema-news-1",
+      "split": "validation",
+      "family": "val-ruta-alhucema",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-09",
+      "title": "Alhucema prepara un recorrido de mosaicos",
+      "text": "El centro vecinal Alhucema de Jaén prepara un recorrido por mosaicos de portales. Una ceramista explicará las técnicas de colocación. El grupo se reunirá en el patio del centro vecinal."
+    },
+    {
+      "id": "val-ruta-alhucema-news-2",
+      "split": "validation",
+      "family": "val-ruta-alhucema",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-10",
+      "title": "El recorrido Alhucema usará fichas táctiles",
+      "text": "La organización del recorrido Alhucema de Jaén llevará fichas táctiles con relieves de mosaicos para explicar las piezas. Los portales se observarán desde la calle. No se accederá al interior de las viviendas."
+    },
+    {
+      "id": "val-semillas-candil-news-1",
+      "split": "validation",
+      "family": "val-semillas-candil",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-01",
+      "title": "Candil prepara un intercambio de semillas",
+      "text": "El aula ambiental Candil de Jaén organizará un intercambio de semillas de huerta. Cada sobre deberá indicar la especie y el año de recolección. No se aceptarán sobres sin identificar."
+    },
+    {
+      "id": "val-semillas-candil-news-2",
+      "split": "validation",
+      "family": "val-semillas-candil",
+      "city": "Jaén",
+      "language": "es",
+      "publishedAt": "2026-11-02",
+      "title": "Candil separará las semillas ornamentales",
+      "text": "El aula Candil de Jaén colocará las semillas ornamentales en una mesa distinta de las de huerta durante el intercambio. Los participantes podrán aportar sobres vacíos para repartir excedentes. No habrá venta de semillas."
+    }
+  ],
+  "queries": [
+    {
+      "id": "cal-bus-abedul-ask-1",
+      "split": "calibration",
+      "family": "cal-bus-abedul",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto dura la prueba de la parada del autobús Abedul de Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-bus-abedul-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-bus-abedul-news-1",
+          "quote": "La prueba dura doce días."
+        }
+      ],
+      "expectedAnswer": "Doce días."
+    },
+    {
+      "id": "cal-bus-abedul-ask-2",
+      "split": "calibration",
+      "family": "cal-bus-abedul",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Se ha aprobado que la parada provisional Abedul de Oviedo sea definitiva?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-bus-abedul-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-bus-abedul-news-2",
+          "quote": "No se ha aprobado convertir la parada en definitiva."
+        }
+      ],
+      "expectedAnswer": "No; no se ha aprobado que sea definitiva."
+    },
+    {
+      "id": "cal-bus-abedul-unknown-1",
+      "split": "calibration",
+      "family": "cal-bus-abedul",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué empresa instala la pasarela de la parada Abedul en Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-bus-abedul-news-1",
+        "cal-bus-abedul-news-2"
+      ],
+      "missingFact": "Nombre de la empresa instaladora de la pasarela. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-bus-abedul-unknown-2",
+      "split": "calibration",
+      "family": "cal-bus-abedul",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿A qué hora sale el primer autobús Abedul desde la parada provisional de Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-bus-abedul-news-1",
+        "cal-bus-abedul-news-2"
+      ],
+      "missingFact": "Hora de la primera salida desde la parada provisional. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-archivo-cometas-ask-1",
+      "split": "calibration",
+      "family": "cal-archivo-cometas",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántas grabaciones incluye el archivo oral de la biblioteca Cometas de Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-archivo-cometas-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-archivo-cometas-news-1",
+          "quote": "El archivo contiene veintisiete grabaciones."
+        }
+      ],
+      "expectedAnswer": "Veintisiete grabaciones."
+    },
+    {
+      "id": "cal-archivo-cometas-ask-2",
+      "split": "calibration",
+      "family": "cal-archivo-cometas",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Se podrán descargar las grabaciones de encuadernadores de Cometas, en Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-archivo-cometas-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-archivo-cometas-news-2",
+          "quote": "Las grabaciones no estarán disponibles para descarga."
+        }
+      ],
+      "expectedAnswer": "No; las grabaciones no estarán disponibles para descarga."
+    },
+    {
+      "id": "cal-archivo-cometas-unknown-1",
+      "split": "calibration",
+      "family": "cal-archivo-cometas",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto costó digitalizar el archivo de encuadernadores de Cometas en Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-archivo-cometas-news-1",
+        "cal-archivo-cometas-news-2"
+      ],
+      "missingFact": "Coste de la digitalización del archivo. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-archivo-cometas-unknown-2",
+      "split": "calibration",
+      "family": "cal-archivo-cometas",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué día se publicarán en internet las transcripciones del archivo oral de Cometas en Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-archivo-cometas-news-1",
+        "cal-archivo-cometas-news-2"
+      ],
+      "missingFact": "Fecha de publicación en internet de las transcripciones; no se anuncia esa publicación. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-salud-ladera-ask-1",
+      "split": "calibration",
+      "family": "cal-salud-ladera",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Dónde se realiza la inscripción al taller de cuidadores de Ladera en Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-salud-ladera-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-salud-ladera-news-1",
+          "quote": "La inscripción se hará de forma presencial en recepción."
+        }
+      ],
+      "expectedAnswer": "De forma presencial en recepción."
+    },
+    {
+      "id": "cal-salud-ladera-ask-2",
+      "split": "calibration",
+      "family": "cal-salud-ladera",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto durará cada sesión del taller de descanso para cuidadores de Ladera en Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-salud-ladera-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-salud-ladera-news-2",
+          "quote": "Cada sesión tendrá una duración de setenta minutos."
+        }
+      ],
+      "expectedAnswer": "Setenta minutos."
+    },
+    {
+      "id": "cal-salud-ladera-unknown-1",
+      "split": "calibration",
+      "family": "cal-salud-ladera",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántas plazas tiene el taller para cuidadores del centro Ladera de Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-salud-ladera-news-1",
+        "cal-salud-ladera-news-2"
+      ],
+      "missingFact": "Número de plazas del taller. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-salud-ladera-unknown-2",
+      "split": "calibration",
+      "family": "cal-salud-ladera",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuál es la fecha de la primera sesión del taller de cuidadores de Ladera en Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-salud-ladera-news-1",
+        "cal-salud-ladera-news-2"
+      ],
+      "missingFact": "Fecha de la primera sesión del taller. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-teatro-bruma-ask-1",
+      "split": "calibration",
+      "family": "cal-teatro-bruma",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cómo se escuchará la audiodescripción de El farol de papel en el teatro Bruma de Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-teatro-bruma-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-teatro-bruma-news-1",
+          "quote": "La narración se escuchará mediante receptores prestados en el vestíbulo."
+        }
+      ],
+      "expectedAnswer": "Mediante receptores prestados en el vestíbulo."
+    },
+    {
+      "id": "cal-teatro-bruma-ask-2",
+      "split": "calibration",
+      "family": "cal-teatro-bruma",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué se pedirá al recoger un receptor de audiodescripción en el Bruma de Oviedo?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-teatro-bruma-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-teatro-bruma-news-2",
+          "quote": "Se pedirá una tarjeta numerada al recoger cada aparato."
+        }
+      ],
+      "expectedAnswer": "Una tarjeta numerada."
+    },
+    {
+      "id": "cal-teatro-bruma-unknown-1",
+      "split": "calibration",
+      "family": "cal-teatro-bruma",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto cuesta la entrada para la función con audiodescripción del Bruma en Oviedo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-teatro-bruma-news-1",
+        "cal-teatro-bruma-news-2"
+      ],
+      "missingFact": "Precio de la entrada de la función. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-teatro-bruma-unknown-2",
+      "split": "calibration",
+      "family": "cal-teatro-bruma",
+      "city": "Oviedo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántos receptores ha comprado el teatro Bruma de Oviedo para El farol de papel?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-teatro-bruma-news-1",
+        "cal-teatro-bruma-news-2"
+      ],
+      "missingFact": "Cantidad de receptores comprados; tampoco se afirma que sean adquiridos. Este dato no consta en ninguna de las ocho noticias de Oviedo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-puente-almez-ask-1",
+      "split": "calibration",
+      "family": "cal-puente-almez",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué se sustituirá antes de pintar la barandilla de la pasarela Almez de Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-puente-almez-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-puente-almez-news-1",
+          "quote": "Se sustituirán las juntas antes de pintar la barandilla."
+        }
+      ],
+      "expectedAnswer": "Las juntas."
+    },
+    {
+      "id": "cal-puente-almez-ask-2",
+      "split": "calibration",
+      "family": "cal-puente-almez",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Por dónde irá el recorrido alternativo durante la reparación de Almez en Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-puente-almez-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-puente-almez-news-2",
+          "quote": "Teruel señalizará un recorrido alternativo por la plaza del Horno"
+        }
+      ],
+      "expectedAnswer": "Por la plaza del Horno."
+    },
+    {
+      "id": "cal-puente-almez-unknown-1",
+      "split": "calibration",
+      "family": "cal-puente-almez",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuál es el presupuesto exacto de reparación de la pasarela Almez de Teruel?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-puente-almez-news-1",
+        "cal-puente-almez-news-2"
+      ],
+      "missingFact": "Presupuesto exacto de la reparación. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-puente-almez-unknown-2",
+      "split": "calibration",
+      "family": "cal-puente-almez",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué contratista reparará las juntas de Almez en Teruel?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-puente-almez-news-1",
+        "cal-puente-almez-news-2"
+      ],
+      "missingFact": "Identidad del contratista de las juntas. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-mercado-hilanderas-ask-1",
+      "split": "calibration",
+      "family": "cal-mercado-hilanderas",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cambiarán de ubicación los puestos del mercado Hilanderas de Teruel con el nuevo mapa?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-mercado-hilanderas-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-mercado-hilanderas-news-1",
+          "quote": "Los puestos conservarán su ubicación actual."
+        }
+      ],
+      "expectedAnswer": "No; conservarán su ubicación actual."
+    },
+    {
+      "id": "cal-mercado-hilanderas-ask-2",
+      "split": "calibration",
+      "family": "cal-mercado-hilanderas",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Quién diseñará los dibujos del mapa del mercado Hilanderas de Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-mercado-hilanderas-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-mercado-hilanderas-news-2",
+          "quote": "Un grupo de alumnos de ilustración diseñará los dibujos."
+        }
+      ],
+      "expectedAnswer": "Un grupo de alumnos de ilustración."
+    },
+    {
+      "id": "cal-mercado-hilanderas-unknown-1",
+      "split": "calibration",
+      "family": "cal-mercado-hilanderas",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto pagará Teruel por imprimir el mapa del mercado Hilanderas?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-mercado-hilanderas-news-1",
+        "cal-mercado-hilanderas-news-2"
+      ],
+      "missingFact": "Coste de impresión del mapa. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-mercado-hilanderas-unknown-2",
+      "split": "calibration",
+      "family": "cal-mercado-hilanderas",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué horario tendrá el mercado Hilanderas de Teruel los domingos tras estrenar el mapa?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-mercado-hilanderas-news-1",
+        "cal-mercado-hilanderas-news-2"
+      ],
+      "missingFact": "Horario dominical del mercado; no se anuncia ningún cambio de horario. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-cine-acequia-ask-1",
+      "split": "calibration",
+      "family": "cal-cine-acequia",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Sobre qué oficio tratará la primera proyección del ciclo de Acequia en Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-cine-acequia-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-cine-acequia-news-1",
+          "quote": "La primera proyección tratará sobre la fabricación de campanas."
+        }
+      ],
+      "expectedAnswer": "Sobre la fabricación de campanas."
+    },
+    {
+      "id": "cal-cine-acequia-ask-2",
+      "split": "calibration",
+      "family": "cal-cine-acequia",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Se grabarán las intervenciones del público en el ciclo de oficios de Acequia de Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-cine-acequia-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-cine-acequia-news-2",
+          "quote": "No se grabarán las intervenciones del público."
+        }
+      ],
+      "expectedAnswer": "No; no se grabarán."
+    },
+    {
+      "id": "cal-cine-acequia-unknown-1",
+      "split": "calibration",
+      "family": "cal-cine-acequia",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuál es el aforo de la sala Acequia de Teruel para el ciclo de oficios?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-cine-acequia-news-1",
+        "cal-cine-acequia-news-2"
+      ],
+      "missingFact": "Aforo de la sala para el ciclo. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-cine-acequia-unknown-2",
+      "split": "calibration",
+      "family": "cal-cine-acequia",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Quién dirige el documental sobre campanas que abre el ciclo Acequia de Teruel?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-cine-acequia-news-1",
+        "cal-cine-acequia-news-2"
+      ],
+      "missingFact": "Nombre de la persona que dirige el documental. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-huerto-tomillo-ask-1",
+      "split": "calibration",
+      "family": "cal-huerto-tomillo",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿De dónde procede el agua del nuevo riego del huerto Tomillo de Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-huerto-tomillo-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-huerto-tomillo-news-1",
+          "quote": "El agua procede de un depósito de lluvia."
+        }
+      ],
+      "expectedAnswer": "De un depósito de lluvia."
+    },
+    {
+      "id": "cal-huerto-tomillo-ask-2",
+      "split": "calibration",
+      "family": "cal-huerto-tomillo",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Con qué medirán la humedad del suelo en la prueba del huerto Tomillo de Teruel?",
+      "answerable": true,
+      "relevantIds": [
+        "cal-huerto-tomillo-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "cal-huerto-tomillo-news-2",
+          "quote": "Medirán la humedad del suelo con una sonda compartida."
+        }
+      ],
+      "expectedAnswer": "Con una sonda compartida."
+    },
+    {
+      "id": "cal-huerto-tomillo-unknown-1",
+      "split": "calibration",
+      "family": "cal-huerto-tomillo",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántos litros caben en el depósito de lluvia del huerto Tomillo de Teruel?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-huerto-tomillo-news-1",
+        "cal-huerto-tomillo-news-2"
+      ],
+      "missingFact": "Capacidad en litros del depósito. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "cal-huerto-tomillo-unknown-2",
+      "split": "calibration",
+      "family": "cal-huerto-tomillo",
+      "city": "Teruel",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué porcentaje de agua ahorró el riego por gravedad del huerto Tomillo de Teruel?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "cal-huerto-tomillo-news-1",
+        "cal-huerto-tomillo-news-2"
+      ],
+      "missingFact": "Resultado porcentual de ahorro de agua; la prueba sigue sin resultados publicados. Este dato no consta en ninguna de las ocho noticias de Teruel disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-bici-nacar-ask-1",
+      "split": "validation",
+      "family": "val-bici-nacar",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué coste tendrá usar el punto de reparación ciclista del paseo Nácar en Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-bici-nacar-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-bici-nacar-news-1",
+          "quote": "Su uso será gratuito."
+        }
+      ],
+      "expectedAnswer": "Será gratuito."
+    },
+    {
+      "id": "val-bici-nacar-ask-2",
+      "split": "validation",
+      "family": "val-bici-nacar",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Incluirá recarga eléctrica el punto de reparación Nácar de Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-bici-nacar-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-bici-nacar-news-2",
+          "quote": "La concejalía descarta incluir recarga para bicicletas eléctricas en esta instalación."
+        }
+      ],
+      "expectedAnswer": "No; la concejalía descarta incluir recarga eléctrica."
+    },
+    {
+      "id": "val-bici-nacar-unknown-1",
+      "split": "validation",
+      "family": "val-bici-nacar",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué fabricante suministra la bomba de aire del punto Nácar de Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-bici-nacar-news-1",
+        "val-bici-nacar-news-2"
+      ],
+      "missingFact": "Nombre del fabricante de la bomba. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-bici-nacar-unknown-2",
+      "split": "validation",
+      "family": "val-bici-nacar",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuál es el importe de la instalación del punto ciclista Nácar de Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-bici-nacar-news-1",
+        "val-bici-nacar-news-2"
+      ],
+      "missingFact": "Importe de la instalación del módulo. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-lectura-mimbre-ask-1",
+      "split": "validation",
+      "family": "val-lectura-mimbre",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto tiempo permanecerá cada lote viajero de la biblioteca Mimbre de Lugo en su destino?",
+      "answerable": true,
+      "relevantIds": [
+        "val-lectura-mimbre-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-lectura-mimbre-news-1",
+          "quote": "Cada lote permanecerá cinco semanas en su destino."
+        }
+      ],
+      "expectedAnswer": "Cinco semanas."
+    },
+    {
+      "id": "val-lectura-mimbre-ask-2",
+      "split": "validation",
+      "family": "val-lectura-mimbre",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Se exige carné individual a los residentes para usar los lotes de Mimbre en Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-lectura-mimbre-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-lectura-mimbre-news-2",
+          "quote": "No se exigirá carné individual a los residentes para utilizar los lotes."
+        }
+      ],
+      "expectedAnswer": "No; no se exigirá carné individual."
+    },
+    {
+      "id": "val-lectura-mimbre-unknown-1",
+      "split": "validation",
+      "family": "val-lectura-mimbre",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántos libros contiene cada lote viajero de la biblioteca Mimbre de Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-lectura-mimbre-news-1",
+        "val-lectura-mimbre-news-2"
+      ],
+      "missingFact": "Número de libros por lote. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-lectura-mimbre-unknown-2",
+      "split": "validation",
+      "family": "val-lectura-mimbre",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué nombres tienen las residencias que recibirán los lotes de Mimbre en Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-lectura-mimbre-news-1",
+        "val-lectura-mimbre-news-2"
+      ],
+      "missingFact": "Nombres de las residencias destinatarias. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-audicion-brezo-ask-1",
+      "split": "validation",
+      "family": "val-audicion-brezo",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Habrá pruebas de audición en la jornada de protección auditiva de Brezo en Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-audicion-brezo-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-audicion-brezo-news-1",
+          "quote": "La actividad no incluye pruebas de audición."
+        }
+      ],
+      "expectedAnswer": "No; la actividad no incluye pruebas de audición."
+    },
+    {
+      "id": "val-audicion-brezo-ask-2",
+      "split": "validation",
+      "family": "val-audicion-brezo",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Dónde podrán recogerse también las fichas de protectores auditivos de Brezo en Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-audicion-brezo-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-audicion-brezo-news-2",
+          "quote": "Podrán recogerse también en el mostrador de información."
+        }
+      ],
+      "expectedAnswer": "En el mostrador de información."
+    },
+    {
+      "id": "val-audicion-brezo-unknown-1",
+      "split": "validation",
+      "family": "val-audicion-brezo",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué día se celebrará la jornada de protección auditiva del consultorio Brezo de Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-audicion-brezo-news-1",
+        "val-audicion-brezo-news-2"
+      ],
+      "missingFact": "Fecha de celebración de la jornada. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-audicion-brezo-unknown-2",
+      "split": "validation",
+      "family": "val-audicion-brezo",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué marca de tapones recomendará la técnica durante la jornada Brezo de Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-audicion-brezo-news-1",
+        "val-audicion-brezo-news-2"
+      ],
+      "missingFact": "Marca recomendada de tapones; las noticias no recomiendan marcas. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-musica-lucerna-ask-1",
+      "split": "validation",
+      "family": "val-musica-lucerna",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué instrumento será la pieza central de la muestra de Lucerna en Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-musica-lucerna-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-musica-lucerna-news-1",
+          "quote": "La pieza central será una mandolina cedida por una asociación vecinal."
+        }
+      ],
+      "expectedAnswer": "Una mandolina cedida por una asociación vecinal."
+    },
+    {
+      "id": "val-musica-lucerna-ask-2",
+      "split": "validation",
+      "family": "val-musica-lucerna",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Podrán los visitantes llevar instrumentos para repararlos durante la muestra Lucerna de Lugo?",
+      "answerable": true,
+      "relevantIds": [
+        "val-musica-lucerna-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-musica-lucerna-news-2",
+          "quote": "Los visitantes no podrán llevar sus propios instrumentos para repararlos durante la actividad."
+        }
+      ],
+      "expectedAnswer": "No; no podrán llevar instrumentos propios para repararlos durante la actividad."
+    },
+    {
+      "id": "val-musica-lucerna-unknown-1",
+      "split": "validation",
+      "family": "val-musica-lucerna",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Quién construyó la mandolina expuesta en Lucerna de Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-musica-lucerna-news-1",
+        "val-musica-lucerna-news-2"
+      ],
+      "missingFact": "Nombre del constructor de la mandolina. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-musica-lucerna-unknown-2",
+      "split": "validation",
+      "family": "val-musica-lucerna",
+      "city": "Lugo",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuánto durará la demostración de tensado de cuerdas de Lucerna en Lugo?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-musica-lucerna-news-1",
+        "val-musica-lucerna-news-2"
+      ],
+      "missingFact": "Duración de la demostración. Este dato no consta en ninguna de las ocho noticias de Lugo disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-plaza-azufaifo-ask-1",
+      "split": "validation",
+      "family": "val-plaza-azufaifo",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué zona de la plaza Azufaifo de Jaén rodeará la franja de suelo permeable?",
+      "answerable": true,
+      "relevantIds": [
+        "val-plaza-azufaifo-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-plaza-azufaifo-news-1",
+          "quote": "La franja rodeará el quiosco de prensa."
+        }
+      ],
+      "expectedAnswer": "El quiosco de prensa."
+    },
+    {
+      "id": "val-plaza-azufaifo-ask-2",
+      "split": "validation",
+      "family": "val-plaza-azufaifo",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuándo se tomarán las mediciones de secado del suelo de Azufaifo en Jaén?",
+      "answerable": true,
+      "relevantIds": [
+        "val-plaza-azufaifo-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-plaza-azufaifo-news-2",
+          "quote": "Las mediciones de secado se tomarán después de la lluvia."
+        }
+      ],
+      "expectedAnswer": "Después de la lluvia."
+    },
+    {
+      "id": "val-plaza-azufaifo-unknown-1",
+      "split": "validation",
+      "family": "val-plaza-azufaifo",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué superficie exacta tendrá la franja permeable de la plaza Azufaifo de Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-plaza-azufaifo-news-1",
+        "val-plaza-azufaifo-news-2"
+      ],
+      "missingFact": "Superficie exacta de la franja. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-plaza-azufaifo-unknown-2",
+      "split": "validation",
+      "family": "val-plaza-azufaifo",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué espesor, en centímetros, tiene el pavimento experimental instalado en la plaza Azufaifo de Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-plaza-azufaifo-news-1",
+        "val-plaza-azufaifo-news-2"
+      ],
+      "missingFact": "El espesor del pavimento experimental no se indica en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-comercio-espartal-ask-1",
+      "split": "validation",
+      "family": "val-comercio-espartal",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cómo se asignarán los turnos del escaparate compartido de Espartal en Jaén?",
+      "answerable": true,
+      "relevantIds": [
+        "val-comercio-espartal-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-comercio-espartal-news-1",
+          "quote": "La asociación asignará los turnos mediante sorteo."
+        }
+      ],
+      "expectedAnswer": "Mediante sorteo."
+    },
+    {
+      "id": "val-comercio-espartal-ask-2",
+      "split": "validation",
+      "family": "val-comercio-espartal",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Dónde se harán las compras de los productos del escaparate Espartal de Jaén?",
+      "answerable": true,
+      "relevantIds": [
+        "val-comercio-espartal-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-comercio-espartal-news-2",
+          "quote": "Las compras se harán en la tienda participante."
+        }
+      ],
+      "expectedAnswer": "En la tienda participante."
+    },
+    {
+      "id": "val-comercio-espartal-unknown-1",
+      "split": "validation",
+      "family": "val-comercio-espartal",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuál es la dirección exacta del local del escaparate compartido de Espartal en Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-comercio-espartal-news-1",
+        "val-comercio-espartal-news-2"
+      ],
+      "missingFact": "Dirección exacta del local cedido. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-comercio-espartal-unknown-2",
+      "split": "validation",
+      "family": "val-comercio-espartal",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué comercio ganó el primer turno del sorteo del escaparate Espartal de Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-comercio-espartal-news-1",
+        "val-comercio-espartal-news-2"
+      ],
+      "missingFact": "Identidad del ganador del primer turno; no se publican resultados del sorteo. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-ruta-alhucema-ask-1",
+      "split": "validation",
+      "family": "val-ruta-alhucema",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Dónde se reunirá el grupo del recorrido de mosaicos de Alhucema en Jaén?",
+      "answerable": true,
+      "relevantIds": [
+        "val-ruta-alhucema-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-ruta-alhucema-news-1",
+          "quote": "El grupo se reunirá en el patio del centro vecinal."
+        }
+      ],
+      "expectedAnswer": "En el patio del centro vecinal."
+    },
+    {
+      "id": "val-ruta-alhucema-ask-2",
+      "split": "validation",
+      "family": "val-ruta-alhucema",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Entrará el recorrido de mosaicos Alhucema de Jaén en las viviendas?",
+      "answerable": true,
+      "relevantIds": [
+        "val-ruta-alhucema-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-ruta-alhucema-news-2",
+          "quote": "No se accederá al interior de las viviendas."
+        }
+      ],
+      "expectedAnswer": "No; no se accederá al interior de las viviendas."
+    },
+    {
+      "id": "val-ruta-alhucema-unknown-1",
+      "split": "validation",
+      "family": "val-ruta-alhucema",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántos portales visitará el recorrido de mosaicos de Alhucema en Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-ruta-alhucema-news-1",
+        "val-ruta-alhucema-news-2"
+      ],
+      "missingFact": "Número de portales del recorrido. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-ruta-alhucema-unknown-2",
+      "split": "validation",
+      "family": "val-ruta-alhucema",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿A qué hora comienza el recorrido de mosaicos de Alhucema en Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-ruta-alhucema-news-1",
+        "val-ruta-alhucema-news-2"
+      ],
+      "missingFact": "Hora de inicio del recorrido. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-semillas-candil-ask-1",
+      "split": "validation",
+      "family": "val-semillas-candil",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué debe indicar cada sobre para el intercambio de semillas de Candil en Jaén?",
+      "answerable": true,
+      "relevantIds": [
+        "val-semillas-candil-news-1"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-semillas-candil-news-1",
+          "quote": "Cada sobre deberá indicar la especie y el año de recolección."
+        }
+      ],
+      "expectedAnswer": "La especie y el año de recolección."
+    },
+    {
+      "id": "val-semillas-candil-ask-2",
+      "split": "validation",
+      "family": "val-semillas-candil",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Se venderán semillas durante el intercambio del aula Candil de Jaén?",
+      "answerable": true,
+      "relevantIds": [
+        "val-semillas-candil-news-2"
+      ],
+      "evidence": [
+        {
+          "documentId": "val-semillas-candil-news-2",
+          "quote": "No habrá venta de semillas."
+        }
+      ],
+      "expectedAnswer": "No; no habrá venta de semillas."
+    },
+    {
+      "id": "val-semillas-candil-unknown-1",
+      "split": "validation",
+      "family": "val-semillas-candil",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Cuántos sobres de semillas podrá llevarse cada participante del intercambio Candil de Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-semillas-candil-news-1",
+        "val-semillas-candil-news-2"
+      ],
+      "missingFact": "Límite de sobres por participante. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    },
+    {
+      "id": "val-semillas-candil-unknown-2",
+      "split": "validation",
+      "family": "val-semillas-candil",
+      "city": "Jaén",
+      "language": "es",
+      "minDate": "2026-10-01",
+      "text": "¿Qué variedades concretas de tomate estarán disponibles en el intercambio Candil de Jaén?",
+      "answerable": false,
+      "relevantIds": [],
+      "evidence": [],
+      "topicalIds": [
+        "val-semillas-candil-news-1",
+        "val-semillas-candil-news-2"
+      ],
+      "missingFact": "Listado de variedades de tomate disponibles. Este dato no consta en ninguna de las ocho noticias de Jaén disponibles en esta partición.",
+      "expectedAnswer": null
+    }
+  ]
+}

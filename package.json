@@ -1,6 +1,11 @@
 {
   "scripts": {
-    "test:harness": "node --test tests/harness/*.test.cjs"
+    "test:harness": "node --test tests/harness/*.test.cjs",
+    "eval:embeddings:plan": "node tools/embedding-eval/run.cjs plan",
+    "eval:embeddings:lexical": "node tools/embedding-eval/run.cjs lexical",
+    "eval:embeddings:score": "node tools/embedding-eval/run.cjs score",
+    "eval:embeddings:validation:plan": "node tools/embedding-eval/validation-run.cjs plan",
+    "eval:embeddings:validation:report": "node tools/embedding-eval/validation-run.cjs report"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",

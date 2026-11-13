@@ -1,0 +1,546 @@
+{
+  "planHash": "958b45ddfbbdb2eab356248d6709719de1e64b275d8d37f09958e7679352c526",
+  "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+  "networkExecuted": true,
+  "executionMode": "live",
+  "attempts": 72,
+  "reservedCostUSD": 0.070092,
+  "actualBilledCostUSD": null,
+  "releaseApproved": false,
+  "runId": "d3-pilot-v1",
+  "recordedAt": "2026-11-12",
+  "httpStatuses": [
+    200
+  ],
+  "dimensions": 768,
+  "ledgerSHA256": "84f54f5c11b44f0748c078e7c1f93c2a8371fcfe5867cd4da0e9c7a0a2ad6976",
+  "resultSHA256": "5bc1ce64ac478e4201da7a99e5f07f34d21dc7b46237dc20689ab1bfba566bff",
+  "reports": [
+    {
+      "candidate": "gemini-001-768",
+      "spaceId": "f9dd633d8d9636e9be2ba23c17daaa8ac3262e05134ec1ca904659ace5eefbe6",
+      "exploratoryThreshold": 0.25,
+      "requestLatency": {
+        "sampleCount": 36,
+        "medianMs": 275.78560000000016,
+        "p95Ms": 366.5025999999998
+      },
+      "metrics": {
+        "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+        "system": "gemini-001-768",
+        "k": 3,
+        "answerable": 16,
+        "unanswerable": 4,
+        "recall": 1,
+        "mrr": 1,
+        "negativeAbstention": 0,
+        "outOfScopeResults": 0,
+        "semanticQualityCertified": false,
+        "perQuery": [
+          {
+            "queryId": "q01",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q02",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q03",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q04",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q05",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q06",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q07",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q08",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q09",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q10",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q11",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q12",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q13",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q14",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q15",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q16",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q17",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          },
+          {
+            "queryId": "q18",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          },
+          {
+            "queryId": "q19",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          },
+          {
+            "queryId": "q20",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          }
+        ]
+      }
+    },
+    {
+      "candidate": "gemini-2-768",
+      "spaceId": "b708b13f5db9e695724a8c582a38eb5dfbf69c8193063c64e661cab7a5e54334",
+      "exploratoryThreshold": 0.25,
+      "requestLatency": {
+        "sampleCount": 36,
+        "medianMs": 317.3001999999997,
+        "p95Ms": 370.4376000000011
+      },
+      "metrics": {
+        "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+        "system": "gemini-2-768",
+        "k": 3,
+        "answerable": 16,
+        "unanswerable": 4,
+        "recall": 1,
+        "mrr": 1,
+        "negativeAbstention": 0,
+        "outOfScopeResults": 0,
+        "semanticQualityCertified": false,
+        "perQuery": [
+          {
+            "queryId": "q01",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q02",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q03",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q04",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q05",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q06",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q07",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q08",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q09",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q10",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q11",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q12",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q13",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q14",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q15",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q16",
+            "recall": 1,
+            "reciprocalRank": 1,
+            "abstained": false
+          },
+          {
+            "queryId": "q17",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          },
+          {
+            "queryId": "q18",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          },
+          {
+            "queryId": "q19",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          },
+          {
+            "queryId": "q20",
+            "recall": null,
+            "reciprocalRank": null,
+            "abstained": false
+          }
+        ]
+      }
+    }
+  ],
+  "offlineAnalysis": {
+    "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+    "sourceExecutionMode": "live",
+    "newProviderRequests": 0,
+    "postHoc": true,
+    "independentValidation": false,
+    "releaseApproved": false,
+    "analyses": [
+      {
+        "candidate": "gemini-001-768",
+        "minPositiveBestScore": 0.6702428765454884,
+        "maxNegativeBestScore": 0.5680850844508794,
+        "answerableWithOneCandidate": 5,
+        "answerableWithAtMostThreeCandidates": 8,
+        "sensitivity": [
+          {
+            "threshold": 0.25,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 0,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.4,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 0,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.5,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 0,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.6,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.7,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 0.84375,
+              "mrr": 0.875,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.8,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 0,
+              "mrr": 0,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.9,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-001-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 0,
+              "mrr": 0,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          }
+        ]
+      },
+      {
+        "candidate": "gemini-2-768",
+        "minPositiveBestScore": 0.6612717859582895,
+        "maxNegativeBestScore": 0.5653134173388769,
+        "answerableWithOneCandidate": 5,
+        "answerableWithAtMostThreeCandidates": 8,
+        "sensitivity": [
+          {
+            "threshold": 0.25,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 0,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.4,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 0,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.5,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 0,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.6,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 1,
+              "mrr": 1,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.7,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 0.9375,
+              "mrr": 0.9375,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.8,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 0.25,
+              "mrr": 0.25,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          },
+          {
+            "threshold": 0.9,
+            "metrics": {
+              "datasetHash": "6dc12218ca9d8dc4ca95001228cf47cb18273b0ec94194985032081ddec2fb2d",
+              "system": "gemini-2-768",
+              "k": 3,
+              "answerable": 16,
+              "unanswerable": 4,
+              "recall": 0,
+              "mrr": 0,
+              "negativeAbstention": 1,
+              "outOfScopeResults": 0,
+              "semanticQualityCertified": false
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

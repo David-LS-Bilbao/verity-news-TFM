@@ -1,0 +1,1002 @@
+{
+  "runId": "d3-validation-v2",
+  "recordedAt": "2026-11-12",
+  "status": "calibration_blocked",
+  "sourceExecutionMode": "live",
+  "providerRequests": 192,
+  "completedRequests": 192,
+  "httpStatuses": [
+    200
+  ],
+  "automaticRetries": 0,
+  "dimensions": 768,
+  "reservedCostUSD": 0.186912,
+  "actualBilledCostUSD": null,
+  "planHash": "bca55600b9c6f48807389efd5506067fe8e3bdb3c533df9904a42fb4041cf9b5",
+  "datasetHash": "d76e3990d8e885475186a56367d71367f99bb1d3a5201e70be7ea851ea4df4aa",
+  "ledgerSHA256": "438ae04b7f707bc406fd0885a3d7ca79dbf332675ff2df2961f7a9678bf6eb19",
+  "resultSHA256": "2c84cf8bdd2824f43da7fc15e15b0d312ec3f77a7c2cb2fc3ab9323db7db73cd",
+  "calibration": {
+    "status": "calibration_blocked",
+    "calibrationHash": "988c6c864c6c927d198067383e908fbb1c56622fba82e99674100fb7fc25fc4d",
+    "fits": [
+      {
+        "candidate": "gemini-001-768",
+        "spaceId": "f9dd633d8d9636e9be2ba23c17daaa8ac3262e05134ec1ca904659ace5eefbe6",
+        "price": 0.15,
+        "passing": null
+      },
+      {
+        "candidate": "gemini-2-768",
+        "spaceId": "b708b13f5db9e695724a8c582a38eb5dfbf69c8193063c64e661cab7a5e54334",
+        "price": 0.2,
+        "passing": null
+      }
+    ],
+    "selected": null,
+    "validationEvaluated": false,
+    "releaseApproved": false
+  },
+  "calibrationDiagnostics": {
+    "protocolHash": "14c702c5bb9d2b734e9486c5b3d2ffbf76f407e943df096810490217d562a83c",
+    "datasetHash": "d76e3990d8e885475186a56367d71367f99bb1d3a5201e70be7ea851ea4df4aa",
+    "sourceExecutionMode": "live",
+    "newProviderRequests": 0,
+    "validationEvaluated": false,
+    "selectionChanged": false,
+    "releaseApproved": false,
+    "candidates": [
+      {
+        "candidate": "gemini-001-768",
+        "anyThresholdPassesAllGates": false,
+        "atOriginalThreshold": {
+          "threshold": 0.25,
+          "recallAt3": 1,
+          "mrrAt3": 1,
+          "negativeAbstention": 0
+        },
+        "bestNegativeRejectionWithRecoveryGates": {
+          "threshold": 0.78,
+          "recallAt3": 0.9375,
+          "mrrAt3": 0.9375,
+          "negativeAbstention": 0.5
+        },
+        "firstThresholdPassingNegativeGate": {
+          "threshold": 0.83,
+          "recallAt3": 0.3125,
+          "mrrAt3": 0.3125,
+          "negativeAbstention": 1
+        },
+        "positiveBestScoreMinimum": 0.7601538292886068,
+        "negativeBestScoreMaximum": 0.8299770841058234,
+        "highestScoringUnsupportedQuestions": [
+          {
+            "queryId": "cal-salud-ladera-unknown-1",
+            "answerable": false,
+            "bestScore": 0.8299770841058234,
+            "topDocumentId": "cal-salud-ladera-news-1"
+          },
+          {
+            "queryId": "cal-salud-ladera-unknown-2",
+            "answerable": false,
+            "bestScore": 0.8235297914275236,
+            "topDocumentId": "cal-salud-ladera-news-1"
+          },
+          {
+            "queryId": "cal-teatro-bruma-unknown-2",
+            "answerable": false,
+            "bestScore": 0.822572580610908,
+            "topDocumentId": "cal-teatro-bruma-news-2"
+          }
+        ],
+        "trials": [
+          {
+            "threshold": 0.25,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.26,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.27,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.28,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.29,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.3,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.31,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.32,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.33,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.34,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.35,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.36,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.37,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.38,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.39,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.4,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.41,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.42,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.43,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.44,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.45,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.46,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.47,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.48,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.49,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.5,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.51,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.52,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.53,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.54,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.55,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.56,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.57,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.58,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.59,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.6,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.61,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.62,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.63,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.64,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.65,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.66,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.67,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.68,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.69,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.7,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.71,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.72,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.73,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.74,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.75,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.0625
+          },
+          {
+            "threshold": 0.76,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.125
+          },
+          {
+            "threshold": 0.77,
+            "recallAt3": 0.9375,
+            "mrrAt3": 0.9375,
+            "negativeAbstention": 0.3125
+          },
+          {
+            "threshold": 0.78,
+            "recallAt3": 0.9375,
+            "mrrAt3": 0.9375,
+            "negativeAbstention": 0.5
+          },
+          {
+            "threshold": 0.79,
+            "recallAt3": 0.875,
+            "mrrAt3": 0.875,
+            "negativeAbstention": 0.5625
+          },
+          {
+            "threshold": 0.8,
+            "recallAt3": 0.75,
+            "mrrAt3": 0.75,
+            "negativeAbstention": 0.8125
+          },
+          {
+            "threshold": 0.81,
+            "recallAt3": 0.6875,
+            "mrrAt3": 0.6875,
+            "negativeAbstention": 0.8125
+          },
+          {
+            "threshold": 0.82,
+            "recallAt3": 0.5,
+            "mrrAt3": 0.5,
+            "negativeAbstention": 0.8125
+          },
+          {
+            "threshold": 0.83,
+            "recallAt3": 0.3125,
+            "mrrAt3": 0.3125,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.84,
+            "recallAt3": 0.0625,
+            "mrrAt3": 0.0625,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.85,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.86,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.87,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.88,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.89,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.9,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.91,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.92,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.93,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.94,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.95,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          }
+        ]
+      },
+      {
+        "candidate": "gemini-2-768",
+        "anyThresholdPassesAllGates": false,
+        "atOriginalThreshold": {
+          "threshold": 0.25,
+          "recallAt3": 1,
+          "mrrAt3": 1,
+          "negativeAbstention": 0
+        },
+        "bestNegativeRejectionWithRecoveryGates": {
+          "threshold": 0.83,
+          "recallAt3": 1,
+          "mrrAt3": 1,
+          "negativeAbstention": 0.5
+        },
+        "firstThresholdPassingNegativeGate": {
+          "threshold": 0.89,
+          "recallAt3": 0.0625,
+          "mrrAt3": 0.0625,
+          "negativeAbstention": 1
+        },
+        "positiveBestScoreMinimum": 0.8326673222160625,
+        "negativeBestScoreMaximum": 0.8840368600790497,
+        "highestScoringUnsupportedQuestions": [
+          {
+            "queryId": "cal-teatro-bruma-unknown-2",
+            "answerable": false,
+            "bestScore": 0.8840368600790497,
+            "topDocumentId": "cal-teatro-bruma-news-2"
+          },
+          {
+            "queryId": "cal-salud-ladera-unknown-1",
+            "answerable": false,
+            "bestScore": 0.8743304562002654,
+            "topDocumentId": "cal-salud-ladera-news-1"
+          },
+          {
+            "queryId": "cal-huerto-tomillo-unknown-2",
+            "answerable": false,
+            "bestScore": 0.8710230871388955,
+            "topDocumentId": "cal-huerto-tomillo-news-1"
+          }
+        ],
+        "trials": [
+          {
+            "threshold": 0.25,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.26,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.27,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.28,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.29,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.3,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.31,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.32,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.33,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.34,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.35,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.36,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.37,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.38,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.39,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.4,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.41,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.42,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.43,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.44,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.45,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.46,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.47,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.48,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.49,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.5,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.51,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.52,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.53,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.54,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.55,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.56,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.57,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.58,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.59,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.6,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.61,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.62,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.63,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.64,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.65,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.66,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.67,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.68,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.69,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.7,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.71,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.72,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.73,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.74,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.75,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.76,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.77,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0
+          },
+          {
+            "threshold": 0.78,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.0625
+          },
+          {
+            "threshold": 0.79,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.0625
+          },
+          {
+            "threshold": 0.8,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.125
+          },
+          {
+            "threshold": 0.81,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.1875
+          },
+          {
+            "threshold": 0.82,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.3125
+          },
+          {
+            "threshold": 0.83,
+            "recallAt3": 1,
+            "mrrAt3": 1,
+            "negativeAbstention": 0.5
+          },
+          {
+            "threshold": 0.84,
+            "recallAt3": 0.875,
+            "mrrAt3": 0.875,
+            "negativeAbstention": 0.5625
+          },
+          {
+            "threshold": 0.85,
+            "recallAt3": 0.8125,
+            "mrrAt3": 0.8125,
+            "negativeAbstention": 0.75
+          },
+          {
+            "threshold": 0.86,
+            "recallAt3": 0.625,
+            "mrrAt3": 0.625,
+            "negativeAbstention": 0.8125
+          },
+          {
+            "threshold": 0.87,
+            "recallAt3": 0.375,
+            "mrrAt3": 0.375,
+            "negativeAbstention": 0.8125
+          },
+          {
+            "threshold": 0.88,
+            "recallAt3": 0.25,
+            "mrrAt3": 0.25,
+            "negativeAbstention": 0.9375
+          },
+          {
+            "threshold": 0.89,
+            "recallAt3": 0.0625,
+            "mrrAt3": 0.0625,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.9,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.91,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.92,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.93,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.94,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          },
+          {
+            "threshold": 0.95,
+            "recallAt3": 0,
+            "mrrAt3": 0,
+            "negativeAbstention": 1
+          }
+        ]
+      }
+    ]
+  },
+  "selected": null,
+  "validationEvaluated": false,
+  "freezeCreated": false,
+  "applicationModelChanged": false,
+  "applicationIndexChanged": false,
+  "releaseApproved": false,
+  "additionalAnalysisProviderRequests": 0
+}

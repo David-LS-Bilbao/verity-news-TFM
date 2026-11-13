@@ -1,6 +1,6 @@
 # Verity Ecosystem: plan inicial de integración
 
-Estado: **fase 1 cerrada en entorno local con reproducción limpia; fases funcionales posteriores no iniciadas**. Fecha: 2026-11-12.
+Estado: **fases 1 y 2 locales verificadas; piloto D3 real completado; selección del espacio/modelo, migración y staging pendientes**. Fecha: 2026-11-12.
 Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
 
 ## 1. Preparación realizada y alcance autorizado
@@ -27,7 +27,7 @@ Este lote no cierra toda la fase 1: arranque, DB aisladas, integración y reprod
 
 Conservar [CALIDAD.md](../../CALIDAD.md), el [playbook Prisma/Render](../../incidents/PRE_MERGE_PLAYBOOK_RENDER_PRISMA.md), el [plan de observabilidad](../../../media-bias-atlas/docs/PLAN_FEATURE_AI_OBSERVABILITY_AUDIT.md) y sus fases en `docs/architecture/`.
 
-Cada lote futuro debe indicar archivos, responsable, criterios AC afectados, comprobaciones y evidencia de cierre. Separar cambios de configuración, permisos, datos y UI; evitar un parche global. Un fallo o comando no ejecutable se registra como bloqueo, nunca como prueba superada. D1-D4 y la parte restante de D5 siguen abiertas; véase el alcance del lote 1A y spec.md.
+Cada lote futuro debe indicar archivos, responsable, criterios AC afectados, comprobaciones y evidencia de cierre. Separar cambios de configuración, permisos, datos y UI; evitar un parche global. Un fallo o comando no ejecutable se registra como bloqueo, nunca como prueba superada. D1/D3/D4 y la parte de consumo/retención de D5 siguen abiertas; D2 se resuelve en la fase 2. Los lotes iniciales se conservan como antecedentes con su autorización de entonces.
 
 Dependencias: fase 1 antes de verificaciones que usen entorno; fase 2 antes de exponer herramientas u operaciones; fase 3 antes de certificar recuperación semántica; D1 antes de la fase 4. La fase 4 puede diseñarse mientras se evalúa D3. Las pruebas se desarrollan con cada lote; la fase 5 consolida evidencia de todas las fases, no pospone el testing al final. La fase 6 depende del cierre de las anteriores.
 
@@ -82,7 +82,9 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 ### Fase 2. Autorización de AI Observer y operaciones de MBA
 
-**Dependencias:** D2 y límites de D5 decididos; entorno de pruebas de fase 1.
+**Estado:** lote local implementado y validado en [phase2-closeout.md](phase2-closeout.md). D2 resuelta según [ADR D2](../../adrs/ADR-001-firebase-administrative-identity.md); límites operativos iniciales implementados, presupuesto/retención de D5 pendientes. Firebase real/staging no se ha configurado en esta ejecución.
+
+**Dependencias:** D2 y límites operativos D5; entorno de pruebas de fase 1.
 
 **Alcance en lotes pequeños:**
 
@@ -95,6 +97,8 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 **Evidencia de cierre:** matriz endpoint/actor/status/efectos, pruebas 401/403 y positivas de todos los accesos, política de altas/revocación y servicio, límites medidos y revisión de redacción. Ninguna operación protegida se autoriza solo por ocultar su botón. AC03-AC06, AC09-AC10 y AC14.
 
 ### Fase 3. Embeddings y estrategia de reindexación
+
+**Estado:** diagnóstico y preparación 3A completados en [phase3-readiness.md](phase3-readiness.md). Hay defensas pgvector, abstención corregida y evaluación reproducible sin red; D3 permanece abierta. El piloto real posterior se completó con 72/72 respuestas HTTP 200 y autorización consumida; véase [phase3-pilot-results.md](phase3-pilot-results.md). No se ha cambiado el modelo activo ni reindexado.
 
 **Dependencias:** fase 1; D3 resuelta antes de cambiar modelo, dimensión o datos. Las ejecuciones reales necesitan presupuesto y entorno acordados.
 
@@ -154,7 +158,7 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 ## 5. Estado actual y siguiente decisión
 
-Fase 1 cerrada para entorno local: B01/B02 corregidos, herramientas/puertos fijados, esquemas nuevos preparados con guard, tipos/builds y suites verificadas desde copia limpia, cuatro servicios con HTTP 200 y recursos de prueba retirados. Evidencia en phase1-closeout.md. D2 bloquea publicar administración; D3 bloquea certificar RAG; D1 bloquea implementar navegación. El siguiente encargo debe concretar identidad/revocación administrativa antes de implementar fase 2.
+Fase 1 cerrada para entorno local: B01/B02 corregidos, herramientas/puertos fijados, esquemas nuevos preparados con guard, tipos/builds y suites verificadas desde copia limpia, cuatro servicios con HTTP 200 y recursos de prueba retirados. Evidencia en phase1-closeout.md. D2 se ha implementado localmente: véanse ADR y phase2-closeout.md. La publicación requiere configurar y validar Firebase real en staging, resolver B03 y límites de consumo. D3 bloquea certificar RAG; D1 bloquea implementar navegación. El siguiente paso lógico es concretar embeddings y la evaluación presupuestada de una muestra, sin reindexación global.
 
 ## 6. Lote 1B - corrección local y preparación de pruebas
 
@@ -173,3 +177,27 @@ Resultados en `baseline.md`, apartado de seguimiento 1B. Las integraciones reale
 Autorización del usuario: consolidar ajustes en commits separados, cerrar B01/B02 y realizar los ajustes necesarios para culminar esta fase. Se autoriza preparación/ejecución local sobre contenedores y bases nuevas del harness; no acceso a datos de desarrollo/producción, IA real, push, merge ni despliegue.
 
 Resultados actuales y límites en [phase1-closeout.md](phase1-closeout.md). Los defaults MBA se alinearon en API 3002/UI 3004 y B02 carga backend/.env antes de importar dependencias. Se validaron las suites completas unitarias, integración aislada y los cuatro tipos/builds. Reproducción limpia completada sobre c566c85 y disponibilidad de los cuatro servicios verificada; fase 1 cerrada localmente. El resto de D5 (consumo/retención) y D1-D4 pertenecen a sus fases dependientes.
+
+## 8. Fase 2 — autorización confirmada y lote local
+
+El usuario confirma las reglas D2 y decide conservar Firebase Auth, autorizando continuar el plan. Se implementan permisos, revocación, protección de operaciones y lecturas sin ingestión, redacción de observabilidad, límites iniciales y SSRF RSS. Se incorporan SDK Firebase Admin en MBA y herramientas/pruebas necesarias. Resultados y límites en [phase2-closeout.md](phase2-closeout.md). Los cambios permanecen locales sin stage/commit/push; no hay modificaciones de roles o servicios Firebase reales ni despliegue. Los servicios de prueba se restringen al harness y servidor Playwright locales.
+
+## 9. Lote 3A — diagnóstico y piloto preparado
+
+El usuario autoriza continuar la fase siguiente. Se revisa el código y la documentación primaria del proveedor, se endurece el adaptador pgvector legacy y se corrige la abstención del chat. Se crea evaluación independiente con corpus ficticio, referencia local, límites y reservas por intento, checkpoint y ejecución real explícita; esta última no se ejecuta sin presupuesto ni credenciales disponibles en el proceso. El borrador de migración paralelo no constituye una decisión de modelo ni autorización de datos. Evidencia: [phase3-readiness.md](phase3-readiness.md).
+
+## 10. Piloto D3 autorizado, configuración pendiente
+
+El usuario autoriza un único piloto de hasta 0,10 USD, 16 textos ficticios/20 preguntas, dos candidatos y máximo 72 intentos sin reintentos automáticos. La huella exacta y el alcance se registran en [pilot-authorization.md](pilot-authorization.md). No se repite esta solicitud al reanudar. No hay clave del proveedor disponible en el proceso ni en las variables de usuario/sistema verificadas; la ejecución real queda pendiente de habilitarla de forma privada. No se ha gastado presupuesto ni cambiado modelo/índice de aplicación.
+
+## 11. Piloto D3 completado
+
+Con clave habilitada por el usuario, se ejecuta exactamente el plan autorizado. 72/72 peticiones correctas, sin reintentos; reserva 0,070092 USD, facturación real desconocida. Comparación empatada en recuperación del corpus pequeño; la abstención falla a 0,25 para ambos. Se completa análisis posterior reproducible sin red y se mantiene D3 abierta para validación independiente y selección. Informe: [phase3-pilot-results.md](phase3-pilot-results.md). No hay permiso pendiente para este piloto ya realizado ni remanente de intentos para ampliar consumo.
+
+## 12. Validación independiente D3 preparada
+
+A petición del usuario, se amplía la muestra a 32 noticias ficticias/64 preguntas y se implementa un protocolo con particiones separadas, selección solo por calibración, congelación previa y prohibición de reseleccionar tras fallo reservado. El piloto histórico mantiene su autorización consumida. La ejecución nueva propone máximo 192 intentos y techo separado de 0,20 USD; no hay llamadas nuevas sin aprobarlo. Muestra, contratos, límites y verificación en [phase3-validation-plan.md](phase3-validation-plan.md).
+
+## 13. Ensayo independiente D3 ejecutado y detenido por calidad
+
+El usuario autoriza hasta 0,20 USD para la única ejecución de 192 peticiones. Todas devuelven HTTP 200, sin reintentos; reserva conservadora 0,186912 USD y facturación real desconocida. Ningún umbral satisface recuperación y abstención a la vez en calibración. Se respeta `calibration_blocked`: sin elección ni métricas reservadas, sin cambios del modelo/índice. El siguiente diseño debe separar recuperación y comprobación de evidencia, manteniendo el conjunto reservado sin puntuar. Informe: [phase3-validation-results.md](phase3-validation-results.md). D3 no se da por cerrada.
