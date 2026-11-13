@@ -203,3 +203,46 @@ describe('additional analysis recovery contracts',()=>{
   expect(prompt).not.toContain('trackingId');expect(prompt).toContain('El informe describe');
  });
 });
+
+
+describe('public normalization recovery and bounded reliability comments', () => {
+ it('keeps a usable analysis if the native mojibake decoder fails for one provider topic', async () => {
+  const corrupt = 'Tema \u00c3\u00b1 pendiente';
+  const from = Buffer.from;
+  let failures = 0;
+  const decoder = vi.spyOn(Buffer, 'from').mockImplementation(((...args: unknown[]) => {
+   if (args[0] === corrupt && args[1] === 'latin1') { failures++; throw new TypeError('Synthetic codec failure'); }
+   return Reflect.apply(from, Buffer, args);
+  }) as typeof Buffer.from);
+  try {
+   const x = setup(article(), analysis({ mainTopics: [corrupt] }));
+   const result = await x.useCase.execute({ articleId: 'critical-fixture' });
+   expect(failures).toBeGreaterThan(0);expect(result.analysis.mainTopics).toContain(corrupt);
+   expect(result.summary).toBe(summary);expect(x.gemini.analyzeArticle).toHaveBeenCalledOnce();
+   expect(x.repository.save.mock.calls.some(([saved]) => saved.isAnalyzed)).toBe(true);
+  } finally { decoder.mockRestore(); }
+ });
+ it.each([
+  { length: 1500, verdict: 'SupportedByArticle', traceability: 80, score: 90, attribution: true },
+  { length: 1500, verdict: 'SupportedByArticle', traceability: 10, score: 25, attribution: false },
+  { length: 500, verdict: 'InsufficientEvidenceInArticle', traceability: 10, score: 25, attribution: false },
+  { length: 1500, verdict: 'InsufficientEvidenceInArticle', traceability: 45, score: 55, attribution: true },
+  { length: 1500, verdict: 'NotSupportedByArticle', traceability: 80, score: 75, attribution: true },
+ ])('bounds reliability comments for public analysis %j', async row => {
+  const body = (row.attribution ? 'Segun el informe oficial se describe el contexto. ' : 'La jornada avanza mientras la ciudad observa el debate. ').repeat(50).slice(0, row.length);
+  const x = setup(article({ content: body }), analysis({ reliabilityScore: row.score, traceabilityScore: row.traceability,
+   factualityStatus: row.verdict === 'SupportedByArticle' ? 'plausible_but_unverified' : 'no_determinable',
+   evidence_needed: ['Documento primario '.repeat(200), 'Citas directas '.repeat(200), 'Contexto independiente '.repeat(200)],
+   factCheck: { claims: ['Se describe una jornada'], verdict: row.verdict, reasoning: 'La afirmacion se encuentra en el texto' } }));
+  const result = await x.useCase.execute({ articleId: 'critical-fixture' });
+  expect(result.analysis.reliabilityComment).toMatch(/^Fiabilidad /);expect(result.analysis.reliabilityComment!.length).toBeLessThanOrEqual(220);
+  expect(result.analysis.reliabilityComment).toMatch(/sin verificacion externa|no verificable|trazabilidad|evidencia interna/);
+  expect(result.analysis.reliabilityComment).not.toContain('Documento primario Documento');
+  expect(x.gemini.analyzeArticle).toHaveBeenCalledOnce();
+ });
+ it('preserves recovery when source HTML contains no readable text', async () => {
+  const x = setup(article({ content: '<div></div>'.repeat(150) }));
+  const result = await x.useCase.execute({ articleId: 'critical-fixture' });
+  expect(result.summary.length).toBeGreaterThan(0);expect(x.gemini.analyzeArticle).toHaveBeenCalledOnce();
+ });
+});

@@ -3,8 +3,12 @@ import { GeminiClient } from '../../../src/infrastructure/external/gemini.client
 import { TokenTaximeter } from '../../../src/infrastructure/monitoring/token-taximeter';
 import { ExternalAPIError } from '../../../src/domain/errors/infrastructure.error';
 
-const { generate, warn } = vi.hoisted(() => ({ generate: vi.fn(), warn: vi.fn() }));
+const { generate, warn, activeSpan } = vi.hoisted(() => ({ generate: vi.fn(), warn: vi.fn(), activeSpan: vi.fn() }));
 vi.mock('../../../src/infrastructure/logger/logger', () => ({ createModuleLogger: () => ({ warn, debug: vi.fn(), info: vi.fn(), error: vi.fn() }) }));
+vi.mock('../../../src/infrastructure/monitoring/sentry', async importOriginal => {
+ const actual = await importOriginal<typeof import('../../../src/infrastructure/monitoring/sentry')>();
+ return { ...actual, Sentry: { ...actual.Sentry, getActiveSpan: activeSpan } };
+});
 vi.mock('@google/generative-ai', () => ({
  GoogleGenerativeAI: class {
   getGenerativeModel() { return { generateContent: generate, embedContent: vi.fn() }; }
@@ -15,7 +19,7 @@ const valid={summary:'Un resumen editorial válido del hecho descrito.',factChec
 const response=(text:string,usageMetadata:unknown=null)=>({response:{text:()=>text,usageMetadata}});
 function setup() {const taximeter=new TokenTaximeter();return {client:new GeminiClient('fixture-key',taximeter),taximeter};}
 
-beforeEach(()=>{generate.mockReset();warn.mockClear();});
+beforeEach(()=>{generate.mockReset();warn.mockClear();activeSpan.mockReset();});
 afterEach(()=>{vi.useRealTimers();});
 
 describe('Gemini parser and repair through the public analysis API',()=>{
@@ -224,5 +228,85 @@ describe('repair costs cover known attempts even when the repaired text is unusa
   const {client,taximeter}=setup();generate.mockResolvedValueOnce(response('not JSON',{promptTokenCount:10,candidatesTokenCount:3,totalTokenCount:13})).mockResolvedValueOnce(response(' ',{promptTokenCount:20,toolUsePromptTokenCount:4,candidatesTokenCount:6,thoughtsTokenCount:2,totalTokenCount:32}));
   expect((await client.analyzeArticle(input)).formatError).toBe(true);
   expect(taximeter.getReport().analysis).toMatchObject({count:2,promptTokens:34,completionTokens:11,tokens:45,cost:taximeter.calculateCost(10,3)+taximeter.calculateCost(24,8)});expect(generate).toHaveBeenCalledTimes(2);
+ });
+});
+
+const quotedSignals=['Lenguaje: "una cita primera"','Lenguaje: "una cita segunda"','Lenguaje: "una cita tercera"'];
+describe('public parser boundaries and native codec recovery',()=>{
+ it.each(['progresista','conservadora','extremista','neutral','indeterminada'])('preserves schema-approved leaning %s with sufficient quoted evidence',async articleLeaning=>{
+  const{client}=setup();generate.mockResolvedValue(response(JSON.stringify({...valid,articleLeaning,biasRaw:4,biasIndicators:quotedSignals})));
+  const result=await client.analyzeArticle(input);expect(result.articleLeaning).toBe(articleLeaning);expect(result.biasLeaning).toBe(articleLeaning==='extremista'?'otra':articleLeaning);expect(generate).toHaveBeenCalledOnce();
+ });
+ it('maps the approved legacy otra leaning to indeterminada and rejects arbitrary raw values before repair',async()=>{
+  const{client}=setup();generate.mockResolvedValueOnce(response(JSON.stringify({...valid,biasLeaning:'otra',biasIndicators:quotedSignals}))).mockResolvedValueOnce(response(JSON.stringify({...valid,articleLeaning:'OUTSIDE_ENUM'}))).mockResolvedValueOnce(response(JSON.stringify(valid)));
+  expect((await client.analyzeArticle(input)).articleLeaning).toBe('indeterminada');expect((await client.analyzeArticle(input)).formatError).toBe(false);expect(generate).toHaveBeenCalledTimes(3);
+ });
+ it('normalizes blank and repeated-whitespace comments while retaining the schema maximum',async()=>{
+  const{client}=setup();generate.mockResolvedValueOnce(response(JSON.stringify({...valid,biasIndicators:quotedSignals,biasComment:'   ',reliabilityComment:'  Una   explicación  '}))).mockResolvedValueOnce(response(JSON.stringify({...valid,biasIndicators:quotedSignals,biasComment:'x'.repeat(221)})));
+  const result=await client.analyzeArticle(input);expect(result.biasComment).toBeUndefined();expect(result.reliabilityComment).toBe('Una explicación');expect((await client.analyzeArticle(input)).biasComment).toHaveLength(220);expect(generate).toHaveBeenCalledTimes(2);
+ });
+ it('limits deep quotes to24words and uses explicit fallback when cleaning removes all source characters',async()=>{
+  const{client}=setup();generate.mockResolvedValueOnce(response(JSON.stringify({...valid,deep:{sections:{quotes:['palabra '.repeat(30)]}}}))).mockResolvedValueOnce(response('{}'));
+  expect((await client.analyzeArticle({...input,analysisMode:'deep'})).deep?.sections.quotes[0].split(/\s+/)).toHaveLength(24);
+  expect((await client.analyzeArticle({...input,content:'\u0000'.repeat(60)})).summary).toBe('No hay texto suficiente para resumir con el extracto disponible.');expect(generate).toHaveBeenCalledTimes(2);
+ });
+ it('recovers safely when the native JSON decoder throws a non-Error diagnostic without exposing it',async()=>{
+  const{client}=setup(),text=JSON.stringify(valid),nativeParse=JSON.parse;generate.mockResolvedValue(response(text));
+  const parse=vi.spyOn(JSON,'parse').mockImplementationOnce(()=>{throw 'PRIVATE_NATIVE_FAILURE';}).mockImplementation(nativeParse);
+  try{expect((await client.analyzeArticle(input)).summary).toBe(valid.summary);expect(generate).toHaveBeenCalledTimes(2);expect(JSON.stringify(warn.mock.calls)).not.toContain('PRIVATE_NATIVE_FAILURE');}finally{parse.mockRestore();}
+ });
+ it('preserves safe source fallback when native object serialization fails, without buying another response',async()=>{
+  const{client}=setup(),text=JSON.stringify({...valid,summary:{codecFixture:42}}),nativeStringify=JSON.stringify;generate.mockResolvedValue(response(text));
+  const stringify=vi.spyOn(JSON,'stringify').mockImplementation(((value:unknown,...args:unknown[])=>{if(value&&typeof value==='object'&&'codecFixture' in value)throw new RangeError('Simulated codec failure, no allocation pressure');return (nativeStringify as (...args:unknown[])=>string|undefined)(value,...args);}) as typeof JSON.stringify);
+  try{expect((await client.analyzeArticle(input)).summary).toContain('El informe describe');expect(generate).toHaveBeenCalledOnce();}finally{stringify.mockRestore();}
+ });
+ it('returns a safe failure when schema repair is unavailable and keeps known repair cost after an observer refusal',async()=>{
+  const taximeter=new TokenTaximeter();let id=0;const observer={startRun:vi.fn().mockImplementation(async()=>`native-${++id}`),completeRun:vi.fn().mockImplementation(async({runId})=>{if(runId==='native-2')throw 'Observer failure';}),failRun:vi.fn().mockResolvedValue(undefined)};
+  const client=new GeminiClient('fixture-key',taximeter,{aiObservabilityService:observer as any});generate.mockResolvedValueOnce(response(JSON.stringify({...valid,category:42}),{promptTokenCount:10,candidatesTokenCount:3})).mockResolvedValueOnce(response(JSON.stringify(valid),{promptTokenCount:20,candidatesTokenCount:6}));
+  expect((await client.analyzeArticle(input)).formatError).toBe(true);expect(taximeter.getReport().analysis).toMatchObject({count:2,tokens:39});expect(generate).toHaveBeenCalledTimes(2);expect(observer.failRun).toHaveBeenCalledWith(expect.objectContaining({runId:'native-2',promptTokens:20,completionTokens:6,totalTokens:26}));
+ });
+});
+
+describe('native text normalization failures retain bounded public repair paths',()=>{
+ it.each(['initial','schema-repair','fallback-repair'] as const)('keeps a safe public outcome after a non-Error codec failure at %s',async stage=>{
+  const{client,taximeter}=setup();const initial=stage==='schema-repair'?JSON.stringify({...valid,category:42}):stage==='fallback-repair'?'not JSON':JSON.stringify({...valid,summary:'Initial codec fixture'});
+  const repaired=JSON.stringify({...valid,summary:'Repaired codec fixture'}),failingText=stage==='initial'?initial:repaired;
+  generate.mockResolvedValueOnce(response(initial,{promptTokenCount:10,candidatesTokenCount:3})).mockResolvedValueOnce(response(repaired,{promptTokenCount:20,candidatesTokenCount:6}));
+  const nativeReplace=String.prototype.replace;let failed=false;
+  const replace=vi.spyOn(String.prototype,'replace').mockImplementation(function(this:string,...args:Parameters<typeof String.prototype.replace>){if(!failed&&this.valueOf()===failingText){failed=true;throw 'native_codec_unavailable';}return Reflect.apply(nativeReplace,this,args);});
+  try{const result=await client.analyzeArticle(input);expect(failed).toBe(true);expect(result.formatError).toBe(stage!=='initial');expect(result.summary).toBe(stage==='initial'?'Repaired codec fixture':'No se pudo procesar el formato del analisis. Reintenta.');expect(generate).toHaveBeenCalledTimes(2);expect(taximeter.getReport().analysis).toMatchObject({count:2,tokens:39});}finally{replace.mockRestore();}
+ });
+});
+
+it('publishes the validated billable counts to an active tracing span without dropping hidden output',async()=>{
+ const{client}=setup(),setAttribute=vi.fn();activeSpan.mockReturnValue({setAttribute});
+ generate.mockResolvedValue(response(JSON.stringify(valid),{promptTokenCount:10,candidatesTokenCount:3,thoughtsTokenCount:2,totalTokenCount:15}));
+ try{expect((await client.analyzeArticle(input)).usage).toMatchObject({promptTokens:10,completionTokens:5,totalTokens:15});expect(setAttribute).toHaveBeenCalledWith('ai.tokens.prompt',10);expect(setAttribute).toHaveBeenCalledWith('ai.tokens.completion',5);expect(setAttribute).toHaveBeenCalledWith('ai.tokens.total',15);expect(setAttribute).toHaveBeenCalledWith('ai.cost_eur',expect.any(Number));expect(generate).toHaveBeenCalledOnce();}finally{activeSpan.mockReturnValue(undefined);}
+});
+
+it.each([new Error('Fixture price registry offline'),'Fixture price registry offline'])('keeps known billable usage but leaves the monetary observer estimate unknown after tariff failure %s',async failure=>{
+ const taximeter=new TokenTaximeter();const observer={startRun:vi.fn().mockResolvedValue('tariff-outage'),completeRun:vi.fn(),failRun:vi.fn()};
+ const cost={estimateCostMicrosEur:vi.fn().mockRejectedValue(failure)};const client=new GeminiClient('fixture-key',taximeter,{aiObservabilityService:observer as any,tokenAndCostService:cost as any});
+ generate.mockResolvedValue(response(JSON.stringify(valid),{promptTokenCount:10,candidatesTokenCount:3,thoughtsTokenCount:2,totalTokenCount:15}));
+ expect((await client.analyzeArticle(input)).usage).toMatchObject({promptTokens:10,completionTokens:5,totalTokens:15,costEstimated:taximeter.calculateCost(10,5)});
+ expect(observer.completeRun).toHaveBeenCalledWith(expect.objectContaining({promptTokens:10,completionTokens:5,totalTokens:15,estimatedCostMicrosEur:null}));expect(cost.estimateCostMicrosEur).toHaveBeenCalledOnce();expect(taximeter.getReport().analysis.tokens).toBe(15);expect(generate).toHaveBeenCalledOnce();
+});
+
+describe('public retry and canonical verdict boundaries',()=>{
+ it('does not retry an SDK Error with an empty message or register an invented successful cost',async()=>{
+  const {client,taximeter}=setup();generate.mockRejectedValue(new Error(''));
+  await expect(client.analyzeArticle(input)).rejects.toBeInstanceOf(ExternalAPIError);
+  expect(generate).toHaveBeenCalledOnce();expect(taximeter.getReport().analysis.count).toBe(0);
+ });
+ it.each([['Verified','SupportedByArticle'],['False','NotSupportedByArticle'],['Mixed','InsufficientEvidenceInArticle'],['Unproven','InsufficientEvidenceInArticle']])('keeps public legacy %s compatible with the canonical %s',async(verdict,expected)=>{
+  const {client}=setup();generate.mockResolvedValue(response(JSON.stringify({...valid,factCheck:{claims:['Hecho declarado'],verdict,reasoning:'Presente en el texto'}})));
+  expect((await client.analyzeArticle(input)).factCheck.verdict).toBe(expected);expect(generate).toHaveBeenCalledOnce();
+ });
+});
+
+describe('optional canonical verdict fallback',()=>{
+ it('returns insufficient evidence when a claim has no supplied verdict without purchasing a repair',async()=>{
+  const {client}=setup();generate.mockResolvedValue(response(JSON.stringify({...valid,factCheck:{claims:['Hecho declarado'],reasoning:'Sin verdict suministrado'}})));
+  expect((await client.analyzeArticle(input)).factCheck.verdict).toBe('InsufficientEvidenceInArticle');expect(generate).toHaveBeenCalledOnce();
  });
 });

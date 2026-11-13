@@ -209,11 +209,9 @@ interface AiOperationRunContext {
   startedAt: number;
 }
 
-interface OperationTokenUsage {
-  promptTokens: number | null;
-  completionTokens: number | null;
-  totalTokens: number | null;
-}
+type OperationTokenUsage =
+  | { promptTokens: number; completionTokens: number; totalTokens: number }
+  | { promptTokens: null; completionTokens: null; totalTokens: null };
 
 interface GeminiClientDependencies {
   aiObservabilityService?: AIObservabilityService;
@@ -499,10 +497,10 @@ export class GeminiClient implements IGeminiClient {
         const billedUsage = this.resolveTokenUsage(usageMetadata);
         let tokenUsage: TokenUsage | undefined;
 
-        if (usageMetadata) {
-          promptTokens = billedUsage.promptTokens ?? 0;
-          completionTokens = billedUsage.completionTokens ?? 0;
-          totalTokens = billedUsage.totalTokens ?? promptTokens + completionTokens;
+        if (billedUsage.promptTokens !== null) {
+          promptTokens = billedUsage.promptTokens;
+          completionTokens = billedUsage.completionTokens;
+          totalTokens = billedUsage.totalTokens;
           const costEstimated = this.taximeter.calculateCost(promptTokens, completionTokens);
 
           tokenUsage = {
@@ -1321,7 +1319,8 @@ export class GeminiClient implements IGeminiClient {
       .trim();
 
     const jsonMatch = cleanText.match(/\{[\s\S]*\}/);
-    let rawPayload: unknown;
+    // A matched JSON block starts with { and ends with }; successful native parsing yields an object.
+    let rawPayload: Record<string, unknown>;
     let usedParseFallback = false;
 
     if (!jsonMatch) {
@@ -1339,7 +1338,7 @@ export class GeminiClient implements IGeminiClient {
       };
     } else {
       try {
-        rawPayload = JSON.parse(jsonMatch[0]);
+        rawPayload = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
       } catch (parseError) {
         usedParseFallback = true;
         logger.warn(
@@ -1642,17 +1641,11 @@ export class GeminiClient implements IGeminiClient {
   }
 
   private repairAnalysisPayload(
-    payload: unknown,
+    payload: Record<string, unknown>,
     analyzedContent: string,
     analysisMode: AnalysisMode
   ): Record<string, unknown> {
-    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      return {
-        summary: this.buildFallbackSummary(analyzedContent),
-      };
-    }
-
-    const candidate = { ...(payload as Record<string, unknown>) };
+    const candidate = { ...payload };
     const repairedSummary = this.coerceValueToString(candidate.summary, [
       'summary',
       'text',
@@ -1828,10 +1821,9 @@ export class GeminiClient implements IGeminiClient {
     }
 
     try {
-      const serialized = JSON.stringify(value);
-      if (!serialized) {
-        return undefined;
-      }
+      // This non-null object came from JSON.parse, so it has no callable toJSON.
+      // Serialization can still throw (for example a codec/resource failure); retain that recovery.
+      const serialized = JSON.stringify(record)!;
       return serialized.length <= 280
         ? serialized
         : `${serialized.slice(0, 277).trimEnd()}...`;
@@ -1868,40 +1860,12 @@ export class GeminiClient implements IGeminiClient {
     }
 
     const normalized = value.replace(/\s+/g, ' ').trim();
-    if (!normalized) {
-      return undefined;
-    }
-
-    if (normalized.length <= 220) {
-      return normalized;
-    }
-
-    return `${normalized.slice(0, 217).trimEnd()}...`;
+    return normalized || undefined;
   }
 
-  private normalizeArticleLeaning(value: unknown): ArticleLeaning | undefined {
-    if (typeof value !== 'string') {
-      return undefined;
-    }
-
-    const normalized = value.trim().toLowerCase();
-    const validValues: ArticleLeaning[] = [
-      'progresista',
-      'conservadora',
-      'extremista',
-      'neutral',
-      'indeterminada',
-    ];
-
-    if ((validValues as string[]).includes(normalized)) {
-      return normalized as ArticleLeaning;
-    }
-
-    if (normalized === 'otra') {
-      return 'indeterminada';
-    }
-
-    return undefined;
+  private normalizeArticleLeaning(value: ArticleLeaning | LegacyBiasLeaning | undefined): ArticleLeaning | undefined {
+    // Zod has already validated the enum; only the accepted legacy alias needs mapping.
+    return value === 'otra' ? 'indeterminada' : value;
   }
 
   private toLegacyBiasLeaning(value: ArticleLeaning): LegacyBiasLeaning {
@@ -2662,31 +2626,9 @@ export class GeminiClient implements IGeminiClient {
   /**
    * Validate and normalize factCheck verdict
    */
-  private validateVerdict(verdict: unknown): FactCheckVerdict {
-    if (typeof verdict !== 'string') {
-      return 'InsufficientEvidenceInArticle';
-    }
-
-    const trimmed = verdict.trim();
-    const validVerdicts: FactCheckVerdict[] = [
-      'SupportedByArticle',
-      'NotSupportedByArticle',
-      'InsufficientEvidenceInArticle',
-    ];
-    if ((validVerdicts as string[]).includes(trimmed)) {
-      return trimmed as FactCheckVerdict;
-    }
-
-    switch (trimmed) {
-      case 'Verified':
-        return 'SupportedByArticle';
-      case 'False':
-        return 'NotSupportedByArticle';
-      case 'Mixed':
-      case 'Unproven':
-      default:
-        return 'InsufficientEvidenceInArticle';
-    }
+  private validateVerdict(verdict: FactCheckVerdict | undefined): FactCheckVerdict {
+    // analysisResponseSchema already trims legacy aliases and rejects non-enum values.
+    return verdict ?? 'InsufficientEvidenceInArticle';
   }
 
   /**

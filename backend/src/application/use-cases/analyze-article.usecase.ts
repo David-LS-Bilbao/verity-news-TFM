@@ -273,7 +273,7 @@ export class AnalyzeArticleUseCase {
     }
 
     // 3. Scrape full content if needed
-    let contentToAnalyze = article.content;
+    let contentToAnalyze = article.content ?? '';
     let scrapedContentLength = contentToAnalyze?.length || 0;
     let usedFallback = false;
     let textSource = contentToAnalyze ? 'db_content' : 'unknown';
@@ -361,7 +361,7 @@ export class AnalyzeArticleUseCase {
       console.log(`   ðŸ–¼ï¸  ArtÃ­culo ya tiene imagen.`);
     }
 
-    const rawAnalyzedContent = contentToAnalyze || '';
+    const rawAnalyzedContent = contentToAnalyze;
     const rssSnippetDetected = this.detectRssSnippet(rawAnalyzedContent);
     if (usedFallback && rssSnippetDetected) {
       textSource = 'rss_snippet';
@@ -488,7 +488,7 @@ export class AnalyzeArticleUseCase {
       console.log(`   ðŸ”— Generando embedding para bÃºsqueda semÃ¡ntica...`);
 
       // Combine relevant text for embedding
-      const textToEmbed = `${article.title}. ${article.description || ''}. ${analysis.summary || ''}`;
+      const textToEmbed = `${article.title}. ${article.description || ''}. ${analysis.summary}`;
 
       // Generate embedding with Gemini (wrapped with error mapping)
       let embedding: number[];
@@ -963,6 +963,8 @@ export class AnalyzeArticleUseCase {
     const missingEvidenceText = this.joinGenericMissingEvidence(
       genericMissingEvidence.length > 0 ? genericMissingEvidence : ['citas', 'contexto']
     );
+    // Clauses use only these bounded labels and at most two fixed evidence names;
+    // every resulting template is shorter than the 220-character UI limit.
     const reliabilityBand =
       params.reliabilityScore >= 85
         ? 'muy alta'
@@ -978,14 +980,7 @@ export class AnalyzeArticleUseCase {
       const supportedTemplate = params.hasAttributionOrCitations
         ? `Fiabilidad ${reliabilityBand}: soportado por el articulo con evidencia interna trazable; sin verificacion externa independiente.`
         : `Fiabilidad ${reliabilityBand}: soportado por el articulo (sin verificacion externa) y con respaldo interno parcial.`;
-      const compactSupportedTemplate = params.hasAttributionOrCitations
-        ? 'Soportado por el articulo con evidencia interna trazable; sin verificacion externa independiente.'
-        : 'Soportado por el articulo (sin verificacion externa).';
-      return this.fitReliabilityCommentLength(
-        supportedTemplate,
-        compactSupportedTemplate,
-        shortOrFallbackTemplate
-      );
+      return supportedTemplate;
     }
 
     if (params.scrapedContentLength < 800) {
@@ -993,7 +988,7 @@ export class AnalyzeArticleUseCase {
         params.factualityStatus === 'no_determinable'
           ? `Fiabilidad media: soporte interno parcial; faltan ${missingEvidenceText} y no verificable con fuentes internas.`
           : `Fiabilidad media: soporte interno parcial; faltan ${missingEvidenceText} para mejorar trazabilidad.`;
-      return this.fitReliabilityCommentLength(mediumTemplate, shortOrFallbackTemplate);
+      return mediumTemplate;
     }
     const traceabilityClause =
       params.traceabilityScore >= 70
@@ -1006,16 +1001,7 @@ export class AnalyzeArticleUseCase {
       params.factualityStatus === 'no_determinable'
         ? `Fiabilidad ${reliabilityBand}: ${traceabilityClause}; faltan ${missingEvidenceText} y no verificable con fuentes internas.`
         : `Fiabilidad ${reliabilityBand}: ${traceabilityClause}; faltan ${missingEvidenceText} para robustecer la evidencia interna.`;
-    const compactLongTemplate =
-      params.factualityStatus === 'no_determinable'
-        ? `Fiabilidad ${reliabilityBand}: evidencia interna ${traceabilityClause}; no verificable con fuentes internas.`
-        : `Fiabilidad ${reliabilityBand}: evidencia interna ${traceabilityClause} y soporte parcial.`;
-
-    return this.fitReliabilityCommentLength(
-      longTemplate,
-      compactLongTemplate,
-      shortOrFallbackTemplate
-    );
+    return longTemplate;
   }
 
   private summarizeIndicator(indicator: string): string {
@@ -1121,17 +1107,6 @@ export class AnalyzeArticleUseCase {
     const hasQuotedIndicators = this.extractQuotedBiasIndicators(params.biasIndicators).length > 0;
 
     return hasAttributionInContent || hasQuotedIndicators || params.traceabilityScore >= 55;
-  }
-
-  private fitReliabilityCommentLength(...candidates: string[]): string {
-    for (const candidate of candidates) {
-      const compact = candidate.replace(/\s+/g, ' ').trim();
-      if (compact.length <= 220) {
-        return compact;
-      }
-    }
-
-    return 'Fiabilidad interna limitada por evidencia textual insuficiente.';
   }
 
   private shouldForceInsufficientVerdict(params: {
@@ -1574,7 +1549,7 @@ export class AnalyzeArticleUseCase {
 
     let decoded = content.replace(
       /&(amp|lt|gt|quot|nbsp|aacute|eacute|iacute|oacute|uacute|Aacute|Eacute|Iacute|Oacute|Uacute|ntilde|Ntilde|uuml|Uuml|ldquo|rdquo|lsquo|rsquo|#39);/g,
-      (match) => namedEntities[match] ?? match
+      (match) => namedEntities[match]
     );
 
     decoded = decoded.replace(/&#(\d+);/g, (_match, decimalCode) => {
@@ -1950,7 +1925,7 @@ export class AnalyzeArticleUseCase {
       if (analysis.factualityStatus === 'no_determinable') {
         risks.push('La evidencia interna no permite verificar hechos externos de forma concluyente.');
       }
-      if ((analysis.biasIndicators ?? []).length < 2) {
+      if (analysis.biasIndicators.length < 2) {
         risks.push('La lectura de sesgo tiene confianza baja por pocos indicios textuales citados.');
       }
       if (risks.length === 0) {
