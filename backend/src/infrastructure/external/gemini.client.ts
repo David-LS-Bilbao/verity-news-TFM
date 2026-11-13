@@ -221,6 +221,27 @@ interface GeminiClientDependencies {
   tokenAndCostService?: TokenAndCostService;
 }
 
+/** A dispatched response with invalid usage has unknown cost: never retry it. */
+class GeminiUsageMetadataError extends ExternalAPIError {
+  constructor() { super('Gemini', 'Invalid token usage metadata', 503); }
+}
+
+function assertValidUsageMetadata(metadata: unknown): void {
+  if (metadata === undefined || metadata === null) return;
+  if (typeof metadata !== 'object' || Array.isArray(metadata)) throw new GeminiUsageMetadataError();
+  const value = metadata as Record<string, unknown>;
+  for (const field of ['promptTokenCount', 'candidatesTokenCount', 'totalTokenCount']) {
+    const count = value[field];
+    if (count !== undefined && (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0)) {
+      throw new GeminiUsageMetadataError();
+    }
+  }
+  // Omitted optional component counts retain the existing SDK compatibility default.
+  const total = ((value.promptTokenCount as number | undefined) ?? 0) +
+    ((value.candidatesTokenCount as number | undefined) ?? 0);
+  if (!Number.isSafeInteger(total)) throw new GeminiUsageMetadataError();
+}
+
 export class GeminiClient implements IGeminiClient {
   private readonly model: GenerativeModel;
   private readonly chatModel: GenerativeModel;
@@ -280,6 +301,7 @@ export class GeminiClient implements IGeminiClient {
       try {
         return await operation();
       } catch (error) {
+        if (error instanceof GeminiUsageMetadataError) throw error;
         lastError = error as Error;
         const errorMessage = lastError.message || '';
 
@@ -456,6 +478,7 @@ export class GeminiClient implements IGeminiClient {
 
         // TOKEN TAXIMETER: Capturar uso de tokens
         const usageMetadata = response.usageMetadata;
+        assertValidUsageMetadata(usageMetadata);
         let tokenUsage: TokenUsage | undefined;
 
         if (usageMetadata) {
@@ -509,7 +532,7 @@ export class GeminiClient implements IGeminiClient {
           logger.warn(
             {
               error:
-                parseError instanceof Error ? parseError.message : String(parseError),
+                parseError instanceof Error ? parseError.name : 'ParseError',
             },
             'Initial analysis parsing failed. Attempting one JSON repair.'
           );
@@ -1288,8 +1311,8 @@ export class GeminiClient implements IGeminiClient {
       logger.warn(
         {
           reason: 'missing_json_block',
-          responsePreview: cleanText.slice(0, 180),
-          rawModelResponsePreview: text.slice(0, 180),
+          responseLength: cleanText.length,
+          rawModelResponseLength: text.length,
         },
         'Gemini response did not include JSON. Applying fallback payload.'
       );
@@ -1304,10 +1327,10 @@ export class GeminiClient implements IGeminiClient {
         logger.warn(
           {
             reason: 'invalid_json_syntax',
-            responsePreview: jsonMatch[0].slice(0, 180),
-            rawModelResponsePreview: text.slice(0, 180),
+            responseLength: jsonMatch[0].length,
+            rawModelResponseLength: text.length,
             parseError:
-              parseError instanceof Error ? parseError.message : String(parseError),
+              parseError instanceof Error ? parseError.name : 'ParseError',
           },
           'Gemini response contained malformed JSON. Applying fallback payload.'
         );
@@ -1589,6 +1612,7 @@ export class GeminiClient implements IGeminiClient {
         },
         'JSON repair request failed'
       );
+      if (error instanceof GeminiUsageMetadataError) throw error;
       return null;
     }
   }
@@ -2467,6 +2491,7 @@ export class GeminiClient implements IGeminiClient {
     candidatesTokenCount?: number;
     totalTokenCount?: number;
   } | null | undefined): OperationTokenUsage {
+    assertValidUsageMetadata(usageMetadata);
     if (!usageMetadata) {
       return {
         promptTokens: null,
@@ -2582,7 +2607,7 @@ export class GeminiClient implements IGeminiClient {
     promptTokens: number | null;
     completionTokens: number | null;
   }): Promise<bigint | null> {
-    if (!this.tokenAndCostService) {
+    if (params.promptTokens === null || params.completionTokens === null || !this.tokenAndCostService) {
       return null;
     }
 
