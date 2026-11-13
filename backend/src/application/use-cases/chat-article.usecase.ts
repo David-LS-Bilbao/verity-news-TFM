@@ -116,7 +116,7 @@ export class ChatArticleUseCase {
     console.log(`\n💬 [RAG Chat] Pregunta sobre: "${article.title}"`);
     console.log(`   📝 Pregunta: "${userQuestion.substring(0, 100)}..."`);
 
-    // 2. RETRIEVAL: Generate embedding and query ChromaDB
+    // 2. RETRIEVAL: Generate embedding and query pgvector
     let retrievedContext: string;
     try {
       retrievedContext = await this.retrieveContext(
@@ -126,8 +126,10 @@ export class ChatArticleUseCase {
       );
       console.log(`   🔍 Contexto recuperado: ${retrievedContext.length} caracteres`);
     } catch (error) {
-      // Fallback to article content if ChromaDB fails
-      console.warn(`   ⚠️ ChromaDB no disponible, usando contenido del artículo como fallback`);
+      // Lack of evidence is a domain outcome, never a reason to generate anyway.
+      if (error instanceof LowRelevanceError) throw error;
+      // Fallback to article content if the retrieval service fails
+      console.warn(`   ⚠️ Recuperación no disponible, usando contenido del artículo como fallback`);
       retrievedContext = this.buildFallbackContext(article);
     }
 

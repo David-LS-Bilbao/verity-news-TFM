@@ -14,7 +14,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ChatArticleUseCase } from '../../src/application/use-cases/chat-article.usecase';
 import { NewsArticle } from '../../src/domain/entities/news-article.entity';
-import { EntityNotFoundError, ValidationError } from '../../src/domain/errors/domain.error';
+import { EntityNotFoundError, ValidationError, LowRelevanceError } from '../../src/domain/errors/domain.error';
 import type { ChatMessage } from '../../src/domain/services/gemini-client.interface';
 import type { QueryResult } from '../../src/domain/services/chroma-client.interface';
 
@@ -465,24 +465,16 @@ describe('ChatArticleUseCase - RAG System (ZONA CRÍTICA)', () => {
       expect(result.response).toBe('Fallback response');
     });
 
-    it('SIN RESULTADOS: ChromaDB sin resultados debe usar fallback gracefully', async () => {
-      // ARRANGE
-      const article = createMockArticle();
-      mockArticleRepository.findById.mockResolvedValueOnce(article);
-      mockGeminiClient.generateEmbedding.mockResolvedValueOnce([0.1, 0.2]);
-      mockChromaClient.querySimilarWithDocuments.mockResolvedValueOnce([]); // Sin resultados
-      mockGeminiClient.generateChatResponse.mockResolvedValueOnce('Response without context');
-
-      // ACT
-      const result = await useCase.execute({
-        articleId: 'test-article-id-123',
-        messages: createChatMessages('Test question'),
-      });
-
-      // ASSERT
-      expect(mockGeminiClient.generateChatResponse).toHaveBeenCalledTimes(1);
-      expect(result.response).toBe('Response without context');
-    });
+    it.each([{ label: 'empty', results: [] }, { label: 'low relevance', results: [{ ...createMockQueryResults(1)[0], distance: 0.9 }] }])(
+      'abstains without generation when retrieval has no usable evidence: $label', async ({ results }) => {
+        mockArticleRepository.findById.mockResolvedValueOnce(createMockArticle());
+        mockGeminiClient.generateEmbedding.mockResolvedValueOnce([0.1, 0.2]);
+        mockChromaClient.querySimilarWithDocuments.mockResolvedValueOnce(results);
+        await expect(useCase.execute({ articleId: 'test-article-id-123',
+          messages: createChatMessages('Test question') })).rejects.toThrow(LowRelevanceError);
+        expect(mockGeminiClient.generateChatResponse).not.toHaveBeenCalled();
+      }
+    );
   });
 
   // ==========================================================================

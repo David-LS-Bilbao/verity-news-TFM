@@ -5,11 +5,44 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { ValidationError } from '../../domain/errors/domain.error';
 import { IVectorClient, ArticleVectorMetadata, QueryResult } from '../../domain/services/vector-client.interface';
 import {
   ExternalAPIError,
   ConfigurationError,
 } from '../../domain/errors/infrastructure.error';
+
+// This validates the existing legacy column only; equal dimensions do not identify a vector space.
+const LEGACY_VECTOR_DIMENSIONS = 768;
+
+function serializeVector(vector: number[]): string {
+  if (!Array.isArray(vector) || vector.length !== LEGACY_VECTOR_DIMENSIONS) {
+    throw new ValidationError(`Vector must contain exactly ${LEGACY_VECTOR_DIMENSIONS} components`);
+  }
+  let squaredNorm = 0;
+  for (const value of vector) {
+    if (!Number.isFinite(value)) {
+      throw new ValidationError('Vector components must be finite numbers');
+    }
+    const storedValue = Math.fround(value);
+    if (!Number.isFinite(storedValue) || (value !== 0 && storedValue === 0)) {
+      throw new ValidationError('Vector components must be representable as float32');
+    }
+    squaredNorm += storedValue * storedValue;
+  }
+  // pgvector stores float32 values: reject zero and unsafe squared norms before SQL.
+  const storedNorm = Math.fround(squaredNorm);
+  if (!Number.isFinite(storedNorm) || storedNorm <= 0) {
+    throw new ValidationError('Vector must have a finite nonzero float32 squared norm');
+  }
+  return `[${vector.join(',')}]`;
+}
+
+function validateLimit(limit: number): void {
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new ValidationError('Vector query limit must be an integer between 1 and 50');
+  }
+}
 
 /**
  * PgVectorClient uses PostgreSQL's pgvector extension for vector similarity search
@@ -86,16 +119,17 @@ export class PgVectorClient implements IVectorClient {
     _metadata: ArticleVectorMetadata,
     _document: string
   ): Promise<void> {
+    const vectorString = serializeVector(embedding);
     try {
-      // Convert embedding array to pgvector format string
-      const vectorString = `[${embedding.join(',')}]`;
-
       // Update article with embedding using raw SQL for pgvector compatibility
-      await this.prisma.$executeRaw`
+      const updatedRows = await this.prisma.$executeRaw`
         UPDATE articles
         SET embedding = ${vectorString}::vector
         WHERE id = ${id}
       `;
+      if (updatedRows !== 1) {
+        throw new Error('Embedding update did not affect exactly one article');
+      }
 
       console.info(`[PgVectorClient] Embedding updated for article: ${id.substring(0, 8)}...`);
     } catch (error) {
@@ -116,8 +150,9 @@ export class PgVectorClient implements IVectorClient {
    * Returns article IDs ordered by similarity (smallest distance = most similar)
    */
   async querySimilar(queryVector: number[], limit: number = 10): Promise<string[]> {
+    validateLimit(limit);
+    const vectorString = serializeVector(queryVector);
     try {
-      const vectorString = `[${queryVector.join(',')}]`;
 
       // Use cosine distance operator (<=>) for similarity search
       // Order by distance ASC (smallest distance = most similar)
@@ -138,7 +173,7 @@ export class PgVectorClient implements IVectorClient {
           embedding <=> ${vectorString}::vector AS distance
         FROM articles
         WHERE embedding IS NOT NULL
-        ORDER BY distance ASC
+        ORDER BY distance ASC, id ASC
         LIMIT ${limit}
       `;
 
@@ -183,8 +218,9 @@ export class PgVectorClient implements IVectorClient {
    * Used for RAG (Retrieval-Augmented Generation)
    */
   async querySimilarWithDocuments(queryVector: number[], limit: number = 5): Promise<QueryResult[]> {
+    validateLimit(limit);
+    const vectorString = serializeVector(queryVector);
     try {
-      const vectorString = `[${queryVector.join(',')}]`;
 
       // Fetch articles with content, metadata, and distance
       const results = await this.prisma.$queryRaw<
@@ -208,7 +244,8 @@ export class PgVectorClient implements IVectorClient {
           embedding <=> ${vectorString}::vector AS distance
         FROM articles
         WHERE embedding IS NOT NULL AND content IS NOT NULL
-        ORDER BY distance ASC
+          AND content ~ '[^[:space:]]'
+        ORDER BY distance ASC, id ASC
         LIMIT ${limit}
       `;
 
