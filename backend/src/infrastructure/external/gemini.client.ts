@@ -308,17 +308,16 @@ export class GeminiClient implements IGeminiClient {
    */
   private async executeWithRetry<T>(
     operation: () => Promise<T>,
-    retries: number = 3,
+    retries: 2 | 3 = 3,
     initialDelay: number = 1000
   ): Promise<T> {
-    let lastError: Error | null = null;
-
-    for (let attempt = 1; attempt <= retries; attempt++) {
+    // Fixed positive internal bounds throw on exhaustion inside the catch.
+    for (let attempt = 1; ; attempt++) {
       try {
         return await operation();
       } catch (error) {
         if (error instanceof GeminiUsageMetadataError) throw error;
-        lastError = error as Error;
+        const lastError = error as Error;
         const errorMessage = lastError.message || '';
 
         // No reintentar errores no transitorios
@@ -347,13 +346,7 @@ export class GeminiClient implements IGeminiClient {
       }
     }
 
-    // Si llegamos aquÃ­, todos los reintentos fallaron
-    throw new ExternalAPIError(
-      'Gemini',
-      `Operation failed after ${retries} attempts: ${lastError?.message}`,
-      500,
-      lastError || undefined
-    );
+
   }
 
   /**

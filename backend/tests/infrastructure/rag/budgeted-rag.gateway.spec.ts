@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BudgetedRagGateway, type IRagRequestBudget, type RagBudgetRequest } from '../../../src/infrastructure/rag/budgeted-rag.gateway';
 import { EVIDENCE_PROMPTS } from '../../../src/infrastructure/external/gemini-evidence.adapter';
+import { PASSAGE_EVIDENCE_PROMPTS } from '../../../src/infrastructure/external/gemini-passage-evidence.adapter';
 import { AiDisabledError } from '../../../src/domain/errors/infrastructure.error';
 const core = require('../../../../tools/embedding-eval/core.cjs');
 const v3 = require('../../../../tools/embedding-eval/evidence-transport-v3.cjs');
@@ -29,7 +30,7 @@ describe('budgeted RAG HTTP boundary', () => {
   const f = fixture({ embedding: { values: Array.from({ length: 768 }, (_, i) => i + 1) }, usageMetadata: { promptTokenCount: 12, totalTokenCount: 12 } });
   const result = await f.gateway.embed('query', 'Consulta'); expect(result).toHaveLength(768); expect(Math.hypot(...result)).toBeCloseTo(1, 6); expect(result.every(v => Math.fround(v) === v)).toBe(true);
  });
- it.each(['', 'a'.repeat(1001), 'ÃƒÂ±'.repeat(501)])('rejects an invalid embedding input before reservation or HTTP', async text => {
+ it.each(['', 'a'.repeat(1001), 'ÃƒÆ’Ã‚Â±'.repeat(501)])('rejects an invalid embedding input before reservation or HTTP', async text => {
   const f = fixture({ embedding: { values: vector } }); await expect(f.gateway.embed('query', text)).rejects.toThrow(); expect(f.budget.dispatch).not.toHaveBeenCalled(); expect(f.fetchImpl).not.toHaveBeenCalled();
  });
  it.each([Array(767).fill(1), Array(768).fill(0), [null, ...Array(767).fill(1)], Array(768).fill(1e308)].map(values => ({ values })))('rejects invalid embedding vectors without a retry', async ({ values }) => {
@@ -118,4 +119,19 @@ it.each(['status','content-type','finally','abort-before-read','abort-after-read
  const fetchImpl=vi.fn(async()=>response),budget:IRagRequestBudget={dispatch:async(_input,request)=>request()};
  await expect(new BudgetedRagGateway({apiKey:'fixture',budget,fetchImpl}).generate('proposal',payload,controller.signal)).rejects.toThrow();
  expect(fetchImpl).toHaveBeenCalledOnce();expect(cancel).toHaveBeenCalled();
+});
+
+
+it('passes the fixed passage proposal prompt literally while preserving generation limits and reservation',async()=>{
+ const f=fixture(generated()),input={systemInstruction:PASSAGE_EVIDENCE_PROMPTS.proposal,input:{version:PASSAGE_EVIDENCE_PROMPTS.version,question:'Pregunta',sources:[]}};
+ await expect(f.gateway.generate('proposal',input)).resolves.toBeDefined();
+ const init=f.fetchImpl.mock.calls[0][1] as RequestInit,body=JSON.parse(init.body as string);
+ expect(body.systemInstruction.parts[0].text).toBe(PASSAGE_EVIDENCE_PROMPTS.proposal);expect(body.contents[0].parts[0].text).toBe(JSON.stringify(input.input));
+ expect(body.generationConfig).toEqual(v3.requestBody('proposal',payload,EVIDENCE_PROMPTS).generationConfig);expect(f.reservations[0]).toMatchObject({kind:'evidence-proposal',reservationMicrosEUR:1537});
+});
+it('rejects passage prompts in verification and modified passage proposals before reservation',async()=>{
+ const f=fixture(generated());
+ await expect(f.gateway.generate('verification',{...payload,systemInstruction:PASSAGE_EVIDENCE_PROMPTS.proposal})).rejects.toThrow();
+ await expect(f.gateway.generate('proposal',{...payload,systemInstruction:PASSAGE_EVIDENCE_PROMPTS.proposal+' '})).rejects.toThrow();
+ expect(f.budget.dispatch).not.toHaveBeenCalled();expect(f.fetchImpl).not.toHaveBeenCalled();
 });

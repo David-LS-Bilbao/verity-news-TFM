@@ -10,9 +10,10 @@ export class DisabledSemanticRetrieval implements ISemanticRetrieval {
   async answerArticle(): Promise<never> { throw new AiDisabledError('RAG'); }
 }
 /** Retrieval and evidence decisions are separate. No general-knowledge fallback. */
+export interface SemanticRequestScope { withContext<T>(context: AIObservabilityContext | undefined, work: () => Promise<T>): Promise<T> }
 export class SemanticEvidenceService implements ISemanticRetrieval {
   constructor(private readonly store: ISemanticContextStore, private readonly embeddings: IRagEmbeddingProvider,
-    private readonly answers: AnswerFromEvidenceUseCase) {}
+    private readonly answers: AnswerFromEvidenceUseCase, private readonly scope?: SemanticRequestScope) {}
   private async vector(query: string, context?: AIObservabilityContext, articleId?: string) {
     if (typeof query !== 'string' || query.trim().length < 2 || Buffer.byteLength(query.trim(), 'utf8') > 1000) throw new ValidationError('Invalid semantic query');
     if (!await this.store.ready(articleId)) throw unavailable(); // No query cost for an empty/unprepared index.
@@ -26,7 +27,11 @@ export class SemanticEvidenceService implements ISemanticRetrieval {
     for (const hit of hits) if (!ids.includes(hit.articleId) && await this.store.current(hit.articleId, hit.sourceHash)) ids.push(hit.articleId);
     return ids.slice(0, limit);
   }
-  async answerArticle(input: { articleId: string; title: string; url: string; question: string; context?: AIObservabilityContext }): Promise<string> {
+  answerArticle(input: { articleId: string; title: string; url: string; question: string; context?: AIObservabilityContext }): Promise<string> {
+    const work = () => this.answerScoped(input);
+    return this.scope ? this.scope.withContext(input.context, work) : work();
+  }
+  private async answerScoped(input: { articleId: string; title: string; url: string; question: string; context?: AIObservabilityContext }): Promise<string> {
     if (!input.articleId) throw new ValidationError('Article identity required');
     const vector = await this.vector(input.question, input.context, input.articleId);
     const hits = await this.store.retrieve(vector, { limit: 3, articleId: input.articleId });

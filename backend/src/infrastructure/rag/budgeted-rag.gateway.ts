@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto';
+import type { RagObservability, RagUsage, RagPromptDescriptor } from './rag-observability';
 import type { AIObservabilityContext } from '../../domain/services/gemini-client.interface';
 import type { IRagEmbeddingProvider } from '../../domain/services/semantic-retrieval.interface';
 import type { EvidenceGenerationPayload, EvidenceGenerationStage, IEvidenceGenerationTransport } from '../external/gemini-evidence.adapter';
 import { EVIDENCE_PROMPTS } from '../external/gemini-evidence.adapter';
+import { PASSAGE_EVIDENCE_PROMPTS } from '../external/gemini-passage-evidence.adapter';
 import { AiDisabledError } from '../../domain/errors/infrastructure.error';
 
 export type RagRequestKind = 'embedding-document' | 'embedding-query' | 'evidence-proposal' | 'evidence-verification';
@@ -11,6 +13,7 @@ export interface IRagRequestBudget { dispatch(input: RagBudgetRequest, request: 
 export interface BudgetedRagGatewayOptions {
   apiKey: string; budget?: IRagRequestBudget; fetchImpl?: typeof fetch; timeoutMs?: number;
   onUsageWarning?: (code: 'thinking_budget_zero_drift') => void;
+  observability?: RagObservability;
 }
 const GENERATION_MODEL = 'gemini-2.5-flash-lite';
 const EMBEDDING_MODEL = 'gemini-embedding-001';
@@ -29,7 +32,7 @@ function counter(usage: Record<string, unknown>, key: string): number | undefine
   if (!Object.hasOwn(descriptor, 'value') || !integer(descriptor.value)) invalid();
   return descriptor.value as number;
 }
-function generationUsage(value: unknown): boolean {
+function generationUsage(value: unknown): RagUsage {
   if (!record(value)) invalid();
   const prompt = counter(value, 'promptTokenCount'), output = counter(value, 'candidatesTokenCount');
   const thoughts = counter(value, 'thoughtsTokenCount') ?? 0, total = counter(value, 'totalTokenCount');
@@ -37,9 +40,9 @@ function generationUsage(value: unknown): boolean {
   if (prompt === undefined || output === undefined || total === undefined || prompt > INPUT_TOKENS ||
       output + thoughts > OUTPUT_TOKENS || tools !== 0 || cache !== 0 ||
       total !== prompt + output + thoughts || total > INPUT_TOKENS + OUTPUT_TOKENS) invalid();
-  return thoughts > 0;
+  return { promptTokens: prompt, completionTokens: output + thoughts, totalTokens: total };
 }
-function embeddingUsage(value: unknown): void {
+function embeddingUsage(value: unknown): RagUsage | undefined {
   // Developer API embedding001 may omit usage. Full reservation is retained, never refunded.
   if (value === undefined) return;
   if (!record(value)) invalid();
@@ -48,6 +51,7 @@ function embeddingUsage(value: unknown): void {
   for (const name of ['candidatesTokenCount', 'thoughtsTokenCount', 'toolUsePromptTokenCount', 'cachedContentTokenCount']) {
     if ((counter(value, name) ?? 0) !== 0) invalid();
   }
+  return { promptTokens: prompt, completionTokens: 0, totalTokens: total };
 }
 async function readBoundedJson(response: Response, signal: AbortSignal): Promise<unknown> {
   if (!response.ok) { void response.body?.cancel().catch(() => {}); invalid(); }
@@ -75,13 +79,14 @@ export class BudgetedRagGateway implements IRagEmbeddingProvider, IEvidenceGener
   constructor(options: BudgetedRagGatewayOptions) {
     const budget = options.budget;
     this.options = Object.freeze({ budget, apiKey: typeof budget?.dispatch === 'function' ? options.apiKey : '',
-      fetchImpl: options.fetchImpl, timeoutMs: options.timeoutMs, onUsageWarning: options.onUsageWarning });
+      fetchImpl: options.fetchImpl, timeoutMs: options.timeoutMs, onUsageWarning: options.onUsageWarning, observability: options.observability });
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
     this.timeoutMs = options.timeoutMs ?? 12000;
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs < 1 || this.timeoutMs > 12000) invalid();
   }
   private async request(kind: RagRequestKind, model: string, method: string, body: unknown,
-    reservationMicrosEUR: number, parse: (body: unknown) => unknown, callerSignal?: AbortSignal): Promise<unknown> {
+    reservationMicrosEUR: number, parse: (body: unknown) => unknown, callerSignal?: AbortSignal, context?: AIObservabilityContext, prompt?: RagPromptDescriptor): Promise<unknown> {
+    const execute = async (report: (usage: RagUsage) => void): Promise<unknown> => {
     const budget = this.options.budget;
     if (typeof budget?.dispatch !== 'function' || typeof this.options.apiKey !== 'string' || !this.options.apiKey ||
         this.options.apiKey !== this.options.apiKey.trim() || /[\r\n]/.test(this.options.apiKey)) throw new AiDisabledError('ParallelRag');
@@ -102,14 +107,23 @@ export class BudgetedRagGateway implements IRagEmbeddingProvider, IEvidenceGener
             headers: { 'content-type': 'application/json', 'x-goog-api-key': this.options.apiKey }, body: serialized, signal });
         });
         if (!dispatched) invalid();
-        return parse(await readBoundedJson(response, signal));
+        const wire = await readBoundedJson(response, signal);
+        if (record(wire)) {
+          const usage = kind.startsWith('embedding-') ? embeddingUsage(wire.usageMetadata) : generationUsage(wire.usageMetadata);
+          if (usage) report(usage);
+        }
+        return parse(wire);
       })()]);
     } catch (error) {
       if (error instanceof AiDisabledError) throw error;
       throw new Error('RAG request failed without automatic retry');
     } finally { signal.removeEventListener('abort', cancel); }
+    };
+    return this.options.observability
+      ? this.options.observability.observe(kind, model, context, execute, prompt)
+      : execute(() => {});
   }
-  async embed(kind: 'document' | 'query', text: string, _context?: AIObservabilityContext): Promise<number[]> {
+  async embed(kind: 'document' | 'query', text: string, context?: AIObservabilityContext): Promise<number[]> {
     if (!['document', 'query'].includes(kind) || typeof text !== 'string' || !text.trim() || Buffer.byteLength(text.trim(), 'utf8') > 1000) invalid();
     const body = { model: 'models/' + EMBEDDING_MODEL, outputDimensionality: 768,
       taskType: kind === 'document' ? 'RETRIEVAL_DOCUMENT' : 'RETRIEVAL_QUERY', content: { parts: [{ text: text.trim() }] } };
@@ -122,10 +136,10 @@ export class BudgetedRagGateway implements IRagEmbeddingProvider, IEvidenceGener
       const normalized = values.map(value => Math.fround(value / norm));
       if (normalized.some(value => !Number.isFinite(value)) || Math.abs(Math.hypot(...normalized) - 1) > 0.00001) invalid();
       return normalized;
-    }) as Promise<number[]>;
+    }, undefined, context) as Promise<number[]>;
   }
   async generate(stage: EvidenceGenerationStage, payload: EvidenceGenerationPayload, signal?: AbortSignal): Promise<unknown> {
-    if (!['proposal', 'verification'].includes(stage) || !record(payload) || Object.keys(payload).sort().join(',') !== 'input,systemInstruction' || payload.systemInstruction !== EVIDENCE_PROMPTS[stage]) invalid();
+    if (!['proposal', 'verification'].includes(stage) || !record(payload) || Object.keys(payload).sort().join(',') !== 'input,systemInstruction' || (payload.systemInstruction !== EVIDENCE_PROMPTS[stage] && !(stage === 'proposal' && payload.systemInstruction === PASSAGE_EVIDENCE_PROMPTS.proposal))) invalid();
     const input = JSON.stringify(payload.input), system = payload.systemInstruction;
     if (typeof input !== 'string' || typeof system !== 'string' || !system || Buffer.byteLength(system + input, 'utf8') > INPUT_TOKENS - 1024) invalid();
     const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: input }] }],
@@ -137,9 +151,10 @@ export class BudgetedRagGateway implements IRagEmbeddingProvider, IEvidenceGener
       const part: unknown = candidate.content.parts[0];
       if (!record(part) || Object.keys(part).join(',') !== 'text' || typeof part.text !== 'string') invalid();
       const value: unknown = JSON.parse(part.text);
-      const drift = generationUsage(wire.usageMetadata);
+      const drift = record(wire.usageMetadata) && (counter(wire.usageMetadata, 'thoughtsTokenCount') ?? 0) > 0;
       if (drift) try { this.options.onUsageWarning?.('thinking_budget_zero_drift'); } catch { /* diagnostics never buy a retry */ }
       return value;
-    }, signal);
+    }, signal, undefined, { version: system === PASSAGE_EVIDENCE_PROMPTS.proposal ? PASSAGE_EVIDENCE_PROMPTS.version : EVIDENCE_PROMPTS.version, template: system,
+      sourceFile: system === PASSAGE_EVIDENCE_PROMPTS.proposal ? 'backend/src/infrastructure/external/gemini-passage-evidence.adapter.ts' : 'backend/src/infrastructure/external/gemini-evidence.adapter.ts' });
   }
 }

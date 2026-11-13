@@ -4,6 +4,9 @@ import {
 } from '../../domain/services/evidence-answer.interface';
 
 export type EvidenceGenerationStage = 'proposal' | 'verification';
+export type EvidenceRejectionReason = 'shape' | 'decision' | 'index' | 'source' | 'quote_absent' | 'quote_ambiguous' | 'duplicate' | 'length' | 'verifier';
+export interface EvidenceRejectionDiagnostic { readonly stage: EvidenceGenerationStage; readonly reason: EvidenceRejectionReason; }
+export type EvidenceDiagnosticCallback = (diagnostic: EvidenceRejectionDiagnostic) => void;
 export interface EvidenceGenerationPayload {
   readonly systemInstruction: string;
   readonly input: unknown;
@@ -28,43 +31,61 @@ function record(value: unknown, keys: readonly string[]): value is Record<string
   return !Object.getOwnPropertySymbols(value).length && names.length === keys.length &&
     names.every((name) => keys.includes(name) && Object.hasOwn(Object.getOwnPropertyDescriptor(value, name)!, 'value'));
 }
-function denseArray(value: unknown): value is unknown[] {
-  return Array.isArray(value) && Object.getPrototypeOf(value) === Array.prototype && value.length > 0 && value.length <= 3 &&
-    !Object.getOwnPropertySymbols(value).length && Object.getOwnPropertyNames(value).length === value.length + 1 &&
-    Array.from({ length: value.length }, (_, index) => Object.getOwnPropertyDescriptor(value, String(index)))
-      .every((descriptor) => descriptor && Object.hasOwn(descriptor, 'value'));
+function arrayRejection(value: unknown): 'shape' | 'length' | null {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) return 'shape';
+  if (!(value.length > 0 && value.length <= 3)) return 'length';
+  if (Object.getOwnPropertySymbols(value).length || Object.getOwnPropertyNames(value).length !== value.length + 1 ||
+      !Array.from({ length: value.length }, (_, index) => Object.getOwnPropertyDescriptor(value, String(index)))
+        .every((descriptor) => descriptor && Object.hasOwn(descriptor, 'value'))) return 'shape';
+  return null;
 }
 function invalid(): never { throw new Error('Invalid evidence model response'); }
 
 /** Isolated, unwired adapter. Strict output conversion does not establish real semantic accuracy. */
 export class GeminiEvidenceAdapter implements IEvidenceAnswerProvider, IAnswerSupportVerifier {
-  constructor(private readonly transport: IEvidenceGenerationTransport) {
+  constructor(private readonly transport: IEvidenceGenerationTransport, private readonly onDiagnostic?: EvidenceDiagnosticCallback) {
     if (typeof transport?.generate !== 'function') throw new Error('Evidence transport required');
+  }
+
+  private report(stage: EvidenceGenerationStage, reason: EvidenceRejectionReason): void {
+    try { this.onDiagnostic?.(Object.freeze({ stage, reason })); } catch { /* Diagnostics never change evidence decisions. */ }
+  }
+  private reject(stage: EvidenceGenerationStage, reason: EvidenceRejectionReason): never { this.report(stage, reason); return invalid(); }
+  private record(stage: EvidenceGenerationStage, value: unknown, keys: readonly string[], reason: EvidenceRejectionReason = 'shape'): value is Record<string, unknown> {
+    try { return record(value, keys); } catch (error) { this.report(stage, reason); throw error; }
   }
 
   async propose(request: EvidenceProposalRequest, signal?: AbortSignal): Promise<unknown> {
     const sources = Object.freeze(request.sources.map(({ id, text }) => Object.freeze({ id, text })));
     const input = Object.freeze({ version: request.version, question: request.question, sources });
     const wire = await this.transport.generate('proposal', Object.freeze({ systemInstruction: EVIDENCE_PROMPTS.proposal, input }), signal);
-    if (record(wire, ['decision', 'reason']) && wire.decision === 'abstain' &&
-        ['insufficient_evidence', 'ambiguous_evidence', 'out_of_scope'].includes(wire.reason as string)) {
+    if (this.record('proposal', wire, ['decision', 'reason'])) {
+      if (wire.decision !== 'abstain' || !['insufficient_evidence', 'ambiguous_evidence', 'out_of_scope'].includes(wire.reason as string)) this.reject('proposal', 'decision');
       return Object.freeze({ version: EVIDENCE_ANSWER_VERSION, decision: 'abstain', reason: wire.reason });
     }
-    if (!record(wire, ['decision', 'answerEvidenceIndex', 'evidence']) || wire.decision !== 'answer' ||
-        !Number.isSafeInteger(wire.answerEvidenceIndex) || !denseArray(wire.evidence) ||
-        (wire.answerEvidenceIndex as number) < 0 || (wire.answerEvidenceIndex as number) >= wire.evidence.length) invalid();
+    if (!this.record('proposal', wire, ['decision', 'answerEvidenceIndex', 'evidence'])) this.reject('proposal', 'shape');
+    if (wire.decision !== 'answer') this.reject('proposal', 'decision');
+    let arrayFailure: 'shape' | 'length' | null;
+    try { arrayFailure = arrayRejection(wire.evidence); } catch (error) { this.report('proposal', 'shape'); throw error; }
+    if (arrayFailure) this.reject('proposal', arrayFailure);
+    if (!Number.isSafeInteger(wire.answerEvidenceIndex) || (wire.answerEvidenceIndex as number) < 0 || (wire.answerEvidenceIndex as number) >= (wire.evidence as unknown[]).length) this.reject('proposal', 'index');
     const available = new Map(request.sources.map((source) => [source.id, source]));
     const seen = new Set<string>();
     let total = 0;
-    const evidence = wire.evidence.map((entry) => {
-      if (!record(entry, ['sourceId', 'quote']) || typeof entry.sourceId !== 'string' ||
-          typeof entry.quote !== 'string' || !entry.quote.trim()) invalid();
+    const evidence = (wire.evidence as unknown[]).map((entry) => {
+      if (!this.record('proposal', entry, ['sourceId', 'quote'])) this.reject('proposal', 'shape');
+      if (typeof entry.sourceId !== 'string') this.reject('proposal', 'source');
+      if (typeof entry.quote !== 'string') this.reject('proposal', 'shape');
+      if (!entry.quote.trim()) this.reject('proposal', 'length');
       const source = available.get(entry.sourceId);
-      if (!source) invalid();
+      if (!source) this.reject('proposal', 'source');
       const start = source.text.indexOf(entry.quote);
       const key = JSON.stringify([entry.sourceId, entry.quote]);
       total += entry.quote.length;
-      if (start < 0 || source.text.indexOf(entry.quote, start + 1) !== -1 || seen.has(key) || total > 1000) invalid();
+      if (start < 0) this.reject('proposal', 'quote_absent');
+      if (source.text.indexOf(entry.quote, start + 1) !== -1) this.reject('proposal', 'quote_ambiguous');
+      if (seen.has(key)) this.reject('proposal', 'duplicate');
+      if (total > 1000) this.reject('proposal', 'length');
       seen.add(key);
       return Object.freeze({ sourceId: source.id, sourceHash: source.sourceHash, start, end: start + entry.quote.length });
     });
@@ -76,17 +97,17 @@ export class GeminiEvidenceAdapter implements IEvidenceAnswerProvider, IAnswerSu
     const available = new Map(request.sources.map((source) => [source.id, source]));
     const evidence = Object.freeze(request.evidence.map((span) => {
       const source = available.get(span.sourceId);
-      if (!source || span.sourceHash !== source.sourceHash || !Number.isSafeInteger(span.start) ||
-          !Number.isSafeInteger(span.end) || span.start < 0 || span.end <= span.start || span.end > source.text.length) invalid();
+      if (!source || span.sourceHash !== source.sourceHash) this.reject('verification', 'source');
+      if (!Number.isSafeInteger(span.start) || !Number.isSafeInteger(span.end) || span.start < 0 || span.end <= span.start || span.end > source.text.length) this.reject('verification', 'index');
       return Object.freeze({ sourceId: span.sourceId, quote: source.text.slice(span.start, span.end) });
     }));
-    if (!Number.isSafeInteger(request.answerEvidenceIndex) || !evidence[request.answerEvidenceIndex]) invalid();
+    if (!Number.isSafeInteger(request.answerEvidenceIndex) || !evidence[request.answerEvidenceIndex]) this.reject('verification', 'index');
     const input = Object.freeze({ version: request.version, proposalVersion: request.proposalVersion,
       question: request.question,
       sources: Object.freeze(request.sources.map(({ id, text }) => Object.freeze({ id, text }))),
       evidence, answerEvidenceIndex: request.answerEvidenceIndex, answer: evidence[request.answerEvidenceIndex].quote });
     const wire = await this.transport.generate('verification', Object.freeze({ systemInstruction: EVIDENCE_PROMPTS.verification, input }), signal);
-    if (!record(wire, ['decision']) || !['supported', 'not_supported', 'uncertain'].includes(wire.decision as string)) invalid();
+    if (!this.record('verification', wire, ['decision'], 'verifier') || !['supported', 'not_supported', 'uncertain'].includes(wire.decision as string)) this.reject('verification', 'verifier');
     return Object.freeze({ version: EVIDENCE_SUPPORT_VERSION, decision: wire.decision, requestDigest: request.requestDigest });
   }
 }
