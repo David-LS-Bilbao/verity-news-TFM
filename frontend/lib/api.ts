@@ -831,51 +831,43 @@ export async function updateUserProfile(
 /**
  * Token Usage Statistics Interface
  */
+export interface PersonalQuotaUsage {
+  limit: number;
+  used: number;
+  /** Subset of used, already included in quota consumption. */
+  pending: number;
+  remaining: number;
+}
 export interface TokenUsageStats {
-  analysis: {
-    count: number;
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-    cost: number;
-  };
-  ragChat: {
-    count: number;
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-    cost: number;
-  };
-  groundingChat: {
-    count: number;
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-    cost: number;
-  };
-  total: {
-    operations: number;
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-    cost: number;
-  };
-  sessionStart: string;
-  uptime: string;
+  scope: 'user';
+  period: string;
+  usageStats: { articlesAnalyzed: number; chatMessages: number; searchesPerformed: number };
+  quota: { analysis: PersonalQuotaUsage; chat: PersonalQuotaUsage };
+  session: null;
+  tokens: null;
+  cost: null;
+  note: string;
+}
+export interface TokenUsageResponse { success: boolean; data: TokenUsageStats; }
+function isPersonalTokenUsage(value: unknown): value is TokenUsageStats {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Record<string, unknown>;
+  const count = (item: unknown) => typeof item === 'number' && Number.isSafeInteger(item) && item >= 0;
+  if (record.scope !== 'user' || typeof record.period !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(record.period) ||
+      record.session !== null || record.tokens !== null || record.cost !== null || typeof record.note !== 'string') return false;
+  if (!record.usageStats || typeof record.usageStats !== 'object' || !record.quota || typeof record.quota !== 'object') return false;
+  const usage = record.usageStats as Record<string, unknown>;
+  if (!['articlesAnalyzed', 'chatMessages', 'searchesPerformed'].every(key => count(usage[key]))) return false;
+  const quotas = record.quota as Record<string, unknown>;
+  return ['analysis', 'chat'].every(key => {
+    const item = quotas[key]; if (!item || typeof item !== 'object') return false;
+    const quota = item as Record<string, unknown>;
+    return ['limit', 'used', 'pending', 'remaining'].every(field => count(quota[field])) && Number(quota.pending) <= Number(quota.used);
+  });
 }
 
-export interface TokenUsageResponse {
-  success: boolean;
-  data: {
-    session: TokenUsageStats;
-    note: string;
-  };
-}
+/** Monthly usage attributable to the authenticated user; unknown token/cost totals stay null. */
 
-/**
- * Get Gemini API token usage statistics for the current session
- * Requires authentication token
- */
 export async function getTokenUsage(token: string): Promise<TokenUsageStats> {
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/user/token-usage`, {
     headers: {
@@ -889,5 +881,6 @@ export async function getTokenUsage(token: string): Promise<TokenUsageStats> {
   }
 
   const response: TokenUsageResponse = await res.json();
-  return response.data.session;
+  if (response.success !== true || !isPersonalTokenUsage(response.data)) throw new Error('Personal usage response is unavailable');
+  return response.data;
 }

@@ -8,8 +8,8 @@
  * SPRINT 22: Actualizado para aceptar cualquier topic (string) en lugar de string
  */
 
-import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
-import { useCallback, useRef, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 import {
   fetchNews,
   fetchNewsByCategory,
@@ -32,27 +32,15 @@ export function useNews(params: UseNewsParams = {}) {
   const { isReady: backendReady } = useBackendStatus();
   const requiresAuth = category === 'local' || category === 'favorites';
 
-  // Cache the token to avoid re-fetching on every render
-  const tokenRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (user) {
-      getToken().then(t => { tokenRef.current = t; });
-    } else {
-      tokenRef.current = null;
-    }
-  }, [user, getToken]);
-
   const staleTime = (category as string) === 'favorites' ? 2 * 60 * 1000 : undefined;
 
   return useQuery<NewsResponse>({
     queryKey: ['news', category, limit, offset, user?.uid ?? 'anon'],
 
     queryFn: async () => {
-      const startTime = Date.now();
-
       // Get fresh token for this request
-      const token = await getToken() || tokenRef.current || undefined;
+      const token = user ? await getToken() || undefined : undefined;
+      if (user && !token) throw new Error('Authentication token is unavailable');
       if (requiresAuth && !token) {
         throw new Error('Authentication token not ready yet');
       }
@@ -69,8 +57,8 @@ export function useNews(params: UseNewsParams = {}) {
       return result;
     },
 
-    placeholderData: keepPreviousData,
-    enabled: backendReady && !!category && (!requiresAuth || (!authLoading && !!user)),
+    placeholderData: (previous, previousQuery) => previousQuery?.queryKey.at(-1) === (user?.uid ?? 'anon') ? previous : undefined,
+    enabled: backendReady && !authLoading && !!category && (!requiresAuth || !!user),
     staleTime,
     refetchInterval,
     refetchIntervalInBackground: false,
@@ -79,19 +67,23 @@ export function useNews(params: UseNewsParams = {}) {
 
 export function usePrefetchNews() {
   const queryClient = useQueryClient();
+  const { user, getToken, loading } = useAuth();
 
   return (params: UseNewsParams) => {
     const { category = 'general', limit = 50, offset = 0 } = params;
 
+    if (loading || (!user && ['favorites', 'local'].includes(category))) return;
     queryClient.prefetchQuery({
-      queryKey: ['news', category, limit, offset],
+      queryKey: ['news', category, limit, offset, user?.uid ?? 'anon'],
       queryFn: async () => {
+        const token = user ? await getToken() || undefined : undefined;
+        if (user && !token) throw new Error('Authentication token is unavailable');
         if ((category as string) === 'favorites') {
-          return fetchFavorites(limit, offset);
+          return fetchFavorites(limit, offset, token);
         } else if (category === 'general') {
-          return fetchNews(limit, offset);
+          return fetchNews(limit, offset, token);
         } else {
-          return fetchNewsByCategory(category, limit, offset);
+          return fetchNewsByCategory(category, limit, offset, token);
         }
       },
     });
@@ -137,24 +129,24 @@ export function useNewsRefresh() {
   };
 }
 
-/**
- * Global Refresh Hook - Ingesta masiva de todas las categorías
- *
- * Sprint 35: Actualizado para usar el endpoint público /api/ingest/trigger
- * que no requiere CRON_SECRET (protegido por rate limiter 1 req/5min)
- */
+/** Explicit administrator operation; ordinary navigation never initiates ingestion. */
 export function useGlobalRefresh() {
   const queryClient = useQueryClient();
+  const { getToken, user, loading } = useAuth();
 
   return useCallback(async () => {
     const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
     try {
-      // POST to /api/ingest/trigger (público, sin CRON_SECRET)
+      if (loading || !user) throw new Error('Authentication is required');
+      const token = await getToken();
+      if (!token) throw new Error('Authentication token is unavailable');
+      // This operation requires the administrator ID token; the server verifies the role.
       const response = await fetch(`${API_BASE_URL}/api/ingest/trigger`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({}), // Sprint 35: Acepta categories[] opcional
       });
@@ -182,5 +174,5 @@ export function useGlobalRefresh() {
       console.error('❌ [GlobalRefresh] Error:', error);
       throw error;
     }
-  }, [queryClient]);
+  }, [queryClient, getToken, user, loading]);
 }

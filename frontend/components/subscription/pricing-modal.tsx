@@ -161,7 +161,8 @@ export function PricingModal({
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-muted-foreground">
                 <p>? Anuncios</p>
-                <p>? Limites estandar</p>
+                <p>500 análisis al mes</p>
+                <p>20 mensajes de chat al mes con acceso habilitado</p>
               </CardContent>
             </Card>
 
@@ -173,7 +174,8 @@ export function PricingModal({
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-blue-900/80 dark:text-blue-100/80">
                 <p>? Sin anuncios</p>
-                <p>? Analisis ilimitado</p>
+                <p>5.000 análisis al mes</p>
+                <p>200 mensajes de chat al mes</p>
               </CardContent>
             </Card>
           </div>

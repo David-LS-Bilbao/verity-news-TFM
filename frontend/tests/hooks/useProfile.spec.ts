@@ -78,7 +78,8 @@ describe('useProfile Hook', () => {
     expect(result.current.profile).toEqual(mockProfile);
     expect(mockRetryWithTokenRefresh).toHaveBeenCalledWith(
       expect.any(Function),
-      'Error al cargar el perfil'
+      'Error al cargar el perfil',
+      expect.any(Function)
     );
   });
 

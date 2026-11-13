@@ -13,9 +13,12 @@
 
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef, useCallback } from 'react';
 import { User, onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, authReady } from '@/lib/firebase';
+import { useQueryClient } from '@tanstack/react-query';
+import { clearPrivateQueries } from '@/lib/query-privacy';
+import { useProfileFormStore } from '@/stores/profile-form.store';
 
 /**
  * Interfaz del contexto de autenticación
@@ -80,6 +83,8 @@ interface AuthProviderProps {
  * ```
  */
 export function AuthProvider({ children }: AuthProviderProps) {
+  const queryClient = useQueryClient();
+  const previousUid = useRef<string | null | undefined>(undefined);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(Boolean(auth));
 
@@ -88,6 +93,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     console.log('⏳ Esperando configuración de persistencia...');
 
     let unsubscribe: (() => void) | undefined;
+    let disposed = false;
 
     if (!auth) {
       console.warn('⚠️ AuthProvider: Firebase no está configurado en este entorno.');
@@ -101,6 +107,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // no detecte la sesión almacenada en IndexedDB.
     // =========================================================================
     authReady.then(() => {
+      if (disposed) return;
       if (!auth) {
         setLoading(false);
         return;
@@ -116,9 +123,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // - Este proceso tarda ~100-300ms, por eso `loading` debe estar en true
       // =====================================================================
       unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        const uid = currentUser?.uid ?? null;
+        if (previousUid.current !== uid) {
+          clearPrivateQueries(queryClient);
+          useProfileFormStore.getState().setInitialState({ name: null, location: null, preferences: { categories: [] } });
+          useProfileFormStore.getState().reset();
+          previousUid.current = uid;
+        }
         if (currentUser) {
-          console.log('✅ Usuario autenticado desde sesión persistente:', currentUser.email);
-          console.log('🔑 UID:', currentUser.uid);
+          console.log('Authenticated session ready');
           setUser(currentUser);
         } else {
           console.log('⚠️ No hay sesión persistente. Usuario no autenticado.');
@@ -134,12 +147,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     // Cleanup: desuscribirse cuando el componente se desmonte
     return () => {
+      disposed = true;
       console.log('🔐 Desuscribiendo AuthProvider...');
       if (unsubscribe) {
         unsubscribe();
       }
     };
-  }, []);
+  }, [queryClient]);
 
   /**
    * Cierra la sesión del usuario
@@ -150,14 +164,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
       return;
     }
 
+    clearPrivateQueries(queryClient);
+    setLoading(true);
     try {
-      console.log('🚪 Cerrando sesión...');
+      console.log('Signing out');
       await signOut(auth);
       console.log('✅ Sesión cerrada correctamente');
     } catch (error) {
       console.error('❌ Error al cerrar sesión:', error);
       throw error;
-    }
+    } finally { setLoading(false); }
   };
 
   /**
@@ -166,7 +182,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
    * @param forceRefresh - Si true, fuerza la renovación del token aunque no haya expirado
    * @returns Token JWT o null si no hay usuario autenticado
    */
-  const getToken = async (forceRefresh: boolean = false): Promise<string | null> => {
+  const getToken = useCallback(async (forceRefresh: boolean = false): Promise<string | null> => {
     if (!auth) {
       console.warn('⚠️ Firebase no configurado. No se puede obtener token.');
       return null;
@@ -181,13 +197,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     try {
       const token = await currentUser.getIdToken(forceRefresh);
+      if (auth.currentUser?.uid !== currentUser.uid) return null;
       console.log('✅ Token JWT obtenido correctamente', forceRefresh ? '(renovado)' : '');
       return token;
     } catch (error) {
       console.error('❌ Error al obtener token:', error);
       return null;
     }
-  };
+  }, []);
 
   // =========================================================================
   // CONTEXT PROVIDER

@@ -10,7 +10,6 @@
  */
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
 import {
   fetchNews,
   fetchNewsByCategory,
@@ -31,17 +30,6 @@ export function useNewsInfinite(params: UseNewsInfiniteParams = {}) {
   const { isReady: backendReady } = useBackendStatus();
   const requiresAuth = category === 'local' || category === 'favorites';
 
-  // Cache the token to avoid re-fetching on every render
-  const tokenRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (user) {
-      getToken().then(t => { tokenRef.current = t; });
-    } else {
-      tokenRef.current = null;
-    }
-  }, [user, getToken]);
-
   const staleTime = (category as string) === 'favorites' ? 2 * 60 * 1000 : undefined;
 
   return useInfiniteQuery<NewsResponse>({
@@ -51,7 +39,8 @@ export function useNewsInfinite(params: UseNewsInfiniteParams = {}) {
       const offset = pageParam as number;
 
       // Get fresh token for this request
-      const token = await getToken() || tokenRef.current || undefined;
+      const token = user ? await getToken() || undefined : undefined;
+      if (user && !token) throw new Error('Authentication token is unavailable');
       if (requiresAuth && !token) {
         throw new Error('Authentication token not ready yet');
       }
@@ -78,6 +67,6 @@ export function useNewsInfinite(params: UseNewsInfiniteParams = {}) {
     },
 
     staleTime,
-    enabled: backendReady && !!category && (!requiresAuth || (!authLoading && !!user)),
+    enabled: backendReady && !authLoading && !!category && (!requiresAuth || !!user),
   });
 }

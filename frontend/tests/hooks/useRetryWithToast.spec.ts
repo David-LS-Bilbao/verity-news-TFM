@@ -177,4 +177,17 @@ describe('useRetryWithToast Hook', () => {
       expect.anything()
     );
   });
+  it('does not dispatch or toast after its session becomes obsolete while obtaining a token', async () => {
+    let resolve!: (value: string | null) => void;mockGetToken.mockReturnValue(new Promise<string | null>(r=>{resolve=r;}));
+    const {result}=renderHook(()=>useRetryWithToast());const operation=vi.fn();let current=true;
+    const response=result.current.retryWithTokenRefresh(operation,'Old session error',()=>current);current=false;resolve(null);
+    await expect(response).resolves.toBeNull();expect(operation).not.toHaveBeenCalled();expect(toast.error).not.toHaveBeenCalled();
+  });
+  it('does not retry or toast a late unauthorized response from an obsolete session', async () => {
+    mockGetToken.mockResolvedValue('old-token');let reject!: (reason: unknown)=>void;const operation=vi.fn(()=>new Promise((_resolve,r)=>{reject=r;}));
+    const {result}=renderHook(()=>useRetryWithToast());let current=true;const response=result.current.retryWithTokenRefresh(operation,'Old session error',()=>current);
+    await Promise.resolve();current=false;reject(new ProfileAPIError(401,'Old unauthorized response'));
+    await expect(response).resolves.toBeNull();expect(mockGetToken).toHaveBeenCalledOnce();expect(toast.error).not.toHaveBeenCalled();
+  });
+
 });

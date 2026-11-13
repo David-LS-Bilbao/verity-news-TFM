@@ -50,19 +50,20 @@ export interface SearchResult {
  */
 export function useNewsSearch(query: string, debounceDelay: number = 500) {
   const debouncedQuery = useDebounce(query, debounceDelay);
-  const { getToken } = useAuth();
+  const { getToken, user, loading: authLoading } = useAuth();
   const { isReady: backendReady } = useBackendStatus();
 
   return useQuery<SearchResult>({
-    queryKey: ['news-search', debouncedQuery],
-    queryFn: async () => {
+    queryKey: ['news-search', debouncedQuery, user?.uid ?? 'anon'],
+    queryFn: async ({ signal }) => {
       // Empty query - return empty results without API call
       if (!debouncedQuery || debouncedQuery.trim().length === 0) {
         return { success: true, data: [], level: 0 };
       }
 
       // Get authentication token (optional - for per-user enrichment)
-      const token = await getToken();
+      const token = user ? await getToken() : null;
+      if (user && !token) throw new Error('Authentication token is unavailable');
 
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
@@ -77,6 +78,7 @@ export function useNewsSearch(query: string, debounceDelay: number = 500) {
         {
           method: 'GET',
           headers,
+          signal,
         }
       );
 
@@ -87,7 +89,7 @@ export function useNewsSearch(query: string, debounceDelay: number = 500) {
 
       return response.json();
     },
-    enabled: backendReady && !!debouncedQuery && debouncedQuery.trim().length > 0,
+    enabled: backendReady && !authLoading && !!debouncedQuery && debouncedQuery.trim().length > 0,
     staleTime: 5 * 60 * 1000, // 5 minutes - cache search results
     retry: 1, // Only retry once on failure
     refetchOnWindowFocus: false, // Don't refetch when user returns to tab

@@ -1,85 +1,70 @@
-/**
- * useProfile - Step 6 Plan Mikado
- *
- * Hook para gestión de estado del perfil de usuario.
- * Maneja carga, guardado y token de autenticación.
- *
- * Responsabilidad: Estado del perfil + operaciones CRUD.
- */
-
-import { useEffect, useState } from 'react';
+/** Profile state is scoped to the active Firebase UID and request generation. */
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getUserProfile, updateUserProfile } from '@/lib/profile.api';
 import type { UserProfile, UpdateProfileDTO } from '@/lib/profile.api';
 import { useRetryWithToast } from '@/hooks/useRetryWithToast';
 import { toast } from 'sonner';
-
-interface AuthUser {
-  uid: string;
-  email?: string | null;
-}
-
-export function useProfile(
-  user: AuthUser | null,
-  authLoading: boolean,
-  getToken: (forceRefresh?: boolean) => Promise<string | null>,
-) {
+interface AuthUser { uid: string; email?: string | null; }
+interface ProfileState { uid: string | null; profile: UserProfile | null; token: string; status: 'idle' | 'loading' | 'ready' | 'error'; error: string | null; }
+const emptyState: ProfileState = { uid: null, profile: null, token: '', status: 'idle', error: null };
+export function useProfile(user: AuthUser | null, authLoading: boolean, getToken: (forceRefresh?: boolean) => Promise<string | null>) {
+  const uid = user?.uid ?? null;
   const { retryWithTokenRefresh } = useRetryWithToast();
-
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [authToken, setAuthToken] = useState<string>('');
-
-  // Cargar perfil desde backend
-  useEffect(() => {
-    if (authLoading) return;
-
-    async function loadProfile() {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      const data = await retryWithTokenRefresh(
-        async (token) => {
-          setAuthToken(token);
-          return getUserProfile(token);
-        },
-        'Error al cargar el perfil',
-      );
-
-      if (data) {
-        setProfile(data);
-      }
-
-      setLoading(false);
-    }
-
-    loadProfile();
-  }, [user, authLoading]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Guardar cambios del perfil
-  const save = async (updates: UpdateProfileDTO) => {
-    if (!profile) return;
-
-    setSaving(true);
+  const callbacks = useRef({ retryWithTokenRefresh, getToken });
+  const generation = useRef(0);
+  const activeUid = useRef<string | null>(null);
+  const [state, setState] = useState<ProfileState>(emptyState);
+  const [savingUid, setSavingUid] = useState<string | null>(null);
+  useEffect(() => { callbacks.current = { retryWithTokenRefresh, getToken }; }, [retryWithTokenRefresh, getToken]);
+  const reload = useCallback(async () => {
+    const request = ++generation.current;
+    activeUid.current = uid;
+    setSavingUid(null);
+    if (authLoading || !uid) { setState(emptyState); return; }
+    setState({ uid, profile: null, token: '', status: 'loading', error: null });
+    let token = '';
+    const current = () => generation.current === request && activeUid.current === uid;
     try {
-      const token = await getToken();
-      if (!token) {
-        toast.error('No se pudo obtener el token de autenticación');
-        return;
-      }
-
-      const updatedProfile = await updateUserProfile(token, updates);
-      setProfile(updatedProfile);
-      toast.success('Perfil actualizado correctamente');
-    } catch (error) {
-      console.error('Error updating profile:', error);
-      toast.error('Error al actualizar el perfil');
-    } finally {
-      setSaving(false);
+      const data = await callbacks.current.retryWithTokenRefresh(async (value) => {
+        if (!current()) throw new Error('Session changed');
+        token = value;
+        return getUserProfile(value);
+      }, 'Error al cargar el perfil', current);
+      if (!current()) return;
+      setState({ uid, profile: data || null, token, status: data ? 'ready' : 'error', error: data ? null : 'No se pudo cargar el perfil.' });
+    } catch {
+      if (current()) setState({ uid, profile: null, token: '', status: 'error', error: 'No se pudo cargar el perfil.' });
     }
+  }, [uid, authLoading]);
+  useEffect(() => {
+    void reload();
+    return () => { activeUid.current = null; };
+  }, [reload]);
+  const belongsToCurrentUser = !authLoading && state.uid === uid;
+  const save = async (updates: UpdateProfileDTO) => {
+    if (!uid || !belongsToCurrentUser || !state.profile) return;
+    const request = generation.current;
+    const current = () => generation.current === request && activeUid.current === uid;
+    setSavingUid(uid);
+    try {
+      const token = await callbacks.current.getToken();
+      if (!current()) return;
+      if (!token) { toast.error('No se pudo obtener el token de autenticaci\u00f3n'); return; }
+      const updated = await updateUserProfile(token, updates);
+      if (!current()) return;
+      setState({ uid, profile: updated, token, status: 'ready', error: null });
+      toast.success('Perfil actualizado correctamente');
+    } catch {
+      if (current()) toast.error('Error al actualizar el perfil');
+    } finally { if (current()) setSavingUid(null); }
   };
-
-  return { profile, loading, saving, authToken, save };
+  return {
+    profile: belongsToCurrentUser ? state.profile : null,
+    loading: authLoading || (uid !== null && (!belongsToCurrentUser || state.status === 'loading')),
+    saving: belongsToCurrentUser && savingUid === uid,
+    authToken: belongsToCurrentUser ? state.token : '',
+    error: belongsToCurrentUser ? state.error : null,
+    reload,
+    save,
+  };
 }

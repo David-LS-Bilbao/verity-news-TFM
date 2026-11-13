@@ -140,4 +140,12 @@ describe('PricingModal', () => {
       expect(toast.error).toHaveBeenCalled();
     });
   });
+  it('states the monthly plan limits without promising unlimited analysis', () => {
+    render(<PricingModal isOpen onOpenChange={vi.fn()} />);
+    expect(screen.getByText(/500 an.lisis al mes/)).toBeVisible();
+    expect(screen.getByText(/5.000 an.lisis al mes/)).toBeVisible();
+    expect(screen.getByText(/200 mensajes de chat al mes/)).toBeVisible();
+    expect(screen.queryByText(/ilimitad/i)).not.toBeInTheDocument();
+  });
+
 });

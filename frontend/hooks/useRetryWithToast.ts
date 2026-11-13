@@ -26,11 +26,14 @@ export function useRetryWithToast() {
   const retryWithTokenRefresh = async <T,>(
     operation: (token: string) => Promise<T>,
     errorMessage: string,
+    isCurrent: () => boolean = () => true,
   ): Promise<T | null> => {
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      if (!isCurrent()) return null;
       try {
         const forceRefresh = attempt > 0;
         const token = await getToken(forceRefresh);
+        if (!isCurrent()) return null;
 
         if (!token) {
           toast.error(errorMessage, {
@@ -42,8 +45,10 @@ export function useRetryWithToast() {
           return null;
         }
 
-        return await operation(token);
+        const result = await operation(token);
+        return isCurrent() ? result : null;
       } catch (error) {
+        if (!isCurrent()) return null;
         // Si es 401 y quedan reintentos, retry con token refrescado
         if (
           error instanceof ProfileAPIError &&

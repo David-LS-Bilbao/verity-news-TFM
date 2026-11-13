@@ -23,6 +23,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import dynamic from 'next/dynamic';
 import { useState, useMemo, useSyncExternalStore } from 'react';
+import { PUBLIC_QUERY_STORAGE_KEY, PUBLIC_QUERY_CACHE_BUSTER, shouldPersistQuery, removeLegacyQueryStorage } from '@/lib/query-privacy';
 
 const ReactQueryDevtools = dynamic(
   () =>
@@ -40,7 +41,7 @@ const ReactQueryDevtools = dynamic(
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24; // 24h
 
 /** Prefijo para las claves en localStorage (evita colisiones) */
-const PERSIST_STORAGE_KEY = 'verity-news-query-cache';
+const PERSIST_STORAGE_KEY = PUBLIC_QUERY_STORAGE_KEY;
 
 /**
  * Crea el persister de localStorage de forma segura para SSR.
@@ -50,10 +51,10 @@ const PERSIST_STORAGE_KEY = 'verity-news-query-cache';
 function createPersister() {
   if (typeof window === 'undefined') return undefined;
 
-  return createSyncStoragePersister({
-    storage: window.localStorage,
-    key: PERSIST_STORAGE_KEY,
-  });
+  removeLegacyQueryStorage();
+  try {
+    return createSyncStoragePersister({ storage: window.localStorage, key: PERSIST_STORAGE_KEY });
+  } catch { return undefined; }
 }
 
 /**
@@ -142,6 +143,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
       persistOptions={{
         persister,
         maxAge: PERSIST_MAX_AGE,
+        buster: PUBLIC_QUERY_CACHE_BUSTER,
+        dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery, shouldDehydrateMutation: () => false },
       }}
     >
       {children}

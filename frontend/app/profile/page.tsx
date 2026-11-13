@@ -33,7 +33,7 @@ export default function ProfilePage() {
   const { user, authLoading, getToken } = useProfileAuth();
   const { isAdmin } = useAdminAccess();
   const router = useRouter();
-  const { profile, loading, saving, save } = useProfile(user, authLoading, getToken);
+  const { profile, loading, saving, save, error, reload } = useProfile(user, authLoading, getToken);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
 
   // Zustand Store - Gestión global de estado del formulario
@@ -86,9 +86,18 @@ export default function ProfilePage() {
     );
   }
 
-  // No autenticado
-  if (!user || !profile) {
-    return null;
+  if (!user) return null;
+  if (error || !profile) {
+    return (
+      <main className="min-h-screen flex items-center justify-center p-6">
+        <section role="alert" className="max-w-md space-y-4 text-center">
+          <h1 className="text-xl font-semibold">No se pudo cargar el perfil</h1>
+          <p>Tu sesión sigue abierta. Puedes volver a intentarlo.</p>
+          <Button onClick={() => { void reload(); }}>Reintentar</Button>
+          <Button variant="outline" onClick={() => router.push('/')}>Volver al inicio</Button>
+        </section>
+      </main>
+    );
   }
 
   return (
