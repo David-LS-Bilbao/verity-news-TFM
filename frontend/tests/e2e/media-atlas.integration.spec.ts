@@ -28,6 +28,8 @@ test('stored samples compare and filters survive detail and browser history',asy
  const writes=await observeReads(page);await page.goto('/medios');await page.getByLabel('País',{exact:true}).selectOption('ES');
  await expect(page.getByRole('link',{name:'Diario Norte',exact:true})).toBeVisible();await page.getByLabel('Ordenar por').selectOption('analizados');
  await page.getByLabel('Primer medio').selectOption(A);await page.getByLabel('Segundo medio').selectOption(B);
+ await expect(page).toHaveURL(url=>url.searchParams.get('orden')==='analizados'&&url.searchParams.get('a')===A&&url.searchParams.get('b')===B);
+ await expect(page.getByLabel('Ordenar por')).toHaveValue('analizados');await expect(page.getByLabel('Primer medio')).toHaveValue(A);await expect(page.getByLabel('Segundo medio')).toHaveValue(B);
  const first=page.getByRole('region',{name:'Perfil de Diario Norte'}),second=page.getByRole('region',{name:'Perfil de Revista Sur'});
  await expect(first.getByText('Perfil disponible',{exact:true})).toBeVisible();await expect(first.getByText('Etiqueta dominante: Centro',{exact:true})).toBeVisible();
  await expect(first.getByText(/6 análisis completados de 6 artículos políticos/)).toBeVisible();await expect(second.getByText('Muestra insuficiente',{exact:true})).toBeVisible();await expect(second.getByText(/2 análisis completados de 2 artículos políticos/)).toBeVisible();

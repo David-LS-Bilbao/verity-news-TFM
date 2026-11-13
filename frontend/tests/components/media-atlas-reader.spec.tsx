@@ -36,10 +36,16 @@ describe('Media Atlas reader', () => {
     expect(href.pathname).toBe(`/medios/${a}`);for (const [key,value] of [['q','agora'],['a',a],['b',b],['orden','analizados']]) expect(href.searchParams.get(key)).toBe(value);
     expect(screen.queryByRole('link', { name: 'Boletín' })).not.toBeInTheDocument();
   });
-  it('writes filter and comparison changes to the URL without discarding context', async () => {
-    navigation.query = `pais=ES&a=${a}`;render(<MediaAtlasReader />);await screen.findByRole('link', { name: 'Ágora' });
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar medio' }), { target: { value: 'boletin' } });expect(navigation.replace).toHaveBeenLastCalledWith(`/medios?pais=ES&q=boletin&a=${a}`, { scroll: false });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Segundo medio' }), { target: { value: b } });expect(navigation.replace).toHaveBeenLastCalledWith(`/medios?pais=ES&a=${a}&b=${b}`, { scroll: false });
+  it('accumulates quick filter and comparison changes before navigation commits', async () => {
+    navigation.query = 'pais=ES';window.history.replaceState(null, '', '/medios?pais=ES');
+    render(<MediaAtlasReader />);await screen.findByRole('link', { name: '\u00c1gora' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Ordenar por' }), { target: { value: 'analizados' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar medio' }), { target: { value: 'boletin' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Primer medio' }), { target: { value: a } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Segundo medio' }), { target: { value: b } });
+    const params = new URLSearchParams(window.location.search);
+    expect(Object.fromEntries(params)).toEqual({ pais: 'ES', q: 'boletin', orden: 'analizados', a, b });
+    expect(navigation.replace).not.toHaveBeenCalled();
   });
   it('keeps one comparison profile working when the other fails', async () => {
     navigation.query = `pais=ES&a=${a}&b=${b}`;fetcher.mockImplementation((url: string) => url.endsWith(`/outlets/${b}/bias-profile`) ? json({}, 503) : defaultFetch(url));render(<MediaAtlasReader />);

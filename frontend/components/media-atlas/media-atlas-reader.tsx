@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { MEDIA_ID, mediaContext, mediaHref, mediaRead, safeMediaWebsite, type MediaContext } from '@/lib/media-atlas-client';
 import type { IdeologyLabel, MediaBiasProfile, MediaBiasSample, MediaCountry, MediaFeed, MediaOutlet } from '@/lib/media-atlas.types';
 
@@ -88,9 +88,13 @@ function Methodology() {
 }
 
 function Directory({ context, countries }: { context: MediaContext; countries: MediaCountry[] }) {
-  const router = useRouter();
   const outlets = useMediaResource<MediaOutlet[]>(context.pais ? `/countries/${context.pais}/outlets` : null);
-  function update(changes: Partial<MediaContext>) { router.replace(mediaHref('/medios', { ...context, ...changes }), { scroll: false }); }
+  function update(changes: Partial<MediaContext>) {
+    // History changes synchronously; consecutive controls must merge the latest URL,
+    // even before Next has committed the previous search-parameter render.
+    const latest = mediaContext(new URLSearchParams(window.location.search));
+    window.history.replaceState(null, '', mediaHref('/medios', { ...latest, ...changes }));
+  }
   const country = countries.find(country => country.code.toUpperCase() === context.pais);
   const allOutlets = outlets.data ?? [];
   const normalized = context.q.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
