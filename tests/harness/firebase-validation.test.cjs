@@ -122,3 +122,24 @@ test('real SDKs and TypeScript middleware factories load offline with an in-memo
   for(const key of Object.keys(process.env))if(!(key in originalEnv))delete process.env[key];Object.assign(process.env,originalEnv);
  }
 });
+
+test('cloud failures report only allowlisted error codes and never provider messages or arbitrary codes',async()=>{
+ for(const code of ['auth/configuration-not-found','private-credential-value']) {
+  const f=fake();f.adapter.createUser=async()=>{throw Object.assign(Error('private-credential-message'),{code});};
+  const result=await validation.protocol(f.adapter,{clock:f.clock,sleep:f.sleep});
+  assert.equal(result.failedStage,'create-users');
+  assert.equal(result.failedErrorCode,code==='auth/configuration-not-found'?code:'unclassified');
+  assert.equal(result.cleanup,'completed');assert.equal(JSON.stringify(result).includes('private-credential'),false);
+ }
+});
+
+test('custom-token sign-in accepts the documented response without localId only after signed identity verification',async()=>{
+ const calls=[];const auth={verifyIdToken:async(token,revoked)=>{calls.push({token,revoked});return {uid:'fixture-reader'};}};
+ assert.equal(await validation.verifiedSignInToken(auth,'fixture-reader',{idToken:'opaque-token',refreshToken:'not-returned',expiresIn:'3600'}),'opaque-token');
+ assert.deepEqual(calls,[{token:'opaque-token',revoked:true}]);
+});
+test('sign-in rejects missing tokens, inconsistent response identifiers and a token belonging to another identity',async()=>{
+ const auth={verifyIdToken:async()=>({uid:'another-reader'})};
+ for(const body of [{},{idToken:''},{idToken:'opaque',localId:'another-reader'},{idToken:'opaque'}])
+  await assert.rejects(validation.verifiedSignInToken(auth,'fixture-reader',body),{code:'auth/sign-in-response-invalid'});
+});

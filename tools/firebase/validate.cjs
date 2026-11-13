@@ -48,6 +48,15 @@ function middlewareStatus(middleware, token) {
   } catch (error) { clearTimeout(timeout); reject(error); }
  });
 }
+async function verifiedSignInToken(auth, uid, body) {
+ if (typeof body?.idToken !== 'string' || !body.idToken ||
+     (body.localId !== undefined && body.localId !== uid)) {
+  throw Object.assign(Error('Firebase staging sign-in response refused'), { code: 'auth/sign-in-response-invalid' });
+ }
+ const identity = await auth.verifyIdToken(body.idToken, true);
+ if (identity.uid !== uid) throw Object.assign(Error('Unexpected Firebase identity'), { code: 'auth/sign-in-response-invalid' });
+ return body.idToken;
+}
 async function realAdapter(config) {
  // Import factories without bootstrapping either application or resolving local credential files.
  process.env.NODE_ENV = 'production'; process.env.LOG_LEVEL = 'silent';
@@ -83,10 +92,21 @@ async function realAdapter(config) {
     endpoint.searchParams.set('key', config.webApiKey);
     const response = await fetch(endpoint, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: customToken, returnSecureToken: true }) });
-    if (!response.ok) throw Error('Firebase staging sign-in failed');
+    if (!response.ok) {
+     const payload = await response.json().catch(() => ({}));
+     const providerMessage = typeof payload?.error?.message === 'string' ? payload.error.message : '';
+     const reasons = Array.isArray(payload?.error?.details) ? payload.error.details.map(item => item?.reason) : [];
+     let code = 'auth/sign-in-failed';
+     if (reasons.includes('API_KEY_INVALID') || providerMessage.startsWith('API key not valid') || providerMessage === 'INVALID_API_KEY') code = 'auth/invalid-api-key';
+     if (reasons.some(reason => ['API_KEY_SERVICE_BLOCKED','API_KEY_HTTP_REFERRER_BLOCKED','API_KEY_IP_ADDRESS_BLOCKED'].includes(reason))) code = 'auth/api-key-restricted';
+     if (['CREDENTIAL_MISMATCH','PROJECT_NUMBER_MISMATCH'].includes(providerMessage)) code = 'auth/project-mismatch';
+     if (providerMessage === 'CONFIGURATION_NOT_FOUND') code = 'auth/configuration-not-found';
+     if (providerMessage === 'OPERATION_NOT_ALLOWED') code = 'auth/operation-not-allowed';
+     if (providerMessage === 'INVALID_CUSTOM_TOKEN') code = 'auth/invalid-custom-token';
+     throw Object.assign(Error('Firebase staging sign-in failed'), { code });
+    }
     const body = await response.json();
-    if (typeof body.idToken !== 'string' || body.localId !== uid) throw Error('Firebase staging sign-in response refused');
-    return body.idToken;
+    return verifiedSignInToken(auth, uid, body);
    },
    middlewares: [{ name: 'verity', authorize: token => middlewareStatus(verity, token) },
     { name: 'mba', authorize: token => middlewareStatus(mba, token) }],
@@ -98,13 +118,21 @@ async function realAdapter(config) {
   throw Error('Firebase staging adapter could not initialize');
  }
 }
+function errorCode(error) {
+ const allowed = new Set(['auth/configuration-not-found', 'auth/insufficient-permission', 'auth/invalid-credential',
+  'auth/internal-error', 'auth/operation-not-allowed', 'auth/invalid-api-key', 'auth/user-not-found',
+  'auth/sign-in-failed', 'auth/api-key-restricted', 'auth/project-mismatch', 'auth/invalid-custom-token', 'auth/sign-in-response-invalid',
+  'app/invalid-credential', 'app/network-error', 'app/network-timeout', 'app/invalid-app-options']);
+ return allowed.has(error?.code) ? error.code : 'unclassified';
+}
 async function protocol(adapter, options = {}) {
  const owned = new Set(), attempted = [], cases = [];
  let cleaning = false;
  const active = () => { if (!cleaning && options.signal?.aborted) throw Error('Validation cancelled'); };
  const clock = options.clock || Date.now;
  const sleep = options.sleep || (milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds)));
- let stage = 'create-users', failedStage = null, cleanupFailed = false;
+ let stage = 'create-users', failedStage = null, failedErrorCode, cleanupFailed = false;
+ const cleanupErrorCodes = new Set();
  const assertOwned = uid => { if (!owned.has(uid) || !uid.startsWith('verity-validation-')) throw Error('Unowned user mutation refused'); };
  const mutate = (name, uid, ...args) => { active(); assertOwned(uid); return adapter[name](uid, ...args); };
  const check = async (name, token, expected) => {
@@ -126,8 +154,9 @@ async function protocol(adapter, options = {}) {
    owned.add(uid);
   }
   const [reader, admin] = attempted.map(item => item.uid);
-  await mutate('setClaims', admin, { admin: true });
-  const readerToken = await adapter.issue(reader), adminToken = await adapter.issue(admin);
+  stage = 'initial-admin-claim'; await mutate('setClaims', admin, { admin: true });
+  stage = 'issue-reader-token'; const readerToken = await adapter.issue(reader);
+  stage = 'issue-admin-token'; const adminToken = await adapter.issue(admin);
   stage = 'verify-issued-identities';
   const identities = await Promise.all([adapter.verify(readerToken), adapter.verify(adminToken)]);
   if (identities[0].uid !== reader || identities[1].uid !== admin || identities[1].admin !== true) throw Error('Unexpected issued identities');
@@ -162,7 +191,7 @@ async function protocol(adapter, options = {}) {
   await check('reenabled-user', beforeDelete, 200);
   stage = 'delete-user'; await mutate('deleteUser', admin);
   await check('deleted-user', beforeDelete, 401);
- } catch { failedStage = stage; }
+ } catch (error) { failedStage = stage; failedErrorCode = errorCode(error); }
  finally {
   cleaning = true;
   for (const { uid, marker } of attempted.reverse()) {
@@ -174,12 +203,13 @@ async function protocol(adapter, options = {}) {
      owned.add(uid);
     }
     await mutate('deleteUser', uid);
-   } catch (error) { if (error?.code !== 'auth/user-not-found') cleanupFailed = true; }
+   } catch (error) { if (error?.code !== 'auth/user-not-found') { cleanupFailed = true; cleanupErrorCodes.add(errorCode(error)); } }
   }
-  try { await adapter.close(); } catch { cleanupFailed = true; }
+  try { await adapter.close(); } catch (error) { cleanupFailed = true; cleanupErrorCodes.add(errorCode(error)); }
  }
  return { version: 'verity-firebase-staging/v1', evidence: adapter.evidence === 'real_firebase_staging' ? 'real_firebase_staging' : 'simulated_protocol_only',
-  status: failedStage || cleanupFailed ? 'failed' : 'passed', ...(failedStage ? { failedStage } : {}),
+  status: failedStage || cleanupFailed ? 'failed' : 'passed', ...(failedStage ? { failedStage, failedErrorCode } : {}),
+  ...(cleanupErrorCodes.size ? { cleanupErrorCodes: [...cleanupErrorCodes] } : {}),
   cases, attemptedTemporaryUsers: attempted.length, cleanup: cleanupFailed ? 'failed' : 'completed',
   limitations: ['middleware factories and SDK only; no browser UI, application bootstrap or database certification'] };
 }
@@ -206,4 +236,4 @@ if (require.main === module) {
  main(process.argv.slice(2), { signal: controller.signal }).then(code => { process.exitCode = code; })
   .catch(() => { console.error('Firebase staging validation refused or could not initialize. No credential values are shown.'); process.exitCode = 1; });
 }
-module.exports = { REQUIRED, PRODUCTION_PROJECT, missingVariables, plan, configuration, middlewareStatus, realAdapter, protocol, run, main };
+module.exports = { REQUIRED, PRODUCTION_PROJECT, missingVariables, plan, configuration, middlewareStatus, verifiedSignInToken, realAdapter, protocol, run, main };

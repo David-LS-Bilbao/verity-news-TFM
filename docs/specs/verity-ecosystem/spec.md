@@ -221,3 +221,7 @@ La [validación temporal](phase4-sample-dates.md) acredita procedencia y cobertu
 ## D5: controles operativos y calidad local — 2026-11-13
 
 Se adopta [ADR-005](../../adrs/ADR-005-operational-controls.md): plazos existentes 180/30, configuración estricta que solo permite acortarlos y preview sin borrado; diez escrituras/minuto por identidad y una operación simultánea por proceso como defaults. Sin cron o nuevo disparador destructivo. [Validación local y CI preparada](phase5-operational-quality.md) no equivalen a ejecución remota, despliegue, retención aplicada ni presupuesto monetario global. TD-OPS-001/002 y los bloqueos RAG/Firebase mantienen su alcance.
+
+## D2: evidencia Firebase real — 2026-11-13
+
+El [ensayo de staging](firebase-staging-validation.md) confirma doce casos por backend con SDK e identidad reales: lector/admin, renovación tras alta, retirada del rol, revocación, deshabilitación y eliminación. Dos identidades efímeras retiradas; lectura independiente confirma cero remanentes. Valida las fábricas de autorización, sin acreditar bootstrap, login visual o despliegue. Supera las notas anteriores de Firebase pendiente únicamente en este alcance; RAG/OPS y entrega remota conservan sus pendientes.

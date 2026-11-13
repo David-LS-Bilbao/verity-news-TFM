@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-13",
+  "projectId": "verity-news-staging-768c7",
+  "baseCommit": "d5aa8ef",
+  "execution": "local Node 24.11.0/npm 11.6.1 with real Firebase Authentication staging",
+  "result": {
+    "version": "verity-firebase-staging/v1",
+    "evidence": "real_firebase_staging",
+    "status": "passed",
+    "cases": [
+      {
+        "module": "verity",
+        "case": "anonymous",
+        "status": 401
+      },
+      {
+        "module": "mba",
+        "case": "anonymous",
+        "status": 401
+      },
+      {
+        "module": "verity",
+        "case": "invalid-token",
+        "status": 401
+      },
+      {
+        "module": "mba",
+        "case": "invalid-token",
+        "status": 401
+      },
+      {
+        "module": "verity",
+        "case": "reader",
+        "status": 403
+      },
+      {
+        "module": "mba",
+        "case": "reader",
+        "status": 403
+      },
+      {
+        "module": "verity",
+        "case": "administrator",
+        "status": 200
+      },
+      {
+        "module": "mba",
+        "case": "administrator",
+        "status": 200
+      },
+      {
+        "module": "verity",
+        "case": "claim-granted-old-token",
+        "status": 403
+      },
+      {
+        "module": "mba",
+        "case": "claim-granted-old-token",
+        "status": 403
+      },
+      {
+        "module": "verity",
+        "case": "claim-granted-new-token",
+        "status": 200
+      },
+      {
+        "module": "mba",
+        "case": "claim-granted-new-token",
+        "status": 200
+      },
+      {
+        "module": "verity",
+        "case": "claim-removed-old-token",
+        "status": 403
+      },
+      {
+        "module": "mba",
+        "case": "claim-removed-old-token",
+        "status": 403
+      },
+      {
+        "module": "verity",
+        "case": "refresh-revoked-token",
+        "status": 401
+      },
+      {
+        "module": "mba",
+        "case": "refresh-revoked-token",
+        "status": 401
+      },
+      {
+        "module": "verity",
+        "case": "fresh-after-revocation",
+        "status": 200
+      },
+      {
+        "module": "mba",
+        "case": "fresh-after-revocation",
+        "status": 200
+      },
+      {
+        "module": "verity",
+        "case": "disabled-user",
+        "status": 401
+      },
+      {
+        "module": "mba",
+        "case": "disabled-user",
+        "status": 401
+      },
+      {
+        "module": "verity",
+        "case": "reenabled-user",
+        "status": 200
+      },
+      {
+        "module": "mba",
+        "case": "reenabled-user",
+        "status": 200
+      },
+      {
+        "module": "verity",
+        "case": "deleted-user",
+        "status": 401
+      },
+      {
+        "module": "mba",
+        "case": "deleted-user",
+        "status": 401
+      }
+    ],
+    "attemptedTemporaryUsers": 2,
+    "cleanup": "completed",
+    "limitations": [
+      "middleware factories and SDK only; no browser UI, application bootstrap or database certification"
+    ]
+  },
+  "independentReadOnlyCleanupCheck": {
+    "authenticationReadAccess": "passed",
+    "temporaryValidationUsers": 0
+  },
+  "offlineTests": {
+    "specific": 14,
+    "harness": 246,
+    "exitCode": 0
+  },
+  "scope": {
+    "realFirebaseValidated": true,
+    "bothInstalledAdminSdks": true,
+    "actualAuthorizationMiddlewareFactories": true,
+    "frontendLoginUiValidated": false,
+    "applicationCredentialBootstrapValidated": false,
+    "stagingDeploymentCompleted": false,
+    "githubActionsExecuted": false,
+    "paidAiCalls": 0,
+    "productProjectAccountsModified": false,
+    "cloudKeyRevocationIndependentlyAudited": false
+  }
+}

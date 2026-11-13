@@ -17,3 +17,7 @@ Once pruebas específicas pasan, incluidas guardas, casos de éxito/fallo con do
 ## Puerta de ejecución real
 
 El usuario ha pedido instrucciones y recibió los pasos para obtener la cuenta de servicio y la Web API Key de staging, sin compartirlas en el chat. Tras completar backend/.env.local y confirmar, ejecutar primero check y después run mediante Node --env-file. Solo un resultado real satisfactorio con cleanup permite registrar esta validación como completada. Sin nuevas llamadas IA, modificación de cuentas del producto, publicación o despliegue.
+
+## Resultado posterior
+
+El ensayo real ya se ejecutó y pasó: [validación y alcance](firebase-staging-validation.md). Este documento conserva la preparación histórica, no el estado actual de ejecución.
