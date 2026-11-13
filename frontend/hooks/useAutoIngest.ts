@@ -20,11 +20,13 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 const STORAGE_KEY = 'verity-news-last-visit';
 const THRESHOLD_MS = 60 * 60 * 1000; // 1 hour
 
-export function useAutoIngest() {
+export function useAutoIngest(enabled = true) {
   // Use ref to prevent multiple triggers in StrictMode
   const hasTriggered = useRef(false);
 
   useEffect(() => {
+    // Reader-only sections must not trigger ingestion or update the visit clock.
+    if (!enabled) return;
     // Skip if already triggered (React StrictMode protection)
     if (hasTriggered.current) return;
 
@@ -87,5 +89,5 @@ export function useAutoIngest() {
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, []);
+  }, [enabled]);
 }

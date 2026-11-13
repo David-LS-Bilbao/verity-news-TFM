@@ -225,3 +225,7 @@ Autorizada una propuesta de hasta 0,002 USD, se ejecuta una sola vez: HTTP 200 y
 ## 19. Deuda RAG aplazada e inicio de fase 4 — 2026-11-13
 
 El usuario autoriza registrar el bloqueo como deuda y continuar con MBA. [TD-RAG-001/002](technical-debt.md) bloquean publicar RAG; D3 no se cierra ni se autoriza consumo nuevo. D1 adopta vistas `/medios` dentro de Verity con API MBA separada y proxy GET acotado: [ADR-003](../../adrs/ADR-003-mba-reader-navigation.md). Se implementan catálogo, detalle, filtros y comparación conservando contexto y fallos parciales, sin controles operativos. D4/D5 y validación integrada conservan sus pendientes.
+
+## 20. Lote lector MBA validado localmente — 2026-11-13
+
+Se implementan y prueban `/medios`, detalle, filtros y comparación con proxy GET y autoingesta desactivada en esa sección. Tipos/build correctos, 330 pruebas frontend y tres recorridos de navegador con fixtures superados; lint dirigido sin errores. [Informe y configuración](phase4-reader-readiness.md). Falta validación conjunta con MBA/DB aislados y datos autorizados, así como D4/D5/CI antes de entrega. La deuda RAG sigue abierta y no se hacen llamadas nuevas a IA.

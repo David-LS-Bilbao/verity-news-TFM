@@ -61,7 +61,6 @@ export function Sidebar({
   const currentTopic = searchParams.get('topic') || 'general';
   const globalRefresh = useGlobalRefresh();
   const queryClient = useQueryClient();
-  const mediaBiasAtlasUrl = process.env.NEXT_PUBLIC_MEDIA_BIAS_ATLAS_URL?.trim() || 'http://localhost:3004';
   // Sprint 35: Public endpoint, no CRON_SECRET needed
   const canGlobalRefresh = isAdmin; // Rate-limited in backend (1 req/5min)
   const canRefreshCurrentTopic = currentTopic === 'local' ? !!user : canGlobalRefresh;
@@ -250,10 +249,10 @@ export function Sidebar({
       },
     },
     {
-      label: 'Media Bias Atlas',
+      label: 'Medios',
       icon: BarChart3,
-      href: mediaBiasAtlasUrl,
-      external: true,
+      href: '/medios',
+      external: false,
     },
     {
       label: 'Fuentes RSS',

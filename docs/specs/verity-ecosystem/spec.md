@@ -201,3 +201,7 @@ El [diagnóstico autorizado](phase3-evidence-diagnostic-results.md) confirma gen
 ## D1 y deuda RAG — 2026-11-13
 
 Navegación lectora interna `/medios` según [ADR-003](../../adrs/ADR-003-mba-reader-navigation.md), con backend y datos MBA separados. El usuario autoriza avanzar mientras [TD-RAG-001/002](technical-debt.md) permanecen abiertas y bloquean certificar RAG para producción. Las referencias iniciales a D1 pendiente son antecedentes. D3 no se cierra ni se activa el prototipo de evidencia.
+
+## Integración lectora MBA local — 2026-11-13
+
+La [implementación de fase 4](phase4-reader-readiness.md) integra catálogo, detalle, filtros y comparación bajo `/medios`, preservando contexto URL, datos separados, permisos y lecturas sin ingesta. Se verifican estados parciales y transparencia sobre muestra/metadatos con datos simulados. No acredita aún disponibilidad conjunta real, CI o cierre de D4/D5. TD-RAG-001/002 siguen abiertas.

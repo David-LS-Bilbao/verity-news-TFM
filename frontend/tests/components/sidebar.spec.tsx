@@ -57,17 +57,12 @@ describe('Sidebar ecosystem launcher', () => {
     process.env.NEXT_PUBLIC_MEDIA_BIAS_ATLAS_URL = originalMbaUrl;
   });
 
-  it('renderiza un launcher externo a Media Bias Atlas con URL configurable', () => {
+  it('opens the integrated media reader in the same tab even when legacy URL is configured', () => {
     process.env.NEXT_PUBLIC_MEDIA_BIAS_ATLAS_URL = 'https://mba.demo.test';
-
     renderSidebar();
-
-    const launcher = screen.getByRole('link', { name: /Media Bias Atlas/i });
-
-    expect(launcher).toHaveAttribute('href', 'https://mba.demo.test');
-    expect(launcher).toHaveAttribute('target', '_blank');
-    expect(launcher).toHaveAttribute('rel', expect.stringContaining('noopener'));
-    expect(screen.queryByText(/^Medios$/i)).not.toBeInTheDocument();
+    const launcher = screen.getByRole('link', { name: /^Medios$/i });
+    expect(launcher).toHaveAttribute('href', '/medios');
+    expect(launcher).not.toHaveAttribute('target', '_blank');
   });
 
   it('hides the Observer link and global ingestion for ordinary users', () => {
@@ -82,11 +77,8 @@ describe('Sidebar ecosystem launcher', () => {
     expect(screen.getByRole('link', { name: 'Uso IA' })).toHaveAttribute('href','/admin/ai-usage');
   });
 
-  it('usa el fallback local explicito cuando no se define la URL de MBA', () => {
+  it('keeps media navigation internal without legacy environment configuration', () => {
     renderSidebar();
-
-    const launcher = screen.getByRole('link', { name: /Media Bias Atlas/i });
-
-    expect(launcher).toHaveAttribute('href', 'http://localhost:3004');
+    expect(screen.getByRole('link', { name: /^Medios$/i })).toHaveAttribute('href', '/medios');
   });
 });
