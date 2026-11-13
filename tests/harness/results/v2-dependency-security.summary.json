@@ -1,0 +1,147 @@
+{
+  "version": "v2-dependency-security-2026-11-13-revision2",
+  "allFourAuditsExplicitlyAuthorized": true,
+  "productionExploitabilityCertified": false,
+  "remoteCIValidated": false,
+  "modules": [
+    {
+      "directory": "backend",
+      "before": {
+        "info": 0,
+        "low": 1,
+        "moderate": 29,
+        "high": 35,
+        "critical": 6,
+        "total": 71
+      },
+      "after": {
+        "info": 0,
+        "low": 1,
+        "moderate": 11,
+        "high": 0,
+        "critical": 0,
+        "total": 12
+      },
+      "remainingHighOrCritical": [],
+      "lockSha256": "f8978beade91548276c89f2b65b58ee776d72caad6faa60afb4db726a8b2f93e",
+      "manifestSha256": "52876d7585c364acf8a154c26f087af0f46929b47b1eb271940e3eab74e7c264",
+      "auditArtifactSha256": "85aa0260691cc00fc6c0df46fdb1e57cc8d37056464939f017f9c5072dbb880b"
+    },
+    {
+      "directory": "frontend",
+      "before": {
+        "info": 0,
+        "low": 1,
+        "moderate": 21,
+        "high": 18,
+        "critical": 5,
+        "total": 45
+      },
+      "after": {
+        "info": 0,
+        "low": 1,
+        "moderate": 13,
+        "high": 1,
+        "critical": 0,
+        "total": 15
+      },
+      "remainingHighOrCritical": [
+        {
+          "name": "@grpc/grpc-js",
+          "severity": "high",
+          "direct": false,
+          "fixAvailable": true,
+          "sources": [
+            {
+              "title": "@grpc/grpc-js: A malformed request can cause a server crash",
+              "url": "https://github.com/advisories/GHSA-5375-pq7m-f5r2",
+              "range": "<1.9.16"
+            },
+            {
+              "title": "@grpc/grpc-js: An incoming malformed compressed message can cause a client or server crash",
+              "url": "https://github.com/advisories/GHSA-99f4-grh7-6pcq",
+              "range": "<1.9.16"
+            },
+            {
+              "title": "@grpc/grpc-js: In certain configurations, getAuthContext can return unauthorized certificates as though they were authorized",
+              "url": "https://github.com/advisories/GHSA-m9gg-hp2v-232j",
+              "range": "<1.13.6"
+            },
+            {
+              "title": "@grpc/grpc-js: The server transmits some error messages thrown by method handlers to the client in status messages",
+              "url": "https://github.com/advisories/GHSA-f596-whhp-79r4",
+              "range": "<1.13.6"
+            }
+          ]
+        }
+      ],
+      "lockSha256": "e96521bcdebfc9268f2905b01de33bb306044bf64b6396e0f349eeb2a42ea885",
+      "manifestSha256": "154617ed117bcfdd022adcafa1bd9effc295ea27f13d6b5710baf32997659913",
+      "auditArtifactSha256": "b56b529dca1e9479ced0ce7098f23d286f45a637e25027b7481e0a698d3533e1"
+    },
+    {
+      "directory": "media-bias-atlas/backend",
+      "before": {
+        "info": 0,
+        "low": 0,
+        "moderate": 15,
+        "high": 10,
+        "critical": 4,
+        "total": 29
+      },
+      "after": {
+        "info": 0,
+        "low": 1,
+        "moderate": 12,
+        "high": 1,
+        "critical": 0,
+        "total": 14
+      },
+      "remainingHighOrCritical": [
+        {
+          "name": "zod",
+          "severity": "high",
+          "direct": true,
+          "fixAvailable": {
+            "name": "zod",
+            "version": "4.6.7",
+            "isSemVerMajor": true
+          },
+          "sources": [
+            {
+              "title": "Zod can exhaust memory while validating oversized constrained collections",
+              "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+              "range": "<4.6.6"
+            }
+          ]
+        }
+      ],
+      "lockSha256": "14323ff829631f4d0ae6e3bf77090bdf1478596ca58069611744e9c2d42ae03e",
+      "manifestSha256": "96125a742f9e35063be0c10cd47fce9345acb3eab8f8bd2ccd2dbe75dd71aad2",
+      "auditArtifactSha256": "12cd23b76e7d18b68937f44fcb728a591f2586fa515c0f46b02f97a76eb09a55"
+    },
+    {
+      "directory": "media-bias-atlas/frontend",
+      "before": {
+        "info": 0,
+        "low": 1,
+        "moderate": 11,
+        "high": 12,
+        "critical": 1,
+        "total": 25
+      },
+      "after": {
+        "info": 0,
+        "low": 0,
+        "moderate": 8,
+        "high": 0,
+        "critical": 0,
+        "total": 8
+      },
+      "remainingHighOrCritical": [],
+      "lockSha256": "254aa767e49fb649560e7ff96dafa975d825ff7ea9c35f17c61c7ca82f6e158d",
+      "manifestSha256": "c91686743fb86fd31fdff78cb037e9a4b2ec88da059944ccbea082ad2eefddff",
+      "auditArtifactSha256": "d844a240361782e353fb235c7ba9bef3825f2a6d82937bed1acefc6e8fa67893"
+    }
+  ]
+}
