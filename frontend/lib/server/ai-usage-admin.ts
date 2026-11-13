@@ -1,4 +1,5 @@
 import 'server-only';
+import { validAiUsageData } from './ai-usage-contract';
 
 import { NextRequest } from 'next/server';
 import {
@@ -261,7 +262,10 @@ async function fetchSource<T>(
       };
     }
 
-    const parsed = (await response.json()) as { data: T };
+    const parsed: unknown = await response.json();
+    if (!parsed || typeof parsed !== 'object' || !('data' in parsed) || !validAiUsageData(endpoint, parsed.data)) {
+      throw new Error('Invalid source contract');
+    }
 
     return {
       sourceSystem: source.key,
@@ -270,7 +274,7 @@ async function fetchSource<T>(
         label: source.label,
         available: true,
       },
-      data: parsed.data,
+      data: parsed.data as T,
     };
   } catch (error) {
     return {

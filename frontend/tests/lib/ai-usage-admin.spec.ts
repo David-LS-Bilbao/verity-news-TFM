@@ -93,3 +93,32 @@ describe('AI Observer proxy authorization', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('AI Observer malformed source isolation', () => {
+  const healthyOverview = () => ({ filters: { from: null, to: null }, totals: { runs: 0, promptTokens: 0,
+    completionTokens: 0, totalTokens: 0, estimatedCostMicrosEur: '0', avgLatencyMs: null,
+    tokenizedRuns: 0, costedRuns: 0, latencyRuns: 0 }, byStatus: [], byModule: [], byOperation: [], byProviderModel: [], recentErrors: [] });
+  it('keeps a healthy overview when another source returns a valid JSON object without its contract', async () => {
+    fetchMock.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json({ data: healthyOverview() }))
+      .mockResolvedValueOnce(json({ data: {} }));
+    const response = await overview(request('admin-token'));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.sources[0].available).toBe(true); expect(body.sources[1].available).toBe(false);
+    expect(body.data.totals.runs).toBe(0);
+  });
+  it.each([null, { total: 1, runs: [{}] }, { total: -1, runs: [] }, { total: 1, runs: 'invalid' }])
+    ('does not forward malformed run data from an otherwise successful source: %j', async malformed => {
+      fetchMock.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json({ data: { total: 0, runs: [] } }))
+        .mockResolvedValueOnce(json({ data: malformed }));
+      const response = await runs(request('admin-token'));
+      expect(response.status).toBe(200);
+      const body = await response.json(); expect(body.sources[1].available).toBe(false); expect(body.data.runs).toEqual([]);
+    });
+});
+
+it('returns a controlled unavailable response when both source contracts are invalid', async () => {
+  fetchMock.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json({data:{}})).mockResolvedValueOnce(json({data:{}}));
+  const response=await overview(request('admin-token'));
+  expect(response.status).toBe(502); expect(response.headers.get('cache-control')).toBe('no-store');
+});
