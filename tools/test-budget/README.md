@@ -16,3 +16,12 @@ Cada petición debe pasar por `dispatch`: reserva persistente, marca de despacho
 La conversión aprobada es `ceil(microsUSD * 5 / 4)` en enteros. Es conservadora frente al cambio ECB del 12-11-2026 (1 EUR = 1,1081 USD); no es una estimación de la factura. Precios Flash-Lite utilizados: 0,10 USD/M tokens de entrada y 0,40 USD/M tokens de salida, incluido thinking. Fuentes: https://ai.google.dev/gemini-api/docs/pricing y https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf . Los límites menores por ejecución siguen vigentes.
 
 El argumento `stateFile` de la API existe para tests aislados; los ejecutores reales no lo exponen. La protección solo cubre llamadas encaminadas expresamente por esta API: cualquier otro ensayo de pago debe integrarla antes de ejecutarse. No cargar credenciales desde archivos privados para los tests; todos los tests incluidos utilizan respuestas simuladas.
+
+
+## Sustitución atómica en Windows
+
+Windows puede devolver EPERM/EACCES/EBUSY temporalmente al sustituir el archivo cerrado de estado. El guard conserva el bloqueo del proyecto y comprueba que los bytes del estado anterior y del candidato no han cambiado antes de cada intento de commit local. Permite como máximo cinco esperas de 25 ms; errores permanentes o archivos cambiados detienen la operación.
+
+Esto nunca repite el callback HTTP, devuelve una reserva, cambia el nonce ni inicia otra campaña. El esquema y el techo acumulado de 4 EUR se conservan. Las pruebas específicas cubren errores transitorios/permanentes, manipulación y una única llamada al proveedor con un ledger temporal real.
+
+La campaña actual ya está inicializada: utilizar status para consultarla y no volver a ejecutar initialize.

@@ -11,6 +11,17 @@ function exact(value,keys){return value&&typeof value==='object'&&!Array.isArray
 function boundFile(file,max=2097152){const stat=fs.lstatSync(file);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>max)throw Error('Budget state refused');return JSON.parse(fs.readFileSync(file,'utf8'));}
 function ensureDirectory(directory){fs.mkdirSync(directory,{recursive:true});let current=directory;for(;;){if(fs.lstatSync(current).isSymbolicLink())throw Error('Budget directory symlink refused');const parent=path.dirname(current);if(parent===current)break;current=parent;}}
 function durableNew(file,value){const fd=fs.openSync(file,'wx',0o600);try{fs.writeFileSync(fd,JSON.stringify(value,null,2)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
+// Windows scanners can temporarily deny replacing a closed file. Only local file commit is retried.
+// The project lock remains held, both byte sequences stay unchanged, and no provider callback is repeated.
+function atomicReplace(next,file,{platform=process.platform,rename=(a,b)=>fs.renameSync(a,b),wait=ms=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms)}={}){
+ if(path.resolve(next)!==path.resolve(file)+'.next')throw Error('Invalid atomic replacement paths');
+ const bytes=target=>{const stat=fs.lstatSync(target);if(!stat.isFile()||stat.isSymbolicLink()||stat.size>2097152)throw Error('Atomic budget file refused');return fs.readFileSync(target);};
+ const expectedNext=crypto.createHash('sha256').update(bytes(next)).digest('hex'),expectedCurrent=crypto.createHash('sha256').update(bytes(file)).digest('hex');
+ for(let attempt=0;;attempt++){
+  if(crypto.createHash('sha256').update(bytes(next)).digest('hex')!==expectedNext||crypto.createHash('sha256').update(bytes(file)).digest('hex')!==expectedCurrent)throw Error('Atomic budget replacement changed');
+  try{rename(next,file);return;}catch(error){if(platform!=='win32'||!['EPERM','EACCES','EBUSY'].includes(error.code)||attempt>=5)throw error;wait(25);}
+ }
+}
 function syncParent(file){if(process.platform==='win32')return;const fd=fs.openSync(path.dirname(file),'r');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
 function checksum(body){return{...body,checksum:digest(body)};}
 function validate(state,latch){
@@ -31,7 +42,7 @@ function openBudget({stateFile=STATE_FILE}={}){
  const file=path.resolve(stateFile),latchFile=file+'.initialized',lock=file+'.lock';
  function withLock(action){ensureDirectory(path.dirname(file));fs.mkdirSync(lock);try{return action();}finally{fs.rmdirSync(lock);}}
  function read(){const latch=boundFile(latchFile,4096),state=boundFile(file);const reserved=validate(state,latch);return{state,reserved};}
- function replace(state){const{checksum:ignored,...body}=state;const next=file+'.next';durableNew(next,checksum(body));fs.renameSync(next,file);const fd=fs.openSync(file,'r+');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}syncParent(file);}
+ function replace(state){const{checksum:ignored,...body}=state;const next=file+'.next';durableNew(next,checksum(body));atomicReplace(next,file);const fd=fs.openSync(file,'r+');try{fs.fsyncSync(fd);}finally{fs.closeSync(fd);}syncParent(file);}
  function initialize(){return withLock(()=>{if(fs.existsSync(file)||fs.existsSync(latchFile))throw Error('Budget already initialized; reset forbidden');const nonce=crypto.randomBytes(32).toString('hex');const latch={authorizationId:AUTHORIZATION_ID,capMicrosEUR:CAP_MICROS_EUR,nonce};durableNew(latchFile,latch);durableNew(file,checksum({version:'verity-test-budget/v1',...latch,reservations:[]}));syncParent(file);return inspect();});}
  function inspect(){const{state,reserved}=read();return{authorizationId:AUTHORIZATION_ID,capMicrosEUR:CAP_MICROS_EUR,reservedMicrosEUR:reserved,remainingMicrosEUR:CAP_MICROS_EUR-reserved,attempts:state.reservations.length,statusCounts:state.reservations.reduce((counts,item)=>({...counts,[item.status]:(counts[item.status]||0)+1}),{})};}
  function reserve(input){return withLock(()=>{
@@ -47,4 +58,4 @@ function openBudget({stateFile=STATE_FILE}={}){
 function microsEurReservation(microsUSD){if(!integer(microsUSD))throw Error('USD reservation required');const value=(BigInt(microsUSD)*5n+3n)/4n;if(value>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Invalid EUR reservation');return Number(value);}
 function main(argv,write=console.log){if(!argv.length||(argv.length===1&&argv[0]==='plan')){write(JSON.stringify({authorizationId:AUTHORIZATION_ID,capMicrosEUR:CAP_MICROS_EUR,stateFile:STATE_FILE,reset:false,defaultConnects:false}));return 0;}const budget=openBudget();if(argv.length===3&&argv[0]==='initialize'&&argv[1]==='--approved-total-eur'&&argv[2]==='4.00')write(JSON.stringify(budget.initialize()));else if(argv.length===1&&argv[0]==='status')write(JSON.stringify(budget.inspect()));else throw Error('Use plan, status or initialize --approved-total-eur 4.00');return 0;}
 if(require.main===module){try{process.exitCode=main(process.argv.slice(2));}catch{console.error('Cumulative test budget refused; no reset, refund or state recovery is automatic.');process.exitCode=1;}}
-module.exports={AUTHORIZATION_ID,CAP_MICROS_EUR,STATE_FILE,openBudget,microsEurReservation,main};
+module.exports={AUTHORIZATION_ID,CAP_MICROS_EUR,STATE_FILE,openBudget,microsEurReservation,main,atomicReplace};
