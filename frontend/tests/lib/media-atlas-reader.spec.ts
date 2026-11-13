@@ -100,3 +100,30 @@ it('canonicalizes uppercase UUIDs before fetching and validating profiles', asyn
  await expect(readMediaAtlas(request(), ['outlets', outletId.toUpperCase(), 'bias-profile'], env, fetcher)).resolves.toMatchObject({ outletId });
  expect(fetcher).toHaveBeenCalledWith(expect.stringContaining(`/outlets/${outletId}/bias-profile`), expect.anything());
 });
+
+describe('sample dates at the public boundary', () => {
+ const complete = { scope: 'all_completed_labeled_political_articles', publicationFrom: '2026-11-01T12:00:00.000Z', publicationTo: '2026-11-02T12:00:00.000Z', publicationDatedCount: 2, lastAnalyzedAt: '2026-11-09T12:00:00.000Z', analysisDatedCount: 1 };
+ it('preserves the actual dated subset and removes unlisted metadata', async () => {
+  const result = await call(['outlets', ID, 'bias-profile'], { ...profile, sample: { ...complete, prompt: 'private', feedLastCheckedAt: '2030-01-01T00:00:00.000Z' } });
+  expect(result).toMatchObject({ sample: complete });expect(JSON.stringify(result)).not.toContain('private');expect(JSON.stringify(result)).not.toContain('feedLastCheckedAt');
+ });
+ it('older API and explicit null metadata remain unknown without inventing dates', async () => {
+  expect(await call(['outlets', ID, 'bias-profile'], profile)).toMatchObject({ sample: null });
+  expect(await call(['outlets', ID, 'bias-profile'], { ...profile, sample: null })).toMatchObject({ sample: null });
+ });
+ it('a coherent undated subset is accepted without changing sample status', async () => {
+  const undated = { ...complete, publicationFrom: null, publicationTo: null, publicationDatedCount: 0, lastAnalyzedAt: null, analysisDatedCount: 0 };
+  expect(await call(['outlets', ID, 'bias-profile'], { ...profile, sample: undated })).toMatchObject({ status: 'INSUFFICIENT_DATA', sample: undated });
+ });
+ it.each([
+  { publicationFrom: 'bad' }, { publicationTo: '2026-11-31T12:00:00.000Z' }, { publicationFrom: '2026-11-03T12:00:00.000Z' },
+  { publicationDatedCount: 3 }, { analysisDatedCount: 3 }, { publicationDatedCount: -1 }, { analysisDatedCount: 0.5 },
+  { publicationDatedCount: 0 }, { publicationFrom: null }, { lastAnalyzedAt: null }, { analysisDatedCount: 0 }, { scope: 'last_30_days' }
+ ])('rejects incoherent provided temporal metadata %j', async changes => {
+  await expect(call(['outlets', ID, 'bias-profile'], { ...profile, sample: { ...complete, ...changes } })).rejects.toMatchObject({ status: 502 });
+ });
+ it('future recorded dates do not cause invented recency labels or fallback timestamps', async () => {
+  const future = { ...complete, lastAnalyzedAt: '2099-01-01T00:00:00.000Z' };
+  expect(await call(['outlets', ID, 'bias-profile'], { ...profile, sample: future })).toMatchObject({ sample: future });
+ });
+});

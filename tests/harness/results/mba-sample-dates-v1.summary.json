@@ -1,0 +1,89 @@
+{
+  "version": "mba-sample-dates/v1",
+  "date": "2026-11-13",
+  "parentCommit": "ace03a2",
+  "status": "passed",
+  "databaseUnchanged": true,
+  "snapshotSha256": "fe5220c5e6fa874e128cf53c067add2a04b09f8087302dbc2344b9120a7f6153",
+  "tables": [
+    {
+      "name": "ai_model_pricing",
+      "count": 2,
+      "sha256": "77c796521ba37e32f0f0482bd32b1e89a5f96f2852a423f378224be50d470a80"
+    },
+    {
+      "name": "ai_operation_runs",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "ai_prompt_versions",
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "article_bias_analysis",
+      "count": 8,
+      "sha256": "7bbd559f15040655f074bb074dbfc3324545a2aa75ca0178bc66171404df3162"
+    },
+    {
+      "name": "articles",
+      "count": 8,
+      "sha256": "77160a796d7acc2da6657ec840ff5c8c0452fcfabbf96164990bf3f78af0254e"
+    },
+    {
+      "name": "countries",
+      "count": 2,
+      "sha256": "f411a7a99c83ddd93f3e750556ba901f29197f7a8a3446de493496cb12011cb3"
+    },
+    {
+      "name": "outlets",
+      "count": 2,
+      "sha256": "8d4e710369240b81ba24531656c8692ae8bf058665f65176f67f3cd53f683446"
+    },
+    {
+      "name": "rss_feeds",
+      "count": 2,
+      "sha256": "b88e5813917e6d3ba1bb3b9e94923024938ac86a13edd5de5b2aa15e8bdfcbc8"
+    }
+  ],
+  "network": {
+    "outboundFetchAttempts": 0,
+    "outboundHttpAttempts": 0,
+    "outboundHttpsAttempts": 0,
+    "providersDisabled": true
+  },
+  "browserTests": 5,
+  "realMba": true,
+  "realDisposableDatabase": true,
+  "apiResponsesMocked": false,
+  "realFirebaseValidated": false,
+  "legacyMbaIntegrationTests": 14,
+  "snapshotScope": "reader_phase_before_separate_write_tests",
+  "backendUnitTests": 160,
+  "frontendUnitTests": 354,
+  "harnessTests": 190,
+  "backendTypesAndBuildPassed": true,
+  "frontendTypesAndBuildPassed": true,
+  "frontendChangedFilesLintPassed": true,
+  "readerDataUnchanged": true,
+  "cleanupConfirmed": true,
+  "newProductMigrations": 0,
+  "newProviderCalls": 0,
+  "sourceFileSha256": {
+    "media-bias-atlas/backend/src/domain/entities/OutletBiasProfile.ts": "10417830c58ef33551c68f761129504bf66ce0752feba897b11fe790344016ea",
+    "media-bias-atlas/backend/src/infrastructure/database/PrismaArticleRepository.ts": "2dde63622fbd107ec999ce85cbd866dfc8b4dafcaaab6b74fca0b24c422a5356",
+    "media-bias-atlas/backend/src/infrastructure/http/controllers/OutletController.ts": "1517eeff29ee369a0e17c923d3d0d7378920b297cae37cb90fb748c051c58f48",
+    "frontend/lib/media-atlas.types.ts": "b2cbba4f30c58817c5ca1793eadff6147edf7ba2a24951546f689865f68acacc",
+    "frontend/lib/server/media-atlas-reader.ts": "55db60ac24177fdd8b5173f7b188e3f9e22a20911044c98b7f1e8ae8b1302f87",
+    "frontend/components/media-atlas/media-atlas-reader.tsx": "d8edde1b94d66f0617215c287f7209e69010117da921ba0388c31b95d26c5517",
+    "tests/harness/mba-reader-fixture.cjs": "e632a60f6e3b98cb7a706df6b5b59a342d9e0bcdac069653ad08555ec275c4e8",
+    "frontend/tests/e2e/media-atlas.integration.spec.ts": "08347d6fd549a2d59f9aa4837a194a820af407558c0cce84253ee98fc2664756"
+  },
+  "evidenceFileSha256": {
+    "before.json": "c9d329a2c4c38aca9870a646b3534e0307ba39ec3653a23d84c411cc567f6fd5",
+    "after.json": "c9d329a2c4c38aca9870a646b3534e0307ba39ec3653a23d84c411cc567f6fd5",
+    "network.json": "edd3a42084361ebd933d0bf19ac6c2931547ecc295f3a662fca3bb75dd2f189e",
+    "result.json": "107b11064f5e07a9bf8f2df4237f8815f5d3ddcfa72f5de1a79f0d522f1cfa1a"
+  }
+}

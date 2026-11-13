@@ -5,7 +5,7 @@ import { GetOutletByIdUseCase } from '../../src/application/useCases/GetOutletBy
 import { CreateOutletUseCase } from '../../src/application/useCases/CreateOutletUseCase';
 import { CalculateOutletBiasProfileUseCase } from '../../src/application/use-cases/bias-analysis/CalculateOutletBiasProfileUseCase';
 import { OutletNotFoundError } from '../../src/domain/errors/OutletNotFoundError';
-import { OutletBiasStatus } from '../../src/domain/entities/OutletBiasProfile';
+import { OutletBiasStatus, emptyOutletBiasSample } from '../../src/domain/entities/OutletBiasProfile';
 import { IdeologyLabel } from '../../src/domain/entities/ArticleBiasAnalysis';
 
 describe('OutletController', () => {
@@ -39,6 +39,14 @@ describe('OutletController', () => {
       
       const mockProfile = {
         outletId: 'outlet-123',
+        sample: {
+          ...emptyOutletBiasSample(),
+          publicationFrom: new Date('2026-10-01T12:00:00.000Z'),
+          publicationTo: new Date('2026-10-04T12:00:00.000Z'),
+          publicationDatedCount: 15,
+          lastAnalyzedAt: new Date('2026-10-05T12:00:00.000Z'),
+          analysisDatedCount: 14,
+        },
         status: OutletBiasStatus.ANALYZED,
         totalPoliticalArticles: 20,
         totalCompletedAnalyses: 15,
@@ -66,7 +74,17 @@ describe('OutletController', () => {
         totalCompletedAnalyses: 15,
         minimumSampleRequired: 5, // DTO hardcoded specific requirement
         dominantLabel: IdeologyLabel.CENTER,
-        distribution: mockProfile.distribution
+        distribution: mockProfile.distribution,
+        sample: mockProfile.sample
+      });
+      const dto = vi.mocked(res.json!).mock.calls[0][0];
+      expect(JSON.parse(JSON.stringify(dto)).sample).toEqual({
+        scope: 'all_completed_labeled_political_articles',
+        publicationFrom: '2026-10-01T12:00:00.000Z',
+        publicationTo: '2026-10-04T12:00:00.000Z',
+        publicationDatedCount: 15,
+        lastAnalyzedAt: '2026-10-05T12:00:00.000Z',
+        analysisDatedCount: 14,
       });
       expect(next).not.toHaveBeenCalled();
     });

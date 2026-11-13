@@ -158,7 +158,7 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 ## 5. Estado actual y siguiente decisión
 
-Fase 1 cerrada para entorno local: B01/B02 corregidos, herramientas/puertos fijados, esquemas nuevos preparados con guard, tipos/builds y suites verificadas desde copia limpia, cuatro servicios con HTTP 200 y recursos de prueba retirados. Evidencia en phase1-closeout.md. D2 se ha implementado localmente: véanse ADR y phase2-closeout.md. La publicación requiere configurar y validar Firebase real en staging, resolver B03 y límites de consumo. D3 bloquea certificar RAG; D1 bloquea implementar navegación. El siguiente paso lógico es concretar embeddings y la evaluación presupuestada de una muestra, sin reindexación global.
+Entorno local cerrado; D2 implementada y probada localmente, pendiente Firebase real de staging y otros gates de entrega. D1 integra lectura MBA bajo /medios con backend separado, validada con DB desechable real; D4 adopta fechas observadas y cobertura sin caducidad automática, también validada. Véase [phase4-sample-dates.md](phase4-sample-dates.md). D3 sigue abierta y [TD-RAG-001/002](technical-debt.md) bloquean certificar RAG para producción. El siguiente lote aborda D5 de límites/retención y CI/entrega, sin reactivar proveedores por tener una clave. Sin publicación o despliegue autorizado.
 
 ## 6. Lote 1B - corrección local y preparación de pruebas
 
@@ -233,3 +233,11 @@ Se implementan y prueban `/medios`, detalle, filtros y comparación con proxy GE
 ## 21. Validación integrada MBA completada — 2026-11-13
 
 Autorizada por el usuario, la cadena navegador/Next/proxy/MBA/PostgreSQL pasa cuatro recorridos reales con datos ficticios; 190 pruebas del harness y tipos/lint correctos. Snapshots de ocho tablas iguales antes/después, cero intentos de proveedores y recursos retirados. [Informe](phase4-integrated-validation.md). Sin cambios de producto, publicación, Firebase real o IA. Continuar con D4/D5 y CI/entrega; deuda RAG y D3 abiertas.
+
+## 22. D4: muestra y fechas observadas — 2026-11-13
+
+Se adopta [ADR-004](../../adrs/ADR-004-mba-sample-dates.md): mínimo cinco y cohorte histórica sin cambios; mostrar fechas reales de publicación y última fecha de análisis conocida con cobertura, sin umbral automático de caducidad ni ventanas nuevas. El contrato sample se añade al perfil y se mantiene compatibilidad con APIs anteriores. Sin migraciones, reanálisis o consumo IA. Las referencias anteriores a D4 pendiente son antecedentes; esta política define el MVP, pendiente de validación del lote.
+
+## 23. D4 validada localmente — 2026-11-13
+
+La política de fechas observadas queda implementada y validada: 160 unitarias MBA, 354 frontend, 190 harness, catorce integraciones y cinco recorridos reales sin mocks API. Tipos/build/lint correctos. La fase lectora conserva las ocho tablas y cero intentos de proveedores; los tests posteriores de escritura usan solo la DB desechable, retirada al terminar. [Informe](phase4-sample-dates.md). Continuar con D5/CI/entrega, manteniendo deuda RAG y Firebase real pendientes.

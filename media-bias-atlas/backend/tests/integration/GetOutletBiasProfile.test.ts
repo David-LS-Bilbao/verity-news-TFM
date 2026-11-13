@@ -42,6 +42,7 @@ describe('Media Bias Atlas - Get Outlet Bias Profile Integration', () => {
       totalCompletedAnalyses: 0,
       minimumSampleRequired: 5,
       dominantLabel: null,
+      sample: { scope: 'all_completed_labeled_political_articles', publicationFrom: null, publicationTo: null, publicationDatedCount: 0, lastAnalyzedAt: null, analysisDatedCount: 0 },
       distribution: {
         LEFT: 0,
         CENTER_LEFT: 0,

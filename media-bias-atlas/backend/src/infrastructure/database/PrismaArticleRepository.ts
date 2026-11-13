@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { Article, ClassificationStatus } from '../../domain/entities/Article';
-import { OutletBiasStats } from '../../domain/entities/OutletBiasProfile';
+import { OutletBiasStats, emptyOutletBiasSample } from '../../domain/entities/OutletBiasProfile';
 import { ArticleBiasAnalysis, BiasAnalysisStatus, IdeologyLabel } from '../../domain/entities/ArticleBiasAnalysis';
 import { IArticleRepository } from '../../domain/repositories/IArticleRepository';
 
@@ -85,11 +85,15 @@ export class PrismaArticleRepository implements IArticleRepository {
         }
       },
       select: {
-        ideologyLabel: true
+        ideologyLabel: true,
+        analyzedAt: true,
+        article: { select: { publishedAt: true } },
       }
     });
 
     let totalCompletedAnalyses = 0;
+    const sample = emptyOutletBiasSample();
+    const validDate = (value: unknown): value is Date => value instanceof Date && Number.isFinite(value.getTime());
     const distribution: Record<IdeologyLabel, number> = {
       [IdeologyLabel.LEFT]: 0,
       [IdeologyLabel.CENTER_LEFT]: 0,
@@ -103,13 +107,25 @@ export class PrismaArticleRepository implements IArticleRepository {
       if (analysis.ideologyLabel) {
         totalCompletedAnalyses++;
         distribution[analysis.ideologyLabel as IdeologyLabel]++;
+        // Dates describe only the exact cohort counted in the distribution.
+        const publication = analysis.article?.publishedAt;
+        if (validDate(publication)) {
+          sample.publicationDatedCount++;
+          if (!sample.publicationFrom || publication < sample.publicationFrom) sample.publicationFrom = new Date(publication.getTime());
+          if (!sample.publicationTo || publication > sample.publicationTo) sample.publicationTo = new Date(publication.getTime());
+        }
+        if (validDate(analysis.analyzedAt)) {
+          sample.analysisDatedCount++;
+          if (!sample.lastAnalyzedAt || analysis.analyzedAt > sample.lastAnalyzedAt) sample.lastAnalyzedAt = new Date(analysis.analyzedAt.getTime());
+        }
       }
     }
 
     return {
       totalPoliticalArticles,
       totalCompletedAnalyses,
-      distribution
+      distribution,
+      sample,
     };
   }
 

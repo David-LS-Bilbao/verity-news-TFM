@@ -9,10 +9,31 @@ export type OutletBiasDistribution = Record<IdeologyLabel, number>;
 export const MIN_OUTLET_BIAS_SAMPLE_REQUIRED = 5;
 const DOMINANT_THRESHOLD_PERCENTAGE = 0.40;
 
+export interface OutletBiasSample {
+  scope: 'all_completed_labeled_political_articles';
+  publicationFrom: Date | null;
+  publicationTo: Date | null;
+  publicationDatedCount: number;
+  lastAnalyzedAt: Date | null;
+  analysisDatedCount: number;
+}
+
+export function emptyOutletBiasSample(): OutletBiasSample {
+  return {
+    scope: 'all_completed_labeled_political_articles',
+    publicationFrom: null,
+    publicationTo: null,
+    publicationDatedCount: 0,
+    lastAnalyzedAt: null,
+    analysisDatedCount: 0,
+  };
+}
+
 export interface OutletBiasStats {
   totalPoliticalArticles: number;
   totalCompletedAnalyses: number;
   distribution: OutletBiasDistribution;
+  sample?: OutletBiasSample;
 }
 
 export interface OutletBiasSummary {
@@ -23,6 +44,7 @@ export interface OutletBiasSummary {
 }
 
 export interface OutletBiasProfile {
+  sample: OutletBiasSample;
   outletId: string;
   totalPoliticalArticles: number;
   totalCompletedAnalyses: number;
@@ -59,6 +81,7 @@ export function buildOutletBiasProfile(outletId: string, stats: OutletBiasStats)
     distribution: stats.distribution,
     dominantLabel: summary.dominantLabel,
     status: summary.status,
+    sample: stats.sample ? { ...stats.sample } : emptyOutletBiasSample(),
   };
 }
 

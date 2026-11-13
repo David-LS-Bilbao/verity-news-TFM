@@ -46,6 +46,7 @@ export class OutletController {
         minimumSampleRequired: MIN_OUTLET_BIAS_SAMPLE_REQUIRED,
         dominantLabel: profile.dominantLabel,
         distribution: profile.distribution,
+        sample: profile.sample,
       };
 
       res.status(200).json(dto);

@@ -91,3 +91,42 @@ describe('reader URL boundary', () => {
     for (const value of ['javascript:alert(1)', 'data:text/html,x', '//example.test', 'https://user:pass@example.test']) expect(safeMediaWebsite(value)).toBeNull();expect(safeMediaWebsite('https://example.test')).toBe('https://example.test/');
   });
 });
+
+
+describe('observed sample dates', () => {
+  const complete = { scope: 'all_completed_labeled_political_articles', publicationFrom: '2026-11-01T12:00:00.000Z', publicationTo: '2026-11-07T12:00:00.000Z', publicationDatedCount: 7, lastAnalyzedAt: '2026-11-09T12:00:00.000Z', analysisDatedCount: 7 };
+  function withSample(sample: unknown) { fetcher.mockImplementation((url: string) => url.endsWith(`/outlets/${a}/bias-profile`) ? json({ ...profile(a), sample }) : defaultFetch(url)); }
+  it('shows observed dates and coverage independently of RSS', async () => {
+    withSample(complete);render(<MediaAtlasReader outletId={a} />);const region = await screen.findByRole('region', { name: 'Fechas de la muestra' });
+    expect(within(region).getByText('Muestra histórica acumulada')).toBeInTheDocument();
+    expect(within(region).getByText(/Publicaciones con fecha conocida:/)).toHaveTextContent('1/11/2026, 12:00:00 UTC a 7/11/2026, 12:00:00 UTC');
+    expect(within(region).getByText(/Última fecha de análisis conocida:/)).toHaveTextContent('9/11/2026, 12:00:00 UTC');
+    expect(region.querySelector('time[datetime="2026-11-09T12:00:00.000Z"]')).not.toBeNull();
+    expect(within(region).getByText('Fechas de publicación conocidas: 7 de 7.')).toBeInTheDocument();expect(within(region).getByText('Fechas de análisis conocidas: 7 de 7.')).toBeInTheDocument();
+    expect(await screen.findByText(/Última comprobación RSS:/)).toHaveTextContent('12/11/2026');expect(region).not.toHaveTextContent('12/11/2026');expect(within(region).queryByText(/incompletas/)).not.toBeInTheDocument();
+  });
+  it('identifies partial dates without extending the observed interval to undated records', async () => {
+    withSample({ ...complete, publicationDatedCount: 3, analysisDatedCount: 5 });render(<MediaAtlasReader outletId={a} />);const region = await screen.findByRole('region', { name: 'Fechas de la muestra' });
+    expect(within(region).getByText('Fechas de publicación conocidas: 3 de 7.')).toBeInTheDocument();expect(within(region).getByText('Fechas de análisis conocidas: 5 de 7.')).toBeInTheDocument();
+    expect(within(region).getByText(/Fechas de publicación incompletas/)).toBeInTheDocument();expect(within(region).getByText(/Fechas de análisis incompletas/)).toBeInTheDocument();
+  });
+  it('shows missing dates without substituting RSS or current time', async () => {
+    withSample({ ...complete, publicationFrom: null, publicationTo: null, lastAnalyzedAt: null, publicationDatedCount: 0, analysisDatedCount: 0 });render(<MediaAtlasReader outletId={a} />);const region = await screen.findByRole('region', { name: 'Fechas de la muestra' });
+    expect(within(region).getByText('Publicaciones con fecha conocida: Periodo no disponible.')).toBeInTheDocument();expect(within(region).getByText('Última fecha de análisis conocida: No disponible.')).toBeInTheDocument();expect(region.querySelectorAll('time')).toHaveLength(0);
+  });
+  it.each([undefined, null])('keeps legacy sample %s explicitly unknown', async (sample) => {
+    withSample(sample);render(<MediaAtlasReader outletId={a} />);expect(await screen.findByText(/Periodo de la muestra y fecha del último análisis no disponibles/)).toBeInTheDocument();expect(screen.queryByText('Muestra histórica acumulada')).not.toBeInTheDocument();
+  });
+  it('does not render malformed dates as a usable period', async () => {
+    withSample({ ...complete, publicationFrom: 'invalid-date', publicationTo: 'invalid-date', lastAnalyzedAt: 'invalid-date' });render(<MediaAtlasReader outletId={a} />);const region = await screen.findByRole('region', { name: 'Fechas de la muestra' });
+    expect(region).not.toHaveTextContent('Invalid Date');expect(region.querySelectorAll('time')).toHaveLength(0);expect(region).toHaveTextContent('Periodo no disponible');expect(region).toHaveTextContent('Última fecha de análisis conocida: No disponible');
+  });
+  it('displays future registered dates without a freshness verdict', async () => {
+    withSample({ ...complete, publicationFrom: '2099-01-01T12:00:00.000Z', publicationTo: '2099-01-02T12:00:00.000Z', lastAnalyzedAt: '2099-01-03T12:00:00.000Z' });render(<MediaAtlasReader outletId={a} />);const region = await screen.findByRole('region', { name: 'Fechas de la muestra' });
+    expect(region).toHaveTextContent('2099');expect(within(region).getByText(/No se calcula una caducidad automática/)).toBeInTheDocument();expect(region).not.toHaveTextContent(/actualizado|caducado|reciente|vigente/i);
+  });
+  it('explains unequal comparison periods and the sample minimum limitation', async () => {
+    navigation.query = `pais=ES&a=${a}&b=${b}`;withSample(complete);render(<MediaAtlasReader />);expect(await screen.findByText(/Los periodos de los medios pueden diferir/)).toBeInTheDocument();expect(screen.getByText(/no una garantía estadística de representatividad/)).toBeInTheDocument();
+    expect(within(await screen.findByRole('region', { name: 'Perfil de Boletín' })).getByText(/Mínimo requerido: 5/)).toBeInTheDocument();
+  });
+});

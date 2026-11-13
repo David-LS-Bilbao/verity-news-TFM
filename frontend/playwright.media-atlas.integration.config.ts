@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
  testDir: './tests/e2e', testMatch: 'media-atlas.integration.spec.ts',
  fullyParallel: false, workers: 1, retries: 0, reporter: 'list',
- outputDir: '../tmp/phase4-integrated/playwright',
+ outputDir: '../tmp/d4-integrated/playwright',
  use: { baseURL: 'http://127.0.0.1:3144', ...devices['Desktop Chrome'] },
  webServer: {
   command: 'node node_modules/next/dist/bin/next start -p 3144 --hostname 127.0.0.1',

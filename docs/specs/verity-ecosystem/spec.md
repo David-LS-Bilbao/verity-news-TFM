@@ -1,7 +1,7 @@
-# Verity Ecosystem: especificación inicial
+# Verity Ecosystem: especificación
 
-Estado: **fase 1 de entorno cerrada localmente; fases funcionales posteriores pendientes de sus decisiones. Sin autorización de despliegue**.
-Fecha de contraste: 2026-11-12. Ejecución prevista: [plan.md](plan.md).
+Estado vigente: **entorno, permisos y lectura MBA implementados localmente; D4 validada. D3/RAG aplazada con bloqueos explícitos; D5, Firebase real, CI y entrega pendientes. Sin autorización de despliegue**.
+Base contrastada: 2026-11-12; seguimiento vigente: 2026-11-13. Ejecución: [plan.md](plan.md).
 
 ## 1. Base y significado de las evidencias
 
@@ -9,7 +9,7 @@ Fecha de contraste: 2026-11-12. Ejecución prevista: [plan.md](plan.md).
 - Referencia de regresión: `main` en `f081f4caf0371a7662f0153e0e86006a9fdee59d`.
 - Ancestro común: `bc9c4168c0c633b35cd85eed1343451b0e3e89da`. Hay 1 commit exclusivo de main y 19 de launchers. El README de AI Observer tiene contenido idéntico en ambas puntas. Las referencias se actualizaron desde origin; no hubo merge.
 - **Observado** significa inspeccionado en código, manifiestos o Git. **Antecedente** significa afirmación de documentación histórica sin reproducción en esta fase. **Requisito** describe el comportamiento objetivo del borrador. **Recomendación** no equivale a decisión aprobada.
-- No se han ejecutado pruebas de aplicación, llamadas a proveedores IA, migraciones o servicios. La existencia de código y pruebas no certifica su funcionamiento actual.
+- En el diagnóstico inicial de la base no se habían ejecutado pruebas, proveedores, migraciones o servicios. Los lotes posteriores registran sus ejecuciones, resultados y límites al final de este documento y en el plan; la existencia de código por sí sola no certifica funcionamiento.
 
 | Evidencia observada en la base | Consecuencia para la versión |
 | --- | --- |
@@ -209,3 +209,11 @@ La [implementación de fase 4](phase4-reader-readiness.md) integra catálogo, de
 ## Lectura MBA validada con backend real — 2026-11-13
 
 La [validación conjunta local](phase4-integrated-validation.md) confirma contratos de países, medios, perfiles y RSS, navegación con contexto, móvil, estados vacíos y denegación anónima sobre PostgreSQL desechable. Sin mocks API ni cambios de datos durante lectura. No acredita producción, inferencia IA o Firebase real; los bloqueos D3 y decisiones D4/D5 mantienen su alcance.
+
+## Decisión D4 de presentación — 2026-11-13
+
+D4 adopta [muestra histórica y fechas observadas](../../adrs/ADR-004-mba-sample-dates.md): mínimo y dominancia existentes, rango de publicación y última fecha de análisis conocidos de la misma cohorte, cobertura y estados desconocidos explícitos. No hay etiqueta automática de vigencia o caducidad ni actualización en lectura. Las fechas RSS no se usan como fecha del análisis. La suficiencia del MVP no equivale a garantía estadística.
+
+## D4 implementada y validada — 2026-11-13
+
+La [validación temporal](phase4-sample-dates.md) acredita procedencia y cobertura de fechas de la cohorte, compatibilidad con API anterior y separación de sincronización RSS. D4 se define para el MVP mediante fechas observadas sin caducidad automática. No cambia etiquetas, muestra mínima o política de reanálisis. RAG, Firebase real, D5 y entrega mantienen sus bloqueos.

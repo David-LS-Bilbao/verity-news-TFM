@@ -1,4 +1,4 @@
-import type { IdeologyLabel, MediaBiasProfile, MediaBiasSummary, MediaCountry, MediaFeed, MediaOutlet } from '@/lib/media-atlas.types';
+import type { IdeologyLabel, MediaBiasSample, MediaBiasProfile, MediaBiasSummary, MediaCountry, MediaFeed, MediaOutlet } from '@/lib/media-atlas.types';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LABELS: IdeologyLabel[] = ['LEFT', 'CENTER_LEFT', 'CENTER', 'CENTER_RIGHT', 'RIGHT', 'UNCLEAR'];
@@ -45,12 +45,29 @@ function outlet(value: unknown): MediaOutlet {
   return { id: id(v.id), name: text(v.name), countryId: id(v.countryId), websiteUrl: safeUrl(v.websiteUrl),
     ...(v.biasSummary !== undefined ? { biasSummary: v.biasSummary === null ? null : summary(v.biasSummary) } : {}) };
 }
+function sample(value: unknown, total: number): MediaBiasSample | null {
+  if (value === undefined || value === null) return null; // Older MBA API: explicitly unknown.
+  const v = record(value);
+  if (v.scope !== 'all_completed_labeled_political_articles') return invalid();
+  const date = (input: unknown): string | null => {
+    if (input === null) return null;
+    if (typeof input !== 'string' || !Number.isFinite(Date.parse(input)) || new Date(input).toISOString() !== input) return invalid();
+    return input;
+  };
+  const publicationDatedCount = count(v.publicationDatedCount), analysisDatedCount = count(v.analysisDatedCount);
+  if (publicationDatedCount > total || analysisDatedCount > total) return invalid();
+  const publicationFrom = date(v.publicationFrom), publicationTo = date(v.publicationTo), lastAnalyzedAt = date(v.lastAnalyzedAt);
+  if (publicationDatedCount === 0 ? publicationFrom !== null || publicationTo !== null : publicationFrom === null || publicationTo === null || Date.parse(publicationFrom) > Date.parse(publicationTo)) return invalid();
+  if (analysisDatedCount === 0 ? lastAnalyzedAt !== null : lastAnalyzedAt === null) return invalid();
+  return { scope: v.scope, publicationFrom, publicationTo, publicationDatedCount, lastAnalyzedAt, analysisDatedCount };
+}
+
 function profile(value: unknown, expectedId: string): MediaBiasProfile {
   const v = record(value); if (id(v.outletId) !== expectedId) return invalid();
   const distribution = record(v.distribution);
   const minimumSampleRequired = count(v.minimumSampleRequired); if (minimumSampleRequired < 1) return invalid();
   return { ...summary(v), outletId: expectedId, minimumSampleRequired,
-    distribution: Object.fromEntries(LABELS.map(key => [key, count(distribution[key])])) as Record<IdeologyLabel, number> };
+    distribution: Object.fromEntries(LABELS.map(key => [key, count(distribution[key])])) as Record<IdeologyLabel, number>, sample: sample(v.sample, count(v.totalCompletedAnalyses)) };
 }
 function feed(value: unknown, expectedId: string): MediaFeed {
   const v = record(value); if (id(v.outletId) !== expectedId || typeof v.isActive !== 'boolean') return invalid();

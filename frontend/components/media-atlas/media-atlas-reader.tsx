@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { MEDIA_ID, mediaContext, mediaHref, mediaRead, safeMediaWebsite, type MediaContext } from '@/lib/media-atlas-client';
-import type { IdeologyLabel, MediaBiasProfile, MediaCountry, MediaFeed, MediaOutlet } from '@/lib/media-atlas.types';
+import type { IdeologyLabel, MediaBiasProfile, MediaBiasSample, MediaCountry, MediaFeed, MediaOutlet } from '@/lib/media-atlas.types';
 
 const panel = 'rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900';
 const control = 'rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100';
@@ -33,6 +33,32 @@ function ReadError({ title, retry }: { title: string; retry: () => void }) {
   </div>;
 }
 
+function observedDate(value: string | null): { iso: string; label: string } | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  return { iso: date.toISOString(), label: date.toLocaleString('es-ES', { timeZone: 'UTC' }) + ' UTC' };
+}
+
+function SamplePeriod({ sample, total }: { sample?: MediaBiasSample | null; total: number }) {
+  if (!sample || sample.scope !== 'all_completed_labeled_political_articles') {
+    return <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">Periodo de la muestra y fecha del último análisis no disponibles en este perfil. No se infiere su vigencia.</p>;
+  }
+  const from = observedDate(sample.publicationFrom), to = observedDate(sample.publicationTo), last = observedDate(sample.lastAnalyzedAt);
+  return <section aria-label="Fechas de la muestra" className="mt-4 space-y-2 border-t border-zinc-200 pt-4 text-sm dark:border-zinc-800">
+    <h4 className="font-medium">Muestra histórica acumulada</h4>
+    <p className="text-xs text-zinc-600 dark:text-zinc-400">Incluye todos los análisis políticos completados con etiqueta, sin seleccionar una ventana temporal.</p>
+    <p>Publicaciones con fecha conocida: {from && to ? <><time dateTime={from.iso}>{from.label}</time> a <time dateTime={to.iso}>{to.label}</time></> : 'Periodo no disponible'}.</p>
+    <p>Fechas de publicación conocidas: {sample.publicationDatedCount} de {total}.</p>
+    {total > 0 && (sample.publicationDatedCount < total || !from || !to) && <p className="text-amber-800 dark:text-amber-300">Fechas de publicación incompletas; el periodo mostrado solo cubre los registros con fecha conocida.</p>}
+    <p>Última fecha de análisis conocida: {last ? <time dateTime={last.iso}>{last.label}</time> : 'No disponible'}.</p>
+    <p>Fechas de análisis conocidas: {sample.analysisDatedCount} de {total}.</p>
+    {total > 0 && (sample.analysisDatedCount < total || !last) && <p className="text-amber-800 dark:text-amber-300">Fechas de análisis incompletas; la última fecha conocida puede no corresponder a toda la muestra.</p>}
+    {total === 0 && <p>No hay análisis completados con etiqueta para fechar esta muestra.</p>}
+    <p className="text-xs text-zinc-500 dark:text-zinc-400">Las fechas registradas no acreditan vigencia. No se calcula una caducidad automática.</p>
+  </section>;
+}
+
 function ProfilePanel({ id, name }: { id: string; name: string }) {
   const profile = useMediaResource<MediaBiasProfile>(`/outlets/${id}/bias-profile`);
   return <section aria-label={`Perfil de ${name}`} className={panel}>
@@ -47,7 +73,7 @@ function ProfilePanel({ id, name }: { id: string; name: string }) {
       <dl className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         {(Object.keys(labels) as IdeologyLabel[]).map(label => <div key={label} className="rounded-lg bg-zinc-50 p-2 dark:bg-zinc-800"><dt>{labels[label]}</dt><dd>{profile.data!.distribution[label]} artículos</dd></div>)}
       </dl>
-      <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">Periodo de la muestra y fecha del último análisis no disponibles en este perfil. No se infiere su vigencia.</p>
+      <SamplePeriod sample={profile.data.sample} total={profile.data.totalCompletedAnalyses} />
     </>}
   </section>;
 }
@@ -56,6 +82,7 @@ function Methodology() {
   return <aside aria-label="Cómo interpretar los perfiles" className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-100">
     <h2 className="font-semibold">Cómo interpretar los perfiles</h2>
     <p className="mt-1">Son estimaciones de IA sobre una muestra de artículos políticos, a partir de título, URL y fecha; no del cuerpo completo de los artículos. No representan una valoración definitiva del medio.</p>
+    <p className="mt-1">El mínimo de muestra es una regla del producto, no una garantía estadística de representatividad.</p>
     <p className="mt-1">Consultar esta sección no inicia análisis ni sincronizaciones. La fecha de sincronización RSS no indica la antigüedad de los análisis.</p>
   </aside>;
 }
@@ -104,7 +131,10 @@ function Directory({ context, countries }: { context: MediaContext; countries: M
         </label>)}</div>
         {context.a && context.b && context.a === context.b && <p role="alert">Elige dos medios distintos para comparar.</p>}
         {((context.a && !first) || (context.b && !second)) && <p role="status">Algún medio seleccionado no pertenece a este catálogo. Vuelve a seleccionarlo.</p>}
-        {first && second && first.id !== second.id && <div className="grid items-start gap-4 lg:grid-cols-2"><ProfilePanel id={first.id} name={first.name} /><ProfilePanel id={second.id} name={second.name} /></div>}
+        {first && second && first.id !== second.id && <>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Los periodos de los medios pueden diferir. Compara las fechas y tamaños de muestra antes de interpretar sus etiquetas.</p>
+          <div className="grid items-start gap-4 lg:grid-cols-2"><ProfilePanel id={first.id} name={first.name} /><ProfilePanel id={second.id} name={second.name} /></div>
+        </>}
       </section>}
     </section>}
   </div>;
