@@ -9,6 +9,8 @@ import { ValidationError } from '../../../domain/errors/domain.error';
 import { ExternalAPIError, DatabaseError } from '../../../domain/errors/infrastructure.error';
 import { UserStatsTracker } from '../../monitoring/user-stats-tracker';
 import { z } from 'zod';
+import { INewsArticleRepository } from '../../../domain/repositories/news-article.repository';
+import { parsePublicArticleAnalysis } from '../dto/article-analysis.dto';
 
 const searchQuerySchema = z.object({
   q: z.string().trim().min(2, 'Query must be at least 2 characters'),
@@ -16,7 +18,10 @@ const searchQuerySchema = z.object({
 }).passthrough();
 
 export class SearchController {
-  constructor(private readonly searchNewsUseCase: SearchNewsUseCase) {}
+  constructor(
+    private readonly searchNewsUseCase: SearchNewsUseCase,
+    private readonly rights?: Pick<INewsArticleRepository, 'getUserUnlockedArticleIds' | 'getUserFavoriteArticleIds'>,
+  ) {}
 
   /**
    * GET /api/search?q=query&limit=10
@@ -57,6 +62,16 @@ export class SearchController {
         );
       }
 
+      const ids = result.results.map(article => article.id);
+      let unlocked = new Set<string>(), favorites = new Set<string>();
+      if (req.user?.uid && this.rights && ids.length > 0) {
+        [unlocked, favorites] = await Promise.all([
+          this.rights.getUserUnlockedArticleIds(req.user.uid, ids),
+          this.rights.getUserFavoriteArticleIds(req.user.uid, ids),
+        ]);
+      }
+      if (typeof res.setHeader === 'function') res.setHeader('Cache-Control', 'no-store');
+      // Same per-user unlock policy as news detail: subscription/role alone never unlock an article.
       // Map domain entities to API response format
       const searchResults = result.results.map((article) => {
         const json = article.toJSON();
@@ -72,9 +87,11 @@ export class SearchController {
           publishedAt: json.publishedAt,
           category: json.category,
           language: json.language,
-          summary: json.summary,
-          biasScore: json.biasScore,
-          analysis: json.analysis ? this.safeParseJSON(json.analysis) : null,
+          summary: unlocked.has(json.id) ? json.summary : null,
+          biasScore: unlocked.has(json.id) ? json.biasScore : null,
+          analysis: unlocked.has(json.id) ? parsePublicArticleAnalysis(json.analysis) : null,
+          hasAnalysis: json.analyzedAt !== null,
+          isFavorite: favorites.has(json.id),
           analyzedAt: json.analyzedAt,
         };
       });
@@ -89,17 +106,6 @@ export class SearchController {
       });
     } catch (error) {
       this.handleError(error, res);
-    }
-  }
-
-  /**
-   * Safely parse JSON string
-   */
-  private safeParseJSON(jsonString: string): unknown {
-    try {
-      return JSON.parse(jsonString);
-    } catch {
-      return null;
     }
   }
 

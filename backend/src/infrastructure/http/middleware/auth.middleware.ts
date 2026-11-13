@@ -71,228 +71,80 @@ declare global {
  * @param res - Response de Express
  * @param next - Función next de Express
  */
-export async function authenticate(
-  req: Request,
-  res: Response,
-  next: NextFunction
+const INVALID_IDENTITY_CODES = new Set([
+  'auth/argument-error', 'auth/invalid-argument', 'auth/invalid-id-token',
+  'auth/id-token-expired', 'auth/id-token-revoked', 'auth/user-disabled',
+  'auth/user-not-found', 'auth/tenant-id-mismatch', 'auth/mismatching-tenant-id',
+]);
+
+function denyIdentity(res: Response, status: 401 | 503): void {
+  res.status(status).json({
+    success: false,
+    error: status === 401 ? 'Invalid authentication' : 'Identity service unavailable',
+    ...(status === 503 ? { code: 'IDENTITY_UNAVAILABLE' } : {}),
+  });
+}
+
+/** Optional means credentials may be absent, never that supplied credentials may bypass verification. */
+async function authenticateIdentity(
+  req: Request, res: Response, next: NextFunction, optional: boolean,
 ): Promise<void> {
+  delete req.user;
+  const header = req.headers.authorization;
+  if (optional && header === undefined) { next(); return; }
+  if (typeof res.setHeader === 'function') res.setHeader('Cache-Control', 'no-store');
+  const match = typeof header === 'string' ? /^Bearer ([^\s]+)$/i.exec(header) : null;
+  if (!match) { denyIdentity(res, 401); return; }
+  if (process.env.NODE_ENV === 'production' && process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    denyIdentity(res, 503); return;
+  }
+
+  let identity;
+  let account;
   try {
-    // =========================================================================
-    // PASO 1: Extraer token del header Authorization
-    // =========================================================================
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      res.status(401).json({
-        success: false,
-        error: 'Token de autenticación no proporcionado',
-        message: 'Debes incluir el header: Authorization: Bearer <token>',
-      });
-      return;
-    }
-
-    const token = authHeader.split('Bearer ')[1];
-
-    if (!token) {
-      res.status(401).json({
-        success: false,
-        error: 'Token inválido',
-        message: 'El token está vacío o mal formateado',
-      });
-      return;
-    }
-
-    // =========================================================================
-    // PASO 2: Verificar token con Firebase Admin SDK
-    // =========================================================================
-    let decodedToken;
-    try {
-      console.log('🔐 Verificando token con Firebase Admin...');
-      decodedToken = await firebaseAuth.verifyIdToken(token);
-      console.log('✅ Token verificado correctamente. UID:', decodedToken.uid);
-    } catch (error) {
-      console.error('❌ Error verificando token Firebase:', error);
-      
-      // Log más detallado del error
-      if (error instanceof Error) {
-        console.error('  - Error message:', error.message);
-        console.error('  - Error stack:', error.stack);
-      }
-      
-      res.status(401).json({
-        success: false,
-        error: 'Token de autenticación inválido o expirado',
-        message: 'Por favor, inicia sesión nuevamente',
-      });
-      return;
-    }
-
-    const { uid, email, name, picture } = decodedToken;
-
-    if (!uid || !email) {
-      res.status(401).json({
-        success: false,
-        error: 'Token no contiene UID o email',
-        message: 'Token de Firebase incompleto',
-      });
-      return;
-    }
-
-    // =========================================================================
-    // PASO 3: Sincronizar usuario en PostgreSQL (UPSERT)
-    // =========================================================================
-    // Si el usuario no existe, lo crea con subscriptionPlan FREE por defecto
-    // Si existe, actualiza su email y otros datos
-    const user = await getPrisma().user.upsert({
-      where: { id: uid },
-      update: {
-        email: email,
-        name: name || null,
-        picture: picture || null,
-        updatedAt: new Date(),
-      },
-      create: {
-        id: uid, // Firebase UID como ID primario
-        email: email,
-        name: name || null,
-        picture: picture || null,
-        subscriptionPlan: 'FREE', // Plan por defecto
-        preferences: {
-          entitlements: {
-            deepAnalysis: false,
-          },
-        },
-        usageStats: {}, // Estadísticas vacías por defecto
-      },
-    });
-
-    console.log(`✅ Usuario autenticado: ${email} (${uid}) - Plan: ${user.subscriptionPlan}`);
-
-    // =========================================================================
-    // PASO 4: Inyectar datos del usuario en req.user
-    // BLOQUEANTE #3: Validar preferences y usageStats con Zod (elimina `any`)
-    // Sprint 30: Agregado createdAt para cálculo de trial period
-    // =========================================================================
-    const safePreferences = safeParseUserPreferences(user.preferences);
-    req.user = {
-      uid: user.id,
-      email: user.email,
-      name: user.name,
-      picture: user.picture,
-      subscriptionPlan: user.subscriptionPlan as 'FREE' | 'PREMIUM',
-      createdAt: user.createdAt, // Sprint 30: Para cálculo de trial period
-      entitlements: safeParseUserEntitlements(safePreferences.entitlements),
-      preferences: safePreferences, // ✅ Validado con Zod
-      usageStats: safeParseUserUsageStats(user.usageStats),   // ✅ Validado con Zod
-    };
-
-    // Continuar al siguiente middleware/controlador
-    next();
+    identity = await firebaseAuth.verifyIdToken(match[1], true);
+    if (!identity.uid) { denyIdentity(res, 401); return; }
+    account = await firebaseAuth.getUser(identity.uid);
+    if (account.disabled || account.uid !== identity.uid) { denyIdentity(res, 401); return; }
   } catch (error) {
-    console.error('❌ Error en middleware de autenticación:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor',
-      message: 'No se pudo autenticar al usuario',
+    const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
+    denyIdentity(res, INVALID_IDENTITY_CODES.has(code) ? 401 : 503);
+    return;
+  }
+
+  const email = account.email ?? identity.email;
+  if (!email) { denyIdentity(res, 401); return; }
+  const name = account.displayName ?? identity.name ?? null;
+  const picture = account.photoURL ?? identity.picture ?? null;
+  try {
+    // No database synchronization until both revocation and the current account have passed.
+    const user = await getPrisma().user.upsert({
+      where: { id: identity.uid },
+      update: { email, name, picture, updatedAt: new Date() },
+      create: {
+        id: identity.uid, email, name, picture, subscriptionPlan: 'FREE',
+        preferences: { entitlements: { deepAnalysis: false } }, usageStats: {},
+      },
     });
+    const preferences = safeParseUserPreferences(user.preferences);
+    req.user = {
+      uid: user.id, email: user.email, name: user.name, picture: user.picture,
+      subscriptionPlan: user.subscriptionPlan as 'FREE' | 'PREMIUM', createdAt: user.createdAt,
+      entitlements: safeParseUserEntitlements(preferences.entitlements), preferences,
+      usageStats: safeParseUserUsageStats(user.usageStats),
+    };
+    next();
+  } catch {
+    res.status(500).json({ success: false, error: 'Authentication persistence unavailable' });
   }
 }
 
-/**
- * Middleware opcional: verifica autenticación pero no falla si no hay token
- * 
- * Útil para rutas que funcionan tanto autenticadas como no autenticadas.
- * 
- * @example
- * ```typescript
- * // Ruta que funciona con o sin autenticación
- * router.get('/api/news', optionalAuthenticate, getNews);
- * 
- * // En el controlador
- * if (req.user) {
- *   // Usuario autenticado - mostrar favoritos
- * } else {
- *   // Usuario anónimo - no mostrar favoritos
- * }
- * ```
- */
-export async function optionalAuthenticate(
-  req: Request,
-  _res: Response,
-  next: NextFunction
-): Promise<void> {
-  try {
-    const authHeader = req.headers.authorization;
+export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
+  return authenticateIdentity(req, res, next, false);
+}
 
-    // Si no hay header, continuar sin autenticar
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      next();
-      return;
-    }
-
-    const token = authHeader.split('Bearer ')[1];
-
-    if (!token) {
-      next();
-      return;
-    }
-
-    // Intentar verificar token
-    try {
-      const decodedToken = await firebaseAuth.verifyIdToken(token);
-      const { uid, email, name, picture } = decodedToken;
-
-      if (uid && email) {
-        // Sincronizar usuario
-        const user = await getPrisma().user.upsert({
-          where: { id: uid },
-          update: {
-            email: email,
-            name: name || null,
-            picture: picture || null,
-            updatedAt: new Date(),
-          },
-          create: {
-            id: uid,
-            email: email,
-            name: name || null,
-            picture: picture || null,
-            subscriptionPlan: 'FREE',
-            preferences: {
-              entitlements: {
-                deepAnalysis: false,
-              },
-            },
-            usageStats: {},
-          },
-        });
-
-        const safePreferences = safeParseUserPreferences(user.preferences);
-        req.user = {
-          uid: user.id,
-          email: user.email,
-          name: user.name,
-          picture: user.picture,
-          subscriptionPlan: user.subscriptionPlan as 'FREE' | 'PREMIUM',
-          createdAt: user.createdAt, // Sprint 30: Para cálculo de trial period
-          entitlements: safeParseUserEntitlements(safePreferences.entitlements),
-          preferences: safePreferences, // ✅ Validado con Zod
-          usageStats: safeParseUserUsageStats(user.usageStats),   // ✅ Validado con Zod
-        };
-
-        console.log(`✅ Usuario opcional autenticado: ${email}`);
-      }
-    } catch (error) {
-      // Si falla la verificación, simplemente continuar sin usuario
-      console.log('⚠️ Token opcional inválido, continuando sin autenticación');
-    }
-
-    next();
-  } catch (error) {
-    // En caso de error crítico, continuar sin autenticación
-    console.error('❌ Error en middleware opcional:', error);
-    next();
-  }
+export async function optionalAuthenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
+  return authenticateIdentity(req, res, next, true);
 }
 
 /**

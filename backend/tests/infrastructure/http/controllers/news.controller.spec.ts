@@ -377,4 +377,14 @@ describe('NewsController', () => {
       expect(payload.suggestion).toBeDefined();
     });
   });
+  it('strips audit reasoning from unlocked news detail, including legacy nested analysis',async()=>{
+    repository.findById.mockResolvedValue(createArticle({analysis:JSON.stringify({summary:'public',internal_reasoning:'audit secret',details:[{internalReasoning:'nested secret',quote:'allowed'}]}),internalReasoning:'entity secret'}));
+    repository.getUserFavoriteArticleIds.mockResolvedValue(new Set(['article-1']));
+    repository.getUserUnlockedArticleIds.mockResolvedValue(new Set(['article-1']));
+    const {res,jsonMock}=createRes();
+    await controller.getNewsById({params:{id:'article-1'},user:{uid:'owner'}} as Request,res as Response);
+    expect(jsonMock.mock.calls[0][0].data.analysis).toEqual({summary:'public',details:[{quote:'allowed'}]});
+    expect(JSON.stringify(jsonMock.mock.calls)).not.toContain('secret');
+  });
+
 });

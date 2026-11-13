@@ -19,8 +19,9 @@ import { Request, Response, NextFunction } from 'express';
 // ============================================================================
 
 // Mock functions must be defined before vi.mock calls
-const { mockVerifyIdToken, mockUserUpsert } = vi.hoisted(() => ({
+const { mockVerifyIdToken, mockGetUser, mockUserUpsert } = vi.hoisted(() => ({
   mockVerifyIdToken: vi.fn(),
+  mockGetUser: vi.fn(),
   mockUserUpsert: vi.fn(),
 }));
 
@@ -28,6 +29,7 @@ const { mockVerifyIdToken, mockUserUpsert } = vi.hoisted(() => ({
 vi.mock('../../../../src/infrastructure/external/firebase.admin', () => ({
   firebaseAuth: {
     verifyIdToken: mockVerifyIdToken,
+    getUser: mockGetUser,
   },
 }));
 
@@ -54,6 +56,7 @@ describe('🔐 Auth Middleware - Security & Type Safety (BLOQUEANTE #3)', () => 
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetUser.mockImplementation(async (uid: string) => ({ uid, disabled: false }));
 
     // Mock request
     mockReq = {
@@ -284,7 +287,7 @@ describe('🔐 Auth Middleware - Security & Type Safety (BLOQUEANTE #3)', () => 
     });
 
     it('Should reject when Firebase verification fails', async () => {
-      mockVerifyIdToken.mockRejectedValueOnce(new Error('Invalid token'));
+      mockVerifyIdToken.mockRejectedValueOnce(Object.assign(new Error('sensitive token detail'), { code: 'auth/invalid-id-token' }));
 
       await authenticate(
         mockReq as Request,
@@ -320,8 +323,8 @@ describe('🔐 Auth Middleware - Security & Type Safety (BLOQUEANTE #3)', () => 
       expect(mockNext).toHaveBeenCalled();
     });
 
-    it('Should continue when token is invalid', async () => {
-      mockVerifyIdToken.mockRejectedValueOnce(new Error('Invalid token'));
+    it('Should reject a supplied invalid token instead of degrading to anonymous', async () => {
+      mockVerifyIdToken.mockRejectedValueOnce(Object.assign(new Error('sensitive token detail'), { code: 'auth/invalid-id-token' }));
 
       await optionalAuthenticate(
         mockReq as Request,
@@ -329,7 +332,9 @@ describe('🔐 Auth Middleware - Security & Type Safety (BLOQUEANTE #3)', () => 
         mockNext as NextFunction
       );
 
-      expect(mockNext).toHaveBeenCalled();
+      expect(mockNext).not.toHaveBeenCalled();
+      expect(mockRes.status).toHaveBeenCalledWith(401);
+      expect(mockUserUpsert).not.toHaveBeenCalled();
     });
 
     it('Should attach user when token is valid', async () => {
@@ -397,4 +402,79 @@ describe('🔐 Auth Middleware - Security & Type Safety (BLOQUEANTE #3)', () => 
       expect(mockNext).toHaveBeenCalled();
     });
   });
+});
+
+
+describe('ordinary identity revocation before persistence', () => {
+  beforeEach(() => { vi.clearAllMocks(); });
+  function context(header: string | undefined = 'Bearer signed-token') {
+    const json = vi.fn(); const status = vi.fn().mockReturnValue({ json });
+    return { req: { headers: header === undefined ? {} : { authorization: header } } as Request,
+      res: { status, json, setHeader: vi.fn() } as unknown as Response, next: vi.fn(), status, json };
+  }
+  it.each([authenticate, optionalAuthenticate])('checks revocation and fresh account before upsert', async middleware => {
+    const c = context();
+    mockVerifyIdToken.mockResolvedValue({ uid: 'fresh-user', email: 'fixture@example.invalid' });
+    mockGetUser.mockResolvedValue({ uid: 'fresh-user', disabled: false });
+    mockUserUpsert.mockResolvedValue({ id: 'fresh-user', email: 'fixture@example.invalid', name: null, picture: null,
+      subscriptionPlan: 'FREE', preferences: {}, usageStats: {}, createdAt: new Date() });
+    await middleware(c.req, c.res, c.next);
+    expect(mockVerifyIdToken).toHaveBeenCalledWith('signed-token', true);
+    expect(mockGetUser).toHaveBeenCalledWith('fresh-user');
+    expect(mockGetUser.mock.invocationCallOrder[0]).toBeLessThan(mockUserUpsert.mock.invocationCallOrder[0]);
+    expect(c.next).toHaveBeenCalledOnce();
+  });
+  it.each([authenticate, optionalAuthenticate])('rejects a disabled current account before DB effects', async middleware => {
+    const c = context(); mockVerifyIdToken.mockResolvedValue({ uid: 'fresh-user', email: 'fixture@example.invalid' });
+    mockGetUser.mockResolvedValue({ uid: 'fresh-user', disabled: true });
+    await middleware(c.req, c.res, c.next);
+    expect(c.status).toHaveBeenCalledWith(401); expect(c.next).not.toHaveBeenCalled(); expect(mockUserUpsert).not.toHaveBeenCalled();
+  });
+  it.each(['auth/id-token-revoked','auth/user-disabled','auth/user-not-found'])('denies %s with no sync', async code => {
+    const c = context(); mockVerifyIdToken.mockRejectedValue(Object.assign(Error('sensitive provider details'), { code }));
+    await authenticate(c.req,c.res,c.next);
+    expect(c.status).toHaveBeenCalledWith(401); expect(mockUserUpsert).not.toHaveBeenCalled();
+    expect(JSON.stringify(c.json.mock.calls)).not.toContain('sensitive');
+  });
+  it.each([authenticate, optionalAuthenticate])('returns503 on identity outage without anonymous fallback or sync', async middleware => {
+    const c=context(); mockVerifyIdToken.mockResolvedValue({uid:'fresh-user',email:'fixture@example.invalid'});
+    mockGetUser.mockRejectedValue(Object.assign(Error('sensitive account detail'),{code:'app/network-error'}));
+    await middleware(c.req,c.res,c.next);
+    expect(c.status).toHaveBeenCalledWith(503);expect(c.next).not.toHaveBeenCalled();expect(mockUserUpsert).not.toHaveBeenCalled();
+    expect(JSON.stringify(c.json.mock.calls)).not.toContain('sensitive');
+  });
+  it.each(['Bearer first second','Basic token','Bearer '])('denies malformed header %s without identity calls',async header=>{
+    const c=context(header);await optionalAuthenticate(c.req,c.res,c.next);
+    expect(c.status).toHaveBeenCalledWith(401);expect(mockVerifyIdToken).not.toHaveBeenCalled();expect(c.next).not.toHaveBeenCalled();
+  });
+  it('allows anonymous optional requests while clearing stale request identity',async()=>{
+    const c=context();c.req.headers={};c.req.user={uid:'stale-user'} as NonNullable<Request['user']>;
+    await optionalAuthenticate(c.req,c.res,c.next);
+    expect(c.req.user).toBeUndefined();expect(c.next).toHaveBeenCalledOnce();expect(mockVerifyIdToken).not.toHaveBeenCalled();
+  });
+  it.each([authenticate,optionalAuthenticate])('rejects a current account UID mismatch',async middleware=>{
+    const c=context();mockVerifyIdToken.mockResolvedValue({uid:'expected',email:'fixture@example.invalid'});
+    mockGetUser.mockResolvedValue({uid:'different',disabled:false});await middleware(c.req,c.res,c.next);
+    expect(c.status).toHaveBeenCalledWith(401);expect(mockUserUpsert).not.toHaveBeenCalled();expect(c.next).not.toHaveBeenCalled();
+  });
+  it.each([authenticate,optionalAuthenticate])('rejects an incomplete identity before synchronization',async middleware=>{
+    const c=context();mockVerifyIdToken.mockResolvedValue({uid:''});
+    await middleware(c.req,c.res,c.next);expect(c.status).toHaveBeenCalledWith(401);expect(mockGetUser).not.toHaveBeenCalled();expect(mockUserUpsert).not.toHaveBeenCalled();
+  });
+  it('rejects an identity with no email instead of creating an incomplete local user',async()=>{
+    const c=context();mockVerifyIdToken.mockResolvedValue({uid:'no-email'});mockGetUser.mockResolvedValue({uid:'no-email',disabled:false});
+    await authenticate(c.req,c.res,c.next);expect(c.status).toHaveBeenCalledWith(401);expect(mockUserUpsert).not.toHaveBeenCalled();
+  });
+  it('returns a safe persistence failure and never continues as anonymous',async()=>{
+    const c=context();mockVerifyIdToken.mockResolvedValue({uid:'fresh-user',email:'fixture@example.invalid'});mockGetUser.mockResolvedValue({uid:'fresh-user',disabled:false});
+    mockUserUpsert.mockRejectedValue(Error('private database detail'));
+    await optionalAuthenticate(c.req,c.res,c.next);expect(c.status).toHaveBeenCalledWith(500);expect(c.next).not.toHaveBeenCalled();expect(JSON.stringify(c.json.mock.calls)).not.toContain('private');
+  });
+  it('refuses emulator-backed production identity before verification',async()=>{
+    const c=context();const previous=process.env.NODE_ENV,emulator=process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    process.env.NODE_ENV='production';process.env.FIREBASE_AUTH_EMULATOR_HOST='127.0.0.1:9099';
+    try {await authenticate(c.req,c.res,c.next);expect(c.status).toHaveBeenCalledWith(503);expect(mockVerifyIdToken).not.toHaveBeenCalled();}
+    finally {process.env.NODE_ENV=previous;if(emulator===undefined)delete process.env.FIREBASE_AUTH_EMULATOR_HOST;else process.env.FIREBASE_AUTH_EMULATOR_HOST=emulator;}
+  });
+
 });

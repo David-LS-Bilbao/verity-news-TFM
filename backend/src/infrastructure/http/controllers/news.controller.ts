@@ -13,6 +13,7 @@ import { NewsArticle } from '../../../domain/entities/news-article.entity';
 import { getPrismaClient } from '../../persistence/prisma.client';
 import { ValidationError } from '../../../domain/errors/domain.error';
 import { z } from 'zod';
+import { sanitizeArticleAnalysis } from '../dto/article-analysis.dto';
 
 const newsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -150,7 +151,7 @@ function toHttpResponse(article: NewsArticle, maskAnalysis = false) {
   // Normal response with full analysis (user has favorited or analysis doesn't exist)
   return sanitizeResponsePayload({
     ...json,
-    analysis: parsedAnalysis,
+    analysis: sanitizeArticleAnalysis(parsedAnalysis),
     hasAnalysis,
   });
 }

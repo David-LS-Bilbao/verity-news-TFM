@@ -161,7 +161,7 @@ export class DependencyContainer {
       toggleFavoriteUseCase
     );
     this.chatController = new ChatController(chatArticleUseCase, chatGeneralUseCase, quotaService);
-    this.searchController = new SearchController(searchNewsUseCase);
+    this.searchController = new SearchController(searchNewsUseCase, this.newsRepository);
     this.userController = new UserController(this.geminiClient);
     this.entitlementsController = new EntitlementsController();
     this.topicController = new TopicController(this.topicRepository);

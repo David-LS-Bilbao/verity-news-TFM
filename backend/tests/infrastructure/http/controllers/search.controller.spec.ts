@@ -71,12 +71,15 @@ function createArticle(overrides: Partial<Record<string, unknown>> = {}): NewsAr
 describe('SearchController', () => {
   let controller: SearchController;
   let searchNewsUseCase: { execute: ReturnType<typeof vi.fn> };
+  let rights: { getUserUnlockedArticleIds: ReturnType<typeof vi.fn>; getUserFavoriteArticleIds: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockIncrementSearches.mockResolvedValue(undefined);
     searchNewsUseCase = { execute: vi.fn() };
-    controller = new SearchController(searchNewsUseCase as any);
+    rights = { getUserUnlockedArticleIds: vi.fn().mockResolvedValue(new Set(['article-1','article-2'])),
+      getUserFavoriteArticleIds: vi.fn().mockResolvedValue(new Set(['article-1'])) };
+    controller = new SearchController(searchNewsUseCase as any, rights);
   });
 
   afterEach(() => {
@@ -123,7 +126,29 @@ describe('SearchController', () => {
     expect(payload.data.results[1].analysis).toBeNull();
   });
 
-  it('400 si ValidationError', async () => {
+  it.each([undefined, {uid:'reader',subscriptionPlan:'FREE'}, {uid:'premium',subscriptionPlan:'PREMIUM'}])('masks cached analysis unless this identity unlocked it: %j', async user => {
+    rights.getUserUnlockedArticleIds.mockResolvedValue(new Set());
+    searchNewsUseCase.execute.mockResolvedValue({query:'ai',results:[createArticle({analysis:JSON.stringify({summary:'private summary',internal_reasoning:'secret reasoning'})})],totalFound:1});
+    const {res,jsonMock}=createRes();await controller.search({query:{q:'ai'},user} as Request,res as Response);
+    expect(jsonMock.mock.calls[0][0].data.results[0]).toMatchObject({analysis:null,summary:null,biasScore:null,hasAnalysis:true});
+    expect(JSON.stringify(jsonMock.mock.calls)).not.toContain('secret reasoning');
+    if(!user)expect(rights.getUserUnlockedArticleIds).not.toHaveBeenCalled();
+  });
+  it('keeps unlocked useful analysis but strips internal reasoning recursively',async()=>{
+    searchNewsUseCase.execute.mockResolvedValue({query:'ai',results:[createArticle({analysis:JSON.stringify({summary:'allowed',internal_reasoning:'secret',evidence:[{quote:'public quote',internalReasoning:'nested secret'}]})})],totalFound:1});
+    const {res,jsonMock}=createRes();await controller.search({query:{q:'ai'},user:{uid:'reader'}} as Request,res as Response);
+    const dto=jsonMock.mock.calls[0][0].data.results[0];
+    expect(dto.analysis).toEqual({summary:'allowed',evidence:[{quote:'public quote'}]});expect(dto.isFavorite).toBe(true);
+    expect(rights.getUserUnlockedArticleIds).toHaveBeenCalledWith('reader',['article-1']);
+    expect(JSON.stringify(dto)).not.toContain('secret');
+  });
+  it('fails closed without a rights repository',async()=>{
+    controller=new SearchController(searchNewsUseCase as any);
+    searchNewsUseCase.execute.mockResolvedValue({query:'ai',results:[createArticle()],totalFound:1});
+    const {res,jsonMock}=createRes();await controller.search({query:{q:'ai'},user:{uid:'reader'}} as Request,res as Response);
+    expect(jsonMock.mock.calls[0][0].data.results[0].analysis).toBeNull();
+  });
+  it('400 si ValidationError' , async () => {
     const { res, statusMock } = createRes();
     const req = { query: { q: 'ai' } } as Request;
 
