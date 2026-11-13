@@ -478,3 +478,13 @@ describe('ordinary identity revocation before persistence', () => {
   });
 
 });
+
+describe('identity provider malformed rejection safety',()=>{
+ it.each([null,'private provider failure',{}])('fails closed for unstructured provider rejection %j',async failure=>{
+  vi.clearAllMocks();mockVerifyIdToken.mockRejectedValueOnce(failure);
+  const json=vi.fn(),status=vi.fn().mockReturnValue({json}),next=vi.fn();
+  await authenticate({headers:{authorization:'Bearer fixture'}} as Request,{status,json} as unknown as Response,next);
+  expect(status).toHaveBeenCalledWith(503);expect(next).not.toHaveBeenCalled();expect(mockUserUpsert).not.toHaveBeenCalled();
+  expect(JSON.stringify(json.mock.calls)).not.toContain('private');
+ });
+});

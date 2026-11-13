@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+const { defaultClient } = vi.hoisted(() => ({ defaultClient: vi.fn() }));
+vi.mock('../../../src/infrastructure/persistence/prisma.client', () => ({ getPrismaClient: defaultClient }));
 import { PrismaClient } from '@prisma/client';
 import { reserveMonthlyUsage, settleMonthlyUsage, personalMonthlyUsage, incrementMonthlyUsage, rolloverMonthlyUsage } from '../../../src/infrastructure/monitoring/monthly-usage';
 const NOW=new Date('2026-11-13T12:00:00Z');
@@ -106,4 +108,75 @@ describe('persistent monthly quota contract',()=>{
   await expect(incrementMonthlyUsage('user-a','searchesPerformed',0,NOW,db.client)).rejects.toMatchObject({httpStatusCode:400});
  });
 
+});
+
+describe('quota corruption and failed-accounting safety', () => {
+ it.each([false, 'not-json-object', []])('rejects malformed stored stats %j without rewriting them', async raw => {
+  const db = database({'user-a': user(raw)});
+  await expect(personalMonthlyUsage('user-a', NOW, db.client)).rejects.toMatchObject({httpStatusCode:503});
+  expect(db.rows.get('user-a').usageStats).toEqual(raw);
+ });
+ it.each([null, undefined])('adopts an absent legacy stats object %j safely', async raw => {
+  const db = database({'user-a': {...user(), usageStats:raw}});
+  expect((await personalMonthlyUsage('user-a', NOW, db.client)).usageStats).toEqual({articlesAnalyzed:0,chatMessages:0,searchesPerformed:0});
+ });
+ it.each([null, [], {resource:'other',fingerprint:'2'.repeat(64),state:'reserved'},
+  {resource:'analysis',fingerprint:4,state:'reserved'}, {resource:'analysis',fingerprint:'bad',state:'reserved'},
+  {resource:'analysis',fingerprint:'2'.repeat(64),state:'released'}])('rejects malformed ledger entry %j without losing pending usage',async entry=>{
+  const stats={articlesAnalyzed:1,_quota:{period:'2026-11',reservations:{['1'.repeat(64)]:entry}}};
+  const db=database({'user-a':user(stats)});
+  await expect(personalMonthlyUsage('user-a',NOW,db.client)).rejects.toMatchObject({httpStatusCode:503});
+  expect(db.rows.get('user-a').usageStats).toEqual(stats);
+ });
+ it('refuses a corrupt subscription instead of granting a default plan',async()=>{
+  const db=database({'user-a':user({},'unknown')});
+  await expect(reserveMonthlyUsage('user-a','analysis','one','payload',NOW,db.client)).rejects.toMatchObject({httpStatusCode:503});
+  expect(db.rows.get('user-a').usageStats).toEqual({});
+ });
+ it.each([{preferences:null},{preferences:{entitlements:'invalid'}}])('invalid entitlement storage cannot grant free chat %j',async patch=>{
+  const db=database({'user-a':{...user(),...patch}});
+  await expect(reserveMonthlyUsage('user-a','chat','one','payload',NOW,db.client)).rejects.toMatchObject({httpStatusCode:403});
+  expect(db.rows.get('user-a').usageStats).toEqual({});
+ });
+ it.each([{fingerprint:'3'.repeat(64)},{resource:'chat'}])('rejects mismatched settlement %j without modifying the owned reservation',async patch=>{
+  const db=database({'user-a':user()});const r=await reserveMonthlyUsage('user-a','analysis','one','payload',NOW,db.client);
+  const before=structuredClone(db.rows.get('user-a').usageStats);
+  await expect(settleMonthlyUsage({...r,...patch} as typeof r,'not-started',NOW,db.client)).rejects.toMatchObject({httpStatusCode:503});
+  expect(db.rows.get('user-a').usageStats).toEqual(before);
+ });
+ it('rejects invalid settlement and an overflowing counter without reducing or erasing usage',async()=>{
+  const db=database({'user-a':user({searchesPerformed:Number.MAX_SAFE_INTEGER})});
+  await expect(incrementMonthlyUsage('user-a','searchesPerformed',1,NOW,db.client)).rejects.toMatchObject({httpStatusCode:503});
+  expect(db.rows.get('user-a').usageStats.searchesPerformed).toBe(Number.MAX_SAFE_INTEGER);
+  await expect(settleMonthlyUsage({userId:'user-a'} as never,'invalid' as never,NOW,db.client)).rejects.toMatchObject({httpStatusCode:400});
+ });
+ it('releases a chat reservation without affecting analysis and reports premium limits',async()=>{
+  const db=database({'user-a':user({articlesAnalyzed:7},'PREMIUM')});
+  const r=await reserveMonthlyUsage('user-a','chat','chat','question',NOW,db.client);
+  await settleMonthlyUsage(r,'not-started',NOW,db.client);
+  expect((await personalMonthlyUsage('user-a',NOW,db.client)).quota).toEqual({analysis:{limit:5000,used:7,pending:0,remaining:4993},chat:{limit:200,used:0,pending:0,remaining:200}});
+ });
+ it('uses the current UTC clock and configured client when callers omit optional arguments',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(NOW);
+  const db=database({'user-a':user()});defaultClient.mockReturnValue(db.client);
+  try {
+   const r=await reserveMonthlyUsage('user-a','analysis','default','payload');
+   await settleMonthlyUsage(r,'consumed');
+   await incrementMonthlyUsage('user-a','searchesPerformed');
+   expect(await rolloverMonthlyUsage('user-a')).toBe(false);
+   expect((await personalMonthlyUsage('user-a')).usageStats).toEqual({articlesAnalyzed:1,chatMessages:0,searchesPerformed:1});
+  } finally {vi.useRealTimers();defaultClient.mockReset();}
+ });
+});
+
+describe('maximum valid monthly ledger',()=>{
+ it('rejects both resources at the exact combined premium limit before admitting more work',async()=>{
+  const entries=Object.fromEntries(Array.from({length:5200},(_,i)=>[i.toString(16).padStart(64,'0'),{resource:i<5000?'analysis':'chat',fingerprint:'2'.repeat(64),state:'committed'}]));
+  const stats={articlesAnalyzed:5000,chatMessages:200,_quota:{period:'2026-11',reservations:entries}};
+  const db=database({'user-a':user(stats,'PREMIUM')});
+  for(const resource of ['analysis','chat'] as const) {
+   await expect(reserveMonthlyUsage('user-a',resource,'overflow','payload',NOW,db.client)).rejects.toMatchObject({httpStatusCode:429,errorCode:'QUOTA_EXCEEDED'});
+  }
+  expect(db.rows.get('user-a').usageStats).toEqual(stats);
+ });
 });

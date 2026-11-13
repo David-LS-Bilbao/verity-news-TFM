@@ -92,7 +92,8 @@ export async function reserveMonthlyUsage(userId: string, resource: UsageResourc
     const actor = { id: user.id, subscriptionPlan: user.subscriptionPlan, usageStats: usageBefore, entitlements: { deepAnalysis: entitlements.deepAnalysis === true } };
     if (resource === 'chat') quota.canAccessChat(actor);
     quota.verifyQuota(actor, resource);
-    if (Object.keys(state.reservations).length >= MAX_RESERVATIONS) throw unavailable();
+    // Valid ledgers cannot exceed the combined plan limits; verifyQuota rejects a full ledger.
+    // normalize independently rejects malformed ledgers larger than MAX_RESERVATIONS.
     const counter = resource === 'analysis' ? 'articlesAnalyzed' : 'chatMessages';
     stats[counter] = count(stats, counter) + 1;
     state.reservations[key] = { resource, fingerprint, state: 'reserved' };

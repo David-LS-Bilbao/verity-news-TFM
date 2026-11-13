@@ -128,4 +128,27 @@ describe('GeminiEvidenceAdapter', () => {
     expect(generate.mock.calls[0][1].systemInstruction).toBe(EVIDENCE_PROMPTS.proposal);
     expect(generate.mock.calls[0][1].input).toMatchObject({ sources: [{ id: 's1', text: injected }] });
   });
+  it('rejects sparse evidence without executing array accessors', async () => {
+    const sparse = new Array(1); generate.mockResolvedValue({ ...wire(), evidence: sparse });
+    await expect(adapter.propose(request())).rejects.toThrow();
+    const getter = vi.fn(() => wire().evidence[0]); const evidence = [wire().evidence[0]];
+    Object.defineProperty(evidence, '0', { get: getter });
+    generate.mockResolvedValue({ ...wire(), evidence });
+    await expect(adapter.propose(request())).rejects.toThrow(); expect(getter).not.toHaveBeenCalled();
+  });
+
+  it('rejects an invalid selected answer before invoking verification', async () => {
+    for (const selection of [-1, 0.5, 1]) {
+      await expect(adapter.verify({ ...support(), answerEvidenceIndex: selection })).rejects.toThrow();
+    }
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { sourceId: 'unknown' }, { start: -1 }, { start: 0.5 }, { end: 0.5 }, { start: 10, end: 10 },
+  ])('rejects unsafe verification span %j before provider work', async (override) => {
+    await expect(adapter.verify({ ...support(), evidence: [{ ...support().evidence[0], ...override }] })).rejects.toThrow();
+    expect(generate).not.toHaveBeenCalled();
+  });
+
 });

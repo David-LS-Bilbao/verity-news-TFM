@@ -131,4 +131,9 @@ describe('detectPaywall', () => {
     expect(result.accessStatus).toBe('PUBLIC');
     expect(result.analysisBlocked).toBe(false);
   });
+  it.each([true, 1, '1', 'yes', 'SI'])('blocks subscriber metadata represented as %j', (flag) => {
+    expect(detectPaywall({ metadataFlags: { isSubscriberContent: flag }, extractedText: 'public text '.repeat(100) }))
+      .toMatchObject({ accessStatus: 'PAYWALLED', analysisBlocked: true, accessReason: 'metadata_subscriber_flag' });
+  });
+
 });
