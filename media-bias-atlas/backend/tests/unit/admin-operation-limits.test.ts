@@ -35,3 +35,17 @@ describe('MBA administrative operation limits', () => {
     vi.stubEnv('MBA_ADMIN_MAX_CONCURRENT_OPERATIONS', value); expect(() => createAdminOperationLimits()).toThrow('MBA_ADMIN_MAX_CONCURRENT_OPERATIONS');
   });
 });
+
+describe('explicit MBA limit options fail closed', () => {
+ it.each([0, -1, 1.5, NaN, Infinity, 1001, null, '2'])('rejects unsafe writesPerMinute %s', value => {
+  expect(() => createAdminOperationLimits({ writesPerMinute: value as number, maxConcurrent: 1 })).toThrow('MBA_ADMIN_WRITES_PER_MINUTE');
+ });
+ it.each([0, -1, 1.5, NaN, Infinity, 11, null, '2'])('rejects unsafe maxConcurrent %s', value => {
+  expect(() => createAdminOperationLimits({ writesPerMinute: 10, maxConcurrent: value as number })).toThrow('MBA_ADMIN_MAX_CONCURRENT_OPERATIONS');
+ });
+});
+
+it('rejects a trailing line terminator in operational environment limits', () => {
+  vi.stubEnv('MBA_ADMIN_WRITES_PER_MINUTE', '10\n');
+  try { expect(() => createAdminOperationLimits()).toThrow(); } finally { vi.unstubAllEnvs(); }
+});

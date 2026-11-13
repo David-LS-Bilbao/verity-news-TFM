@@ -6,16 +6,21 @@ type Operation = (req: Request, res: Response, next: NextFunction) => Promise<un
 function positiveInteger(value: string | undefined, fallback: number, max: number): number {
   if (value === undefined || value === '') return fallback;
   const parsed = Number(value);
-  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > max) {
+  if (value.trim() !== value || !/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(parsed) || parsed < 1 || parsed > max) {
     throw new Error('Invalid administrative operation limit');
   }
   return parsed;
 }
 
+function checkedLimit(value: number, max: number): number {
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) throw new Error('Invalid administrative operation limit');
+  return value;
+}
+
 /** One process owns its heavy slots; release follows the actual operation promise, never socket close. */
 export function createAdminOperationGuard(options: { writesPerMinute?: number; concurrency?: number; now?: () => number } = {}) {
-  const limit = options.writesPerMinute ?? positiveInteger(process.env.VERITY_ADMIN_WRITES_PER_MINUTE, 10, 1000);
-  const concurrency = options.concurrency ?? positiveInteger(process.env.VERITY_ADMIN_MAX_CONCURRENT_OPERATIONS, 1, 10);
+  const limit = checkedLimit(options.writesPerMinute === undefined ? positiveInteger(process.env.VERITY_ADMIN_WRITES_PER_MINUTE, 10, 1000) : options.writesPerMinute, 1000);
+  const concurrency = checkedLimit(options.concurrency === undefined ? positiveInteger(process.env.VERITY_ADMIN_MAX_CONCURRENT_OPERATIONS, 1, 10) : options.concurrency, 10);
   const now = options.now ?? Date.now;
   const windows = new Map<string, { start: number; count: number }>();
   let active = 0;

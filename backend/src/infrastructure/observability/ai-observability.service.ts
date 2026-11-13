@@ -1,10 +1,9 @@
 import { AiRunStatus, Prisma, PrismaClient } from '@prisma/client';
 import { createModuleLogger } from '../logger/logger';
+import { readRetentionPolicy, RetentionEnvironment, RetentionPolicy } from './retention-policy';
 
 const logger = createModuleLogger('AIObservabilityService');
 
-const RUN_RETENTION_DAYS = 180;
-const DEBUG_PAYLOAD_RETENTION_DAYS = 30;
 const MAX_METADATA_DEPTH = 4;
 const MAX_ARRAY_ITEMS = 20;
 const MAX_STRING_LENGTH = 500;
@@ -113,7 +112,11 @@ interface ComparisonRow {
 }
 
 export class AIObservabilityService {
-  constructor(private readonly prisma: PrismaClient) {}
+  private readonly retentionPolicy: Readonly<RetentionPolicy>;
+
+  constructor(private readonly prisma: PrismaClient, retentionEnvironment: RetentionEnvironment = process.env) {
+    this.retentionPolicy = readRetentionPolicy(retentionEnvironment);
+  }
 
   async startRun(input: StartAiOperationRunInput): Promise<string> {
     const metadataJson = this.sanitizeJsonObject(input.metadataJson);
@@ -136,7 +139,7 @@ export class AIObservabilityService {
         metadataJson,
         debugPayloadJson,
         debugPayloadExpiresAt: debugPayloadJson
-          ? this.addDays(new Date(), DEBUG_PAYLOAD_RETENTION_DAYS)
+          ? this.addDays(new Date(), this.retentionPolicy.debugPayloadRetentionDays)
           : null,
       },
       select: {
@@ -164,7 +167,7 @@ export class AIObservabilityService {
           metadataJson,
           debugPayloadJson,
           debugPayloadExpiresAt: debugPayloadJson
-            ? this.addDays(new Date(), DEBUG_PAYLOAD_RETENTION_DAYS)
+            ? this.addDays(new Date(), this.retentionPolicy.debugPayloadRetentionDays)
             : undefined,
           completedAt: input.completedAt ?? new Date(),
         },
@@ -196,7 +199,7 @@ export class AIObservabilityService {
           metadataJson,
           debugPayloadJson,
           debugPayloadExpiresAt: debugPayloadJson
-            ? this.addDays(new Date(), DEBUG_PAYLOAD_RETENTION_DAYS)
+            ? this.addDays(new Date(), this.retentionPolicy.debugPayloadRetentionDays)
             : undefined,
           completedAt: input.completedAt ?? new Date(),
         },
@@ -647,47 +650,60 @@ export class AIObservabilityService {
     };
   }
 
+  private retentionTargets(referenceDate: Date): {
+    referenceDate: Date;
+    runRetentionCutoff: Date;
+    runs: Prisma.AiOperationRunWhereInput;
+    debugPayloads: Prisma.AiOperationRunWhereInput;
+  } {
+    if (!(referenceDate instanceof Date) || !Number.isFinite(referenceDate.getTime())) {
+      throw new Error('Invalid AI retention reference date');
+    }
+    const reference = new Date(referenceDate.getTime());
+    const cutoff = this.addDays(reference, -this.retentionPolicy.runRetentionDays);
+    if (!Number.isFinite(cutoff.getTime())) throw new Error('Invalid AI retention reference date');
+    return {
+      referenceDate: reference,
+      runRetentionCutoff: cutoff,
+      runs: { createdAt: { lt: cutoff } },
+      // Deletion runs first. Only remaining rows can contribute to the scrub count.
+      // Existing stored expiry dates remain authoritative; no retroactive TTL rewrite.
+      debugPayloads: { createdAt: { gte: cutoff }, debugPayloadExpiresAt: { lt: reference } },
+    };
+  }
+
+  /** Read-only estimate. No scheduler, deletion or implicit enforcement is installed here. */
+  async previewRetentionPolicies(referenceDate: Date = new Date()): Promise<{
+    deletableRuns: number;
+    scrubbableDebugPayloads: number;
+    runRetentionCutoff: Date;
+    referenceDate: Date;
+  }> {
+    const targets = this.retentionTargets(referenceDate);
+    const [deletableRuns, scrubbableDebugPayloads] = await this.prisma.$transaction([
+      this.prisma.aiOperationRun.count({ where: targets.runs }),
+      this.prisma.aiOperationRun.count({ where: targets.debugPayloads }),
+    ], { isolationLevel: 'RepeatableRead' });
+    return { deletableRuns, scrubbableDebugPayloads, runRetentionCutoff: targets.runRetentionCutoff, referenceDate: targets.referenceDate };
+  }
+
   async enforceRetentionPolicies(referenceDate: Date = new Date()): Promise<{
     deletedRuns: number;
     scrubbedDebugPayloads: number;
   }> {
-    const runRetentionCutoff = this.addDays(referenceDate, -RUN_RETENTION_DAYS);
-
+    const targets = this.retentionTargets(referenceDate);
     const [deletedRuns, scrubbedDebugPayloads] = await this.prisma.$transaction([
-      this.prisma.aiOperationRun.deleteMany({
-        where: {
-          createdAt: {
-            lt: runRetentionCutoff,
-          },
-        },
-      }),
+      this.prisma.aiOperationRun.deleteMany({ where: targets.runs }),
       this.prisma.aiOperationRun.updateMany({
-        where: {
-          debugPayloadExpiresAt: {
-            lt: referenceDate,
-          },
-        },
-        data: {
-          debugPayloadJson: Prisma.JsonNull,
-          debugPayloadExpiresAt: null,
-        },
+        where: targets.debugPayloads,
+        data: { debugPayloadJson: Prisma.JsonNull, debugPayloadExpiresAt: null },
       }),
     ]);
-
-    return {
-      deletedRuns: deletedRuns.count,
-      scrubbedDebugPayloads: scrubbedDebugPayloads.count,
-    };
+    return { deletedRuns: deletedRuns.count, scrubbedDebugPayloads: scrubbedDebugPayloads.count };
   }
 
-  getRetentionPolicy(): {
-    runRetentionDays: number;
-    debugPayloadRetentionDays: number;
-  } {
-    return {
-      runRetentionDays: RUN_RETENTION_DAYS,
-      debugPayloadRetentionDays: DEBUG_PAYLOAD_RETENTION_DAYS,
-    };
+  getRetentionPolicy(): RetentionPolicy {
+    return { ...this.retentionPolicy };
   }
 
   private buildRunsWhere(filters: AiRunFilters): Prisma.AiOperationRunWhereInput {

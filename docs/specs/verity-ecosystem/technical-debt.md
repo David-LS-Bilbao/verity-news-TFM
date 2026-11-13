@@ -26,3 +26,15 @@ Cierre: modelo soportado elegido con evaluación y referencia revisada; espacio 
 ## Continuación acordada
 
 Se avanza en fase 4, navegación y lectura MBA, con contratos y datos separados. Estos bloqueos se revisarán antes de certificar RAG y la entrega final; no desaparecen por cerrar MBA, compilar o pasar tests. D4/D5, Firebase real y CI conservan sus pendientes en el [plan](plan.md). Sin fecha de calendario acordada; el hito obligatorio es anterior a publicación de RAG.
+
+## TD-OPS-001 — cumplimiento efectivo de retención
+
+Abierta, P1 antes de certificar la retención operativa en producción. Responsable: desarrollo/operación Verity, sin asignación individual. Los servicios disponen de plazos validados y vista previa, pero no hay job/caller de limpieza de observabilidad activo. La expiración almacenada no equivale por sí sola a borrado.
+
+Cierre: procedimiento de mantenimiento con identidad y destino explícitos, preview, respaldo/retorno aplicable, programación y alerta de fallos; validación con datos aislados y autorización antes de activar una purga real. Los métodos de limpieza existentes no se invocan implícitamente. [ADR-005](../../adrs/ADR-005-operational-controls.md).
+
+## TD-OPS-002 — presupuesto global de IA operativa
+
+Abierta, P1 antes de certificar un techo monetario de operaciones IA en producción. Las cuotas de usuario y límites de peticiones/concurrencia ya existen; no garantizan un presupuesto global entre módulos, reinicios o réplicas. No se ha elegido un importe de producción ni se inventa como decisión técnica.
+
+Cierre: importe y periodo aprobados, reserva atómica antes de proveedor, tratamiento de coste desconocido/fallos, contabilidad persistente y pruebas de concurrencia. Hasta entonces no presentar los rate limits como un límite de factura; cualquier ensayo real sigue limitado a su autorización independiente. El alcance inicial de despliegue es una instancia por backend; escalar requiere coordinación compartida. No bloquea completar vistas lectoras sin IA.

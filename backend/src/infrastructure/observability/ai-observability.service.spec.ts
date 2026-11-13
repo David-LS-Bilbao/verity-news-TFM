@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { AiRunStatus, Prisma } from '@prisma/client';
 import { AIObservabilityService } from './ai-observability.service';
 
@@ -24,6 +24,8 @@ describe('AIObservabilityService', () => {
     prismaMock.$transaction.mockReset();
     service = new AIObservabilityService(prismaMock);
   });
+
+  afterEach(() => vi.useRealTimers());
 
   it('creates a run and redacts sensitive metadata/debug payload keys', async () => {
     prismaMock.aiOperationRun.create.mockResolvedValue({ id: 'run-1' });
@@ -88,4 +90,53 @@ describe('AIObservabilityService', () => {
     const updateManyCall = prismaMock.aiOperationRun.updateMany.mock.calls[0][0];
     expect(updateManyCall.data.debugPayloadJson).toBe(Prisma.JsonNull);
   });
+  it('previews only counts with exclusive deletion and scrubbing boundaries', async () => {
+    const reference = new Date('2026-11-13T12:00:00.000Z');
+    const original = reference.getTime();
+    const cutoff = new Date(reference); cutoff.setDate(cutoff.getDate() - 10);
+    const configured = new AIObservabilityService(prismaMock, { VERITY_AI_RUN_RETENTION_DAYS: '10', VERITY_AI_DEBUG_RETENTION_DAYS: '2' });
+    prismaMock.$transaction.mockResolvedValue([4, 2]);
+    const result = await configured.previewRetentionPolicies(reference);
+    expect(result).toEqual({ deletableRuns: 4, scrubbableDebugPayloads: 2, runRetentionCutoff: cutoff, referenceDate: reference });
+    expect(prismaMock.aiOperationRun.count.mock.calls.map((args: unknown[]) => args[0])).toEqual([
+      { where: { createdAt: { lt: cutoff } } },
+      { where: { createdAt: { gte: cutoff }, debugPayloadExpiresAt: { lt: reference } } },
+    ]);
+    expect(prismaMock.$transaction.mock.calls[0][1]).toEqual({ isolationLevel: 'RepeatableRead' });
+    for (const method of ['create', 'update', 'deleteMany', 'updateMany']) expect(prismaMock.aiOperationRun[method]).not.toHaveBeenCalled();
+    expect(reference.getTime()).toBe(original); expect(result.referenceDate).not.toBe(reference);
+  });
+  it('uses matching filters for explicit enforcement without widening its scope', async () => {
+    const reference = new Date('2026-11-13T12:00:00.000Z');
+    prismaMock.$transaction.mockResolvedValueOnce([4, 2]);
+    await service.previewRetentionPolicies(reference);
+    const [deletion, scrub] = prismaMock.aiOperationRun.count.mock.calls.map((args: unknown[]) => args[0]);
+    prismaMock.$transaction.mockResolvedValueOnce([{ count: 4 }, { count: 2 }]);
+    expect(await service.enforceRetentionPolicies(reference)).toEqual({ deletedRuns: 4, scrubbedDebugPayloads: 2 });
+    expect(prismaMock.aiOperationRun.deleteMany).toHaveBeenCalledWith(deletion);
+    expect(prismaMock.aiOperationRun.updateMany).toHaveBeenCalledWith({ ...scrub, data: { debugPayloadJson: Prisma.JsonNull, debugPayloadExpiresAt: null } });
+  });
+  it.each([new Date('invalid'), new Date(-8640000000000000), '2026-11-13'])('rejects invalid reference %j before DB access', async reference => {
+    await expect(service.previewRetentionPolicies(reference as Date)).rejects.toThrow('Invalid AI retention reference date');
+    await expect(service.enforceRetentionPolicies(reference as Date)).rejects.toThrow('Invalid AI retention reference date');
+    expect(prismaMock.$transaction).not.toHaveBeenCalled(); expect(prismaMock.aiOperationRun.count).not.toHaveBeenCalled();
+    expect(prismaMock.aiOperationRun.deleteMany).not.toHaveBeenCalled(); expect(prismaMock.aiOperationRun.updateMany).not.toHaveBeenCalled();
+  });
+  it('sets only new debug expiries from a snapshotted policy without rewriting stored expiries', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-13T12:00:00.000Z'));
+    const env = { VERITY_AI_RUN_RETENTION_DAYS: '10', VERITY_AI_DEBUG_RETENTION_DAYS: '2' };
+    const configured = new AIObservabilityService(prismaMock, env); env.VERITY_AI_DEBUG_RETENTION_DAYS = '30';
+    prismaMock.aiOperationRun.create.mockResolvedValue({ id: 'run-new' });
+    await configured.startRun({ module: 'verity', operationKey: 'fixture', requestId: 'req-fixture', correlationId: 'corr-fixture', debugPayloadJson: { safe: true } });
+    const expiry = new Date(); expiry.setDate(expiry.getDate() + 2);
+    expect(prismaMock.aiOperationRun.create.mock.calls[0][0].data.debugPayloadExpiresAt).toEqual(expiry);
+    expect(configured.getRetentionPolicy()).toEqual({ runRetentionDays: 10, debugPayloadRetentionDays: 2 });
+    const exposed = configured.getRetentionPolicy(); (exposed as { runRetentionDays: number }).runRetentionDays = 180;
+    expect(configured.getRetentionPolicy().runRetentionDays).toBe(10);
+    prismaMock.$transaction.mockResolvedValue([0, 0]); await configured.previewRetentionPolicies(new Date());
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 10);
+    expect(prismaMock.aiOperationRun.count.mock.calls[1][0].where).toEqual({ createdAt: { gte: cutoff }, debugPayloadExpiresAt: { lt: new Date() } });
+    expect(prismaMock.aiOperationRun.updateMany).not.toHaveBeenCalled();
+  });
+
 });

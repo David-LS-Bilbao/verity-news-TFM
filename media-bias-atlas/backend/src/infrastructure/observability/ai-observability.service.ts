@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { createModuleLogger } from '../logger/logger';
+import { readRetentionPolicy, retentionDates, RetentionPolicy } from './retention-policy';
 
 const logger = createModuleLogger('AIObservabilityService');
 
@@ -14,8 +15,6 @@ export const AiRunStatus = {
 
 export type AiRunStatus = (typeof AiRunStatus)[keyof typeof AiRunStatus];
 
-const RUN_RETENTION_DAYS = 180;
-const DEBUG_PAYLOAD_RETENTION_DAYS = 30;
 const MAX_METADATA_DEPTH = 4;
 const MAX_ARRAY_ITEMS = 20;
 const MAX_STRING_LENGTH = 500;
@@ -182,14 +181,18 @@ export interface ListAiPromptVersionsInput {
 }
 
 export class AIObservabilityService {
-  constructor(private readonly prisma: PrismaClient) {}
+  private readonly retentionPolicy: Readonly<RetentionPolicy>;
+
+  constructor(private readonly prisma: PrismaClient, env: Readonly<Record<string, string | undefined>> = process.env) {
+    this.retentionPolicy = readRetentionPolicy(env);
+  }
 
   async startRun(input: StartAiOperationRunInput): Promise<string> {
     const runId = randomUUID();
     const metadataJson = this.sanitizeJsonObject(input.metadataJson);
     const debugPayloadJson = this.sanitizeJsonObject(input.debugPayloadJson);
     const debugPayloadExpiresAt = debugPayloadJson
-      ? this.addDays(new Date(), DEBUG_PAYLOAD_RETENTION_DAYS)
+      ? this.addDays(new Date(), this.retentionPolicy.debugPayloadRetentionDays)
       : null;
 
     await this.prisma.$executeRaw(
@@ -244,7 +247,7 @@ export class AIObservabilityService {
       const metadataJson = this.sanitizeJsonObject(input.metadataJson);
       const debugPayloadJson = this.sanitizeJsonObject(input.debugPayloadJson);
       const debugPayloadExpiresAt = debugPayloadJson
-        ? this.addDays(new Date(), DEBUG_PAYLOAD_RETENTION_DAYS)
+        ? this.addDays(new Date(), this.retentionPolicy.debugPayloadRetentionDays)
         : null;
 
       await this.prisma.$executeRaw(
@@ -278,7 +281,7 @@ export class AIObservabilityService {
       const metadataJson = this.sanitizeJsonObject(input.metadataJson);
       const debugPayloadJson = this.sanitizeJsonObject(input.debugPayloadJson);
       const debugPayloadExpiresAt = debugPayloadJson
-        ? this.addDays(new Date(), DEBUG_PAYLOAD_RETENTION_DAYS)
+        ? this.addDays(new Date(), this.retentionPolicy.debugPayloadRetentionDays)
         : null;
 
       await this.prisma.$executeRaw(
@@ -759,11 +762,41 @@ export class AIObservabilityService {
     };
   }
 
+  /** Read-only preview. It neither schedules cleanup nor authorizes deletion. */
+  async previewRetentionPolicies(referenceDate: Date = new Date()): Promise<{
+    deletableRuns: number;
+    scrubbableDebugPayloads: number;
+    runRetentionCutoff: Date;
+    referenceDate: Date;
+  }> {
+    const dates = retentionDates(referenceDate, this.retentionPolicy.runRetentionDays);
+    const rows = await this.prisma.$transaction(async (tx) => tx.$queryRaw<{
+      deletableRuns: number;
+      scrubbableDebugPayloads: number;
+    }[]>(Prisma.sql`
+      SELECT
+        COUNT(*) FILTER (WHERE "created_at" < ${dates.runRetentionCutoff})::int AS "deletableRuns",
+        COUNT(*) FILTER (
+          WHERE "debug_payload_expires_at" < ${dates.referenceDate}
+            AND "created_at" >= ${dates.runRetentionCutoff}
+        )::int AS "scrubbableDebugPayloads"
+      FROM "ai_operation_runs"
+    `));
+    const row = rows[0];
+    if (!row || !Number.isSafeInteger(row.deletableRuns) || row.deletableRuns < 0 ||
+        !Number.isSafeInteger(row.scrubbableDebugPayloads) || row.scrubbableDebugPayloads < 0) {
+      throw new Error('Invalid retention preview counts');
+    }
+    return { deletableRuns: row.deletableRuns, scrubbableDebugPayloads: row.scrubbableDebugPayloads, ...dates };
+  }
+
   async enforceRetentionPolicies(referenceDate: Date = new Date()): Promise<{
     deletedRuns: number;
     scrubbedDebugPayloads: number;
   }> {
-    const runRetentionCutoff = this.addDays(referenceDate, -RUN_RETENTION_DAYS);
+    const dates = retentionDates(referenceDate, this.retentionPolicy.runRetentionDays);
+    const runRetentionCutoff = dates.runRetentionCutoff;
+    referenceDate = dates.referenceDate;
 
     const [deletedRuns, scrubbedDebugPayloads] = await this.prisma.$transaction([
       this.prisma.$executeRaw(
@@ -780,6 +813,7 @@ export class AIObservabilityService {
             "debug_payload_expires_at" = NULL,
             "updated_at" = NOW()
           WHERE "debug_payload_expires_at" < ${referenceDate}
+            AND "created_at" >= ${runRetentionCutoff}
         `
       ),
     ]);
@@ -795,8 +829,7 @@ export class AIObservabilityService {
     debugPayloadRetentionDays: number;
   } {
     return {
-      runRetentionDays: RUN_RETENTION_DAYS,
-      debugPayloadRetentionDays: DEBUG_PAYLOAD_RETENTION_DAYS,
+      ...this.retentionPolicy,
     };
   }
 

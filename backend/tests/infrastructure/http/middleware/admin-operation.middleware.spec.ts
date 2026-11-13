@@ -50,3 +50,17 @@ describe('Administrative operational limits', () => {
     vi.stubEnv('VERITY_ADMIN_MAX_CONCURRENT_OPERATIONS', '11'); expect(() => createAdminOperationGuard()).toThrow();
   });
 });
+
+describe('explicit administrative options cannot disable limits', () => {
+ it.each([0, -1, 1.5, NaN, Infinity, 1001, null, '2'])('rejects unsafe writesPerMinute %s', value => {
+  expect(() => createAdminOperationGuard({ writesPerMinute: value as number })).toThrow('Invalid administrative operation limit');
+ });
+ it.each([0, -1, 1.5, NaN, Infinity, 11, null, '2'])('rejects unsafe concurrency %s', value => {
+  expect(() => createAdminOperationGuard({ concurrency: value as number })).toThrow('Invalid administrative operation limit');
+ });
+});
+
+it('rejects a trailing line terminator in operational environment limits', () => {
+  vi.stubEnv('VERITY_ADMIN_WRITES_PER_MINUTE', '10\n');
+  try { expect(() => createAdminOperationGuard()).toThrow(); } finally { vi.unstubAllEnvs(); }
+});

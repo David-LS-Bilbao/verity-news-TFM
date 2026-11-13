@@ -3,16 +3,21 @@ import { RequestHandler } from 'express';
 function readLimit(name: string, fallback: number, max: number): number {
   const value = process.env[name];
   if (value === undefined || value === '') return fallback;
-  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > max) {
+  if (value.trim() !== value || !/^\d+$/.test(value) || Number(value) < 1 || Number(value) > max) {
     throw new Error(`${name} must be an integer between 1 and ${max}`);
   }
   return Number(value);
 }
 
+function checkedLimit(value: number, name: string, max: number): number {
+  if (!Number.isSafeInteger(value) || value < 1 || value > max) throw new Error(`${name} must be an integer between 1 and ${max}`);
+  return value;
+}
+
 /** Per-process protection; a shared limiter/queue is required before multiple replicas. */
 export function createAdminOperationLimits(options?: { writesPerMinute: number; maxConcurrent: number; now?: () => number }) {
-  const writesPerMinute = options?.writesPerMinute ?? readLimit('MBA_ADMIN_WRITES_PER_MINUTE', 10, 1000);
-  const maxConcurrent = options?.maxConcurrent ?? readLimit('MBA_ADMIN_MAX_CONCURRENT_OPERATIONS', 1, 10);
+  const writesPerMinute = checkedLimit(options?.writesPerMinute === undefined ? readLimit('MBA_ADMIN_WRITES_PER_MINUTE', 10, 1000) : options.writesPerMinute, 'MBA_ADMIN_WRITES_PER_MINUTE', 1000);
+  const maxConcurrent = checkedLimit(options?.maxConcurrent === undefined ? readLimit('MBA_ADMIN_MAX_CONCURRENT_OPERATIONS', 1, 10) : options.maxConcurrent, 'MBA_ADMIN_MAX_CONCURRENT_OPERATIONS', 10);
   const now = options?.now ?? Date.now;
   const windows = new Map<string, { start: number; count: number }>();
   let inFlight = 0;
