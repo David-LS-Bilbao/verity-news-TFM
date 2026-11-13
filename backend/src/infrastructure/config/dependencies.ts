@@ -1,3 +1,6 @@
+import { DisabledGeminiClient } from '../external/disabled-gemini.client';
+import type { IGeminiClient } from '../../domain/services/gemini-client.interface';
+import { readRuntimePolicy } from './runtime-policy';
 /**
  * Dependency Injection Container
  * Wires up all dependencies following Clean Architecture principles
@@ -47,7 +50,7 @@ export class DependencyContainer {
 
   public readonly prisma: PrismaClient;
   public readonly vectorClient: PgVectorClient;
-  public readonly geminiClient: GeminiClient;
+  public readonly geminiClient: IGeminiClient & Pick<GeminiClient, 'discoverLocalSources'>;
   public readonly aiObservabilityService: AIObservabilityService;
   public readonly promptRegistryService: PromptRegistryService;
   public readonly tokenAndCostService: TokenAndCostService;
@@ -71,14 +74,15 @@ export class DependencyContainer {
   public readonly cleanupNewsJob: CleanupNewsJob;
 
   private constructor() {
+    const startupPolicy = readRuntimePolicy();
     // Use singleton Prisma instance
     this.prisma = getPrismaClient();
     this.aiObservabilityService = new AIObservabilityService(this.prisma);
     this.promptRegistryService = new PromptRegistryService(this.prisma);
     this.tokenAndCostService = new TokenAndCostService(this.prisma);
 
-    void this.tokenAndCostService.ensureDefaultPricingCatalog().catch((error) => {
-      console.warn('⚠️ Failed to seed default AI pricing catalog:', error);
+    if (startupPolicy.pricingBootstrapEnabled) void this.tokenAndCostService.ensureDefaultPricingCatalog().catch(() => {
+      console.warn('Default AI pricing catalog initialization unavailable');
     });
 
     // Use Direct Spanish RSS as primary client (clean URLs, no Google obfuscation)
@@ -96,11 +100,11 @@ export class DependencyContainer {
 
     // BLOQUEANTE #2: TokenTaximeter ahora se inyecta (DI Pattern)
     const tokenTaximeter = new TokenTaximeter();
-    this.geminiClient = new GeminiClient(process.env.GEMINI_API_KEY || '', tokenTaximeter, {
+    this.geminiClient = startupPolicy.aiEnabled ? new GeminiClient(process.env.GEMINI_API_KEY || '', tokenTaximeter, {
       aiObservabilityService: this.aiObservabilityService,
       promptRegistryService: this.promptRegistryService,
       tokenAndCostService: this.tokenAndCostService,
-    });
+    }) : new DisabledGeminiClient();
     const jinaReaderClient = new JinaReaderClient(process.env.JINA_API_KEY || '');
     const metadataExtractor = new MetadataExtractor();
     this.vectorClient = new PgVectorClient(this.prisma);

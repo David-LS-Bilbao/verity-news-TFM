@@ -11,6 +11,9 @@ initSentry();
 import { createServer } from './infrastructure/http/server';
 import { DependencyContainer } from './infrastructure/config/dependencies';
 
+import { readRuntimePolicy } from './infrastructure/config/runtime-policy';
+
+const runtimePolicy = readRuntimePolicy();
 const PORT = process.env.PORT || 3000;
 
 const app = createServer();
@@ -19,7 +22,7 @@ const app = createServer();
 const container = DependencyContainer.getInstance();
 
 // Initialize pgvector extension
-container.vectorClient.initCollection()
+if (runtimePolicy.vectorBootstrapEnabled) container.vectorClient.initCollection()
   .then(() => {
     console.log('✅ pgvector extension initialized');
   })
@@ -29,7 +32,7 @@ container.vectorClient.initCollection()
 
 // Start Quota Reset Jobs (Sprint 14 - Paso 2: Automatización de Reset de Cuotas)
 try {
-  container.quotaResetJob.start();
+  if (runtimePolicy.backgroundJobsEnabled) container.quotaResetJob.start();
 } catch (error) {
   console.error('❌ Failed to start Quota Reset Job:', error);
   // Don't crash the server: quota enforcement can still work manually
@@ -37,7 +40,7 @@ try {
 
 // Start News Cleanup Job (Sprint 19.5 - Tarea 1: Limpieza Automática)
 try {
-  container.cleanupNewsJob.start();
+  if (runtimePolicy.backgroundJobsEnabled) container.cleanupNewsJob.start();
 } catch (error) {
   console.error('❌ Failed to start News Cleanup Job:', error);
   // Don't crash the server: cleanup can still work manually

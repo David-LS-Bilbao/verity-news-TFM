@@ -49,7 +49,7 @@ export class LocalSourceDiscoveryService {
 
   constructor(
     private readonly prisma: PrismaClient,
-    private readonly geminiClient: GeminiClient
+    private readonly geminiClient: Pick<GeminiClient, 'discoverLocalSources'>
   ) {
     // Sprint 24.2: RSS Smart Probing - discovers real RSS feeds from homepage domains
   }

@@ -80,6 +80,8 @@ function environment(checkName, inherited = process.env) {
  for (const [name, value] of Object.entries(inherited)) if (allowed.test(name) && typeof value === 'string') safe[name] = value;
  return { ...safe, CI: 'true', NODE_ENV: ['build', 'browser'].includes(checkName) ? 'production' : 'test', NEXT_TELEMETRY_DISABLED: '1',
   DOTENV_CONFIG_PATH: path.join(ROOT, 'tmp/ci-env-does-not-exist'),
+  VERITY_AI_ENABLED: 'false', VERITY_BACKGROUND_JOBS_ENABLED: 'false', VERITY_VECTOR_BOOTSTRAP_ENABLED: 'false',
+  VERITY_PRICING_BOOTSTRAP_ENABLED: 'false', MBA_PRICING_BOOTSTRAP_ENABLED: 'false',
   DATABASE_URL: 'postgresql://unit_only:unit_only@127.0.0.1:1/ci_unit_test?connect_timeout=1',
   DIRECT_URL: 'postgresql://unit_only:unit_only@127.0.0.1:1/ci_unit_test?connect_timeout=1',
   GEMINI_API_KEY: '', GOOGLE_API_KEY: '', JINA_API_KEY: '', SENTRY_AUTH_TOKEN: '', SENTRY_DSN: '', NEXT_PUBLIC_SENTRY_DSN: '',
