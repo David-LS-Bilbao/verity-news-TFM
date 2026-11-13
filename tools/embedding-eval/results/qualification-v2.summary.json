@@ -1,0 +1,162 @@
+{
+  "version": "rag-qualification-result/v2",
+  "date": "2026-11-13",
+  "planHash": "b4679c23362eb5f1c8871a55d15921287ccdf45c2f461f3a9c2600fc15c21c83",
+  "manifest": [
+    {
+      "file": "backend/src/domain/errors/domain.error.ts",
+      "sha256": "731525a3d3023996313d41b0c29dbf7ccc31f6bb69c6d393de45b7e56946702a"
+    },
+    {
+      "file": "backend/src/domain/errors/infrastructure.error.ts",
+      "sha256": "eca27c13284f06a085b05d9f7f48ea0eb244bd7df13584a3b7b6f890a5c81603"
+    },
+    {
+      "file": "backend/node_modules/ts-node/package.json",
+      "sha256": "80961faab4990ab53d33976bf716aa32444d70c64f73a487c23c21b0ca81398e"
+    },
+    {
+      "file": "backend/node_modules/typescript/package.json",
+      "sha256": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6"
+    },
+    {
+      "file": "docs/specs/verity-ecosystem/hito3-qualification-protocol-v2.md",
+      "sha256": "b86c3cd558dc6a184dd125f17a36090759ffc48aa73b17afdd70b2325ccd9e66"
+    },
+    {
+      "file": "tools/embedding-eval/qualification-run-v2.cjs",
+      "sha256": "87dcb878ced5257f61fd57bcba0273c086fb673df0969294b96a1a611688c1a1"
+    },
+    {
+      "file": "tools/embedding-eval/qualification-fixture-v2.cjs",
+      "sha256": "9e37db4e2049dc1eed7041eb33440b73263c9ee1f42e77c3138fa2a087826532"
+    },
+    {
+      "file": "tools/embedding-eval/qualification-context-v2.cjs",
+      "sha256": "a55946c7f82a1844755587c82fce02ec7c24dcecb3d40a33f51a18ad6408e9e0"
+    },
+    {
+      "file": "tests/harness/rag-qualification-v2.test.cjs",
+      "sha256": "9fdec58b71abc6536d163b8ae7cc9cb98e60d56de2904d319f40642ab8a34ad6"
+    },
+    {
+      "file": "tests/harness/qualification-run-v2.test.cjs",
+      "sha256": "8bfffe26379d158275c86d58b6d35921b041f34bfad5d69a071da1465301b688"
+    },
+    {
+      "file": "tools/test-budget/guard.cjs",
+      "sha256": "3f1795494cb8115e6f75ae9487420cafd817cba42302835aedc8c9418249cf4b"
+    },
+    {
+      "file": "backend/package-lock.json",
+      "sha256": "f8978beade91548276c89f2b65b58ee776d72caad6faa60afb4db726a8b2f93e"
+    },
+    {
+      "file": "backend/tsconfig.json",
+      "sha256": "d21701d157d1b7e7bf6d89172731dcf721b68a3bf0a4cba8ff76e938e6959286"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/budgeted-rag.gateway.ts",
+      "sha256": "7c1cbc11a9f98f7f4641058ce86142ed1c3d993b582bab55db5893413b27ebd8"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/parallel-embedding-index.ts",
+      "sha256": "f05664152d187eb65d8c4658d827ef97604a8968094009598fb96055f90055ac"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/rag-observability.ts",
+      "sha256": "be51670a1947a4e05cc0ecffb8005eb9625df0e5cddd8d373f11aefe85833810"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+      "sha256": "9f672ac0afb955121a048cc30e6adb12d80fa717098f0915219e607bdf014460"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-passage-evidence.adapter.ts",
+      "sha256": "cca9e6f20772b8f82dc1748206d81c02def73fc2a6063feeb15a6fd586d749aa"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-sentence-evidence.adapter.ts",
+      "sha256": "06b0d40747b46826a64d9c9bcddeaf57df1ab5e08395dd08f79ffa7c0bebaf38"
+    },
+    {
+      "file": "backend/src/application/use-cases/answer-from-evidence.usecase.ts",
+      "sha256": "dbea2a9c854c8ef6e809ef1d19f2812ca3eda1895a99b91ca07ed82aadaa3bf2"
+    },
+    {
+      "file": "backend/src/domain/services/evidence-answer.interface.ts",
+      "sha256": "04030852c222ddd95a5b658902f63c22668fdbeb9093e86d87f883399dfcb7ae"
+    },
+    {
+      "file": "backend/src/infrastructure/security/sha256-evidence-fingerprinter.ts",
+      "sha256": "e5b4deedb3aa49e3f187c7fc6db58a3d3093bf53c9e912b5234a069de4bf8eac"
+    }
+  ],
+  "namespace": "9d45054381772042006f1052ab96dc3f6175a4bb1875eaac2461b3192c10ee86",
+  "status": "passed_limited_synthetic",
+  "metrics": {
+    "calibration": {
+      "positives": 16,
+      "negatives": 16,
+      "correctPositives": 16,
+      "negativeAbstentions": 16,
+      "positiveAbstentions": 0,
+      "unsupported": 0,
+      "unavailable": 0,
+      "malformed": 0,
+      "passed": true,
+      "search": {
+        "positives": 16,
+        "recallAt3": 1,
+        "mrrAt3": 1,
+        "passed": true
+      }
+    },
+    "validation": {
+      "positives": 32,
+      "negatives": 32,
+      "correctPositives": 31,
+      "negativeAbstentions": 32,
+      "positiveAbstentions": 1,
+      "unsupported": 0,
+      "unavailable": 0,
+      "malformed": 0,
+      "passed": true,
+      "search": {
+        "positives": 32,
+        "recallAt3": 1,
+        "mrrAt3": 1,
+        "passed": true
+      }
+    }
+  },
+  "validationScored": true,
+  "attempts": 304,
+  "reservedMicrosEUR": 282928,
+  "budget": {
+    "authorizationId": "verity-v2-tests-2026-11-13-eur4",
+    "capMicrosEUR": 4000000,
+    "reservedMicrosEUR": 601147,
+    "remainingMicrosEUR": 3398853,
+    "attempts": 571,
+    "statusCounts": {
+      "response_received": 571
+    }
+  },
+  "populationAccuracyCertified": false,
+  "humanReviewPending": true,
+  "productionCut": false,
+  "previousHeldoutReused": false,
+  "sourceProfile": "fixed Gemini001/768/L2; sentence-ID selection; independent verifier unchanged",
+  "networkAttempts": 304,
+  "embeddingAttempts": 160,
+  "generationAttempts": 144,
+  "resultSha256": "9037bd8c65489b4e9c82126671905a77a28bc31a8660e2f9e3811f5a2017b7b9",
+  "ledgerSha256": "10c45327f4df36a7dccfc37c5431d3dee58106b1afbfcc8109e5d40be21183c7",
+  "journalSha256": "69f388f2618f7073369f57d2d49ee2a128ddb3f483ad33bd7d6e11b51f6c583e",
+  "vectorsSha256": "a35a53bb4ba243e7d2838d3d8ca265f85baefce18e76f82286aff6f3e1584385",
+  "rawResponsesPreserved": false,
+  "formerTrialsSupersededForLocalQualification": true,
+  "formerTrialsChanged": false,
+  "productionActivation": false
+}
