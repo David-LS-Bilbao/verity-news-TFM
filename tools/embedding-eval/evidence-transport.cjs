@@ -39,6 +39,29 @@ function executionLimits(limits={maxAttempts:MAX_ATTEMPTS,budgetMicrosUSD:MAX_BU
  if(!Number.isSafeInteger(maxAttempts)||maxAttempts<1||maxAttempts>MAX_ATTEMPTS||!Number.isSafeInteger(budgetMicrosUSD)||budgetMicrosUSD<RESERVATION*maxAttempts||budgetMicrosUSD>MAX_BUDGET)throw Error('Invalid execution limits');
  return Object.freeze({maxAttempts,budgetMicrosUSD});
 }
+/** Only whitelisted scalar counters are retained, including on rejection. No raw metadata values. */
+function inspectUsage(usage){
+ const fields=['promptTokenCount','candidatesTokenCount','thoughtsTokenCount','totalTokenCount','toolUsePromptTokenCount','cachedContentTokenCount'];
+ const plain=usage!==null&&typeof usage==='object'&&!Array.isArray(usage)&&[Object.prototype,null].includes(Object.getPrototypeOf(usage));
+ const counters={};
+ for(const key of fields){
+  const descriptor=plain?Object.getOwnPropertyDescriptor(usage,key):undefined;
+  if(!descriptor){counters[key]={state:'missing'};continue;}
+  const value=Object.hasOwn(descriptor,'value')?descriptor.value:undefined;
+  counters[key]=Number.isSafeInteger(value)&&value>=0?{state:'integer',value}:{state:value===null?'null':'invalid'};
+ }
+ const snapshot={metadataPresent:plain,counters,unknownFieldCount:plain?Object.keys(usage).filter(key=>!fields.includes(key)).length:0};
+ let violation=null;
+ if(!plain)violation='missing_or_invalid_usage_metadata';
+ else if(counters.promptTokenCount.state!=='integer')violation='invalid_prompt_token_count';
+ else if(counters.promptTokenCount.value>PROFILE.maxInputTokens)violation='input_token_ceiling_exceeded';
+ else if(counters.candidatesTokenCount.state!=='integer')violation='invalid_candidates_token_count';
+ else if(counters.candidatesTokenCount.value>PROFILE.maxOutputTokens)violation='output_token_ceiling_exceeded';
+ else if(!['missing','null','integer'].includes(counters.thoughtsTokenCount.state))violation='invalid_thoughts_token_count';
+ else if(counters.thoughtsTokenCount.state==='integer'&&counters.thoughtsTokenCount.value!==0)violation='unexpected_thinking_tokens';
+ return {snapshot,violation};
+}
+
 function freshLedger(planHash,limits){if(!/^[a-f0-9]{64}$/.test(planHash))throw Error('Invalid plan');const bound=executionLimits(limits);return {version:'evidence-live/v1',planHash,executionMode:'live',maxAttempts:bound.maxAttempts,budgetMicrosUSD:bound.budgetMicrosUSD,attempts:[],results:[]};}
 function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,prompts,limits,wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now()}){
  if(!caseId||!caseHash||!ledger||typeof save!=='function'||typeof fetchImpl!=='function'||typeof apiKey!=='string'||!apiKey||!prompts)throw Error('Explicit execution context required');
@@ -68,7 +91,8 @@ function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,p
    attempt.httpStatus=Number.isInteger(response.status)&&response.status>=100&&response.status<=599?response.status:null;
    const parsed=await readJson(response);if(signal?.aborted)throw failure('aborted');
    const u=parsed.usage;
-   if(!u||!Number.isSafeInteger(u.promptTokenCount)||u.promptTokenCount<0||u.promptTokenCount>PROFILE.maxInputTokens||!Number.isSafeInteger(u.candidatesTokenCount)||u.candidatesTokenCount<0||u.candidatesTokenCount>PROFILE.maxOutputTokens||(u.thoughtsTokenCount??0)!==0)throw failure('unexpected_token_usage');
+   const inspected=inspectUsage(u);attempt.usageObserved=inspected.snapshot;
+   if(inspected.violation){attempt.usageViolation=inspected.violation;throw failure('unexpected_token_usage');}
    attempt.status='completed';attempt.latencyMs=Math.max(0,now()-started);attempt.usage={promptTokenCount:u.promptTokenCount,candidatesTokenCount:u.candidatesTokenCount};
    await persist();return parsed.value;
   }catch(error){
@@ -77,4 +101,4 @@ function createBudgetedTransport({caseId,caseHash,ledger,save,fetchImpl,apiKey,p
   }finally{active=false;ACTIVE_LEDGERS.delete(ledger);}
  }};
 }
-module.exports={PROFILE,RESERVATION,MAX_ATTEMPTS,MAX_BUDGET,requestBody,readJson,freshLedger,createBudgetedTransport};
+module.exports={PROFILE,RESERVATION,MAX_ATTEMPTS,MAX_BUDGET,requestBody,readJson,inspectUsage,freshLedger,createBudgetedTransport};

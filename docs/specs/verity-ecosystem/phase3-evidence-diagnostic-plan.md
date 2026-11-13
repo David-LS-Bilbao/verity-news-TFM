@@ -1,6 +1,6 @@
 # Diagnóstico acotado de evidencia v1
 
-Fecha: 2026-11-13. Estado: comprobaciones locales y consulta de metadatos realizadas; una propuesta de generación preparada, aún sin ejecutar. No se repite el ensayo de 64 casos ni se reutiliza su presupuesto.
+Fecha: 2026-11-13. Estado histórico: diagnóstico autorizado y ejecutado una sola vez. [Resultado y límites](phase3-evidence-diagnostic-results.md). El permiso está cerrado; no repetir la orden apply. No se repite el ensayo de 64 casos ni se reutiliza su presupuesto.
 
 ## Comprobaciones ya realizadas
 
@@ -35,7 +35,7 @@ node tools/embedding-eval/evidence-diagnostic.cjs plan
 node tools/embedding-eval/evidence-diagnostic.cjs apply --approved-plan 9a742f7cfda5a277bb7dd3633f9b0bfe05d4a77792ef3ce0cbdcc458d760f37c --budget-usd 0.002
 ```
 
-La segunda orden requiere aprobación explícita de este plan. La consulta de metadatos ya realizada y la autorización de continuar preparación no se interpretan como un presupuesto para generación. No se vuelve a pedir autorización para las comprobaciones de lectura o pruebas locales.
+La segunda orden se ejecutó con aprobación explícita de este plan; el registro exclusivo y el permiso cerrado impiden repetirla. La consulta de metadatos ya realizada y la autorización de continuar preparación no se interpretan como un presupuesto para generación. No se vuelve a pedir autorización para las comprobaciones de lectura o pruebas locales.
 
 La huella vincula petición, prompts, límites y código ejecutable. El plan histórico fallido sigue siendo evidencia independiente. El destino nuevo impide sobrescribirlo; no se borra o reanuda ninguno de los registros para repetir llamadas.
 

@@ -1,0 +1,44 @@
+{
+  "version": "evidence-diagnostic-v1-execution",
+  "date": "2026-11-13",
+  "executionCommit": "5fff023",
+  "generationDispatches": 1,
+  "proposalAccepted": false,
+  "httpStatus": 200,
+  "networkCode": null,
+  "responseShape": {
+    "inspection": "json_shape_only",
+    "candidateCount": 1,
+    "finishReason": "STOP",
+    "partCount": 1,
+    "partShapes": [
+      {
+        "knownKeys": [
+          "text"
+        ],
+        "unknownKeyCount": 0
+      }
+    ],
+    "apiErrorStatus": null,
+    "hasUsageMetadata": true
+  },
+  "failureCategory": "unexpected_token_usage",
+  "status": "diagnostic_stopped",
+  "reservedMicrosUSD": 1229,
+  "actualBilledCostUSD": null,
+  "qualityEvaluated": false,
+  "validationEvaluated": false,
+  "planHash": "9a742f7cfda5a277bb7dd3633f9b0bfe05d4a77792ef3ce0cbdcc458d760f37c",
+  "authorization": {
+    "maxAttempts": 1,
+    "maxBudgetMicrosUSD": 2000,
+    "retries": 0
+  },
+  "attempts": 1,
+  "failedAttempts": 1,
+  "verificationAttempts": 0,
+  "usageValuesRecorded": false,
+  "exactUsageViolationKnown": false,
+  "ledgerFileSha256": "2645836c061efa2b4ac8de1225dff922697f63e7e310b12d85c3cc60bea94d7c",
+  "resultFileSha256": "1df58ab9cb52e3d7fb2ed280175249d2003025bb8e2628d3eb1577b1bc630aa8"
+}

@@ -38,7 +38,7 @@ async function perform({plan,payload,Adapter,ledger,save,fetchImpl,apiKey,wait})
  const adapter=new Adapter({generate(stage,value,currentSignal){if(stage!=='proposal'||hash(requestBody(stage,value,plan.prompts))!==plan.requestHash)throw Error('Diagnostic request changed');return transport.generate(stage,value,currentSignal);}});
  try{await adapter.propose(plan.request,signal);evidence.proposalAccepted=true;}
  catch{evidence.failureCategory=ledger.attempts.at(-1)?.failureCode??'proposal_contract_or_pre_dispatch_error';}
- return {...evidence,status:evidence.proposalAccepted?'diagnostic_proposal_accepted':'diagnostic_stopped',reservedMicrosUSD:ledger.attempts.reduce((sum,a)=>sum+a.reservation,0),actualBilledCostUSD:null,qualityEvaluated:false,validationEvaluated:false};
+ return {...evidence,usageViolation:ledger.attempts.at(-1)?.usageViolation??null,usageObserved:ledger.attempts.at(-1)?.usageObserved??null,status:evidence.proposalAccepted?'diagnostic_proposal_accepted':'diagnostic_stopped',reservedMicrosUSD:ledger.attempts.reduce((sum,a)=>sum+a.reservation,0),actualBilledCostUSD:null,qualityEvaluated:false,validationEvaluated:false};
 }
 async function prepare(){
  require('../../backend/node_modules/ts-node').register({project:path.resolve(__dirname,'../../backend/tsconfig.json')});

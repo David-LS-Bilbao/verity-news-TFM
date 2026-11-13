@@ -87,3 +87,5 @@ El ensayo evidence-calibration-v1 fue autorizado y se interrumpió en el primer 
 ## Diagnóstico de una sola propuesta
 
 `node tools/embedding-eval/evidence-diagnostic.cjs plan` prepara sin red la primera propuesta idéntica al ensayo anterior. Su apply exige nueva huella y techo explícito de 0,002 USD; máximo una generación, sin verificación ni reintentos. Registra únicamente categorías y forma de respuesta saneadas. [Plan y comprobación de metadatos ya realizada](../../docs/specs/verity-ecosystem/phase3-evidence-diagnostic-plan.md).
+
+El diagnóstico v1 ya se ejecutó una vez: HTTP 200, rechazo local de uso de tokens. Su permiso está cerrado. La corrección posterior conserva contadores saneados antes de validarlos, sin relajar límites ni permitir repetir el destino existente. [Resultado](../../docs/specs/verity-ecosystem/phase3-evidence-diagnostic-results.md).

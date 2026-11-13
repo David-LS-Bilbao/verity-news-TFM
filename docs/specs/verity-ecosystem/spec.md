@@ -193,3 +193,7 @@ El [ensayo autorizado](phase3-evidence-evaluation-results.md) se interrumpe por 
 ## Diagnóstico posterior al ensayo — 2026-11-13
 
 La consulta de metadatos confirma acceso a la ficha del modelo, sin acreditar generación o explicar el fallo anterior. Se prepara un [diagnóstico aislado de una sola propuesta](phase3-evidence-diagnostic-plan.md) con límites propios y nuevo presupuesto pendiente. No cambia el contrato funcional del producto.
+
+## Resultado del diagnóstico mínimo — 2026-11-13
+
+El [diagnóstico autorizado](phase3-evidence-diagnostic-results.md) confirma generación HTTP 200 con rechazo local de metadatos de consumo. No identifica el contador concreto ni valida calidad. Se mejora el registro previo al guard sin cambios de producto, presupuesto adicional implícito o selección de modelo.

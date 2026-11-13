@@ -72,3 +72,17 @@ test('tampering with diagnostic ledger limits during pacing cannot bypass checks
  const limits={maxAttempts:1,budgetMicrosUSD:2000};const ledger=freshLedger('a'.repeat(64),limits);const x=setup({ledger,limits,wait:async()=>{ledger.maxAttempts=128;ledger.budgetMicrosUSD=200000;}});
  await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.calls.length,0);assert.equal(ledger.attempts.length,0);
 });
+
+test('token rejection persists safe counters and a precise reason without altering hard limits',async()=>{
+ const cases=[[{promptTokenCount:8193,candidatesTokenCount:2},'input_token_ceiling_exceeded'],[{promptTokenCount:2,candidatesTokenCount:1025},'output_token_ceiling_exceeded'],[{promptTokenCount:2,candidatesTokenCount:2,thoughtsTokenCount:1},'unexpected_thinking_tokens'],[{promptTokenCount:2},'invalid_candidates_token_count']];
+ for(const [usageMetadata,reason]of cases){const x=setup({fetchImpl:async()=>response({}, {usageMetadata})});await assert.rejects(x.transport.generate('proposal',payload('proposal')));const a=x.ledger.attempts[0];assert.equal(a.failureCode,'unexpected_token_usage');assert.equal(a.usageViolation,reason);assert.equal(a.usageObserved.counters.promptTokenCount.value,usageMetadata.promptTokenCount);assert.equal(a.status,'failed');assert.equal(a.reservation,1229);}
+});
+test('usage inspection stores no strings, objects, unknown keys or accessor values',()=>{
+ const {inspectUsage}=require('../../tools/embedding-eval/evidence-transport.cjs');let accessed=false;const u={promptTokenCount:50,candidatesTokenCount:'private-key',secretUnknownField:'personal@example.test'};Object.defineProperty(u,'thoughtsTokenCount',{get(){accessed=true;return 'secret';},enumerable:true});const r=inspectUsage(u);assert.equal(accessed,false);assert.equal(r.violation,'invalid_candidates_token_count');assert.equal(r.snapshot.counters.candidatesTokenCount.state,'invalid');assert.equal(r.snapshot.unknownFieldCount,1);for(const secret of ['private-key','secretUnknownField','personal@example.test'])assert(!JSON.stringify(r).includes(secret));
+});
+test('missing, null, malformed and negative token metadata remain fail-closed',()=>{
+ const {inspectUsage}=require('../../tools/embedding-eval/evidence-transport.cjs');for(const usage of [undefined,null,[],{},'secret',{promptTokenCount:-1,candidatesTokenCount:1},{promptTokenCount:0.5,candidatesTokenCount:1},{promptTokenCount:Number.MAX_SAFE_INTEGER+1,candidatesTokenCount:1},{promptTokenCount:null,candidatesTokenCount:1},{promptTokenCount:1,candidatesTokenCount:NaN},{promptTokenCount:1,candidatesTokenCount:1,thoughtsTokenCount:'0'}])assert.notEqual(inspectUsage(usage).violation,null);
+});
+test('documented zero or absent thinking counter is accepted without inventing other counters',()=>{
+ const {inspectUsage}=require('../../tools/embedding-eval/evidence-transport.cjs');for(const usage of [{promptTokenCount:2,candidatesTokenCount:3},{promptTokenCount:2,candidatesTokenCount:3,thoughtsTokenCount:0}]){const r=inspectUsage(usage);assert.equal(r.violation,null);assert.equal(r.snapshot.counters.totalTokenCount.state,'missing');}
+});

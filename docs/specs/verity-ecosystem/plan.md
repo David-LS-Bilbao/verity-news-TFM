@@ -217,3 +217,7 @@ Autorizado el nuevo techo de 0,20 USD, se ejecuta una sola vez el plan congelado
 ## 17. Diagnóstico mínimo preparado — 2026-11-13
 
 La persistencia local pasa y una consulta de lectura de la ficha del modelo responde HTTP 200 con generateContent admitido, sin generación. Se prepara una sola propuesta idéntica a la primera del ensayo fallido, con diagnóstico de forma de respuesta, máximo un intento y techo nuevo de 0,002 USD. Las 179 pruebas del harness pasan. [Plan exacto y límites](phase3-evidence-diagnostic-plan.md). Sin autorización de generación adicional ni repetición del ensayo; D3 sigue abierta.
+
+## 18. Diagnóstico ejecutado y registro de consumo corregido — 2026-11-13
+
+Autorizada una propuesta de hasta 0,002 USD, se ejecuta una sola vez: HTTP 200 y STOP, JSON interno analizable, rechazo local unexpected_token_usage. Reserva 0,001229 USD, factura y contador exacto desconocidos. Se corrige el registro para conservar contadores saneados y submotivo antes del guard, sin relajar límites ni repetir llamadas. Las 184 pruebas del harness pasan. [Informe](phase3-evidence-diagnostic-results.md). Permiso cerrado, sin calidad acreditada; D3 permanece abierta.
