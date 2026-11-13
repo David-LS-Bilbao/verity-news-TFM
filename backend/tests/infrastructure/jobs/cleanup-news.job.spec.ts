@@ -44,6 +44,8 @@ describe('CleanupNewsJob', () => {
       },
     };
 
+    prisma.$queryRaw = vi.fn(async () => prisma.article.findMany());
+    prisma.$transaction = vi.fn(async (work: (tx: unknown) => unknown) => work(prisma));
     job = new CleanupNewsJob(prisma as any);
   });
 
@@ -100,10 +102,23 @@ describe('CleanupNewsJob', () => {
     expect(result).toEqual({ deletedCount: 0, preservedCount: 0 });
   });
 
+  it('rechecks favorites only after locking candidates in the same transaction', async () => {
+    let favoriteCommitted = false;
+    prisma.article.findMany.mockResolvedValue([{ id: 'a1', title: 'A1', publishedAt: new Date('2000-01-01') }]);
+    prisma.favorite.findMany.mockImplementation(async () => favoriteCommitted ? [{ articleId: 'a1' }] : []);
+    prisma.article.deleteMany.mockResolvedValue({ count: 1 });
+    prisma.$queryRaw = vi.fn(async () => { favoriteCommitted = true; return [{ id: 'a1', title: 'A1' }]; });
+    prisma.$transaction = vi.fn(async (work: (tx: unknown) => unknown) => work(prisma));
+    expect(await job.runCleanup()).toEqual({ deletedCount: 0, preservedCount: 1 });
+    expect(prisma.$transaction).toHaveBeenCalledOnce();
+    expect(prisma.$queryRaw).toHaveBeenCalledOnce();
+    expect(prisma.article.deleteMany).not.toHaveBeenCalled();
+  });
+
   it('start agenda el cron job', () => {
     job.start();
 
-    expect(mockSchedule).toHaveBeenCalledWith('0 2 * * *', expect.any(Function));
+    expect(mockSchedule).toHaveBeenCalledWith('0 2 * * *', expect.any(Function), { timezone: 'UTC' });
   });
 
   it('stop detiene y destruye la tarea', () => {

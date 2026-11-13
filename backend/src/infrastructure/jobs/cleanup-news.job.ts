@@ -17,7 +17,7 @@
  */
 
 import cron, { ScheduledTask } from 'node-cron';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 
 export class CleanupNewsJob {
   private cleanupTask?: ScheduledTask;
@@ -33,85 +33,31 @@ export class CleanupNewsJob {
    */
   async runCleanup(): Promise<{ deletedCount: number; preservedCount: number }> {
     try {
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - this.RETENTION_DAYS);
-
-      console.log(`\n🧹 Starting News Cleanup Job...`);
-      console.log(`   📅 Cutoff Date: ${cutoffDate.toISOString()}`);
-      console.log(`   📅 Deleting articles published before: ${cutoffDate.toLocaleDateString()}`);
-
-      // 1. Find all articles older than cutoff date
-      const oldArticles = await this.prisma.article.findMany({
-        where: {
-          publishedAt: {
-            lt: cutoffDate,
-          },
-        },
-        select: {
-          id: true,
-          title: true,
-          publishedAt: true,
-        },
-      });
-
-      console.log(`   📊 Found ${oldArticles.length} old articles`);
-
-      if (oldArticles.length === 0) {
-        console.log(`   ✅ No old articles to clean up\n`);
-        return { deletedCount: 0, preservedCount: 0 };
-      }
-
-      // 2. Get IDs of articles that are favorited (must be preserved)
-      const favoritedArticleIds = await this.prisma.favorite.findMany({
-        where: {
-          articleId: {
-            in: oldArticles.map(a => a.id),
-          },
-        },
-        select: {
-          articleId: true,
-        },
-        distinct: ['articleId'],
-      });
-
-      const favoritedIds = new Set(favoritedArticleIds.map(f => f.articleId));
-
-      console.log(`   ❤️  Preserving ${favoritedIds.size} favorited articles`);
-
-      // 3. Separate articles into deletable and preserved
-      const articlesToDele = oldArticles.filter(a => !favoritedIds.has(a.id));
-      const articlesToPreserve = oldArticles.filter(a => favoritedIds.has(a.id));
-
-      console.log(`   🗑️  Deleting ${articlesToDele.length} non-favorited articles`);
-
-      if (articlesToDele.length > 0) {
-        // Log first 3 articles to be deleted (for debugging)
-        console.log(`   📰 Sample articles to delete:`);
-        articlesToDele.slice(0, 3).forEach(article => {
-          console.log(`      - [${article.id.substring(0, 8)}...] ${article.title.substring(0, 50)}...`);
+      const cutoffDate = new Date(Date.now() - this.RETENTION_DAYS * 24 * 60 * 60 * 1000);
+      return await this.prisma.$transaction(async (tx) => {
+        // Favorite inserts take a FK KEY SHARE lock on their parent article. Lock parents first,
+        // then read favorites in a fresh READ COMMITTED statement: a committed favorite cannot
+        // land between this check and the cascade deletion. Stable ordering avoids job deadlocks.
+        const oldArticles = await tx.$queryRaw<Array<{ id: string; title: string }>>(Prisma.sql`
+          SELECT "id", "title" FROM "articles"
+          WHERE "publishedAt" < ${cutoffDate}
+          ORDER BY "id" FOR UPDATE
+        `);
+        if (oldArticles.length === 0) return { deletedCount: 0, preservedCount: 0 };
+        const favorites = await tx.favorite.findMany({
+          where: { articleId: { in: oldArticles.map(article => article.id) } },
+          select: { articleId: true }, distinct: ['articleId'],
         });
-
-        // 4. Delete articles that are not favorited
-        const deleteResult = await this.prisma.article.deleteMany({
-          where: {
-            id: {
-              in: articlesToDele.map(a => a.id),
-            },
-          },
-        });
-
-        console.log(`   ✅ Successfully deleted ${deleteResult.count} articles`);
-      }
-
-      console.log(`   ✅ News Cleanup Job completed\n`);
-
-      return {
-        deletedCount: articlesToDele.length,
-        preservedCount: articlesToPreserve.length,
-      };
-    } catch (error) {
-      console.error('[CleanupNewsJob] Cleanup failed:', error);
-      // Don't re-throw: let the server continue running
+        const preserved = new Set(favorites.map(favorite => favorite.articleId));
+        const deletableIds = oldArticles.filter(article => !preserved.has(article.id)).map(article => article.id);
+        const deleted = deletableIds.length
+          ? await tx.article.deleteMany({ where: { id: { in: deletableIds } } })
+          : { count: 0 };
+        return { deletedCount: deleted.count, preservedCount: preserved.size };
+      }, { isolationLevel: 'ReadCommitted', maxWait: 10000, timeout: 30000 });
+    } catch {
+      // Preserve the public job contract without exposing DB URLs or raw driver diagnostics.
+      console.error('[CleanupNewsJob] Cleanup failed; no successful cleanup is reported');
       return { deletedCount: 0, preservedCount: 0 };
     }
   }
@@ -127,7 +73,7 @@ export class CleanupNewsJob {
       // Schedule cleanup at 2:00 AM daily (low traffic time)
       this.cleanupTask = cron.schedule('0 2 * * *', async () => {
         await this.runCleanup();
-      });
+      }, { timezone: 'UTC' });
 
       console.log('✅ News Cleanup Job started');
       console.log('   🗑️  Daily cleanup: Every day at 02:00 (UTC)');
