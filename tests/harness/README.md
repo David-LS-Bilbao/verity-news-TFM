@@ -88,3 +88,7 @@ En una base nueva del compose de pruebas, con destino explÃ­cito VERITY_TEST_D
 Desde raíz, `node tools/ci/integration.cjs` muestra el plan sin iniciar servicios. `node tools/ci/integration.cjs run verity` y `node tools/ci/integration.cjs run mba` ejecutan todo el ciclo con una base nueva por módulo: preflight de Docker local, exclusión mutua y puerto libre, generación Prisma, arranque, migraciones guardadas, suite y retirada. No hace falta definir URLs; usa exclusivamente los destinos públicos del compose de pruebas y no hereda credenciales. No se mezcla con los fixtures reader o preview: esas comprobaciones requieren otras bases nuevas.
 
 El workflow añade la matriz database-integration, sin secretos ni inferencia real. Sus resultados locales no equivalen a una ejecución remota. El recorrido lector real de MBA permanece separado. [Detalles de operación y fallos](../../tools/ci/README.md).
+
+## Recorrido lector automatizado
+
+`node tools/ci/reader.cjs run` desde raíz automatiza el recorrido antes manual con proyecto separado, fixture nuevo, build, servidor real, cinco pruebas de navegador, snapshots completos, contadores de proveedor y retirada. Su plan por defecto no inicia nada. Está incorporado en el job reader-integration. No compartir simultáneamente la DB/puertos o el build frontend con otra ejecución; no sustituye Firebase real. [Guía CI](../../tools/ci/README.md).

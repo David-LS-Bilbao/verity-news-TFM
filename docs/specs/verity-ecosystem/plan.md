@@ -249,3 +249,7 @@ Configuración de retención y preview en ambos backends comprobadas sobre Postg
 ## 25. Integración DB automatizada — 2026-11-13
 
 Se añade matriz CI para ambos backends y ejecutor de bases nuevas con limpieza y guardas. Comprobado localmente: 108 integraciones Verity, 14 MBA y 221 harness; recursos de prueba retirados. [Evidencia y límites](database-ci-validation.md). Sin publicación o ejecución remota. Siguiente lote: recorrido lector real en CI y preparación de staging/Firebase. No se reabren presupuestos IA ni se activan cambios de producción.
+
+## 26. Recorrido lector automatizado — 2026-11-13
+
+Nuevo job CI y ejecutor con DB nueva; cinco recorridos reales, snapshots íntegros iguales y contadores externos cero, cleanup completo. 232 harness al cierre del lote lector. [Informe](reader-ci-validation.md). Sin ejecución remota. El usuario está creando un proyecto Firebase separado de staging; su configuración y validación reales son la siguiente dependencia.

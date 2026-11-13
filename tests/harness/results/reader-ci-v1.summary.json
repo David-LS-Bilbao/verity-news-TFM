@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-13",
+  "baseCommit": "ae5f249",
+  "execution": "local Windows Node 24.11.0/npm 11.6.1 with Linux disposable PostgreSQL",
+  "reader": {
+    "status": "passed",
+    "databaseUnchanged": true,
+    "snapshotSha256": "fe5220c5e6fa874e128cf53c067add2a04b09f8087302dbc2344b9120a7f6153",
+    "tables": [
+      {
+        "name": "ai_model_pricing",
+        "count": 2,
+        "sha256": "77c796521ba37e32f0f0482bd32b1e89a5f96f2852a423f378224be50d470a80"
+      },
+      {
+        "name": "ai_operation_runs",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "ai_prompt_versions",
+        "count": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "name": "article_bias_analysis",
+        "count": 8,
+        "sha256": "7bbd559f15040655f074bb074dbfc3324545a2aa75ca0178bc66171404df3162"
+      },
+      {
+        "name": "articles",
+        "count": 8,
+        "sha256": "77160a796d7acc2da6657ec840ff5c8c0452fcfabbf96164990bf3f78af0254e"
+      },
+      {
+        "name": "countries",
+        "count": 2,
+        "sha256": "f411a7a99c83ddd93f3e750556ba901f29197f7a8a3446de493496cb12011cb3"
+      },
+      {
+        "name": "outlets",
+        "count": 2,
+        "sha256": "8d4e710369240b81ba24531656c8692ae8bf058665f65176f67f3cd53f683446"
+      },
+      {
+        "name": "rss_feeds",
+        "count": 2,
+        "sha256": "b88e5813917e6d3ba1bb3b9e94923024938ac86a13edd5de5b2aa15e8bdfcbc8"
+      }
+    ],
+    "network": {
+      "outboundFetchAttempts": 0,
+      "outboundHttpAttempts": 0,
+      "outboundHttpsAttempts": 0,
+      "providersDisabled": true
+    },
+    "browserTests": 5,
+    "apiResponsesMocked": false,
+    "realMba": true,
+    "realDisposableDatabase": true,
+    "realFirebaseValidated": false,
+    "cleanup": "completed"
+  },
+  "harness": {
+    "passed": 232,
+    "newReaderTests": 11
+  },
+  "remoteActionsExecuted": false,
+  "published": false,
+  "deployed": false,
+  "paidAiCalls": 0
+}

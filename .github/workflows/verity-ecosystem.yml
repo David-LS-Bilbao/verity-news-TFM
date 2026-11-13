@@ -192,3 +192,38 @@ jobs:
           if [ -f 'tmp/verity-ci-integration-${{ matrix.module }}.owned' ]; then
             docker compose -p 'verity-ci-integration-${{ matrix.module }}' -f tests/harness/compose.integration.yml down --timeout 10
           fi
+
+  reader-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.0
+          check-latest: false
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+            media-bias-atlas/backend/package-lock.json
+      - run: npm install --global npm@11.6.1
+      - run: npm ci
+      - run: npm ci
+        working-directory: media-bias-atlas/backend
+      - run: npm ci
+        working-directory: frontend
+      - name: Prepare browser tooling
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+        working-directory: frontend
+      - name: Run real reader chain and verify no changes or provider calls
+        run: node tools/ci/reader.cjs run
+      - name: Remove owned reader resources even on cancellation
+        if: always()
+        shell: bash
+        run: |
+          if [ -f 'tmp/verity-ci-reader.owned' ]; then
+            docker compose -p verity-ci-reader -f tests/harness/compose.integration.yml down --timeout 10
+          fi
