@@ -25,3 +25,10 @@ Aprobación del piloto/presupuesto y acceso privado al proveedor; revisión de e
 ## Evidencia posterior de D3
 
 El primer piloto y el ensayo independiente de embeddings están autorizados y completados, con configuración privada disponible. No son ya prerrequisitos pendientes de ejecución. El ensayo independiente quedó bloqueado en calibración: ningún filtro escalar cumple recuperación y abstención a la vez; no se abre la partición reservada. Antes de decidir modelo/migración debe definirse una comprobación de evidencia/abstención separada de la recuperación temática, con protocolo fijado antes de evaluarla. Resultados: [phase3-validation-results.md](../specs/verity-ecosystem/phase3-validation-results.md). Persisten revisión humana, muestra real permitida, inventario y ensayo del esquema/retorno.
+
+
+## Implementación experimental posterior — 2026-11-13
+
+Se prepara el candidato gemini-embedding-001/768/L2 en tablas paralelas con descriptor inmutable y receta explícita de fragmentación; no se altera la columna legacy. Migración, backfill y retorno apagado se prueban exclusivamente en bases nuevas y fuentes sintéticas. No se ha aplicado DDL ni reindexación a datos reales. Esta evidencia sustituye la ausencia histórica de DDL, pero no convierte el borrador en decisión productiva.
+
+La evaluación reservada autorizada se detiene en el caso13 sin puntuar; no hay elección productiva de modelo ni validación de la receta con noticias largas. Se conserva el candidato solo como implementación experimental cerrada por defecto. El [informe de Hito3](../specs/verity-ecosystem/hito3-local-results.md) fija el bloqueo, las evidencias y la siguiente revisión independiente necesaria.

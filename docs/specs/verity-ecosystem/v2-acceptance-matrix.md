@@ -1,5 +1,7 @@
 # Matriz de aceptación v2.0 tras V2-01
 
+**Actualización Hito3:** AC01/AC12 siguen abiertos. Ya existe índice paralelo/backfill y conexión de rutas probados con datos sintéticos, pero la validación reservada real quedó incompleta. No existe aprobación de calidad ni aceptación de candidata. [Evidencia y límites](hito3-local-results.md). Los estados históricos inferiores no convierten esta implementación en una función productiva aprobada.
+
 Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md); incidencias en [v2-backlog.md](v2-backlog.md). AUDnnn abrevia V2-AUD-nnn. Esta matriz distingue evidencia histórica, inspección y sondas actuales de aceptación final. Ningún AC se da por cerrado para la candidata completa en este hito.
 
 | Criterio | Estado vigente | Objetivo | Evidencia / bloqueo | Comprobación restante |

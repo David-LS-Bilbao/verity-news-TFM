@@ -63,3 +63,10 @@ El [lote de seguridad](v2-dependency-security.md) elimina todos los críticos re
 - TD-DEP-002: Zod3.25.76 en MBA backend. No se encontraron esquemas de colecciones asociados al advisory; el cuerpo JSON conserva límite100KiB. Requiere migración revisada a Zod4 y pruebas de contrato de errores o evidencia aplicable que resuelva el aviso. La mitigación observada no es una aceptación productiva de la deuda.
 
 Ambas son incidencias de revisión de entrega, no prueba de explotación confirmada. Los parches compatibles de esta fase y sus hashes están en la evidencia saneada; la aceptación residual corresponde a la revisión de candidata, antes de publicación.
+
+
+## Actualización de R1/R2 tras la evaluación reservada de Hito3
+
+TD-RAG-001 sigue abierta: el transporte completa19HTTP200, pero la propuesta del caso13 es rechazada después y el ensayo termina sin puntuación. No se conserva texto crudo; la causa exacta del rechazo contractual no es demostrable. Preparar diagnóstico por causas enumeradas, sin texto ni secretos, y un protocolo independiente revisado; no repetir ni puntuar parcialmente el conjunto consumido. Se conserva la referencia congelada y el bloqueo permanente de la autorización.
+
+TD-RAG-002 tiene implementación y ensayo local de migración aditiva, namespace, frescura, concurrencia, backfill, interrupción y retorno apagado. Continúa abierta: no hay validación completa de calidad, aprobación de la receta multi-fragmento, inventario/backfill de datos reales ni corte productivo. El candidato del ensayo no es una selección productiva aceptada. La IA compartida de pago sigue cerrada sin el presupuesto operativo de TD-OPS-002; los4EUR son solo pruebas. [Informe de Hito3](hito3-local-results.md).

@@ -1,5 +1,7 @@
 # Verity News 2.0: roadmap revisado tras la auditoría
 
+**Actualización posterior de Hito3 (2026-11-13):** la integración paralela se ha implementado y ensayado en local, pero la única evaluación reservada se detuvo en el caso13 sin puntuación. No se cierra Hito3 ni AC01/AC12, no se repite el conjunto ni se avanza a aceptación formal. El [resultado de esta tanda](hito3-local-results.md) prevalece sobre los estados de D3/reservado pendientes de ejecución de la revisión3 que se conserva debajo. No hay corte ni selección productiva del modelo.
+
 Revisión3, 2026-11-13. Ejecución local autorizada de 02A–F y de V2-03 técnico, con commits separados y pruebas. Base de esta ejecución:4f332af; auditoría histórica de código65f1df4. Rama integration/verity-ecosystem; main sigue en f081f4c. La autorización no incluye publicación, despliegue ni aceptación humana.
 
 Los nueve hitos conservan sus IDs. El [informe de ejecución local](v2-local-validation.md) es la referencia de cambios y resultados de esta revisión; las secciones de auditoría conservan los antecedentes. Las16 incidencias tienen correcciones implementadas; el cierre integrado y de calidad se acredita por separado. AUD010 pasa a P2 como endurecimiento defensivo: el servicio real ya capturaba errores DB ordinarios de telemetría. Distribución actual11P1/5P2 frente al histórico12/4. Las cuatro deudas TD-RAG/OPS no se cierran por estos ajustes.

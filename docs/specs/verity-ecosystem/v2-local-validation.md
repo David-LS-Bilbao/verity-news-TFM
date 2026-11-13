@@ -105,3 +105,8 @@ La revisión final del texto detectó también un límite50 y una promesa de an�
 
 
 La corrección final de contabilidad (1be99fe) suma prompt+tool-use como entrada y candidates+thoughts como salida, conserva cached como subconjunto de prompt sin duplicarlo ni inventar descuentos, y exige total coherente cuando se declara. Incluye cada reparación con uso conocido en el agregado de sesión antes de leer su texto; una acción de usuario sigue consumiendo una única cuota personal. Coste desconocido permanece desconocido y no se reintenta por metadatos inválidos.127 pruebas dirigidas y1158 globales backend correctas; tipos/buildPASS. El helper de cálculo facturable alcanza18/18sentencias y24/24ramas. Es estimación de tokens conocidos, no factura ni presupuesto productivo global. La integración real con IA desactivada no necesita ejecutar esos proveedores para acreditar identidad/lectura; esta lógica tiene su comprobación separada sin red.
+
+
+## Tanda posterior: ejecución hasta Hito3
+
+[Informe de resultados y bloqueo](hito3-local-results.md). Se implementan índice paralelo, backfill y composición local protegida; se amplían las pruebas críticas. La única validación reservada autorizada se detiene en la propuesta del caso13, tras19llamadas, sin puntuación ni repetición. La reserva acumulada queda en0,179829EUR. Hito3/AC01/AC12 permanecen abiertos; no se inicia aceptación formal ni despliegue. Los recuentos de la tanda anterior se conservan como evidencia histórica, no como medición del nuevo código.

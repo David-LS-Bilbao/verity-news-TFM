@@ -1,0 +1,1377 @@
+{
+  "version": "hito3-local-results/v1",
+  "date": "2026-11-13",
+  "branch": "integration/verity-ecosystem",
+  "baseCommit": "85dec53",
+  "status": "incomplete-rag-validation-stopped",
+  "hito3Complete": false,
+  "productionModelSelected": false,
+  "indexCut": false,
+  "deployed": false,
+  "pushed": false,
+  "mainUnchanged": "f081f4caf0371a7662f0153e0e86006a9fdee59d",
+  "checks": {
+    "backend": {
+      "unitTests": 1394,
+      "files": 93,
+      "coverage": {
+        "statements": 87.06,
+        "branches": 86.93,
+        "functions": 87.85,
+        "lines": 87.34
+      },
+      "coverageReportSha256": "96e1cf721b254404cd27503b1afd13653b5b9188f0b72793718e53c4c41040fd",
+      "typecheck": "passed",
+      "build": "passed"
+    },
+    "rootHarness": {
+      "tests": 346,
+      "status": "passed"
+    },
+    "disposableDatabase": {
+      "module": "verity",
+      "tests": 139,
+      "files": 14,
+      "status": "passed",
+      "cleanup": "completed",
+      "syntheticProviders": true
+    },
+    "ecosystem": {
+      "status": "passed",
+      "checkpoints": 67,
+      "realFirebase": true,
+      "realApplicationServers": true,
+      "aiProvidersEnabled": false,
+      "cleanup": "completed",
+      "checks": [
+        "anonymous_profile_denied",
+        "invalid_token_denied",
+        "own_profile_0",
+        "own_profile_1",
+        "profile_write_and_isolation",
+        "favorite_write_and_isolation",
+        "analysis_entitlement_and_private_reasoning",
+        "own_usage_not_global",
+        "reader_admin_denied",
+        "next_reader_admin_denied",
+        "next_admin_session",
+        "observer_both_sources_overview",
+        "observer_both_sources_runs",
+        "observer_both_sources_prompts",
+        "observer_both_sources_compare",
+        "admin_without_internal_secret_denied",
+        "mba_countries_public",
+        "mba_next_proxy_public",
+        "mba_public_outlet_profile",
+        "mba_anonymous_write_denied",
+        "mba_reader_write_denied",
+        "verity_reader_ingest_denied",
+        "browser_login_a_route",
+        "browser_login_a_form",
+        "browser_login_a_submit",
+        "browser_login_a_landing",
+        "browser_profile_a_route",
+        "browser_profile_a_value",
+        "browser_reload_a",
+        "browser_reload_a_identity",
+        "browser_logout_a_home",
+        "browser_logout_a_profile_ready",
+        "browser_logout_a_button",
+        "browser_logout_a_click",
+        "browser_logout_a_identity_cleared",
+        "browser_logout_a_login_route",
+        "browser_logout_a_login_form",
+        "browser_login_b_route",
+        "browser_login_b_form",
+        "browser_login_b_submit",
+        "browser_login_b_landing",
+        "browser_profile_b_route",
+        "browser_profile_b_value",
+        "browser_profile_b_not_a",
+        "browser_b_storage_no_a",
+        "browser_logout_b_home",
+        "browser_logout_b_profile_ready",
+        "browser_logout_b_button",
+        "browser_logout_b_click",
+        "browser_logout_b_identity_cleared",
+        "browser_logout_b_login_route",
+        "browser_logout_b_login_form",
+        "browser_login_admin_route",
+        "browser_login_admin_form",
+        "browser_login_admin_submit",
+        "browser_login_admin_landing",
+        "browser_admin_observer_route",
+        "browser_admin_observer_heading",
+        "revoked_admin_old_token_denied",
+        "mba_shutdown_isolated",
+        "news_survives_mba_shutdown",
+        "mba_proxy_unavailable_after_shutdown",
+        "observer_partial_after_mba_shutdown",
+        "disabled_reader_identity_denied",
+        "revoked_reader_old_token_denied",
+        "mba_database_unchanged",
+        "zero_non_auth_provider_attempts"
+      ]
+    }
+  },
+  "heldout": {
+    "version": "heldout-stopped/v1",
+    "planHash": "66f568abad5ff1d63434e817e088f606d36d048fe89a8a3e41ae13311300f69a",
+    "executionHash": "2c2df67a4d8ca04edf590b80f7c3d0c888585d43132dc031b59c9ae073d3bf83",
+    "reviewRecordHash": "7f34a47fc033e04112d4c0173ea673cb3df82d5056fac9c9def99588263915ce",
+    "attempts": 19,
+    "reservedMicrosUSD": 23351,
+    "validationEvaluated": false,
+    "releaseApproved": false,
+    "reason": "proposal_unavailable",
+    "resultSha256": "cb4eed3824e3daea855291952d8773487282007afe935d5f8c8cabf00094a68a",
+    "ledgerSha256": "848b9e58dd6f710d0c17919af5f4e8e454e8d3ad16f2348d64288ed89b076088",
+    "completedCases": 12,
+    "lastHttpStatus": 200,
+    "lastUsage": {
+      "prompt": 444,
+      "output": 45,
+      "total": 489
+    },
+    "newEmbeddingCalls": 0,
+    "rawResponsePreserved": false,
+    "exactRejectionCauseKnown": false,
+    "retries": 0,
+    "resumed": false,
+    "scored": false,
+    "partialMetricsPublished": false
+  },
+  "budget": {
+    "authorizationId": "verity-v2-tests-2026-11-13-eur4",
+    "capMicrosEUR": 4000000,
+    "reservedBeforeMicrosEUR": 150626,
+    "thisRunReservedMicrosEUR": 29203,
+    "reservedMicrosEUR": 179829,
+    "remainingMicrosEUR": 3820171,
+    "attempts": 117,
+    "actualBilledCost": null,
+    "reset": false,
+    "refund": false
+  },
+  "criticalCoverage": {
+    "wholeFiles": [
+      {
+        "file": "backend/src/application/use-cases/analyze-article.usecase.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 725,
+          "total": 725
+        },
+        "branches": {
+          "hit": 647,
+          "total": 647
+        },
+        "functions": {
+          "hit": 95,
+          "total": 95
+        },
+        "sourceSha256": "76adca9a61edeffd6a5bf996474d35d6a6059f70c8df770113f4773fe3b27be1"
+      },
+      {
+        "file": "backend/src/application/services/paywall-detector.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 68,
+          "total": 68
+        },
+        "branches": {
+          "hit": 59,
+          "total": 59
+        },
+        "functions": {
+          "hit": 9,
+          "total": 9
+        },
+        "sourceSha256": "fa3df59c9d0220132b82957231bd9a9101887df6c936a6d5f5a3df28eb414805"
+      },
+      {
+        "file": "backend/src/application/use-cases/answer-from-evidence.usecase.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 125,
+          "total": 125
+        },
+        "branches": {
+          "hit": 117,
+          "total": 117
+        },
+        "functions": {
+          "hit": 28,
+          "total": 28
+        },
+        "sourceSha256": "dbea2a9c854c8ef6e809ef1d19f2812ca3eda1895a99b91ca07ed82aadaa3bf2"
+      },
+      {
+        "file": "backend/src/domain/services/quota.service.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 17,
+          "total": 17
+        },
+        "branches": {
+          "hit": 20,
+          "total": 20
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        },
+        "sourceSha256": "8a94b9d84ee08b402b34b771b79a9ab16dc1dac7ba148160e86e2977f54863cb"
+      },
+      {
+        "file": "backend/src/infrastructure/http/middleware/auth.middleware.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 51,
+          "total": 51
+        },
+        "branches": {
+          "hit": 45,
+          "total": 45
+        },
+        "functions": {
+          "hit": 7,
+          "total": 7
+        },
+        "sourceSha256": "313f9bc759d943dcc17c7c9077f48d5e66c3204608585f2a941cde3eebbc6a51"
+      },
+      {
+        "file": "backend/src/infrastructure/http/middleware/admin-auth.middleware.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 29,
+          "total": 29
+        },
+        "branches": {
+          "hit": 32,
+          "total": 32
+        },
+        "functions": {
+          "hit": 3,
+          "total": 3
+        },
+        "sourceSha256": "b058676277133928528a4584aca08c6026d6941a2ee568df90ae3ba9cf875b16"
+      },
+      {
+        "file": "backend/src/infrastructure/monitoring/token-taximeter.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 64,
+          "total": 64
+        },
+        "branches": {
+          "hit": 10,
+          "total": 10
+        },
+        "functions": {
+          "hit": 9,
+          "total": 9
+        },
+        "sourceSha256": "ab88943f35583476ce9927a2d982e4234fbb04613d5adb934fdb56ca47efe4e7"
+      },
+      {
+        "file": "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 54,
+          "total": 54
+        },
+        "branches": {
+          "hit": 66,
+          "total": 66
+        },
+        "functions": {
+          "hit": 15,
+          "total": 15
+        },
+        "sourceSha256": "cf742d40f6425e49f0a07034090a675203e9992020bd2cf54549318fc8ea789b"
+      },
+      {
+        "file": "backend/src/infrastructure/external/schemas/analysis-response.schema.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 14,
+          "total": 14
+        },
+        "branches": {
+          "hit": 7,
+          "total": 7
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "sourceSha256": "4b0261db4702e80c9ba74c6e45c1032b4be1b2fe8365cce15799d6526521248b"
+      },
+      {
+        "file": "backend/src/infrastructure/rag/budgeted-rag.gateway.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 146,
+          "total": 146
+        },
+        "branches": {
+          "hit": 149,
+          "total": 149
+        },
+        "functions": {
+          "hit": 25,
+          "total": 25
+        },
+        "sourceSha256": "99274350317a4f15549dfdd11c0f37727a10b3a5c13b2d9ce64b1598b55fd87c"
+      },
+      {
+        "file": "backend/src/infrastructure/rag/local-test-budget.adapter.ts",
+        "startLine": 1,
+        "endLine": 100000,
+        "statements": {
+          "hit": 33,
+          "total": 33
+        },
+        "branches": {
+          "hit": 40,
+          "total": 40
+        },
+        "functions": {
+          "hit": 5,
+          "total": 5
+        },
+        "sourceSha256": "89783e834b169d30dba727d7609ea7d38fd379fd2e8b3a9c6dd5a5e40732a574"
+      }
+    ],
+    "geminiSourceSha256": "a582bc6b66ad5007359ce6fbaa470e491f207233faa8486a9298479eb7e30528",
+    "geminiScopes": [
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 234,
+        "endLine": 259,
+        "statements": {
+          "hit": 18,
+          "total": 18
+        },
+        "branches": {
+          "hit": 24,
+          "total": 24
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        },
+        "function": "billableTokenUsage"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1315,
+        "endLine": 1531,
+        "statements": {
+          "hit": 55,
+          "total": 55
+        },
+        "branches": {
+          "hit": 63,
+          "total": 63
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "parseAnalysisResponse"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1536,
+        "endLine": 1641,
+        "statements": {
+          "hit": 26,
+          "total": 26
+        },
+        "branches": {
+          "hit": 15,
+          "total": 15
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        },
+        "function": "tryJsonRepair"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1647,
+        "endLine": 1748,
+        "statements": {
+          "hit": 37,
+          "total": 37
+        },
+        "branches": {
+          "hit": 29,
+          "total": 29
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "repairAnalysisPayload"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1750,
+        "endLine": 1764,
+        "statements": {
+          "hit": 9,
+          "total": 9
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "buildFallbackSummary"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1770,
+        "endLine": 1790,
+        "statements": {
+          "hit": 11,
+          "total": 11
+        },
+        "branches": {
+          "hit": 6,
+          "total": 6
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "coerceStringArray"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1795,
+        "endLine": 1833,
+        "statements": {
+          "hit": 19,
+          "total": 19
+        },
+        "branches": {
+          "hit": 23,
+          "total": 23
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "coerceValueToString"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1847,
+        "endLine": 1855,
+        "statements": {
+          "hit": 6,
+          "total": 6
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 4,
+          "total": 4
+        },
+        "function": "normalizeStringArray"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1857,
+        "endLine": 1864,
+        "statements": {
+          "hit": 4,
+          "total": 4
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "normalizeShortComment"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1866,
+        "endLine": 1869,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "normalizeArticleLeaning"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1871,
+        "endLine": 1877,
+        "statements": {
+          "hit": 3,
+          "total": 3
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "toLegacyBiasLeaning"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1879,
+        "endLine": 1885,
+        "statements": {
+          "hit": 4,
+          "total": 4
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "normalizeSentiment"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1891,
+        "endLine": 1960,
+        "statements": {
+          "hit": 16,
+          "total": 16
+        },
+        "branches": {
+          "hit": 16,
+          "total": 16
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "calibrateEvidenceScores"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1962,
+        "endLine": 1964,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 0,
+          "total": 0
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "hasThreeQuotedBiasIndicators"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 1966,
+        "endLine": 1969,
+        "statements": {
+          "hit": 3,
+          "total": 3
+        },
+        "branches": {
+          "hit": 1,
+          "total": 1
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        },
+        "function": "extractQuotedBiasIndicators"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 2101,
+        "endLine": 2125,
+        "statements": {
+          "hit": 8,
+          "total": 8
+        },
+        "branches": {
+          "hit": 4,
+          "total": 4
+        },
+        "functions": {
+          "hit": 2,
+          "total": 2
+        },
+        "function": "normalizeDeepSections"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 2127,
+        "endLine": 2134,
+        "statements": {
+          "hit": 4,
+          "total": 4
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "limitWords"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 2484,
+        "endLine": 2486,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 0,
+          "total": 0
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "resolveTokenUsage"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 2583,
+        "endLine": 2605,
+        "statements": {
+          "hit": 7,
+          "total": 7
+        },
+        "branches": {
+          "hit": 7,
+          "total": 7
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "estimateRunCostMicrosEur"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 496,
+        "endLine": 628,
+        "statements": {
+          "hit": 36,
+          "total": 36
+        },
+        "branches": {
+          "hit": 18,
+          "total": 18
+        },
+        "functions": {
+          "hit": 0,
+          "total": 0
+        },
+        "function": "analyzeArticle:usage-parser-repair-orchestration"
+      },
+      {
+        "file": "src/infrastructure/external/gemini.client.ts",
+        "startLine": 2629,
+        "endLine": 2632,
+        "statements": {
+          "hit": 1,
+          "total": 1
+        },
+        "branches": {
+          "hit": 2,
+          "total": 2
+        },
+        "functions": {
+          "hit": 1,
+          "total": 1
+        },
+        "function": "validateVerdict"
+      }
+    ],
+    "retryWrapper": {
+      "file": "src/infrastructure/external/gemini.client.ts",
+      "startLine": 309,
+      "endLine": 358,
+      "statements": {
+        "hit": 17,
+        "total": 17
+      },
+      "branches": {
+        "hit": 11,
+        "total": 12
+      },
+      "functions": {
+        "hit": 2,
+        "total": 2
+      },
+      "strict100Claimed": false,
+      "note": "Defensive tail after fixed positive public retry counts remains unexecuted; no threshold lowered or code excluded."
+    },
+    "strictQA02Closed": false
+  },
+  "knownLimitations": [
+    "Reserved run stopped before full scoring; no model quality approval.",
+    "Long-article multi-chunk quality not certified by brief synthetic corpus.",
+    "Experimental transport budget ledger does not certify full Observer per-user/run attribution.",
+    "One initial intermittent simulated executor stop has no proven cause; four directed rounds and full harness passed subsequently.",
+    "Human factual review and UAT remain pending.",
+    "Production AI budget and retention activation, dependency release review and VPS delivery remain gated."
+  ],
+  "sourceFiles": [
+    {
+      "file": "backend/src/application/services/local-source-discovery.service.ts",
+      "sha256": "e02d5d2a26976f0e83d5db39ed1f4d30dfdc62a743a5bb5b25179eeb27eb0a2c"
+    },
+    {
+      "file": "backend/src/application/services/parallel-embedding-backfill.service.ts",
+      "sha256": "3057d69c626a674477f5570c251787aaec163328e62c2b083803ceb147a86d25"
+    },
+    {
+      "file": "backend/src/application/services/paywall-detector.ts",
+      "sha256": "fa3df59c9d0220132b82957231bd9a9101887df6c936a6d5f5a3df28eb414805"
+    },
+    {
+      "file": "backend/src/application/services/semantic-evidence.service.ts",
+      "sha256": "8118f1479b7ffbb6a293a4bbc8dda707ccef099ed09a1f204f104a942dc910c2"
+    },
+    {
+      "file": "backend/src/application/use-cases/analyze-article.usecase.ts",
+      "sha256": "76adca9a61edeffd6a5bf996474d35d6a6059f70c8df770113f4773fe3b27be1"
+    },
+    {
+      "file": "backend/src/application/use-cases/answer-from-evidence.usecase.ts",
+      "sha256": "dbea2a9c854c8ef6e809ef1d19f2812ca3eda1895a99b91ca07ed82aadaa3bf2"
+    },
+    {
+      "file": "backend/src/application/use-cases/chat-article.usecase.ts",
+      "sha256": "580aca71eeb7a447a5d2de322e02fd74805dee0e6c0889d3f2ffedb2e88d66ce"
+    },
+    {
+      "file": "backend/src/application/use-cases/chat-general.usecase.ts",
+      "sha256": "d22516e106f6069e5697df2edaaf089705c05c1f3e9718a8eb7a628e2f08e658"
+    },
+    {
+      "file": "backend/src/application/use-cases/discover-local-sources.usecase.ts",
+      "sha256": "6be1cec9ddd1e508eea80a2029ae7598fb42292a52e3806730104af2d30d1701"
+    },
+    {
+      "file": "backend/src/application/use-cases/get-favorites.usecase.ts",
+      "sha256": "0432b3cdc5db9186a86b2ebf63657005afa393188ba4806b2f1a7ab57dec8d66"
+    },
+    {
+      "file": "backend/src/application/use-cases/ingest-news.usecase.ts",
+      "sha256": "e47751c4b4a67a54127378855515c7700b68f01db577fc222a70cd92b37bd9ca"
+    },
+    {
+      "file": "backend/src/application/use-cases/search-news.usecase.ts",
+      "sha256": "c354693ddc94bf8323454ad6ed425502b08d77bd2c7c99edb8c1efe82c1028a0"
+    },
+    {
+      "file": "backend/src/application/use-cases/toggle-favorite.usecase.ts",
+      "sha256": "4b77d88ebf4a970501b626ca61b1d6a7b833ffea99be246aec01d85761f048c9"
+    },
+    {
+      "file": "backend/src/config/constants.ts",
+      "sha256": "fabab1662b20fc12dae6625d7cf756941210ece22c0a1acf90c8f3dbf4124c66"
+    },
+    {
+      "file": "backend/src/domain/entities/news-article.entity.ts",
+      "sha256": "a06098762bc0103d0ac8c9be57151615cdc2f9293217da748629822e0d16400f"
+    },
+    {
+      "file": "backend/src/domain/errors/domain.error.ts",
+      "sha256": "731525a3d3023996313d41b0c29dbf7ccc31f6bb69c6d393de45b7e56946702a"
+    },
+    {
+      "file": "backend/src/domain/errors/infrastructure.error.ts",
+      "sha256": "eca27c13284f06a085b05d9f7f48ea0eb244bd7df13584a3b7b6f890a5c81603"
+    },
+    {
+      "file": "backend/src/domain/repositories/news-article.repository.ts",
+      "sha256": "df2663f62a411eb4fd23be0441e5af99136c334caef4b680dc7432080da3228a"
+    },
+    {
+      "file": "backend/src/domain/repositories/topic.repository.ts",
+      "sha256": "edd3b2f9fea25ac4df9031021eaa269dc339facc7db6df2bb7db99330a1af75c"
+    },
+    {
+      "file": "backend/src/domain/services/evidence-answer.interface.ts",
+      "sha256": "04030852c222ddd95a5b658902f63c22668fdbeb9093e86d87f883399dfcb7ae"
+    },
+    {
+      "file": "backend/src/domain/services/gemini-client.interface.ts",
+      "sha256": "5a53877c31ba7064244fd957fd978bcb2cead4e9be61121b0747a3fb00bc9859"
+    },
+    {
+      "file": "backend/src/domain/services/jina-reader-client.interface.ts",
+      "sha256": "111cdebbd199c1b247254075c6c84e00a68481df487d4a9bd9d0eed8bc3a0bdd"
+    },
+    {
+      "file": "backend/src/domain/services/news-api-client.interface.ts",
+      "sha256": "8aac1eac50bf4f09d2ba24631aa68e69a36dd963a9d9b69ee6dc7882aebcf8c8"
+    },
+    {
+      "file": "backend/src/domain/services/parallel-embedding-index.interface.ts",
+      "sha256": "4d77019ebf162e60877a0fa0a982f4866ce2395a3986e10470bfe1e31940c0f9"
+    },
+    {
+      "file": "backend/src/domain/services/quota.service.ts",
+      "sha256": "8a94b9d84ee08b402b34b771b79a9ab16dc1dac7ba148160e86e2977f54863cb"
+    },
+    {
+      "file": "backend/src/domain/services/semantic-retrieval.interface.ts",
+      "sha256": "1db7d9193aec985e1d6fd80e8b12056358382684e0890b0c41f8265629ea8a14"
+    },
+    {
+      "file": "backend/src/domain/services/vector-client.interface.ts",
+      "sha256": "452c00744a28b4ac36e3a1d5be874df7f614f3e2292443ee2f6509548febdd4e"
+    },
+    {
+      "file": "backend/src/infrastructure/external/direct-spanish-rss.client.ts",
+      "sha256": "0a5fe4075dedc0d971095cd07c93d57c9b321193243b3cbac340c625f24ce1a4"
+    },
+    {
+      "file": "backend/src/infrastructure/external/disabled-gemini.client.ts",
+      "sha256": "157e8a9749614ee51c1a8648a7db37d247a080ad1407fa7368b7fb1f24ad9177"
+    },
+    {
+      "file": "backend/src/infrastructure/external/disabled-jina.client.ts",
+      "sha256": "96741af749e1e37c66a7dfaefdf256c3d66c1b3621b8d0ce26c406c51a8d2bf3"
+    },
+    {
+      "file": "backend/src/infrastructure/external/firebase.admin.mock.ts",
+      "sha256": "02328c089ad81b322f9d4eb1b59aec60fab7525cdf6274881cf5a077b7277385"
+    },
+    {
+      "file": "backend/src/infrastructure/external/firebase.admin.ts",
+      "sha256": "adb8981f1507a508c3af39b05b47d3ad34995e2e831aca48aef7945e94852a3f"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-error-mapper.ts",
+      "sha256": "defa03aec986509b484d98b741ea634441a0066cbfb03238b34e301bfd8b7202"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+      "sha256": "cf742d40f6425e49f0a07034090a675203e9992020bd2cf54549318fc8ea789b"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini.client.ts",
+      "sha256": "a582bc6b66ad5007359ce6fbaa470e491f207233faa8486a9298479eb7e30528"
+    },
+    {
+      "file": "backend/src/infrastructure/external/google-news-rss.client.ts",
+      "sha256": "8e13532dba0d03b7d7e5146c56b253d0f0563c5116eef73f762fb167a13ccfb7"
+    },
+    {
+      "file": "backend/src/infrastructure/external/jina-reader.client.ts",
+      "sha256": "3b2641e5490f9d7ab9c2deeb4f4d0e90a0649fb65156def91dcce48b3e8ac6eb"
+    },
+    {
+      "file": "backend/src/infrastructure/external/metadata-extractor.ts",
+      "sha256": "55674a1cf5cc6aa5db531cdb61dc546c33acff796c9aea39113bbf7caf95b5e2"
+    },
+    {
+      "file": "backend/src/infrastructure/external/newsapi.client.ts",
+      "sha256": "ec56c11727f60babb65d8e01c06b86d2f09ad2f6909ed783098bbac4afddd799"
+    },
+    {
+      "file": "backend/src/infrastructure/external/pgvector.client.ts",
+      "sha256": "67f284ba9f5fd93094bb4a5f4e00ec5b53d1d3d3f2fa617a7a9fc365844abe05"
+    },
+    {
+      "file": "backend/src/infrastructure/external/prompts/analysis.prompt.ts",
+      "sha256": "5162287c1f327ee91a9cfc5791e058a71104e7c86623ade38f1c9b9135a40766"
+    },
+    {
+      "file": "backend/src/infrastructure/external/prompts/general-chat.prompt.ts",
+      "sha256": "49e79a653de33adf13df14fc0c07a056146f4715025df446daa839b1fcd3a8bc"
+    },
+    {
+      "file": "backend/src/infrastructure/external/prompts/grounding-chat.prompt.ts",
+      "sha256": "045b25e58efe215221b00848b8dc93a00d7861962f3f145a706417bee3815ee8"
+    },
+    {
+      "file": "backend/src/infrastructure/external/prompts/index.ts",
+      "sha256": "9a3bf483dc78a0a936d431182b891ead9c8f9080ec9528d15f11d66be0f7de8b"
+    },
+    {
+      "file": "backend/src/infrastructure/external/prompts/rag-chat.prompt.ts",
+      "sha256": "26bcf580f7c7d83e61b9bd2206ed1bc73de40975182b716df9289539c84491a6"
+    },
+    {
+      "file": "backend/src/infrastructure/external/prompts/rss-discovery.prompt.ts",
+      "sha256": "e4ea1bd72df3a9a6967401b5918c81450521cca131468c753781dc893062b8d2"
+    },
+    {
+      "file": "backend/src/infrastructure/external/schemas/analysis-response.schema.ts",
+      "sha256": "4b0261db4702e80c9ba74c6e45c1032b4be1b2fe8365cce15799d6526521248b"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/admin-ai-usage.controller.ts",
+      "sha256": "e6c3b3594a9f3a3354c543550eeef02aa201f0512f44cd00184b496dc63e47ff"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/analyze.controller.ts",
+      "sha256": "4a7976a5bbc56b73fa07419c0232eb836c16e0ff8c5e9ff2e420fa54298c9785"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/chat.controller.ts",
+      "sha256": "e88981c1c9a347d8626db47ea8ebf673f30835d3f00101bb1918bb6fc470cc74"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/entitlements.controller.ts",
+      "sha256": "24129b5910b38cde1f8c279c014096eb615979f30fe01e4bfa07a02045271a58"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/health.controller.ts",
+      "sha256": "d42a7e4edf52269ae2fac69fb4200e489009ffa1336a3ab976a6b79c8620274c"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/ingest.controller.ts",
+      "sha256": "6aa44828ece78a2c6a2d4e20147d4dcade1304d033ae400afe7749e88938ab21"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/news.controller.ts",
+      "sha256": "126f2dd1de9798eea9e4d277a247c944f7aea319f282fe8684652da6f5bbc7c0"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/search.controller.ts",
+      "sha256": "c9de0e598d155cc0da6d86f10f40f6ae7771c469ad6d32f9239ae5a33d31f6c8"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/sources.controller.ts",
+      "sha256": "e7ca1d0275edd35b03fc96be48b8fb37b2fc1549e6dcf0242f78e85f6dc628cf"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/subscription.controller.ts",
+      "sha256": "b6654138b97d0b797755d305d1c973bf983931c911f1fba8b36d5ed808166a40"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/topic.controller.ts",
+      "sha256": "9bab6c38d475426cdf8543c3ee0bc711cb2bf41776443783e8a81a445d6d3a30"
+    },
+    {
+      "file": "backend/src/infrastructure/http/controllers/user.controller.ts",
+      "sha256": "7fcecd650833a54c437ff25c7ada0679126dc2fc806fbd8fd7ffe02a87b73c0c"
+    },
+    {
+      "file": "backend/src/infrastructure/http/dto/article-analysis.dto.ts",
+      "sha256": "e062c7e0b75b2a4649c8dbd85968c2a035e0e4214f73f370e24be4c295847546"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/admin-auth.middleware.ts",
+      "sha256": "b058676277133928528a4584aca08c6026d6941a2ee568df90ae3ba9cf875b16"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/admin-operation.middleware.ts",
+      "sha256": "333241d7ceac44a00e1a2b351ebf3fa52c2894d21c745837f5613e15051ac371"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/async-handler.ts",
+      "sha256": "6e577b552c72db491e4ba4245d29c7e5b43f39fba9bac308dd252e19c807496c"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/auth.middleware.ts",
+      "sha256": "313f9bc759d943dcc17c7c9077f48d5e66c3204608585f2a941cde3eebbc6a51"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/auto-ingest.middleware.ts",
+      "sha256": "e8b5d23ce4b0efff8608ffd8819a516d3d3865ba01e465e8298e72ad1a9733a2"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/error.handler.ts",
+      "sha256": "37503f04fc4a9fce66a01c83edd20fdfca48b3811bdaaeb9e34d53650365b0ac"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/rate-limit.middleware.ts",
+      "sha256": "3bd7b93b50ccc67829ac2bcb804486820747067e2b9767547e451b1842090ed3"
+    },
+    {
+      "file": "backend/src/infrastructure/http/middleware/request.logger.ts",
+      "sha256": "104a6ff1d363ad1e59814b8f992c7307f47e4267f987d49110e3cd26a5b1896b"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/admin-ai-usage.routes.ts",
+      "sha256": "1f1df18ef15c735524e557b4f0f819611b77d3f1e20ebe9b727f49c28a354a89"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/analyze.routes.ts",
+      "sha256": "b3c26e5eeb1306df6397462b34fd99e3d49ab852dfef7fd7576f0528dcc43e69"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/chat.routes.ts",
+      "sha256": "7150cf24fff9843454a6f0a076971f039b8529e034b45a20215f26edf450c2aa"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/entitlements.routes.ts",
+      "sha256": "86052ee2534ddceeb3777bfcfac6b20f819631d2fb8fa6a15434646d92dfe1b5"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/health.routes.ts",
+      "sha256": "0adb35a268ad04ffc4fe3d129529721684e2162e56c1adebd0067a8041d8c4a8"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/ingest.routes.ts",
+      "sha256": "f5516e6e23e2a13aa88b7a548a11d2130a43f45a6d0b42529240e07547ba1b84"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/news.routes.ts",
+      "sha256": "d692e2ab318f632a1017032ffef53137dd4ac19b500e60a774e2287d58b7bdda"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/search.routes.ts",
+      "sha256": "bda024b6f16bfa851f2c7ea15fda0c13ec4774d8682ea7fa2d610f229939c745"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/sources.routes.ts",
+      "sha256": "41c6b3e8a4f29f6eec09bd8e6565963a2ee136015670d95c8405b06dc60e8deb"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/subscription.routes.ts",
+      "sha256": "7dfd04fb346b1be9f517e140121578d645dc06cd67e01ecc7bc8cbd77911e1d1"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/topic.routes.ts",
+      "sha256": "f305e414d742f2eeb1d991cb5774f6a7c4eee170d6200a5a0fc783e3e69807d0"
+    },
+    {
+      "file": "backend/src/infrastructure/http/routes/user.routes.ts",
+      "sha256": "1ea7d950ce2e72bbd4bf80a093edea5958202ef61c2a35fa682826faa2d85351"
+    },
+    {
+      "file": "backend/src/infrastructure/http/schemas/analyze.schema.ts",
+      "sha256": "613f1168ef7c691f026b6643dc73f07219769260255da911fff0587458070c3a"
+    },
+    {
+      "file": "backend/src/infrastructure/http/schemas/chat.schema.ts",
+      "sha256": "eb2df801e92b306650ecc83513f7a907aab78574244035662f012fc4e74cc787"
+    },
+    {
+      "file": "backend/src/infrastructure/http/schemas/entitlements.schema.ts",
+      "sha256": "812e138f28b7899be625b6b9cf21fc3310dbe3ec885eb6d9756067848927d359"
+    },
+    {
+      "file": "backend/src/infrastructure/http/schemas/ingest.schema.ts",
+      "sha256": "2538c8ef178dd0b011af051f2d92c17394f7ac0590547229960cdc4b94a8f110"
+    },
+    {
+      "file": "backend/src/infrastructure/http/schemas/subscription.schema.ts",
+      "sha256": "e2fbd4593b9c3c58dc2b6d74a02eeb54af26c4e2a98fc104eae61d664f7ad170"
+    },
+    {
+      "file": "backend/src/infrastructure/http/schemas/user-profile.schema.ts",
+      "sha256": "67f07ca540501066948fc14eda1d1704bbcc13ade36706e9c263b76a68cacc88"
+    },
+    {
+      "file": "backend/src/infrastructure/http/server.ts",
+      "sha256": "6ec0d9e31ef97cf8f4e31f6329dbbdac8ce451f3b04cd18a234a94cd86002e73"
+    },
+    {
+      "file": "backend/src/infrastructure/http/utils/premium-user.ts",
+      "sha256": "1607e7a5d714e12cb1519b2426ef5b8905537ea0cef8aea9bc9e1cb88390ca2c"
+    },
+    {
+      "file": "backend/src/infrastructure/jobs/cleanup-news.job.ts",
+      "sha256": "1f38fd2de960c6611cd4b1dea1e09432dbeb4874bcf331ada8b2861e66f594e4"
+    },
+    {
+      "file": "backend/src/infrastructure/jobs/quota-reset.job.ts",
+      "sha256": "a3a0271d9839588f98cfc72be55a376cc3a2ebafcc55a7f61c84c33d65c16c2e"
+    },
+    {
+      "file": "backend/src/infrastructure/logger/logger.ts",
+      "sha256": "b891ed9455d2a2c0a7ab55303d1c25283f4a8343576d56a1a5c5c33f45a085a1"
+    },
+    {
+      "file": "backend/src/infrastructure/logger/sentry-stream.ts",
+      "sha256": "45c250875027621813227269717fad70311c142a4509eca9940052e9173036b8"
+    },
+    {
+      "file": "backend/src/infrastructure/monitoring/monthly-usage.ts",
+      "sha256": "5e832ccedd367309737cd7c9a3c3c7edc5c2353b701555977a87bf560413c329"
+    },
+    {
+      "file": "backend/src/infrastructure/monitoring/sentry.ts",
+      "sha256": "e781d9cc759c5aa64cced37a28509ef3293f383306b444067deeac14adc9821b"
+    },
+    {
+      "file": "backend/src/infrastructure/monitoring/token-taximeter.ts",
+      "sha256": "ab88943f35583476ce9927a2d982e4234fbb04613d5adb934fdb56ca47efe4e7"
+    },
+    {
+      "file": "backend/src/infrastructure/monitoring/user-stats-tracker.ts",
+      "sha256": "2fb02b71658efa4f9281e32cc6d75ba337d982935137542df395e9381addd642"
+    },
+    {
+      "file": "backend/src/infrastructure/observability/ai-observability.service.ts",
+      "sha256": "6145e8ec14d5c9922d51cedabc246c722b079cbeb7cf63d425b2a6ba2a7c854d"
+    },
+    {
+      "file": "backend/src/infrastructure/observability/prompt-registry.service.ts",
+      "sha256": "97136360d1486f076d779949e4636f245f32f8faea54a376493824cda5740bd4"
+    },
+    {
+      "file": "backend/src/infrastructure/observability/retention-policy.ts",
+      "sha256": "3568f6067f8bee9062664455581098865e3d59a675dd698d9ce0d59ef9548b31"
+    },
+    {
+      "file": "backend/src/infrastructure/observability/token-and-cost.service.ts",
+      "sha256": "2aa6bc727e9feabc046f12e4e99eeaa6a1e66ca45a5f517f6e9aa7d80f557b04"
+    },
+    {
+      "file": "backend/src/infrastructure/persistence/article-mapper.ts",
+      "sha256": "cba2b388edccb73a7bd0efd7329f1f37909a1295f4a12b8eaef0987d22021db4"
+    },
+    {
+      "file": "backend/src/infrastructure/persistence/ingestion-tracker.repository.ts",
+      "sha256": "0ec008e9fe10f3f3e17dcce8b4fc90cfd723ff79e2556416edf7eb0d254bd2b4"
+    },
+    {
+      "file": "backend/src/infrastructure/persistence/prisma-news-article.repository.ts",
+      "sha256": "21cda6b0946540b7679fca5396c3e8c41391ef83f770c708e443aa74682c79d9"
+    },
+    {
+      "file": "backend/src/infrastructure/persistence/prisma-topic.repository.ts",
+      "sha256": "058737960452afc0b7ec84591457c6d92472b4478923da3cab62d31dbe7fd785"
+    },
+    {
+      "file": "backend/src/infrastructure/persistence/prisma.client.ts",
+      "sha256": "8f4e7036985a3757d32a2880d840f9ebfa2401a6b934f3687045e6b14c600adc"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/budgeted-rag.gateway.ts",
+      "sha256": "99274350317a4f15549dfdd11c0f37727a10b3a5c13b2d9ce64b1598b55fd87c"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/deferred-article-embedding.client.ts",
+      "sha256": "6fbf98d17819ed4ae1b0e008fc1440d646a595bd54f85d53cc9cdbc8f38a1558"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/local-test-budget.adapter.ts",
+      "sha256": "89783e834b169d30dba727d7609ea7d38fd379fd2e8b3a9c6dd5a5e40732a574"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/parallel-embedding-index.ts",
+      "sha256": "185ec53bf8025f996148cce8668964ed4a63a19492155da578fae090743059dd"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/parallel-semantic-context.adapter.ts",
+      "sha256": "647469be3dd690239bd64fadc38286226789499a12f0cc4f7897a604b1532cad"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/semantic-runtime.factory.ts",
+      "sha256": "41fffa5cc75e402ebbf5d1353941f7e91f943d11c2f20e43e82fb8f825de1f4d"
+    },
+    {
+      "file": "backend/src/infrastructure/security/sha256-evidence-fingerprinter.ts",
+      "sha256": "e5b4deedb3aa49e3f187c7fc6db58a3d3093bf53c9e912b5234a069de4bf8eac"
+    },
+    {
+      "file": "backend/src/shared/utils/url-validator.ts",
+      "sha256": "3755b50b7a31fefe9ad7092672f3a56065ccd509255f6557aaaf8b09decb3eb7"
+    }
+  ],
+  "applicationCommit": "3d16668",
+  "executorCommit": "22e3546",
+  "criticalCorrectionsCommit": "ecd41cd",
+  "postValidationFormattingOnly": [
+    "backend/tests/application/evidence-error-boundaries.spec.ts",
+    "backend/tests/application/semantic-route-binding.spec.ts",
+    "backend/tests/infrastructure/rag/parallel-embedding-index.spec.ts",
+    "backend/tests/infrastructure/rag/parallel-semantic-context.adapter.spec.ts",
+    "backend/tests/integration/parallel-backfill.spec.ts"
+  ],
+  "changedBackendFiles": [
+    {
+      "file": "backend/.env.example",
+      "sha256": "ff35cc555e2952a7c67e04fed3bbde0bd1f9d15acd6d3660bfc3fa44a1e0f1be"
+    },
+    {
+      "file": "backend/prisma/migrations/20261113190000_parallel_embedding_spaces/migration.sql",
+      "sha256": "a69a66c09f222b6f212c74438e418b307ad7f73b6c7e83667d01a262dd8956c8"
+    },
+    {
+      "file": "backend/prisma/schema.prisma",
+      "sha256": "da5033d301a537d1c868bf9e61685044ce76f08e901bd2e0aae1295642c4b0b5"
+    },
+    {
+      "file": "backend/src/application/services/parallel-embedding-backfill.service.ts",
+      "sha256": "3057d69c626a674477f5570c251787aaec163328e62c2b083803ceb147a86d25"
+    },
+    {
+      "file": "backend/src/application/services/semantic-evidence.service.ts",
+      "sha256": "8118f1479b7ffbb6a293a4bbc8dda707ccef099ed09a1f204f104a942dc910c2"
+    },
+    {
+      "file": "backend/src/application/use-cases/analyze-article.usecase.ts",
+      "sha256": "76adca9a61edeffd6a5bf996474d35d6a6059f70c8df770113f4773fe3b27be1"
+    },
+    {
+      "file": "backend/src/application/use-cases/chat-article.usecase.ts",
+      "sha256": "580aca71eeb7a447a5d2de322e02fd74805dee0e6c0889d3f2ffedb2e88d66ce"
+    },
+    {
+      "file": "backend/src/application/use-cases/search-news.usecase.ts",
+      "sha256": "c354693ddc94bf8323454ad6ed425502b08d77bd2c7c99edb8c1efe82c1028a0"
+    },
+    {
+      "file": "backend/src/domain/services/gemini-client.interface.ts",
+      "sha256": "5a53877c31ba7064244fd957fd978bcb2cead4e9be61121b0747a3fb00bc9859"
+    },
+    {
+      "file": "backend/src/domain/services/parallel-embedding-index.interface.ts",
+      "sha256": "4d77019ebf162e60877a0fa0a982f4866ce2395a3986e10470bfe1e31940c0f9"
+    },
+    {
+      "file": "backend/src/domain/services/semantic-retrieval.interface.ts",
+      "sha256": "1db7d9193aec985e1d6fd80e8b12056358382684e0890b0c41f8265629ea8a14"
+    },
+    {
+      "file": "backend/src/infrastructure/config/dependencies.ts",
+      "sha256": "2995745b3cc3bf4647e7d363a6a179ae07e9ff9ca9009ea6cae45173994bc589"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini.client.ts",
+      "sha256": "a582bc6b66ad5007359ce6fbaa470e491f207233faa8486a9298479eb7e30528"
+    },
+    {
+      "file": "backend/src/infrastructure/http/server.ts",
+      "sha256": "6ec0d9e31ef97cf8f4e31f6329dbbdac8ce451f3b04cd18a234a94cd86002e73"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/budgeted-rag.gateway.ts",
+      "sha256": "99274350317a4f15549dfdd11c0f37727a10b3a5c13b2d9ce64b1598b55fd87c"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/deferred-article-embedding.client.ts",
+      "sha256": "6fbf98d17819ed4ae1b0e008fc1440d646a595bd54f85d53cc9cdbc8f38a1558"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/local-test-budget.adapter.ts",
+      "sha256": "89783e834b169d30dba727d7609ea7d38fd379fd2e8b3a9c6dd5a5e40732a574"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/parallel-embedding-index.ts",
+      "sha256": "185ec53bf8025f996148cce8668964ed4a63a19492155da578fae090743059dd"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/parallel-semantic-context.adapter.ts",
+      "sha256": "647469be3dd690239bd64fadc38286226789499a12f0cc4f7897a604b1532cad"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/semantic-runtime.factory.ts",
+      "sha256": "41fffa5cc75e402ebbf5d1353941f7e91f943d11c2f20e43e82fb8f825de1f4d"
+    },
+    {
+      "file": "backend/tests/application/analyze-article.critical.spec.ts",
+      "sha256": "c3c4bdae5b72c25648b2564796133ae57303bbf59f37741f796999a00dbbaa8a"
+    },
+    {
+      "file": "backend/tests/application/evidence-error-boundaries.spec.ts",
+      "sha256": "c69f212706750f61c4a461b5dc1d4ef64ced9147859cc1b229224e369f5a11ce"
+    },
+    {
+      "file": "backend/tests/application/parallel-embedding-backfill.spec.ts",
+      "sha256": "b9bd76e46bd074039a66144d8753ecba8ee3b619c8e30e7a9304f23179fe624f"
+    },
+    {
+      "file": "backend/tests/application/semantic-evidence.spec.ts",
+      "sha256": "c5dff7cb4bb81ac54a69a0835f11939dc6fe37f5c7625e33b9cc0d9b8861b4e8"
+    },
+    {
+      "file": "backend/tests/application/semantic-route-binding.spec.ts",
+      "sha256": "d9c47e39f9ef2bb46c1f4f870d22ec71d9d07c5de1f5ef707b27ac0904bda07a"
+    },
+    {
+      "file": "backend/tests/domain/analysis-response-critical.spec.ts",
+      "sha256": "e39c048c9ba8a7677b233eec31c0dfc9cd45dc5a931a5cd7096f5399e886a221"
+    },
+    {
+      "file": "backend/tests/infrastructure/external/gemini-parser-critical.spec.ts",
+      "sha256": "120afd4716ab812e02453c4c5be8cee2fe2d668a1f58c416449bffbdd8ff156a"
+    },
+    {
+      "file": "backend/tests/infrastructure/rag/budgeted-rag.gateway.spec.ts",
+      "sha256": "7cb2a05744834f83f9b3b99aaf3693083db1d1f60f67a801bbf367316cbafca1"
+    },
+    {
+      "file": "backend/tests/infrastructure/rag/deferred-article-embedding.client.spec.ts",
+      "sha256": "587d4dbdb1723b52ef8d6f1f269f43542d68931cd5ebcc5a98cb3488d78574ec"
+    },
+    {
+      "file": "backend/tests/infrastructure/rag/local-test-budget.adapter.spec.ts",
+      "sha256": "e0e2045d724ed734b79c7a46daaaac65bb2706613a9f5ef596670f3d39428095"
+    },
+    {
+      "file": "backend/tests/infrastructure/rag/parallel-embedding-index.spec.ts",
+      "sha256": "2c96841a3670bac2fc097bf5cb7b5350e41f9e13833bd6b248c09b0beb23998f"
+    },
+    {
+      "file": "backend/tests/infrastructure/rag/parallel-semantic-context.adapter.spec.ts",
+      "sha256": "ce374a640fa10334b4ec0d3a52e8d64d26ccfd931d4e8e978223fe980495f7cb"
+    },
+    {
+      "file": "backend/tests/infrastructure/rag/semantic-runtime.factory.spec.ts",
+      "sha256": "c9f1ca91436d4e5cf791020e05260ae9330413612df66ba7816a3e3e78c01102"
+    },
+    {
+      "file": "backend/tests/integration/parallel-backfill.spec.ts",
+      "sha256": "9b612ebecac7220d8b60ade6d9ca46e8f769d9ba684ab0fef8118a5e8d1b03d0"
+    },
+    {
+      "file": "backend/tests/integration/parallel-embedding-index.spec.ts",
+      "sha256": "7dd936c306da1debeaf37a61b9f277b718640fa92794e8fc68b375bb20c85160"
+    },
+    {
+      "file": "backend/tests/integration/semantic-routes.spec.ts",
+      "sha256": "ea640fd682ffc75f1933c03d5ccdcf2a8512efa513195c69baebf17b843b9002"
+    }
+  ]
+}
