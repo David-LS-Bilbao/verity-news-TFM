@@ -1355,7 +1355,7 @@ export class AnalyzeArticleUseCase {
     }
 
     for (const [key, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-      if (/^is(su)?scribercontent$/i.test(key)) {
+      if (/^is(?:subscriber|suscriber)content$/i.test(key)) {
         result[key] = nestedValue;
       }
       if (nestedValue && typeof nestedValue === 'object') {
