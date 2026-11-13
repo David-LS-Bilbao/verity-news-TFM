@@ -62,7 +62,7 @@ describe('PricingModal', () => {
       resolveFetch = resolve;
     });
 
-    global.fetch = vi.fn().mockReturnValue(fetchPromise) as any;
+    global.fetch = vi.fn().mockReturnValue(fetchPromise);
 
     render(<PricingModal isOpen onOpenChange={vi.fn()} />);
 
@@ -91,7 +91,7 @@ describe('PricingModal', () => {
 
     global.fetch = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ success: true }), { status: 200 })
-    ) as any;
+    );
 
     render(
       <PricingModal
@@ -129,7 +129,7 @@ describe('PricingModal', () => {
 
     global.fetch = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ success: false }), { status: 400 })
-    ) as any;
+    );
 
     render(<PricingModal isOpen onOpenChange={vi.fn()} />);
 

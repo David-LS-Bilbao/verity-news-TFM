@@ -1,0 +1,156 @@
+name: Verity ecosystem quality
+
+on:
+  pull_request:
+    branches: [main, integration/verity-ecosystem]
+  push:
+    branches: [main, integration/verity-ecosystem]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verity-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  NEXT_TELEMETRY_DISABLED: '1'
+  DATABASE_URL: postgresql://unit_only:unit_only@127.0.0.1:1/ci_unit_test?connect_timeout=1
+  DIRECT_URL: postgresql://unit_only:unit_only@127.0.0.1:1/ci_unit_test?connect_timeout=1
+
+jobs:
+  harness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.0
+          check-latest: false
+          cache: npm
+      - run: npm install --global npm@11.6.1
+      - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: media-bias-atlas/backend
+      - run: node tools/ci/checks.cjs run verity-backend generate
+      - run: node tools/ci/checks.cjs run mba-backend generate
+      - run: node tools/ci/checks.cjs run root unit
+
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: verity-backend
+            directory: backend
+            backend: true
+            lint: false
+          - module: verity-frontend
+            directory: frontend
+            lint: true
+          - module: mba-backend
+            directory: media-bias-atlas/backend
+            backend: true
+            lint: false
+          - module: mba-frontend
+            directory: media-bias-atlas/frontend
+            lint: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.0
+          check-latest: false
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+            media-bias-atlas/backend/package-lock.json
+            media-bias-atlas/frontend/package-lock.json
+      - run: npm install --global npm@11.6.1
+      - run: npm ci
+      - run: npm ci
+        working-directory: ${{ matrix.directory }}
+      - name: Generate backend client without database operations
+        if: matrix.backend
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' generate
+      - name: Unit tests
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' unit
+      - name: Types
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' types
+      - name: Build
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' build
+      - name: Frontend lint
+        if: matrix.lint
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' lint
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: verity-backend
+            directory: backend
+          - module: mba-backend
+            directory: media-bias-atlas/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.0
+          check-latest: false
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            media-bias-atlas/backend/package-lock.json
+      - run: npm install --global npm@11.6.1
+      - run: npm ci
+      - run: npm ci
+        working-directory: ${{ matrix.directory }}
+      - name: Generate backend client without database operations
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' generate
+      - name: Enforce existing coverage thresholds
+        run: node tools/ci/checks.cjs run '${{ matrix.module }}' coverage
+
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.0
+          check-latest: false
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - run: npm install --global npm@11.6.1
+      - run: npm ci
+      - run: npm ci
+        working-directory: frontend
+      - name: Prepare browser tooling
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+        working-directory: frontend
+      - name: Build with inert public configuration
+        run: node tools/ci/checks.cjs run verity-frontend build
+      - name: Smoke and anonymous administration
+        run: node tools/ci/checks.cjs run verity-frontend browser

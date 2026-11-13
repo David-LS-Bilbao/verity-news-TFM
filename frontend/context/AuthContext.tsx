@@ -81,7 +81,7 @@ interface AuthProviderProps {
  */
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(Boolean(auth));
 
   useEffect(() => {
     console.log('🔐 Inicializando AuthProvider...');
@@ -91,7 +91,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     if (!auth) {
       console.warn('⚠️ AuthProvider: Firebase no está configurado en este entorno.');
-      setLoading(false);
       return;
     }
 

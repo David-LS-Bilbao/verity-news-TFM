@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -22,7 +23,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('next/image', () => ({
-  default: (props: any) => <img {...props} />,
+  default: (props: ComponentProps<'img'>) => <img {...props} />,
 }));
 
 vi.mock('@/context/AuthContext', () => ({
@@ -66,7 +67,7 @@ vi.mock('@/lib/api', async () => {
   const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api');
   return {
     ...actual,
-    analyzeArticleWithMode: (...args: any[]) => mockAnalyzeArticleWithMode(...args),
+    analyzeArticleWithMode: (...args: Parameters<typeof import('@/lib/api').analyzeArticleWithMode>) => mockAnalyzeArticleWithMode(...args),
   };
 });
 

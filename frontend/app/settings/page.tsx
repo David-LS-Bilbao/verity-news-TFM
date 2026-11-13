@@ -12,7 +12,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useQueryClient } from '@tanstack/react-query';
@@ -48,6 +48,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+const subscribeToHydration = () => () => {};
+
 export default function SettingsPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -63,12 +65,7 @@ export default function SettingsPage() {
     resetToDefaults,
   } = usePreferences();
 
-  const [mounted, setMounted] = useState(false);
-
-  // Avoid hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
 
   // Redirect to login if not authenticated
   useEffect(() => {

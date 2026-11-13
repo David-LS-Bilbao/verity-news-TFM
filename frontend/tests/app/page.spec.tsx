@@ -37,7 +37,7 @@ vi.mock('@/context/AuthContext', () => ({
 const mockUseNewsInfinite = vi.fn();
 
 vi.mock('@/hooks/useNewsInfinite', () => ({
-  useNewsInfinite: (params: any) => mockUseNewsInfinite(params),
+  useNewsInfinite: (params: Parameters<typeof import('@/hooks/useNewsInfinite').useNewsInfinite>[0]) => mockUseNewsInfinite(params),
 }));
 
 const mockUseInvalidateNews = vi.fn();
@@ -184,7 +184,7 @@ describe('Home Page - Infinite Scroll', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       })
-    ) as any;
+    );
 
     mockUseAuth.mockReturnValue({
       user: { uid: 'user-1', email: 'test@example.com' },
@@ -355,4 +355,19 @@ describe('Home Page - Infinite Scroll', () => {
       })
     );
   });
+  it('changes the data query with the URL without rendering the previous topic first', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const tree = () => (
+      <QueryClientProvider client={queryClient}>
+        <BackendStatusProvider><Home /></BackendStatusProvider>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tree());
+    mockUseNewsInfinite.mockClear();
+    mockSearchParams.set('topic', 'economia');
+    rerender(tree());
+    expect(mockUseNewsInfinite).toHaveBeenCalled();
+    expect(mockUseNewsInfinite.mock.calls.every(([params]) => params.category === 'economia')).toBe(true);
+  });
+
 });

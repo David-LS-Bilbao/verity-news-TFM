@@ -42,7 +42,7 @@ describe('useRetryWithToast Hook', () => {
 
     const operation = vi.fn().mockResolvedValue({ id: '123', name: 'Test' });
 
-    let response: any;
+    let response: unknown;
     await act(async () => {
       response = await result.current.retryWithTokenRefresh(
         operation,
@@ -74,7 +74,7 @@ describe('useRetryWithToast Hook', () => {
 
     const { result } = renderHook(() => useRetryWithToast());
 
-    let response: any;
+    let response: unknown;
     await act(async () => {
       response = await result.current.retryWithTokenRefresh(
         operation,
@@ -102,7 +102,7 @@ describe('useRetryWithToast Hook', () => {
 
     const { result } = renderHook(() => useRetryWithToast());
 
-    let response: any;
+    let response: unknown;
     await act(async () => {
       response = await result.current.retryWithTokenRefresh(
         operation,
@@ -135,7 +135,7 @@ describe('useRetryWithToast Hook', () => {
 
     const { result } = renderHook(() => useRetryWithToast());
 
-    let response: any;
+    let response: unknown;
     await act(async () => {
       response = await result.current.retryWithTokenRefresh(
         operation,
@@ -162,7 +162,7 @@ describe('useRetryWithToast Hook', () => {
 
     const { result } = renderHook(() => useRetryWithToast());
 
-    let response: any;
+    let response: unknown;
     await act(async () => {
       response = await result.current.retryWithTokenRefresh(
         operation,

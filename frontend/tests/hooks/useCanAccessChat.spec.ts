@@ -10,7 +10,7 @@ vi.mock('@/context/AuthContext', () => ({
 }));
 
 vi.mock('@/hooks/useProfile', () => ({
-  useProfile: (...args: any[]) => mockUseProfile(...args),
+  useProfile: (...args: Parameters<typeof import('@/hooks/useProfile').useProfile>) => mockUseProfile(...args),
 }));
 
 describe('useCanAccessChat', () => {

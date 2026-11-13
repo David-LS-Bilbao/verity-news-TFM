@@ -237,7 +237,7 @@ test.describe('Firebase Authentication Integration', () => {
 
     // ASSERT: Check if Firebase SDK is loaded
     const firebaseLoaded = await page.evaluate(() => {
-      return typeof (window as any).firebase !== 'undefined';
+      return 'firebase' in window && typeof window.firebase !== 'undefined';
     });
 
     // Note: May be undefined if using modular Firebase

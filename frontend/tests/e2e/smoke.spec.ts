@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Smoke E2E', () => {
+  test.beforeEach(async ({ page, baseURL }) => {
+    const allowedOrigin = new URL(baseURL ?? 'http://127.0.0.1:3106').origin;
+    await page.route('**/*', route => new URL(route.request().url()).origin === allowedOrigin ? route.continue() : route.abort());
+  });
   test('@smoke loads "/" and shows app brand', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/verity news/i);

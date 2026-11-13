@@ -84,9 +84,9 @@ describe('Profile API Layer', () => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
 
       // Verificar headers de autorización
-      const [url, options] = (global.fetch as any).mock.calls[0];
+      const [url, options] = vi.mocked(global.fetch).mock.calls[0];
       expect(url).toContain('/api/user/me');
-      expect(options.headers.Authorization).toBe('Bearer valid-token-123');
+      expect(new Headers(options?.headers).get('Authorization')).toBe('Bearer valid-token-123');
     });
 
     it('lanza ProfileAPIError con statusCode en 401', async () => {
@@ -153,12 +153,12 @@ describe('Profile API Layer', () => {
       expect(result).toEqual(updatedProfile);
 
       // Verificar método PATCH y body
-      const [url, options] = (global.fetch as any).mock.calls[0];
+      const [url, options] = vi.mocked(global.fetch).mock.calls[0];
       expect(url).toContain('/api/user/me');
-      expect(options.method).toBe('PATCH');
-      expect(options.headers['Content-Type']).toBe('application/json');
-      expect(options.headers.Authorization).toBe('Bearer valid-token');
-      expect(JSON.parse(options.body)).toEqual({ name: 'Updated Name' });
+      expect(options?.method).toBe('PATCH');
+      expect(new Headers(options?.headers).get('Content-Type')).toBe('application/json');
+      expect(new Headers(options?.headers).get('Authorization')).toBe('Bearer valid-token');
+      expect(JSON.parse(String(options?.body))).toEqual({ name: 'Updated Name' });
     });
 
     it('envia preferences en el body', async () => {
@@ -180,8 +180,8 @@ describe('Profile API Layer', () => {
         preferences: { categories: ['Deportes'] },
       });
 
-      const [, options] = (global.fetch as any).mock.calls[0];
-      expect(JSON.parse(options.body)).toEqual({
+      const [, options] = vi.mocked(global.fetch).mock.calls[0];
+      expect(JSON.parse(String(options?.body))).toEqual({
         preferences: { categories: ['Deportes'] },
       });
     });

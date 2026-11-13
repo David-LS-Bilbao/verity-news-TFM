@@ -31,7 +31,7 @@ export default function Loading() {
               <div className="h-5 w-5 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse" />
               <div
                 className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse"
-                style={{ width: `${60 + Math.random() * 40}%` }}
+                style={{ width: `${60 + (i * 13) % 41}%` }}
               />
             </div>
           ))}

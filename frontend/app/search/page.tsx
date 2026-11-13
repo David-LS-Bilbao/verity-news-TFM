@@ -15,8 +15,8 @@
 
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Search, ExternalLink, AlertCircle, Zap, RefreshCw, Sparkles } from 'lucide-react';
 import { SearchBar } from '@/components/search-bar';
@@ -29,16 +29,8 @@ import { Badge } from '@/components/ui/badge';
 
 function SearchResults() {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-  const [query, setQuery] = useState(initialQuery);
-
-  // Update query when URL changes
-  useEffect(() => {
-    const urlQuery = searchParams.get('q') || '';
-    if (urlQuery !== query) {
-      setQuery(urlQuery);
-    }
-  }, [searchParams]);
+  const router = useRouter();
+  const query = searchParams.get('q') || '';
 
   const { data, isLoading, error, isFetching } = useNewsSearch(query);
 
@@ -69,8 +61,7 @@ function SearchResults() {
               // Update URL when search is submitted
               const url = new URL(window.location.href);
               url.searchParams.set('q', newQuery);
-              window.history.pushState({}, '', url);
-              setQuery(newQuery);
+              router.push(url.pathname + url.search);
             }}
           />
         </div>
@@ -80,7 +71,7 @@ function SearchResults() {
           <div className="space-y-6">
             <div className="text-center text-sm text-muted-foreground flex items-center justify-center gap-2">
               <Search className="h-4 w-4 animate-pulse" />
-              <span>Buscando "{query}"...</span>
+              <span>Buscando &quot;{query}&quot;...</span>
             </div>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {[...Array(6)].map((_, i) => (
@@ -116,7 +107,7 @@ function SearchResults() {
                 </h1>
                 <div className="flex items-center gap-3 flex-wrap mt-2">
                   <p className="text-sm text-muted-foreground">
-                    Buscando: <span className="font-medium text-foreground">"{query}"</span>
+                    Buscando: <span className="font-medium text-foreground">&quot;{query}&quot;</span>
                     {hasResults && (
                       <span className="ml-1">
                         ({data.data.length} resultado{data.data.length === 1 ? '' : 's'})

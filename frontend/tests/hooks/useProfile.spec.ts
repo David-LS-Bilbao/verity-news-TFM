@@ -10,6 +10,7 @@
  * - Retorna null si getToken devuelve null al guardar
  */
 
+import type { User } from 'firebase/auth';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useProfile } from '@/hooks/useProfile';
@@ -36,7 +37,7 @@ vi.mock('@/lib/profile.api', () => ({
 import { updateUserProfile } from '@/lib/profile.api';
 const mockUpdateUserProfile = vi.mocked(updateUserProfile);
 
-const mockUser = { uid: '123', email: 'test@test.com' } as any;
+const mockUser = { uid: '123', email: 'test@test.com' } as User;
 
 const mockProfile = {
   id: 'profile-1',
@@ -179,7 +180,7 @@ describe('useProfile Hook', () => {
   // ==========================================================================
 
   it('expone authToken tras cargar el perfil', async () => {
-    mockRetryWithTokenRefresh.mockImplementation(async (operation: any) => {
+    mockRetryWithTokenRefresh.mockImplementation(async (operation: (token: string) => Promise<unknown>) => {
       return operation('captured-token');
     });
 

@@ -109,7 +109,7 @@ export function clearSentryUser(): void {
  * Capture exception manually
  * Use for errors that don't get caught by Sentry automatically
  */
-export function captureSentryException(error: Error | unknown, context?: Record<string, any>): void {
+export function captureSentryException(error: Error | unknown, context?: Record<string, unknown>): void {
   Sentry.captureException(error, {
     tags: {
       source: 'frontend',
@@ -124,7 +124,7 @@ export function captureSentryException(error: Error | unknown, context?: Record<
 export function addSentryBreadcrumb(
   message: string,
   level: 'fatal' | 'error' | 'warning' | 'info' | 'debug' = 'info',
-  data?: Record<string, any>
+  data?: Record<string, unknown>
 ): void {
   Sentry.addBreadcrumb({
     message,

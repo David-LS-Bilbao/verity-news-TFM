@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -67,7 +69,11 @@ export function ErrorCard({
             )}
             
             <Button variant="outline" asChild>
-              <a href="/">Volver al inicio</a>
+              <Link href="/" onNavigate={(event) => {
+                // A full navigation recovers even when the global error boundary remains failed.
+                event.preventDefault();
+                window.location.assign('/');
+              }}>Volver al inicio</Link>
             </Button>
           </div>
 

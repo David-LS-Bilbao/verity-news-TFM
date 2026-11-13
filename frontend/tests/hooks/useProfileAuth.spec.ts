@@ -8,6 +8,7 @@
  * - Retorna user, authLoading y getToken
  */
 
+import type { User } from 'firebase/auth';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useProfileAuth } from '@/hooks/useProfileAuth';
@@ -76,7 +77,7 @@ describe('useProfileAuth Hook', () => {
 
   it('no redirige cuando el usuario está autenticado', () => {
     mockUseAuth.mockReturnValue({
-      user: { uid: '123', email: 'test@test.com' } as any,
+      user: { uid: '123', email: 'test@test.com' } as User,
       loading: false,
       getToken: mockGetToken,
       logout: vi.fn(),
@@ -92,7 +93,7 @@ describe('useProfileAuth Hook', () => {
   // ==========================================================================
 
   it('retorna user, authLoading y getToken', () => {
-    const mockUser = { uid: '123', email: 'test@test.com' } as any;
+    const mockUser = { uid: '123', email: 'test@test.com' } as User;
     mockUseAuth.mockReturnValue({
       user: mockUser,
       loading: false,

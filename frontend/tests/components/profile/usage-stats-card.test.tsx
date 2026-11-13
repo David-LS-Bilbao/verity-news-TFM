@@ -73,10 +73,11 @@ describe('UsageStatsCard', () => {
   });
 
   it('muestra guion cuando valor es null/undefined', () => {
+    // Deliberately exercise malformed runtime data beyond the declared number contract.
     render(
       <UsageStatsCard 
-        articlesAnalyzed={null as any}
-        searchesPerformed={undefined as any}
+        articlesAnalyzed={null as unknown as number}
+        searchesPerformed={undefined as unknown as number}
         chatMessages={0}
         favorites={0}
       />

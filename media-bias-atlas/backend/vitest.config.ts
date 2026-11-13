@@ -20,6 +20,9 @@ export default defineConfig({
       exclude: [
         'src/**/*.spec.ts',
         'src/**/*.test.ts',
+        // Prisma-generated clients and declarations are tooling, not application code.
+        'src/generated/**',
+        'src/**/*.d.ts',
         'src/index.ts',
       ],
       thresholds: {

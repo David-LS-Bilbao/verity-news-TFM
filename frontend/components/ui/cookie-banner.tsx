@@ -1,22 +1,31 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const consentEvent = "verity-cookie-consent";
+function subscribeToConsent(listener: () => void) {
+  window.addEventListener("storage", listener);
+  window.addEventListener(consentEvent, listener);
+  return () => {
+    window.removeEventListener("storage", listener);
+    window.removeEventListener(consentEvent, listener);
+  };
+}
+function needsConsent() {
+  try { return !localStorage.getItem("cookie_consent"); }
+  catch { return true; }
+}
 
 export default function CookieBanner() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const consent = localStorage.getItem("cookie_consent");
-    if (!consent) setVisible(true);
-  }, []);
+  const visible = useSyncExternalStore(subscribeToConsent, needsConsent, () => false);
 
   const handleAccept = () => {
     localStorage.setItem("cookie_consent", "true");
-    setVisible(false);
+    window.dispatchEvent(new Event(consentEvent));
   };
 
   const handleReject = () => {
     localStorage.setItem("cookie_consent", "false");
-    setVisible(false);
+    window.dispatchEvent(new Event(consentEvent));
   };
 
   if (!visible) return null;

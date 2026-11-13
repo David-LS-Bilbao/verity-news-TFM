@@ -5,10 +5,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { AdBanner } from '@/components/ads/ad-banner';
+import { AdSenseScript } from '@/components/ads/adsense-script';
 
 // ============================================================================
 // MOCKS
 // ============================================================================
+
+vi.mock('next/script', () => ({
+  default: ({ src }: { src: string }) => <span data-testid="adsense-script" data-src={src} />,
+}));
 
 const mockUseAuth = vi.fn();
 const mockUseProfile = vi.fn();
@@ -18,7 +23,7 @@ vi.mock('@/context/AuthContext', () => ({
 }));
 
 vi.mock('@/hooks/useProfile', () => ({
-  useProfile: (...args: any[]) => mockUseProfile(...args),
+  useProfile: (...args: Parameters<typeof import('@/hooks/useProfile').useProfile>) => mockUseProfile(...args),
 }));
 
 // ============================================================================
@@ -39,6 +44,7 @@ describe('AdBanner', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     process.env.NEXT_PUBLIC_ENABLE_ADSENSE = originalEnable;
     process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = originalClient;
   });
@@ -89,4 +95,46 @@ describe('AdBanner', () => {
     const ins = container.querySelector('ins.adsbygoogle');
     expect(ins).toBeDefined();
   });
+  it('does not reuse stale ad eligibility while a new session is loading', () => {
+    process.env.NEXT_PUBLIC_ENABLE_ADSENSE = 'true';
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = 'ca-pub-test';
+    mockUseProfile.mockReturnValue({ profile: { plan: 'FREE' }, loading: false });
+    const { rerender } = render(<AdSenseScript />);
+    expect(screen.getByTestId('adsense-script')).toBeInTheDocument();
+
+    mockUseAuth.mockReturnValue({ user: { uid: 'another-user' }, loading: true, getToken: vi.fn() });
+    rerender(<AdSenseScript />);
+    expect(screen.queryByTestId('adsense-script')).not.toBeInTheDocument();
+
+    mockUseAuth.mockReturnValue({ user: { uid: 'another-user' }, loading: false, getToken: vi.fn() });
+    mockUseProfile.mockReturnValue({ profile: { plan: 'PREMIUM' }, loading: false });
+    rerender(<AdSenseScript />);
+    expect(screen.queryByTestId('adsense-script')).not.toBeInTheDocument();
+  });
+
+  it('keeps the ad script disabled when the authenticated profile is unavailable', () => {
+    process.env.NEXT_PUBLIC_ENABLE_ADSENSE = 'true';
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = 'ca-pub-test';
+    mockUseProfile.mockReturnValue({ profile: undefined, loading: false });
+    render(<AdSenseScript />);
+    expect(screen.queryByTestId('adsense-script')).not.toBeInTheDocument();
+  });
+
+  it('initializes each mounted ad once and initializes a fresh ad after premium ends', () => {
+    process.env.NEXT_PUBLIC_ENABLE_ADSENSE = 'true';
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID = 'ca-pub-test';
+    vi.stubGlobal('adsbygoogle', []);
+    mockUseProfile.mockReturnValue({ profile: { plan: 'FREE' }, loading: false });
+    const { rerender } = render(<AdBanner dataAdSlot="123" />);
+    expect(window.adsbygoogle).toHaveLength(1);
+    rerender(<AdBanner dataAdSlot="123" />);
+    expect(window.adsbygoogle).toHaveLength(1);
+
+    mockUseProfile.mockReturnValue({ profile: { plan: 'PREMIUM' }, loading: false });
+    rerender(<AdBanner dataAdSlot="123" />);
+    mockUseProfile.mockReturnValue({ profile: { plan: 'FREE' }, loading: false });
+    rerender(<AdBanner dataAdSlot="123" />);
+    expect(window.adsbygoogle).toHaveLength(2);
+  });
+
 });

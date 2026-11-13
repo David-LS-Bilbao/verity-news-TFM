@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { chatGeneral, ChatMessage } from '@/lib/api';
+import { chatGeneral, ChatMessage, APIError } from '@/lib/api';
 import { useCanAccessChat } from '@/hooks/useCanAccessChat';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -111,11 +111,11 @@ export function GeneralChatDrawer({ isOpen, onOpenChange, initialQuestion }: Gen
         content: response.data.response,
       };
       setMessages([...newMessages, assistantMessage]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       // =========================================================================
       // PREMIUM GATE (Sprint 30): Detect CHAT_FEATURE_LOCKED error
       // =========================================================================
-      if (err.errorCode === 'CHAT_FEATURE_LOCKED' || err.errorCode === 'PREMIUM_REQUIRED') {
+      if (err instanceof APIError && (err.errorCode === 'CHAT_FEATURE_LOCKED' || err.errorCode === 'PREMIUM_REQUIRED')) {
         setError('Solo para usuarios Premium');
       } else {
         const errorMessage = err instanceof Error ? err.message : 'Error al enviar mensaje';

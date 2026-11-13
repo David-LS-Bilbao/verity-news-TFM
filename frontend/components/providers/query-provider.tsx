@@ -22,7 +22,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
 import dynamic from 'next/dynamic';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useSyncExternalStore } from 'react';
 
 const ReactQueryDevtools = dynamic(
   () =>
@@ -64,12 +64,10 @@ function createPersister() {
  * - QueryClient se crea solo una vez por usuario
  * - Persister se habilita tras mount para evitar hydration mismatch
  */
-export function QueryProvider({ children }: { children: React.ReactNode }) {
-  const [hasMounted, setHasMounted] = useState(false);
+const subscribeToHydration = () => () => {};
 
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+export function QueryProvider({ children }: { children: React.ReactNode }) {
+  const hasMounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
 
   // Inicialización lazy del QueryClient (solo una vez)
   const [queryClient] = useState(

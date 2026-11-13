@@ -44,7 +44,6 @@ function InlineBanner({ status, retryCount, onRetry }: WarmUpBannerProps) {
       const timer = setTimeout(() => setVisible(false), 2000);
       return () => clearTimeout(timer);
     }
-    setVisible(true);
   }, [status]);
 
   if (!visible) return null;
@@ -151,5 +150,5 @@ export function WarmUpBanner(props: WarmUpBannerProps) {
   if (props.fullScreen) {
     return <FullScreenWarmUp {...props} />;
   }
-  return <InlineBanner {...props} />;
+  return <InlineBanner key={props.status} {...props} />;
 }

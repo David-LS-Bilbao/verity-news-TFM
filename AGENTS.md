@@ -36,3 +36,8 @@
 - Antes de delegar edición, acuerda responsable y lista exclusiva de archivos por agente, contratos compartidos y orden de integración. Los subagentes pueden compartir archivos: no supongas aislamiento automático.
 - Si se necesitan worktrees, registra rama/ruta y propietario de cada uno, creados solo dentro del alcance autorizado; evita compartir archivos editables. Coordina también bases, servicios y puertos: un worktree no los aísla.
 - Reserva archivos comunes a un único editor. Cada agente devuelve diff y evidencia; el coordinador revisa el conjunto y resuelve conflictos sin sobrescribir trabajo ajeno. No hagas merges solo por recibir un resultado de subagente.
+
+## Operación y calidad
+
+- D5 conserva límites por proceso y retención 180/30 por defecto, con configuración estricta y vista previa sin borrado (docs/adrs/ADR-005-operational-controls.md). No activar limpieza sobre datos reales por disponer del método; TD-OPS-001/002 siguen pendientes.
+- El plan de CI está en tools/ci/checks.cjs: por defecto solo imprime; ejecutar únicamente checks enumerados. No confundir código del workflow con ejecución remota, ni unitarias/cobertura con integración o E2E. Conservar umbrales y ejecutar las pruebas aisladas requeridas antes de merge.

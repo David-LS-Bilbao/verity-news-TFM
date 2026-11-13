@@ -104,9 +104,6 @@ export function AdBanner({
   const { user, loading: authLoading, getToken } = useAuth();
   const { profile, loading: profileLoading } = useProfile(user, authLoading, getToken);
 
-  // Ref para controlar si ya se ejecutó el push de adsbygoogle
-  const adInitialized = useRef(false);
-
   // =========================================================================
   // CONDICIÓN 1: Usuario PREMIUM → NO mostrar anuncios
   // =========================================================================
@@ -180,7 +177,6 @@ export function AdBanner({
       format={format}
       className={className}
       clientId={clientId}
-      adInitialized={adInitialized}
     />
   );
 }
@@ -194,14 +190,14 @@ function AdBannerReal({
   format,
   className,
   clientId,
-  adInitialized,
 }: {
   dataAdSlot: string;
   format: AdFormat;
   className: string;
   clientId: string;
-  adInitialized: React.MutableRefObject<boolean>;
 }) {
+  const adInitialized = useRef(false);
+
   // =========================================================================
   // EFFECT: Inicializar anuncio de AdSense
   // =========================================================================

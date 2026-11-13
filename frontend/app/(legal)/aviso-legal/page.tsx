@@ -48,7 +48,7 @@ export default function AvisoLegalPage() {
           <strong>Los titulares, fragmentos de texto e imágenes de las noticias mostradas pertenecen a sus
           respectivos autores y medios de comunicación originales.</strong> Verity News actúa como un{" "}
           <strong>agregador y analizador de contenido</strong>, facilitando siempre el enlace directo a la
-          fuente original mediante el botón "Leer artículo completo".
+          fuente original mediante el botón &quot;Leer artículo completo&quot;.
         </p>
         <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed mt-2">
           No reclamamos ningún derecho de autor sobre los contenidos periodísticos originales. El uso de dichos

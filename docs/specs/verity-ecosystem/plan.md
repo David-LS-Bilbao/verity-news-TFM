@@ -158,7 +158,7 @@ Operaciones de datos identificadas inicialmente (su autorización vigente para b
 
 ## 5. Estado actual y siguiente decisión
 
-Entorno local cerrado; D2 implementada y probada localmente, pendiente Firebase real de staging y otros gates de entrega. D1 integra lectura MBA bajo /medios con backend separado, validada con DB desechable real; D4 adopta fechas observadas y cobertura sin caducidad automática, también validada. Véase [phase4-sample-dates.md](phase4-sample-dates.md). D3 sigue abierta y [TD-RAG-001/002](technical-debt.md) bloquean certificar RAG para producción. El siguiente lote aborda D5 de límites/retención y CI/entrega, sin reactivar proveedores por tener una clave. Sin publicación o despliegue autorizado.
+Entorno local cerrado; D2 implementada y probada localmente, pendiente Firebase real de staging y otros gates de entrega. D1 integra lectura MBA bajo /medios con backend separado, validada con DB desechable real; D4 adopta fechas observadas y cobertura sin caducidad automática, también validada. Véase [phase4-sample-dates.md](phase4-sample-dates.md). D3 sigue abierta y [TD-RAG-001/002](technical-debt.md) bloquean certificar RAG para producción. D5 dispone ya de configuración y preview validados y CI preparada, según [phase5-operational-quality.md](phase5-operational-quality.md); cumplimiento de retención, presupuesto global y entrega remota siguen pendientes. Sin publicación o despliegue autorizado.
 
 ## 6. Lote 1B - corrección local y preparación de pruebas
 
@@ -241,3 +241,7 @@ Se adopta [ADR-004](../../adrs/ADR-004-mba-sample-dates.md): mínimo cinco y coh
 ## 23. D4 validada localmente — 2026-11-13
 
 La política de fechas observadas queda implementada y validada: 160 unitarias MBA, 354 frontend, 190 harness, catorce integraciones y cinco recorridos reales sin mocks API. Tipos/build/lint correctos. La fase lectora conserva las ocho tablas y cero intentos de proveedores; los tests posteriores de escritura usan solo la DB desechable, retirada al terminar. [Informe](phase4-sample-dates.md). Continuar con D5/CI/entrega, manteniendo deuda RAG y Firebase real pendientes.
+
+## 24. D5 y calidad local — 2026-11-13
+
+Configuración de retención y preview en ambos backends comprobadas sobre PostgreSQL desechables, sin mutaciones durante preview. Límites administrativos estrictos, cobertura existente superada sin rebajas y cuatro módulos con tipos/build/tests correctos; lint frontend sin errores. Workflow de cuatro jobs preparado y checks ejecutados localmente, sin ejecución remota. [Informe, evidencia y límites](phase5-operational-quality.md). D5 no acredita limpieza activada ni presupuesto monetario global: TD-OPS-001/002 pendientes. Siguiente lote: integración DB en CI y preparación de staging/Firebase real, sin reabrir consumo IA o despliegue implícitos.

@@ -217,3 +217,7 @@ D4 adopta [muestra histórica y fechas observadas](../../adrs/ADR-004-mba-sample
 ## D4 implementada y validada — 2026-11-13
 
 La [validación temporal](phase4-sample-dates.md) acredita procedencia y cobertura de fechas de la cohorte, compatibilidad con API anterior y separación de sincronización RSS. D4 se define para el MVP mediante fechas observadas sin caducidad automática. No cambia etiquetas, muestra mínima o política de reanálisis. RAG, Firebase real, D5 y entrega mantienen sus bloqueos.
+
+## D5: controles operativos y calidad local — 2026-11-13
+
+Se adopta [ADR-005](../../adrs/ADR-005-operational-controls.md): plazos existentes 180/30, configuración estricta que solo permite acortarlos y preview sin borrado; diez escrituras/minuto por identidad y una operación simultánea por proceso como defaults. Sin cron o nuevo disparador destructivo. [Validación local y CI preparada](phase5-operational-quality.md) no equivalen a ejecución remota, despliegue, retención aplicada ni presupuesto monetario global. TD-OPS-001/002 y los bloqueos RAG/Firebase mantienen su alcance.

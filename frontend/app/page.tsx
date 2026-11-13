@@ -150,15 +150,8 @@ function HomeContent() {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
-  // Topic state (UI state, synced with URL)
-  // Si no hay topic en URL, mostrar 'general' (portada)
-  const [topic, setTopic] = useState<string>(() => {
-    return urlTopic || 'general';
-  });
-
-  // Track if we're actively changing topics (for smooth UX without flashing old data)
-  const [isChangingTopic, setIsChangingTopic] = useState(false);
-  const previousTopicRef = useRef<string>(topic);
+  // The URL is the single source of truth for topic navigation.
+  const topic = urlTopic || 'general';
 
   // =========================================================================
   // REACT QUERY: Infinite Scroll con useInfiniteQuery
@@ -231,18 +224,6 @@ function HomeContent() {
     }
   }, [authLoading, user, router]);
 
-  // =========================================================================
-  // SYNC: Topic con URL (cuando cambia el search param externo desde Sidebar)
-  // Sprint 22: Ahora sincroniza con 'topic' en lugar de 'category'
-  // =========================================================================
-  useEffect(() => {
-    const targetTopic = urlTopic || 'general';
-
-    // Solo actualizar si el topic cambió (evitar loops infinitos)
-    if (targetTopic !== topic) {
-      setTopic(targetTopic);
-    }
-  }, [urlTopic, topic]);
 
   // =========================================================================
   // Invalidar caché de React Query al cambiar de topic
@@ -260,17 +241,6 @@ function HomeContent() {
     invalidateNews(topic);
   }, [topic, invalidateNews]);
 
-  // =========================================================================
-  // Sprint 22: Ya no necesitamos handleCategoryChange - el Sidebar usa Links directos
-  // Detectar cuando termine el fetch del nuevo topic (para suavizar transiciones)
-  // =========================================================================
-  useEffect(() => {
-    if (isChangingTopic && !isLoading && !isFetching) {
-      // Datos nuevos cargados, desactivar loading state
-      setIsChangingTopic(false);
-      previousTopicRef.current = topic;
-    }
-  }, [isChangingTopic, isLoading, isFetching, topic]);
 
   // =========================================================================
   // COMPUTED: Bias distribution (calculado desde newsData si existe)
@@ -467,8 +437,8 @@ function HomeContent() {
             )}
 
             {/* Loading State - Carga inicial O cambio de topic */}
-            {(isLoading || isChangingTopic) && (
-              backendStatus !== 'ready' && !isChangingTopic && !hasCachedData ? (
+            {isLoading && (
+              backendStatus !== 'ready' && !hasCachedData ? (
                 /* Backend warming/down + sin cache → WarmUpScreen completa */
                 <WarmUpBanner
                   status={backendStatus}
@@ -482,7 +452,7 @@ function HomeContent() {
                   <div className="flex items-center justify-center gap-3 mb-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-3 border-blue-600 border-t-transparent"></div>
                     <p className="text-lg font-medium text-zinc-900 dark:text-white">
-                      {isChangingTopic ? 'Cargando noticias frescas...' : 'Cargando noticias...'}
+                      Cargando noticias...
                     </p>
                   </div>
                   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -502,7 +472,7 @@ function HomeContent() {
             )}
 
             {/* News Grid - Solo mostrar cuando NO estamos cambiando topic */}
-            {!error && !isChangingTopic && newsData && newsData.data.length > 0 && (
+            {!error && newsData && newsData.data.length > 0 && (
               <>
                 <div className="flex items-center justify-between mb-6 max-w-7xl mx-auto">
                   <div className="flex items-center gap-3">

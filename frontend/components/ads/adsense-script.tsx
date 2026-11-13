@@ -13,7 +13,6 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
 import Script from 'next/script';
 import { useAuth } from '@/context/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
@@ -40,57 +39,10 @@ export function AdSenseScript() {
   // Estado del perfil (solo se carga si hay usuario autenticado)
   const { profile, loading: profileLoading } = useProfile(user, authLoading, getToken);
 
-  // Estado interno para determinar si debe mostrar el script
-  const [shouldLoadScript, setShouldLoadScript] = useState(false);
-
-  useEffect(() => {
-    // Condición 1: AdSense debe estar habilitado
-    if (!adsenseEnabled) {
-      console.log('📢 AdSense: Deshabilitado en variables de entorno');
-      setShouldLoadScript(false);
-      return;
-    }
-
-    // Condición 2: Debe haber un Client ID configurado
-    if (!clientId || clientId === 'ca-pub-xxxxxxxxxxxxxxxx') {
-      console.warn('⚠️ AdSense: Client ID no configurado correctamente');
-      setShouldLoadScript(false);
-      return;
-    }
-
-    // Condición 3: Esperar a que termine la carga de autenticación
-    if (authLoading) {
-      console.log('📢 AdSense: Esperando autenticación...');
-      return;
-    }
-
-    // Caso 1: Usuario NO autenticado → Mostrar anuncios
-    if (!user) {
-      console.log('📢 AdSense: Usuario no autenticado → Mostrar anuncios');
-      setShouldLoadScript(true);
-      return;
-    }
-
-    // Caso 2: Usuario autenticado → Verificar plan
-    if (profileLoading) {
-      console.log('📢 AdSense: Cargando perfil del usuario...');
-      return;
-    }
-
-    if (profile) {
-      if (profile.plan === 'PREMIUM') {
-        console.log('📢 AdSense: Usuario PREMIUM → NO mostrar anuncios');
-        setShouldLoadScript(false);
-      } else {
-        console.log('📢 AdSense: Usuario FREE → Mostrar anuncios');
-        setShouldLoadScript(true);
-      }
-    } else {
-      // Si no hay perfil disponible, por defecto NO cargar (seguro)
-      console.log('📢 AdSense: Perfil no disponible → NO mostrar anuncios');
-      setShouldLoadScript(false);
-    }
-  }, [adsenseEnabled, clientId, authLoading, user, profileLoading, profile]);
+  // Eligibility is derived from the current session, never retained from a previous plan.
+  const shouldLoadScript = adsenseEnabled && Boolean(clientId) &&
+    clientId !== 'ca-pub-xxxxxxxxxxxxxxxx' && !authLoading &&
+    (!user || (!profileLoading && Boolean(profile) && profile?.plan !== 'PREMIUM'));
 
   // No renderizar nada si no se debe cargar el script
   if (!shouldLoadScript) {

@@ -42,44 +42,27 @@ async function fetchWithTimeout(
 export type AnalysisMode = 'low_cost' | 'moderate' | 'standard';
 export type AnalyzeDepthMode = 'standard' | 'deep';
 
-function extractApiError(errorData: any, fallback: string): {
+function errorRecord(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined;
+}
+
+function extractApiError(errorData: unknown, fallback: string): {
   message: string;
   code?: string;
-  details?: any;
+  details?: unknown;
 } {
-  if (!errorData || typeof errorData !== 'object') {
-    return { message: fallback };
-  }
-
-  const code =
-    typeof errorData.error?.code === 'string'
-      ? errorData.error.code
-      : undefined;
-  const details =
-    errorData.error && typeof errorData.error === 'object'
-      ? errorData.error.details
-      : undefined;
-
-  if (typeof errorData.message === 'string' && errorData.message.trim().length > 0) {
-    return { message: errorData.message, code, details };
-  }
-
-  if (typeof errorData.error === 'string' && errorData.error.trim().length > 0) {
-    return { message: errorData.error, code, details };
-  }
-
-  if (errorData.error && typeof errorData.error === 'object') {
-    const nestedMessage = errorData.error.message;
-    if (typeof nestedMessage === 'string' && nestedMessage.trim().length > 0) {
-      return { message: nestedMessage, code, details };
-    }
-
-    const originalMessage = errorData.error?.details?.originalMessage;
-    if (typeof originalMessage === 'string' && originalMessage.trim().length > 0) {
-      return { message: originalMessage, code, details };
-    }
-  }
-
+  const data = errorRecord(errorData);
+  if (!data) return { message: fallback };
+  const nested = errorRecord(data.error);
+  const code = typeof nested?.code === 'string' ? nested.code : undefined;
+  const details = nested?.details;
+  if (typeof data.message === 'string' && data.message.trim()) return { message: data.message, code, details };
+  if (typeof data.error === 'string' && data.error.trim()) return { message: data.error, code, details };
+  if (typeof nested?.message === 'string' && nested.message.trim()) return { message: nested.message, code, details };
+  const originalMessage = errorRecord(details)?.originalMessage;
+  if (typeof originalMessage === 'string' && originalMessage.trim()) return { message: originalMessage, code, details };
   return { message: fallback, code, details };
 }
 
@@ -390,7 +373,7 @@ export class APIError extends Error {
   constructor(
     message: string,
     public errorCode?: string,
-    public details?: any
+    public details?: unknown
   ) {
     super(message);
     this.name = 'APIError';

@@ -31,7 +31,7 @@ vi.mock('@/lib/firebase', () => ({
 const originalFetch = global.fetch;
 
 describe('API Interceptor - Auto-Logout en 401', () => {
-  let mockLocation: any;
+  let mockLocation: { href: string; pathname: string };
 
   beforeEach(() => {
     // Mock de window.location
@@ -274,7 +274,7 @@ describe('API Interceptor - Auto-Logout en 401', () => {
         ok: false,
       });
 
-      let caughtError: any = null;
+      let caughtError: unknown = null;
 
       try {
         await fetchWithAuth('https://api.example.com/user/me', {
@@ -286,7 +286,7 @@ describe('API Interceptor - Auto-Logout en 401', () => {
 
       // 1. Debe haber lanzado UnauthorizedError
       expect(caughtError).toBeInstanceOf(UnauthorizedError);
-      expect(caughtError.message).toBe('Sesión expirada. Por favor, inicia sesión nuevamente.');
+      expect(caughtError).toMatchObject({ message: 'Sesión expirada. Por favor, inicia sesión nuevamente.' });
 
       // 2. Debe haber ejecutado signOut
       expect(signOut).toHaveBeenCalledTimes(1);
