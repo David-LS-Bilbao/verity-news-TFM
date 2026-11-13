@@ -1,0 +1,139 @@
+{
+  "version": "verity-v2-evidence-calibration-2026-11-13",
+  "authorizationId": "verity-v2-tests-2026-11-13-eur4",
+  "diagnosticV2": {
+    "planHash": "3fbf4fc207c3f9a90dfeb44fdc4e519216d5278308966ffd3fa9b89cb439e9de",
+    "proposalAccepted": false,
+    "failureCategory": "unexpected_token_usage",
+    "usageViolation": "unexpected_thinking_tokens",
+    "usageObserved": {
+      "metadataPresent": true,
+      "counters": {
+        "promptTokenCount": {
+          "state": "integer",
+          "value": 449
+        },
+        "candidatesTokenCount": {
+          "state": "integer",
+          "value": 36
+        },
+        "thoughtsTokenCount": {
+          "state": "integer",
+          "value": 2
+        },
+        "totalTokenCount": {
+          "state": "integer",
+          "value": 487
+        },
+        "toolUsePromptTokenCount": {
+          "state": "missing"
+        },
+        "cachedContentTokenCount": {
+          "state": "missing"
+        }
+      },
+      "unknownFieldCount": 2
+    },
+    "generationDispatches": 1
+  },
+  "diagnosticV3": {
+    "planHash": "11fd77611218cd22cf58d8c456f5b2e25b737f7a55ea2123098ab73ea8f959fb",
+    "proposalAccepted": true,
+    "usageViolation": null,
+    "usageObserved": {
+      "metadataPresent": true,
+      "counters": {
+        "promptTokenCount": {
+          "state": "integer",
+          "value": 449
+        },
+        "candidatesTokenCount": {
+          "state": "integer",
+          "value": 36
+        },
+        "thoughtsTokenCount": {
+          "state": "integer",
+          "value": 2
+        },
+        "totalTokenCount": {
+          "state": "integer",
+          "value": 487
+        },
+        "toolUsePromptTokenCount": {
+          "state": "missing"
+        },
+        "cachedContentTokenCount": {
+          "state": "missing"
+        }
+      },
+      "unknownFieldCount": 2
+    },
+    "usageWarnings": [
+      "thinking_budget_zero_drift"
+    ],
+    "generationDispatches": 1
+  },
+  "calibration": {
+    "sessionPlanHash": "9145ba6746dad13f3cd6803eb5097699797838917ff4cb84c0b3acf4da8b661d",
+    "protocolPlanHash": "ca9511d909b168a6685160a2993f30df5f891cd3fa7b2eb4d84a856836f48922",
+    "status": "calibration_eligible_for_review",
+    "candidates": [
+      {
+        "candidate": "gemini-001-768",
+        "positives": 16,
+        "negatives": 16,
+        "correctPositives": 16,
+        "negativeAbstentions": 16,
+        "positiveAbstentions": 0,
+        "unsupportedAnswers": 0,
+        "unavailable": 0,
+        "malformed": 0,
+        "passes": true
+      },
+      {
+        "candidate": "gemini-2-768",
+        "positives": 16,
+        "negatives": 16,
+        "correctPositives": 16,
+        "negativeAbstentions": 16,
+        "positiveAbstentions": 0,
+        "unsupportedAnswers": 0,
+        "unavailable": 0,
+        "malformed": 0,
+        "passes": true
+      }
+    ],
+    "selected": null,
+    "attempts": 96,
+    "reservedMicrosUSD": 117984,
+    "validationEvaluated": false,
+    "releaseApproved": false,
+    "metric": "full-reference-literal-coverage-proxy-not-semantic-certification"
+  },
+  "thinkingBudgetDriftAttempts": 10,
+  "cumulativeBudget": {
+    "authorizationId": "verity-v2-tests-2026-11-13-eur4",
+    "capMicrosEUR": 4000000,
+    "reservedMicrosEUR": 150626,
+    "remainingMicrosEUR": 3849374,
+    "attempts": 98,
+    "statusCounts": {
+      "response_received": 98
+    }
+  },
+  "actualBilledCostEUR": null,
+  "modelOrIndexChanged": false,
+  "humanQualityReview": false,
+  "scope": "synthetic calibration only; literal reference proxy, not factual certification",
+  "sources": [
+    "https://ai.google.dev/api/generate-content",
+    "https://ai.google.dev/gemini-api/docs/generate-content/thinking#token-limits",
+    "https://ai.google.dev/gemini-api/docs/pricing",
+    "https://www.ecb.europa.eu/stats/shared/pdf/eurofxref.pdf"
+  ],
+  "artifactSha256": {
+    "tmp/v2-fixes/rag/diagnostic-real.log": "074de7d51fdba18c66f291ac8103a1dd63c13cec93277a957d2a8845e715fd5d",
+    "tmp/v2-fixes/rag/diagnostic-v3-real.log": "0539f971e8e35ba94d83759a0db707caefc965170e3402e496ddf11df5658d9b",
+    "tmp/v2-fixes/rag/calibration-v3-real.log": "99cb5010809109fa4ce4142aa316a908dac19855a502fb4ad68ed6414ccaba81"
+  }
+}
