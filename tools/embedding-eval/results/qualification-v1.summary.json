@@ -1,0 +1,140 @@
+{
+  "version": "qualification-v1-summary/v1",
+  "date": "2026-11-13",
+  "planHash": "2fbbb84937de2681ae7e9597894bccfbeb888be0d394c87a847a41f2927eeeff",
+  "manifest": [
+    {
+      "file": "backend/src/domain/errors/domain.error.ts",
+      "sha256": "731525a3d3023996313d41b0c29dbf7ccc31f6bb69c6d393de45b7e56946702a"
+    },
+    {
+      "file": "backend/src/domain/errors/infrastructure.error.ts",
+      "sha256": "eca27c13284f06a085b05d9f7f48ea0eb244bd7df13584a3b7b6f890a5c81603"
+    },
+    {
+      "file": "backend/node_modules/ts-node/package.json",
+      "sha256": "80961faab4990ab53d33976bf716aa32444d70c64f73a487c23c21b0ca81398e"
+    },
+    {
+      "file": "backend/node_modules/typescript/package.json",
+      "sha256": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6"
+    },
+    {
+      "file": "docs/specs/verity-ecosystem/hito3-qualification-protocol.md",
+      "sha256": "254aa0e92f00fff3bb79468424f0165d3909b41a4c4dd85b4fd6c90232796099"
+    },
+    {
+      "file": "tools/embedding-eval/qualification-run-v1.cjs",
+      "sha256": "939b40f1738e313e74c16427b735a89468132634a0e5dcf619c23f7bf32d5d6c"
+    },
+    {
+      "file": "tools/embedding-eval/qualification-fixture-v1.cjs",
+      "sha256": "f0d7f349e538162a299f6d0a1aa65a019d7ac6a19fcd167b3b941ec02d90b88c"
+    },
+    {
+      "file": "tools/embedding-eval/qualification-context-v1.cjs",
+      "sha256": "750a6cb8d979ea9d9b14cd7eff865dd11a031a40ec5644f425f25d7da6b85d10"
+    },
+    {
+      "file": "tests/harness/rag-qualification-v1.test.cjs",
+      "sha256": "16fa3a8a95855f6cfc224401b3b9aa82021c5872fae37db79795a6e37a0fc78a"
+    },
+    {
+      "file": "tests/harness/qualification-run-v1.test.cjs",
+      "sha256": "1b6570fbabf00e77f81029714bc16252e21c146206d9de142ae3bc2631652796"
+    },
+    {
+      "file": "tools/test-budget/guard.cjs",
+      "sha256": "9694412dd55d7e5140c01caba0298ec0d4030af5631536177634417ff3270272"
+    },
+    {
+      "file": "backend/package-lock.json",
+      "sha256": "f8978beade91548276c89f2b65b58ee776d72caad6faa60afb4db726a8b2f93e"
+    },
+    {
+      "file": "backend/tsconfig.json",
+      "sha256": "d21701d157d1b7e7bf6d89172731dcf721b68a3bf0a4cba8ff76e938e6959286"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/budgeted-rag.gateway.ts",
+      "sha256": "fccb66269f65221e9079aa2d099913c4daf43a2415f12b6a3ebdba2fe493e492"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/parallel-embedding-index.ts",
+      "sha256": "00197efe4e0ce76119bb089d87fa8ad1f4783e1df3f476e30c7a0349682dd4da"
+    },
+    {
+      "file": "backend/src/infrastructure/rag/rag-observability.ts",
+      "sha256": "be51670a1947a4e05cc0ecffb8005eb9625df0e5cddd8d373f11aefe85833810"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-evidence.adapter.ts",
+      "sha256": "9f672ac0afb955121a048cc30e6adb12d80fa717098f0915219e607bdf014460"
+    },
+    {
+      "file": "backend/src/infrastructure/external/gemini-passage-evidence.adapter.ts",
+      "sha256": "cca9e6f20772b8f82dc1748206d81c02def73fc2a6063feeb15a6fd586d749aa"
+    },
+    {
+      "file": "backend/src/application/use-cases/answer-from-evidence.usecase.ts",
+      "sha256": "dbea2a9c854c8ef6e809ef1d19f2812ca3eda1895a99b91ca07ed82aadaa3bf2"
+    },
+    {
+      "file": "backend/src/domain/services/evidence-answer.interface.ts",
+      "sha256": "04030852c222ddd95a5b658902f63c22668fdbeb9093e86d87f883399dfcb7ae"
+    },
+    {
+      "file": "backend/src/infrastructure/security/sha256-evidence-fingerprinter.ts",
+      "sha256": "e5b4deedb3aa49e3f187c7fc6db58a3d3093bf53c9e912b5234a069de4bf8eac"
+    }
+  ],
+  "status": "quality_failed",
+  "stage": "validation",
+  "metrics": {
+    "calibration": {
+      "positives": 8,
+      "negatives": 8,
+      "correctPositives": 8,
+      "negativeAbstentions": 8,
+      "positiveAbstentions": 0,
+      "unsupported": 0,
+      "unavailable": 0,
+      "malformed": 0,
+      "passed": true,
+      "search": {
+        "positives": 8,
+        "recallAt3": 1,
+        "mrrAt3": 1,
+        "passed": true
+      }
+    },
+    "validation": {
+      "positives": 16,
+      "negatives": 16,
+      "correctPositives": 13,
+      "negativeAbstentions": 16,
+      "positiveAbstentions": 3,
+      "unsupported": 0,
+      "unavailable": 0,
+      "malformed": 0,
+      "passed": false,
+      "search": {
+        "positives": 16,
+        "recallAt3": 1,
+        "mrrAt3": 1,
+        "passed": true
+      }
+    }
+  },
+  "attempts": 150,
+  "vectors": 80,
+  "completedCases": 48,
+  "reservedMicrosEUR": 138390,
+  "resultSha256": "8f51286374c4056b12849d5cf4d458ebd73300310f8b9a5d204a505730546463",
+  "ledgerSha256": "a7df8a7ddef6844fb3bf91ab72e803dbeb345426a2e7471c8367c5c3479e6f04",
+  "productionCut": false,
+  "previousHeldoutReused": false,
+  "validationAccepted": false,
+  "retry": false,
+  "interpretation": "Technical transport fixed; quality threshold failed. Preserve as development evidence, never rescore or rerun this authorization."
+}
