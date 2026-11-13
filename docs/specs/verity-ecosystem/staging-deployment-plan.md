@@ -92,7 +92,7 @@ Rollback de aplicación: conservar la imagen anterior y la configuración compat
 
 | Puerta | Evidencia necesaria |
 | --- | --- |
-| Destino VPS | IONOS/Ubuntu24.04/6CPU/8GB/240GB confirmados por el usuario; acceso, arquitectura efectiva, proxy/n8n y mecanismo de entrega aún por verificar. |
+| Destino VPS | IONOS/Ubuntu 24.04/6 CPU/8 GB/240 GB confirmados por el usuario; acceso, arquitectura efectiva, proxy/n8n y mecanismo de entrega aún por verificar. |
 | Dominios | Dominio/subdominios elegidos, DNS dirigido al staging y responsable del certificado TLS. |
 | Configuración privada | Valores por módulo almacenados fuera de Git, mismo proyecto Firebase y URLs coherentes build/runtime. |
 | Paquete | Dockerfiles/compose específicos preparados y revisados, build limpio, migraciones separadas y efectos de bootstrap controlados. |
@@ -102,3 +102,7 @@ Rollback de aplicación: conservar la imagen anterior y la configuración compat
 | Aprobación final | Revisión del paquete/destino concreto antes de publicar o desplegar. |
 
 Actualmente bloquean el despliegue el acceso y la inspección autorizada del VPS, dominio/DNS, paquete de imágenes todavía no construido y control explícito del bootstrap/jobs. No se ha ejecutado ningún paso de infraestructura, migración, seed, publicación o despliegue como consecuencia de este documento. El recorrido visual local ya está comprobado. El siguiente trabajo es preparar las recetas revisables y concretar dominio/acceso sin inventar datos del servidor.
+
+## Dependencias de la revisión2 del roadmap
+
+QA-03-local se adelanta aV2-02D antes de arrancar la cadena estándar: destinos explícitos, tareas automáticas controladas y bootstrap conocido. La preparación de imágenes/migraciones/readiness de entrega sigue en QA-03-entrega antes de V2-07. Este documento no autoriza adelantarse a las correcciones, integración y aceptación local; RAG/consumo y los P1 aplicables deben estar cerrados para candidata. CI puede dar feedback antes cuando se publique dentro del alcance autorizado, sin implicar un despliegue.

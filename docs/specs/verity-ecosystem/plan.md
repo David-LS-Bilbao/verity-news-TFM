@@ -264,7 +264,7 @@ Authentication de staging ya inicializado por el usuario. Ensayo real: 24 compro
 
 ## 29. Login visual real y destino staging — 2026-11-13
 
-Se habilita correo/contraseña solo en Firebase staging y se comprueba formulario real sin sesión inyectada: seis checks, cleanup completo y lectura independiente con cero identidades efímeras. 263 harness pasan. [Informe y límites](firebase-browser-validation.md). VPS IONOS/Ubuntu24.04/6CPU/8GB/240GB con n8n confirmado por usuario; [plan](staging-deployment-plan.md) preparado sin conectar o desplegar. Pendientes dominio/acceso y recetas verificadas; login desde dominio desplegado y bootstrap de aplicación no se consideran cubiertos por el ensayo local.
+Se habilita correo/contraseña solo en Firebase staging y se comprueba formulario real sin sesión inyectada: seis checks, cleanup completo y lectura independiente con cero identidades efímeras. 263 harness pasan. [Informe y límites](firebase-browser-validation.md). VPS IONOS/Ubuntu 24.04/6 CPU/8 GB/240 GB con n8n confirmado por usuario; [plan](staging-deployment-plan.md) preparado sin conectar o desplegar. Pendientes dominio/acceso y recetas verificadas; login desde dominio desplegado y bootstrap de aplicación no se consideran cubiertos por el ensayo local.
 
 ## 30. Nuevo itinerario v2.0 — 2026-11-13
 
@@ -273,3 +273,7 @@ David confirma V1 en https://verity.davlos.es/login y acuerda revisar/corregir/p
 ## 31. V2-01 completado: auditoría local — 2026-11-13
 
 Base65f1df4: once controles pasan y sondas offline documentan fallos fuera de su cobertura. Se registran16 incidencias nuevas (12P1/4P2), cuatro deudas previas y tareas de validación. [Informe](v2-audit.md), [backlog](v2-backlog.md) y [matriz AC](v2-acceptance-matrix.md). Sin código de producto modificado ni servicios/DB/cloud/VPS. Siguiente: V2-02, empezando por exposición y separación de datos; aceptación local y despliegue siguen pendientes.
+
+## 32. Roadmap revisión2 tras auditoría — 2026-11-13
+
+A petición de David se revisa la planificación antes de implementar nada. El [roadmap único](roadmap-v2.0.md) conserva nueve IDs y desglosa V2-02 en contratosA y lotesB–F; adelanta integridad/QA-03-local, explicita RAG/OPS y hace incremental la validación. Backlog/matriz/deuda alineados;16 incidencias abiertas sin cambios. Propuesta para revisión, sin código, tests nuevos, servicios o acciones externas. Siguiente paso propuesto tras validación del itinerario:02A, no implementación inmediata del antiguo lote de privacidad.

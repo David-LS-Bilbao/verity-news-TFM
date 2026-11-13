@@ -44,3 +44,7 @@ Cierre: importe y periodo aprobados, reserva atómica antes de proveedor, tratam
 ## Auditoría V2-01 — 2026-11-13
 
 El [backlog de auditoría](v2-backlog.md) registra16 incidencias nuevas con IDs V2-AUD, evidencia y condiciones de cierre. Se mantienen separadas de TD-RAG/OPS para no duplicar las deudas existentes. La [matriz AC](v2-acceptance-matrix.md) continúa abierta; el diagnóstico no autoriza desplegar o aplazar los bloqueos identificados.
+
+## Planificación tras la auditoría — revisión2
+
+Las cuatro deudas permanecen abiertas. El [roadmap revisado](roadmap-v2.0.md) asigna TD-RAG-001/002 a R1/R2 desde el diseño temprano y como condición de AC01/AC12 antes de candidata. TD-OPS-002 se coordina con el contrato de consumo 02E y se cierra antes de habilitar gasto IA compartido. TD-OPS-001 tiene diseño/prueba de mantenimiento O1 antes de certificar retención y preparar operación; activar una purga real es una operación aparte. Esta asignación no autoriza nuevos presupuestos ni acepta una reducción de alcance.

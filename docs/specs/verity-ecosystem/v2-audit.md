@@ -63,3 +63,7 @@ No se encuentra escalada al editar preferencias: updateProfile preserva entitlem
 V2-01 queda completado como diagnóstico con backlog priorizado, mapa de aceptación, alcance de evidencia y guion UAT. No cierra AC globales ni acepta producto. Las prioridades y pruebas de cierre están preparadas para revisión y ejecución.
 
 El siguiente lote V2-02 recomendado empieza por exposición/identidad de datos: AUD001/011, seguidos de AUD002/003/004, en commits pequeños con regresiones. Después identidad/operación, cuotas y durabilidad. Resolver en paralelo la decisión técnica RAG/OPS cuando haya protocolo y permisos pertinentes. Las pruebas de David y el ensayo VPS vendrán después de las correcciones y la cadena conjunta.
+
+## Revisión posterior de planificación
+
+La revisión2 del [roadmap](roadmap-v2.0.md) sustituye el orden de implementación recomendado en este informe: contratos02A, identidad/DTO02B, estado cliente02C, integridad y arranque local02D, consumo02E y resiliencia02F, con RAG/OPS como recorridos explícitos. Los hallazgos, sus prioridades y evidencias no cambian; no se han aplicado correcciones por actualizar la planificación.

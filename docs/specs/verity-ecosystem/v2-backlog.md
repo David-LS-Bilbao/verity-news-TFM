@@ -4,16 +4,19 @@ Fecha: 2026-11-13. Base65f1df4. Estado: 16 incidencias nuevas abiertas (12 P1, 4
 
 Cada cierre debe añadir responsable concreto, commit, pruebas ejecutadas y resultado de repetición. No se han aplicado correcciones en esta auditoría. [Informe](v2-audit.md), [matriz AC](v2-acceptance-matrix.md) y [evidencia saneada](../../../tests/harness/results/v2-audit-v1.summary.json).
 
-## Orden de corrección propuesto
+## Asignación revisada de implementación
 
-1. Exposición y separación de datos: AUD001/011 (DTO), AUD002/003/004 (identidad, estado y persistencia cliente).
-2. Identidad y operaciones administrativas: AUD005/009. Conservar las defensas D2 existentes.
-3. Consumo: AUD006/007/008 y coordinación con TD-OPS-002. Definir contador/periodo antes de cambiar referencias.
-4. Integridad y repetición: AUD010/012. Probar fallos de telemetría y concurrencia antes de aceptar los cierres.
-5. Resiliencia y uso: AUD013–016, clasificación de advertencias y pruebas conjuntas. Los P2 no se aplazan automáticamente.
-6. Continuar RAG, operación y entrega por sus puertas propias, sin ocultar funcionalidades rotas. [Roadmap](roadmap-v2.0.md).
+Revisión de planificación basada en136fb35; ningún estado de incidencia cambia. El orden anterior queda sustituido por la revisión2 del [roadmap maestro](roadmap-v2.0.md). Primero V2-02A fija contratos y casos de regresión; después:
 
-Cada fila se convierte en tarea de implementación específica; no es autorización de purgas, presupuesto IA nuevo o despliegue.
+| Lote | Incidencias | Dependencia de cierre |
+| --- | --- | --- |
+| V2-02B Identidad/exposición servidor | AUD001/005/011. | DTO, derechos y sesión acordados en 02A. |
+| V2-02C Estado cliente/acción admin | AUD002/003/004/009. | Contrato 02A y coordinación con 02B; aislamiento A→anónimo→B. |
+| V2-02D Integridad/arranque seguro | AUD010/012; QA-03-local. | Debe preceder al arranque estándar de integración; puede avanzar en archivos independientes junto a 02B/C. |
+| V2-02E Consumo | AUD006/007/008/015. | Contador/periodo y reserva atómica definidos; coordinar TD-OPS-002. |
+| V2-02F Resiliencia/uso | AUD013/014/016. | Contratos y límites conservados; P2 no se aplazan automáticamente. |
+
+RAG R1/R2 y operación O1/O2 tienen puertas explícitas en el roadmap; no son trabajo indefinidamente aplazado. QA-02 y las regresiones acompañan a cada lote; QA-01 se consolida antes de la aceptación formal de David. La propuesta no inicia implementación, gasto, purgas o despliegue.
 
 ## Índice
 
@@ -236,8 +239,8 @@ TD-RAG-001/002 y TD-OPS-001/002 mantienen sus cierres en [technical-debt.md](tec
 | --- | --- | --- |
 | QA-01 Cadena completa | Navegador→Next→ambas APIs/DB con Firebase staging y Observer real de prueba; positivos, denegaciones, privacidad A/B y fallos parciales. | V2-03, tras las correcciones pertinentes. |
 | QA-02 Zona crítica | Revisar y cubrir ramas/reglas de auth, cuotas, coste, paywall y parsing; fortalecer asserts permisivos y hacer coincidir código/controladores con el contrato. | V2-02/03; gate de candidata. |
-| QA-03 Arranque y empaquetado | Jobs explícitos, timezone, migraciones separadas, healthcheck/puertos y Node alineados, pricing bootstrap controlado. | Antes de V2-07; no implica tocar ahora el VPS. |
+| QA-03 Arranque y empaquetado | Parte local: destinos, jobs/timezone y pricing bootstrap controlados. Parte entrega: migraciones separadas, healthcheck/puertos y Node alineados. | QA-03-local en 02D antes de integración estándar; QA-03-entrega antes de V2-07. |
 | QA-04 Aceptación de uso | Guion con David y dos rondas de corrección/repetición, escritorio/móvil/teclado. | V2-04; no ejecutada en esta auditoría. |
-| QA-05 Dependencias y entrega | Revisión de avisos de dependencias aplicables, CI remoto sobre SHA final y matriz de configuración/secretos por entorno. | Antes de candidata/entrega; no se ha ejecutado escáner de advisories en este hito. |
+| QA-05 Dependencias y entrega | Revisión de avisos aplicables durante correcciones, CI temprano cuando se autorice publicación y cierre sobre SHA final; configuración/secretos por entorno. | Preparación desde V2-02; cierre de candidata/entrega. No se ha ejecutado escáner de advisories en esta revisión. |
 
 La cobertura de un servicio aislado no acredita que el controlador le pase datos correctos o lo invoque. Actualizar la matriz AC y la evidencia del SHA de cada corrección; eliminar una aserción o bajar un umbral no cierra ninguna incidencia.

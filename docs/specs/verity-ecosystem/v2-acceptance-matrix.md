@@ -19,6 +19,16 @@ Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md
 | AC13 | Parcial con evidencia previa | Navegación y uso | Contexto URL y navegación MBA previos conservados; aceptación de teclado/móvil/usabilidad de todo el producto no ejecutada. | Guion UAT de David con enlaces directos, filtros, retorno, foco y controles por rol. |
 | AC14 | Bloqueado | Privacidad, permisos y aislamiento | AUD001/002/003/004/005/011; harness seguro pasa263, pero no cierra esos fallos de producto. | Corregir exposición/estado y repetir aislamiento de usuario, denegación y ausencia de datos privados en cliente/logs. |
 
+## Dependencias revisadas de cierre
+
+Revisión2 del [roadmap](roadmap-v2.0.md), sin nuevas pruebas ni cambios de estado de los AC. Casos de regresión desde 02A y cada lote; cadena conjunta por etapas, con QA-03-local y riesgos de integridad controlados antes del arranque estándar. La prueba formal con David llega después del cierre técnico de P1, RAG/OPS aplicables y QA01/02. P2 que impida un AC o tarea incluida no admite aceptación por mero aplazamiento.
+
+- AC01/AC12 dependen del recorrido crítico R1/R2, no solo de corregir las16 incidencias; si cambia alcance, actualizar spec/AC/UI con aceptación antes de candidata.
+- AC03/AC14 requieren tanto el servidor 02B como estado/persistencia 02C y prueba real A→anónimo→B; los antiguos checks SDK administrativos no sustituyen autenticación ordinaria.
+- AC06 requiere 02D/02E/02F y O2 según la operación incluida: integridad/idempotencia, cuota personal y presupuesto global son obligaciones distintas.
+- AC09/AC10 requieren contrato por fuente y fallo seguro de identidad; un200 del proveedor no basta para marcar datos disponibles.
+- Ninguna candidata se acepta con P0/P1 abiertos, ni por un verde de otro SHA o de un frontend configurado para otro entorno.
+
 ## Preparación de las pruebas de uso locales
 
 Sin ejecución de UAT ni aceptación de David todavía. Preparar visitante, lectorA, lectorB y administrador de prueba; datos sintéticos o autorizados y destinos aislados. Las pruebas que necesiten IA real tendrán plan/presupuesto específico. No usar credenciales o datos de V1 por conveniencia.
