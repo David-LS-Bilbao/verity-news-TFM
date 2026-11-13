@@ -9,9 +9,9 @@ const {
   const getGenerativeModelMock = vi.fn(() => ({
     generateContent: generateContentMock,
   }));
-  const googleGenerativeAIMock = vi.fn(() => ({
-    getGenerativeModel: getGenerativeModelMock,
-  }));
+  const googleGenerativeAIMock = vi.fn(function GoogleGenerativeAIStub() {
+    return { getGenerativeModel: getGenerativeModelMock };
+  });
 
   return {
     generateContentMock,
