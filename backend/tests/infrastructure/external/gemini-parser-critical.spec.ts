@@ -87,7 +87,7 @@ describe('Gemini parser and repair through the public analysis API',()=>{
 
 describe('analysis usage and cost metadata contracts',()=>{
  it('does not inflate cost or usage from provider totals that include cached tokens',async()=>{
-  const {client,taximeter}=setup();generate.mockResolvedValue(response(JSON.stringify(valid),{promptTokenCount:10,candidatesTokenCount:3,totalTokenCount:9999}));
+  const {client,taximeter}=setup();generate.mockResolvedValue(response(JSON.stringify(valid),{promptTokenCount:10,candidatesTokenCount:3,cachedContentTokenCount:7,totalTokenCount:13}));
   const result=await client.analyzeArticle(input);expect(result.usage).toMatchObject({promptTokens:10,completionTokens:3,totalTokens:13});
   expect(result.usage?.costEstimated).toBe(taximeter.calculateCost(10,3));expect(taximeter.getReport().analysis.tokens).toBe(13);
  });
@@ -164,5 +164,65 @@ describe('bounded optional parser structures',()=>{
  it('bounds legacy serialized field recovery and keeps numeric and boolean array entries textual',async()=>{
   const {client}=setup();generate.mockResolvedValue(response(JSON.stringify({summary:{count:1,nested:{text:'x'.repeat(400)}},factCheck:{claims:[1,true,{count:3}],reasoning:'Legacy fields',verdict:'SupportedByArticle'}})));
   const result=await client.analyzeArticle(input);expect(result.summary).toHaveLength(280);expect(result.summary.endsWith('...')).toBe(true);expect(result.factCheck.claims).toEqual(['1','true','{"count":3}']);expect(generate).toHaveBeenCalledOnce();
+ });
+});
+
+describe('billable usage includes thinking and tools exactly once',()=>{
+ it('includes observed hidden thinking tokens in analysis usage, session cost and observability',async()=>{
+  const taximeter=new TokenTaximeter();const observer={startRun:vi.fn().mockResolvedValue('billable-fixture'),completeRun:vi.fn(),failRun:vi.fn()};
+  const cost={estimateCostMicrosEur:vi.fn().mockResolvedValue({estimatedCostMicrosEur:99n})};
+  const client=new GeminiClient('fixture-key',taximeter,{aiObservabilityService:observer as any,tokenAndCostService:cost as any});
+  generate.mockResolvedValue(response(JSON.stringify(valid),{promptTokenCount:449,candidatesTokenCount:36,thoughtsTokenCount:2,totalTokenCount:487}));
+  const result=await client.analyzeArticle(input);
+  expect(result.usage).toMatchObject({promptTokens:449,completionTokens:38,totalTokens:487,costEstimated:taximeter.calculateCost(449,38)});
+  expect(taximeter.getReport().analysis).toMatchObject({promptTokens:449,completionTokens:38,tokens:487,cost:taximeter.calculateCost(449,38)});
+  expect(observer.completeRun).toHaveBeenCalledWith(expect.objectContaining({promptTokens:449,completionTokens:38,totalTokens:487,estimatedCostMicrosEur:99n}));
+  expect(cost.estimateCostMicrosEur).toHaveBeenCalledWith(expect.objectContaining({promptTokens:449,completionTokens:38}));expect(generate).toHaveBeenCalledOnce();
+ });
+ it.each([true,false])('combines tool input and thinking output without adding cached prompt twice; total present=%s',async includeTotal=>{
+  const {client,taximeter}=setup();const usage={promptTokenCount:10,toolUsePromptTokenCount:4,candidatesTokenCount:3,thoughtsTokenCount:2,cachedContentTokenCount:7,...(includeTotal?{totalTokenCount:19}:{})};
+  generate.mockResolvedValue(response(JSON.stringify(valid),usage));const result=await client.analyzeArticle(input);
+  expect(result.usage).toMatchObject({promptTokens:14,completionTokens:5,totalTokens:19,costEstimated:taximeter.calculateCost(14,5)});expect(taximeter.getReport().analysis.tokens).toBe(19);expect(generate).toHaveBeenCalledOnce();
+ });
+ it('shares the same billable counts with public RAG chat',async()=>{
+  const {client,taximeter}=setup();generate.mockResolvedValue(response('Respuesta ficticia',{promptTokenCount:10,toolUsePromptTokenCount:4,candidatesTokenCount:3,thoughtsTokenCount:2,cachedContentTokenCount:7,totalTokenCount:19}));
+  expect(await client.generateChatResponse('Contexto ficticio','Pregunta ficticia')).toBe('Respuesta ficticia');
+  expect(taximeter.getReport().ragChat).toMatchObject({promptTokens:14,completionTokens:5,tokens:19,cost:taximeter.calculateCost(14,5)});expect(generate).toHaveBeenCalledOnce();
+ });
+ it('records thinking and tool costs in the separate repair operation',async()=>{
+  const taximeter=new TokenTaximeter();let index=0;const observer={startRun:vi.fn().mockImplementation(async()=>`billable-${++index}`),completeRun:vi.fn(),failRun:vi.fn()};
+  const cost={estimateCostMicrosEur:vi.fn().mockResolvedValue({estimatedCostMicrosEur:99n})};const client=new GeminiClient('fixture-key',taximeter,{aiObservabilityService:observer as any,tokenAndCostService:cost as any});
+  generate.mockResolvedValueOnce(response('invalid original',{promptTokenCount:10,candidatesTokenCount:3,totalTokenCount:13})).mockResolvedValueOnce(response(JSON.stringify(valid),{promptTokenCount:20,toolUsePromptTokenCount:4,candidatesTokenCount:6,thoughtsTokenCount:2,totalTokenCount:32}));
+  expect((await client.analyzeArticle(input)).summary).toBe(valid.summary);
+  expect(observer.completeRun).toHaveBeenCalledWith(expect.objectContaining({runId:'billable-2',promptTokens:24,completionTokens:8,totalTokens:32,estimatedCostMicrosEur:99n}));
+  expect(cost.estimateCostMicrosEur).toHaveBeenCalledWith(expect.objectContaining({promptTokens:24,completionTokens:8}));expect(generate).toHaveBeenCalledTimes(2);
+  expect(taximeter.getReport().analysis).toMatchObject({count:2,promptTokens:34,completionTokens:11,tokens:45,cost:taximeter.calculateCost(10,3)+taximeter.calculateCost(24,8)});
+ });
+ it.each(['thoughtsTokenCount','toolUsePromptTokenCount','cachedContentTokenCount'].flatMap(field=>[-1,0.5,NaN,Infinity,'2',null].map(value=>({field,value}))))('rejects invalid additional counter $field=$value before recording cost or retrying',async({field,value})=>{
+  const {client,taximeter}=setup();generate.mockResolvedValue(response(JSON.stringify(valid),{promptTokenCount:10,candidatesTokenCount:3,[field]:value}));
+  await expect(client.analyzeArticle(input)).rejects.toMatchObject({statusCode:503});expect(taximeter.getReport().analysis.count).toBe(0);expect(generate).toHaveBeenCalledOnce();
+ });
+ it.each([
+  {promptTokenCount:Number.MAX_SAFE_INTEGER,toolUsePromptTokenCount:1},
+  {promptTokenCount:1,candidatesTokenCount:Number.MAX_SAFE_INTEGER,thoughtsTokenCount:1},
+  {promptTokenCount:Number.MAX_SAFE_INTEGER-1,toolUsePromptTokenCount:1,candidatesTokenCount:1},
+  {promptTokenCount:10,candidatesTokenCount:3,thoughtsTokenCount:2,totalTokenCount:13},
+  {promptTokenCount:10,candidatesTokenCount:3,totalTokenCount:9999},
+  {promptTokenCount:10,candidatesTokenCount:3,cachedContentTokenCount:11},
+ ])('refuses inconsistent or overflowing billable usage %j without dispatching again',async usage=>{
+  const {client,taximeter}=setup();generate.mockResolvedValue(response(JSON.stringify(valid),usage));
+  await expect(client.analyzeArticle(input)).rejects.toMatchObject({statusCode:503});expect(taximeter.getReport().analysis.count).toBe(0);expect(generate).toHaveBeenCalledOnce();
+ });
+ it('does not retry a repair with an invalid hidden-token counter',async()=>{
+  const {client}=setup();generate.mockResolvedValueOnce(response('invalid original')).mockResolvedValueOnce(response(JSON.stringify(valid),{promptTokenCount:10,candidatesTokenCount:3,thoughtsTokenCount:-1}));
+  await expect(client.analyzeArticle(input)).rejects.toMatchObject({statusCode:503});expect(generate).toHaveBeenCalledTimes(2);
+ });
+});
+
+describe('repair costs cover known attempts even when the repaired text is unusable',()=>{
+ it('records both known provider calls while retaining a safe format failure',async()=>{
+  const {client,taximeter}=setup();generate.mockResolvedValueOnce(response('not JSON',{promptTokenCount:10,candidatesTokenCount:3,totalTokenCount:13})).mockResolvedValueOnce(response(' ',{promptTokenCount:20,toolUsePromptTokenCount:4,candidatesTokenCount:6,thoughtsTokenCount:2,totalTokenCount:32}));
+  expect((await client.analyzeArticle(input)).formatError).toBe(true);
+  expect(taximeter.getReport().analysis).toMatchObject({count:2,promptTokens:34,completionTokens:11,tokens:45,cost:taximeter.calculateCost(10,3)+taximeter.calculateCost(24,8)});expect(generate).toHaveBeenCalledTimes(2);
  });
 });

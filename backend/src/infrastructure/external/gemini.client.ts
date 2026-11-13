@@ -226,20 +226,38 @@ class GeminiUsageMetadataError extends ExternalAPIError {
   constructor() { super('Gemini', 'Invalid token usage metadata', 503); }
 }
 
-function assertValidUsageMetadata(metadata: unknown): void {
-  if (metadata === undefined || metadata === null) return;
+/**
+ * SDK total = prompt + tool-use prompt + candidate output + thinking output.
+ * Cached tokens are already included in prompt: estimate them at the existing full
+ * input rate conservatively, without duplication or an invented cache discount.
+ * This is an estimate, not a provider invoice. Missing metadata stays unknown.
+ * https://ai.google.dev/api/generate-content#UsageMetadata
+ */
+function billableTokenUsage(metadata: unknown): OperationTokenUsage {
+  if (metadata === undefined || metadata === null) {
+    return { promptTokens: null, completionTokens: null, totalTokens: null };
+  }
   if (typeof metadata !== 'object' || Array.isArray(metadata)) throw new GeminiUsageMetadataError();
   const value = metadata as Record<string, unknown>;
-  for (const field of ['promptTokenCount', 'candidatesTokenCount', 'totalTokenCount']) {
+  for (const field of ['promptTokenCount', 'candidatesTokenCount', 'thoughtsTokenCount',
+    'toolUsePromptTokenCount', 'cachedContentTokenCount', 'totalTokenCount']) {
     const count = value[field];
     if (count !== undefined && (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0)) {
       throw new GeminiUsageMetadataError();
     }
   }
-  // Omitted optional component counts retain the existing SDK compatibility default.
-  const total = ((value.promptTokenCount as number | undefined) ?? 0) +
-    ((value.candidatesTokenCount as number | undefined) ?? 0);
-  if (!Number.isSafeInteger(total)) throw new GeminiUsageMetadataError();
+  // Omitted optional SDK components retain their legacy zero default.
+  const component = (field: string) => (value[field] as number | undefined) ?? 0;
+  const prompt = component('promptTokenCount');
+  const promptTokens = prompt + component('toolUsePromptTokenCount');
+  const completionTokens = component('candidatesTokenCount') + component('thoughtsTokenCount');
+  const totalTokens = promptTokens + completionTokens;
+  if (!Number.isSafeInteger(promptTokens) || !Number.isSafeInteger(completionTokens) ||
+    !Number.isSafeInteger(totalTokens) || component('cachedContentTokenCount') > prompt ||
+    (value.totalTokenCount !== undefined && value.totalTokenCount !== totalTokens)) {
+    throw new GeminiUsageMetadataError();
+  }
+  return { promptTokens, completionTokens, totalTokens };
 }
 
 export class GeminiClient implements IGeminiClient {
@@ -478,13 +496,13 @@ export class GeminiClient implements IGeminiClient {
 
         // TOKEN TAXIMETER: Capturar uso de tokens
         const usageMetadata = response.usageMetadata;
-        assertValidUsageMetadata(usageMetadata);
+        const billedUsage = this.resolveTokenUsage(usageMetadata);
         let tokenUsage: TokenUsage | undefined;
 
         if (usageMetadata) {
-          promptTokens = usageMetadata.promptTokenCount || 0;
-          completionTokens = usageMetadata.candidatesTokenCount || 0;
-          totalTokens = promptTokens + completionTokens; // Always calculate manually to avoid cached tokens inflation
+          promptTokens = billedUsage.promptTokens ?? 0;
+          completionTokens = billedUsage.completionTokens ?? 0;
+          totalTokens = billedUsage.totalTokens ?? promptTokens + completionTokens;
           const costEstimated = this.taximeter.calculateCost(promptTokens, completionTokens);
 
           tokenUsage = {
@@ -1558,6 +1576,12 @@ export class GeminiClient implements IGeminiClient {
         });
 
         tokenUsage = this.resolveTokenUsage(repairResult.response.usageMetadata);
+        if (tokenUsage.promptTokens !== null && tokenUsage.completionTokens !== null && tokenUsage.totalTokens !== null) {
+          // A repair is another paid provider call, even when its text is unusable.
+          // This session aggregate tracks known usage; it is not a global budget or invoice.
+          this.taximeter.logAnalysis('[REDACTED]', tokenUsage.promptTokens, tokenUsage.completionTokens,
+            tokenUsage.totalTokens, this.taximeter.calculateCost(tokenUsage.promptTokens, tokenUsage.completionTokens));
+        }
         return repairResult.response.text().trim();
       }, 2, 500);
 
@@ -2489,26 +2513,12 @@ export class GeminiClient implements IGeminiClient {
   private resolveTokenUsage(usageMetadata: {
     promptTokenCount?: number;
     candidatesTokenCount?: number;
+    thoughtsTokenCount?: number;
+    toolUsePromptTokenCount?: number;
+    cachedContentTokenCount?: number;
     totalTokenCount?: number;
   } | null | undefined): OperationTokenUsage {
-    assertValidUsageMetadata(usageMetadata);
-    if (!usageMetadata) {
-      return {
-        promptTokens: null,
-        completionTokens: null,
-        totalTokens: null,
-      };
-    }
-
-    const promptTokens = usageMetadata.promptTokenCount ?? 0;
-    const completionTokens = usageMetadata.candidatesTokenCount ?? 0;
-    const totalTokens = usageMetadata.totalTokenCount ?? promptTokens + completionTokens;
-
-    return {
-      promptTokens,
-      completionTokens,
-      totalTokens,
-    };
+    return billableTokenUsage(usageMetadata);
   }
 
   private async registerPromptVersion(params: {
