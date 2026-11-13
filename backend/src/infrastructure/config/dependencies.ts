@@ -1,3 +1,4 @@
+import { DisabledJinaClient } from '../external/disabled-jina.client';
 import { DisabledGeminiClient } from '../external/disabled-gemini.client';
 import type { IGeminiClient } from '../../domain/services/gemini-client.interface';
 import { readRuntimePolicy } from './runtime-policy';
@@ -105,7 +106,7 @@ export class DependencyContainer {
       promptRegistryService: this.promptRegistryService,
       tokenAndCostService: this.tokenAndCostService,
     }) : new DisabledGeminiClient();
-    const jinaReaderClient = new JinaReaderClient(process.env.JINA_API_KEY || '');
+    const jinaReaderClient = startupPolicy.aiEnabled ? new JinaReaderClient(process.env.JINA_API_KEY || '') : new DisabledJinaClient();
     const metadataExtractor = new MetadataExtractor();
     this.vectorClient = new PgVectorClient(this.prisma);
     this.newsRepository = new PrismaNewsArticleRepository(this.prisma);

@@ -40,5 +40,5 @@ export class ConfigurationError extends InfrastructureError {
 /** A configured no-provider mode: no request was dispatched and quota can be released safely. */
 export class AiDisabledError extends ExternalAPIError {
   readonly code = 'AI_DISABLED';
-  constructor() { super('Gemini', 'AI is disabled in this environment', 503); this.name = 'AiDisabledError'; }
+  constructor(service = 'Gemini') { super(service, 'AI is disabled in this environment', 503); this.name = 'AiDisabledError'; }
 }
