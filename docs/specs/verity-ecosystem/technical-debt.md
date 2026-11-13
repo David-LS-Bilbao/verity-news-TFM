@@ -1,0 +1,28 @@
+# Deuda técnica y bloqueos de entrega
+
+Registro vigente: 2026-11-13. El usuario autoriza aplazar el bloqueo de RAG y avanzar con MBA. No autoriza publicar RAG sin resolver sus bloqueos ni consumir presupuesto nuevo.
+
+| ID | Estado / prioridad | Bloquea | Responsable / objetivo |
+| --- | --- | --- | --- |
+| TD-RAG-001 | Abierta, P1 | Validación y activación del nuevo RAG con evidencia. | Desarrollo Verity, sin asignación individual; antes de publicar ese RAG. |
+| TD-RAG-002 | Abierta, P1 | Declarar búsqueda/RAG listos para producción. | Desarrollo Verity, sin asignación individual; antes de la entrega final de RAG. |
+
+## TD-RAG-001 — contadores del proveedor
+
+Una propuesta obtuvo HTTP 200, STOP y JSON interno analizable, pero el transporte rechazó usageMetadata. No se conservaron los contadores originales, por lo que no se identifica cuál falló ni se demuestra que la validación sea errónea. Ya se registran contadores saneados y motivo específico antes del guard. Los límites no se relajan. [Evidencia](phase3-evidence-diagnostic-results.md).
+
+Mitigación: prototipo de evidencia sin rutas ni activación en el producto; límites y estados de abstención/indisponibilidad conservados. No seleccionar modelo, puntuar reservado o reintentar ensayos cerrados.
+
+Cierre: evidencia saneada que identifique la incompatibilidad mediante un protocolo autorizado; corrección real sin consumo implícito; regresión de límites/formatos y evaluación real versionada de evidencia/abstención. Los tests simulados no cierran calidad. Toda llamada nueva requiere presupuesto propio.
+
+## TD-RAG-002 — embeddings soportados y migración evaluada
+
+El código activo conserva text-embedding-004, cuya retirada ya documenta D3. No se ha seleccionado sustituto ni cambiado el índice. El ensayo no encontró umbral que cumpliera recuperación y abstención en calibración. [Diagnóstico](phase3-readiness.md), [resultado](phase3-validation-results.md) y [migración pendiente](../../adrs/ADR-002-embedding-migration-draft.md).
+
+Mitigación: no mezclar espacios, reindexar ni declarar RAG listo para producción. La indisponibilidad debe seguir siendo explícita.
+
+Cierre: modelo soportado elegido con evaluación y referencia revisada; espacio y recetas identificados; índice paralelo y backfill reanudable probados en datos aislados; compatibilidad, corte y retorno comprobados; activación y validación integrada autorizadas. AC01/AC12 y D3 siguen abiertos.
+
+## Continuación acordada
+
+Se avanza en fase 4, navegación y lectura MBA, con contratos y datos separados. Estos bloqueos se revisarán antes de certificar RAG y la entrega final; no desaparecen por cerrar MBA, compilar o pasar tests. D4/D5, Firebase real y CI conservan sus pendientes en el [plan](plan.md). Sin fecha de calendario acordada; el hito obligatorio es anterior a publicación de RAG.

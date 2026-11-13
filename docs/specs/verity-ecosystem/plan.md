@@ -221,3 +221,7 @@ La persistencia local pasa y una consulta de lectura de la ficha del modelo resp
 ## 18. Diagnóstico ejecutado y registro de consumo corregido — 2026-11-13
 
 Autorizada una propuesta de hasta 0,002 USD, se ejecuta una sola vez: HTTP 200 y STOP, JSON interno analizable, rechazo local unexpected_token_usage. Reserva 0,001229 USD, factura y contador exacto desconocidos. Se corrige el registro para conservar contadores saneados y submotivo antes del guard, sin relajar límites ni repetir llamadas. Las 184 pruebas del harness pasan. [Informe](phase3-evidence-diagnostic-results.md). Permiso cerrado, sin calidad acreditada; D3 permanece abierta.
+
+## 19. Deuda RAG aplazada e inicio de fase 4 — 2026-11-13
+
+El usuario autoriza registrar el bloqueo como deuda y continuar con MBA. [TD-RAG-001/002](technical-debt.md) bloquean publicar RAG; D3 no se cierra ni se autoriza consumo nuevo. D1 adopta vistas `/medios` dentro de Verity con API MBA separada y proxy GET acotado: [ADR-003](../../adrs/ADR-003-mba-reader-navigation.md). Se implementan catálogo, detalle, filtros y comparación conservando contexto y fallos parciales, sin controles operativos. D4/D5 y validación integrada conservan sus pendientes.

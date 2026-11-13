@@ -197,3 +197,7 @@ La consulta de metadatos confirma acceso a la ficha del modelo, sin acreditar ge
 ## Resultado del diagnóstico mínimo — 2026-11-13
 
 El [diagnóstico autorizado](phase3-evidence-diagnostic-results.md) confirma generación HTTP 200 con rechazo local de metadatos de consumo. No identifica el contador concreto ni valida calidad. Se mejora el registro previo al guard sin cambios de producto, presupuesto adicional implícito o selección de modelo.
+
+## D1 y deuda RAG — 2026-11-13
+
+Navegación lectora interna `/medios` según [ADR-003](../../adrs/ADR-003-mba-reader-navigation.md), con backend y datos MBA separados. El usuario autoriza avanzar mientras [TD-RAG-001/002](technical-debt.md) permanecen abiertas y bloquean certificar RAG para producción. Las referencias iniciales a D1 pendiente son antecedentes. D3 no se cierra ni se activa el prototipo de evidencia.
