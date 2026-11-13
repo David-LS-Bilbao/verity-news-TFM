@@ -229,3 +229,7 @@ El usuario autoriza registrar el bloqueo como deuda y continuar con MBA. [TD-RAG
 ## 20. Lote lector MBA validado localmente — 2026-11-13
 
 Se implementan y prueban `/medios`, detalle, filtros y comparación con proxy GET y autoingesta desactivada en esa sección. Tipos/build correctos, 330 pruebas frontend y tres recorridos de navegador con fixtures superados; lint dirigido sin errores. [Informe y configuración](phase4-reader-readiness.md). Falta validación conjunta con MBA/DB aislados y datos autorizados, así como D4/D5/CI antes de entrega. La deuda RAG sigue abierta y no se hacen llamadas nuevas a IA.
+
+## 21. Validación integrada MBA completada — 2026-11-13
+
+Autorizada por el usuario, la cadena navegador/Next/proxy/MBA/PostgreSQL pasa cuatro recorridos reales con datos ficticios; 190 pruebas del harness y tipos/lint correctos. Snapshots de ocho tablas iguales antes/después, cero intentos de proveedores y recursos retirados. [Informe](phase4-integrated-validation.md). Sin cambios de producto, publicación, Firebase real o IA. Continuar con D4/D5 y CI/entrega; deuda RAG y D3 abiertas.

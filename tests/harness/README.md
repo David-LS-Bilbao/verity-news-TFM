@@ -60,3 +60,21 @@ La DB y las rutas HTTP son reales. Verity incluye una smoke con aserciones exact
 Algunos contratos legacy siguen teniendo aserciones permisivas; se conservan como deuda identificada para QA posterior. El cierre de esta fase se apoya también en la smoke exacta y las pruebas de comportamiento existentes, no solo en el recuento global.
 
 Resultados y limitaciones vigentes: [cierre de fase](../../docs/specs/verity-ecosystem/phase1-closeout.md).
+
+## Recorrido lector MBA con backend y DB reales
+
+Validado sin mocks API y sin proveedores. Preparar únicamente `mba-test-db` con el compose de pruebas, destino MBA y flag desechable anteriores; aplicar `node tests/harness/prepare-databases.cjs mba`. Debe ser una base nueva: el fixture rehúsa tablas públicas de aplicación no vacías y no las limpia.
+
+Desde raíz, con MBA_TEST_DATABASE_URL e INTEGRATION_DATABASE_DISPOSABLE definidos:
+
+```powershell
+node tests/harness/mba-reader-fixture.cjs seed
+$before = node tests/harness/mba-reader-fixture.cjs snapshot | ConvertFrom-Json
+node tests/harness/mba-reader-server.cjs
+```
+
+La última orden mantiene la API en loopback 3142. En otra terminal con el mismo destino, desde frontend y con build ya preparado: `node_modules/.bin/playwright.cmd test --config=playwright.media-atlas.integration.config.ts`. La configuración inicia y retira Next3144, con su proxy apuntando a MBA3142. No usar el test de fixtures de navegador para certificar esta cadena.
+
+Después, antes de retirar MBA, guardar otro snapshot y comparar `sha256` y tablas con el anterior; consultar `http://127.0.0.1:3142/__harness/network` y exigir los tres contadores cero. Se pueden guardar las respuestas JSON saneadas; no copiar entornos privados. En la terminal del servidor introducir `stop` y Enter para cerrar de forma controlada (también admite SIGINT/SIGTERM). Retirar únicamente el proyecto compose desechable como se indica arriba. No ejecutar suites que borran tablas mientras se usa este fixture.
+
+El servidor importa la aplicación real sin index/dotenv, limpia credenciales, desactiva proveedor y bloquea fetch/http/https. El fixture incluye precios sintéticos para que bootstrap no inserte filas. El snapshot cubre todas las tablas públicas de aplicación excepto el historial de migraciones. [Resultados y límites](../../docs/specs/verity-ecosystem/phase4-integrated-validation.md).

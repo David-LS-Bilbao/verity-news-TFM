@@ -46,3 +46,7 @@ Logs y capturas locales ignorados: `tmp/phase4/frontend-types.log`, `frontend-un
 ## Siguiente lote
 
 Preparar validación conjunta con backend MBA y datos locales desechables, y revisar el recorrido con datos reales autorizados antes de publicar. Completar D4 de muestra/frescura y los pendientes D5/CI/entrega. TD-RAG-001/002 siguen obligatorias antes de dar RAG por listo. No se necesita reactivar llamadas a modelos para avanzar en estas tareas de integración.
+
+## Seguimiento: validación conjunta completada
+
+Se completa el lote siguiente con backend MBA y PostgreSQL reales desechables, cuatro recorridos sin mocks API, huellas de ocho tablas sin cambios y cero intentos de proveedores. [Informe vigente](phase4-integrated-validation.md). Se conserva el resto de pendientes y la deuda RAG.

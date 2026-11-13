@@ -205,3 +205,7 @@ Navegación lectora interna `/medios` según [ADR-003](../../adrs/ADR-003-mba-re
 ## Integración lectora MBA local — 2026-11-13
 
 La [implementación de fase 4](phase4-reader-readiness.md) integra catálogo, detalle, filtros y comparación bajo `/medios`, preservando contexto URL, datos separados, permisos y lecturas sin ingesta. Se verifican estados parciales y transparencia sobre muestra/metadatos con datos simulados. No acredita aún disponibilidad conjunta real, CI o cierre de D4/D5. TD-RAG-001/002 siguen abiertas.
+
+## Lectura MBA validada con backend real — 2026-11-13
+
+La [validación conjunta local](phase4-integrated-validation.md) confirma contratos de países, medios, perfiles y RSS, navegación con contexto, móvil, estados vacíos y denegación anónima sobre PostgreSQL desechable. Sin mocks API ni cambios de datos durante lectura. No acredita producción, inferencia IA o Firebase real; los bloqueos D3 y decisiones D4/D5 mantienen su alcance.
