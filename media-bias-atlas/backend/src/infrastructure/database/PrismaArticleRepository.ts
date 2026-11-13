@@ -1,8 +1,8 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { Article, ClassificationStatus } from '../../domain/entities/Article';
 import { OutletBiasStats, emptyOutletBiasSample } from '../../domain/entities/OutletBiasProfile';
 import { ArticleBiasAnalysis, BiasAnalysisStatus, IdeologyLabel } from '../../domain/entities/ArticleBiasAnalysis';
-import { IArticleRepository } from '../../domain/repositories/IArticleRepository';
+import { IArticleRepository, PendingArticleWork } from '../../domain/repositories/IArticleRepository';
 
 export class PrismaArticleRepository implements IArticleRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -23,10 +23,21 @@ export class PrismaArticleRepository implements IArticleRepository {
     return { count: result.count };
   }
 
-  async findByFeedId(feedId: string, limit?: number, isPolitical?: boolean): Promise<Article[]> {
-    const where: any = { feedId };
+  async findByFeedId(feedId: string, limit?: number, isPolitical?: boolean, pendingWork?: PendingArticleWork): Promise<Article[]> {
+    const where: Prisma.ArticleWhereInput = { feedId };
     if (isPolitical !== undefined) {
       where.isPolitical = isPolitical;
+    }
+
+    // Select unfinished work before applying take, so completed recent rows cannot starve older work.
+    if (pendingWork === 'classification') {
+      where.classificationStatus = { not: 'COMPLETED' };
+    } else if (pendingWork === 'bias') {
+      where.isPolitical = true;
+      where.OR = [
+        { biasAnalysis: { is: null } },
+        { biasAnalysis: { is: { status: { not: 'COMPLETED' } } } },
+      ];
     }
 
     const unmappedArticles = await this.prisma.article.findMany({
@@ -34,7 +45,11 @@ export class PrismaArticleRepository implements IArticleRepository {
       include: {
         biasAnalysis: true,
       },
-      orderBy: { publishedAt: 'desc' },
+      orderBy: pendingWork === 'classification'
+        ? [{ classifiedAt: { sort: 'asc', nulls: 'first' } }, { id: 'asc' }]
+        : pendingWork === 'bias'
+          ? [{ biasAnalysis: { analyzedAt: { sort: 'asc', nulls: 'first' } } }, { id: 'asc' }]
+          : { publishedAt: 'desc' },
       ...(typeof limit === 'number' ? { take: limit } : {}),
     });
     return unmappedArticles.map(article => this.mapToDomain(article));

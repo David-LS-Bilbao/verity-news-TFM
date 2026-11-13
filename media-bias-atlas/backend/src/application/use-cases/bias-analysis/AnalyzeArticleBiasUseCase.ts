@@ -363,16 +363,21 @@ export class AnalyzeArticleBiasUseCase {
       return;
     }
 
-    await this.aiObservabilityService.completeRun({
-      runId: params.runId,
-      status: AiRunStatus.COMPLETED,
-      promptTokens: params.tokenUsage?.promptTokens ?? null,
-      completionTokens: params.tokenUsage?.completionTokens ?? null,
-      totalTokens: params.tokenUsage?.totalTokens ?? null,
-      estimatedCostMicrosEur: params.estimatedCostMicrosEur,
-      latencyMs: params.latencyMs,
-      metadataJson: params.metadata,
-    });
+    try {
+      await this.aiObservabilityService.completeRun({
+        runId: params.runId,
+        status: AiRunStatus.COMPLETED,
+        promptTokens: params.tokenUsage?.promptTokens ?? null,
+        completionTokens: params.tokenUsage?.completionTokens ?? null,
+        totalTokens: params.tokenUsage?.totalTokens ?? null,
+        estimatedCostMicrosEur: params.estimatedCostMicrosEur,
+        latencyMs: params.latencyMs,
+        metadataJson: params.metadata,
+      });
+    } catch {
+      // Telemetry is best-effort and must never replace the persisted domain result.
+      logger.warn({ code: 'MBA_OBSERVABILITY_COMPLETION_FAILED' }, 'MBA observability update unavailable');
+    }
   }
 
   private async failObservabilityRun(params: {
@@ -389,18 +394,23 @@ export class AnalyzeArticleBiasUseCase {
       return;
     }
 
-    await this.aiObservabilityService.failRun({
-      runId: params.runId,
-      status: params.status,
-      errorCode: params.errorCode,
-      errorMessage: params.errorMessage,
-      promptTokens: params.tokenUsage?.promptTokens ?? null,
-      completionTokens: params.tokenUsage?.completionTokens ?? null,
-      totalTokens: params.tokenUsage?.totalTokens ?? null,
-      estimatedCostMicrosEur: params.estimatedCostMicrosEur ?? null,
-      latencyMs: params.latencyMs,
-      metadataJson: params.metadata,
-    });
+    try {
+      await this.aiObservabilityService.failRun({
+        runId: params.runId,
+        status: params.status,
+        errorCode: params.errorCode,
+        errorMessage: params.errorMessage,
+        promptTokens: params.tokenUsage?.promptTokens ?? null,
+        completionTokens: params.tokenUsage?.completionTokens ?? null,
+        totalTokens: params.tokenUsage?.totalTokens ?? null,
+        estimatedCostMicrosEur: params.estimatedCostMicrosEur ?? null,
+        latencyMs: params.latencyMs,
+        metadataJson: params.metadata,
+      });
+    } catch {
+      // Telemetry is best-effort and must never replace the persisted domain result.
+      logger.warn({ code: 'MBA_OBSERVABILITY_FAILURE_RECORDING_FAILED' }, 'MBA observability update unavailable');
+    }
   }
 
   private async estimateObservedCost(

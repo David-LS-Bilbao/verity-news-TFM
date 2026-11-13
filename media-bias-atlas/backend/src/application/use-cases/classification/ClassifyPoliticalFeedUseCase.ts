@@ -14,7 +14,7 @@ export class ClassifyPoliticalFeedUseCase {
     }
 
     // Buscamos hasta 500 artículos del feed
-    const articles = await this.articleRepository.findByFeedId(feedId, 500);
+    const articles = await this.articleRepository.findByFeedId(feedId, 500, undefined, 'classification');
     
     // Filtramos los que falte clasificar o hayan fallado previamente
     const articlesToClassify = articles.filter(a => a.classificationStatus !== ClassificationStatus.COMPLETED);

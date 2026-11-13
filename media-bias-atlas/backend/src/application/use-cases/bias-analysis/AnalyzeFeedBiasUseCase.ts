@@ -27,7 +27,7 @@ export class AnalyzeFeedBiasUseCase {
       throw new Error('El ID del feed es obligatorio');
     }
 
-    const articles = await this.articleRepository.findByFeedId(feedId, 500);
+    const articles = await this.articleRepository.findByFeedId(feedId, 500, true, 'bias');
     const normalizedContext = normalizeMbaAiObservabilityContext(observabilityContext, {
       entityType: 'feed',
       entityId: feedId,

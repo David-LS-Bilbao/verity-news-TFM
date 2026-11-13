@@ -1,3 +1,4 @@
+import { readPricingBootstrapEnabled } from './startup-policy';
 import dotenv from 'dotenv';
 import path from 'node:path';
 
@@ -27,6 +28,8 @@ export function loadEnvironment(options: {
       if (env[key] === undefined) env[key] = value;
     }
   }
+
+  readPricingBootstrapEnabled(env);
 
   const rawPort = env.PORT?.trim() || '3002';
   const port = Number(rawPort);

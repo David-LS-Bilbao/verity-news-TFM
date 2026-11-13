@@ -1,3 +1,4 @@
+import { toPublicArticle } from '../dto/public-article.dto';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { PrismaArticleRepository } from '../../database/PrismaArticleRepository';
@@ -21,7 +22,7 @@ export class ArticleController {
       // Por defecto 50 si no existiese limit validado
       const useCase = new ListArticlesByFeedUseCase(articleRepository);
       const articles = await useCase.execute(feedId, 50, isPolitical);
-      res.json(articles);
+      res.json(articles.map(toPublicArticle));
     } catch (error) {
       next(error);
     }
@@ -31,7 +32,7 @@ export class ArticleController {
     try {
       const { articleId } = req.params;
       const updatedArticle = await classifyPoliticalArticleUC.execute(articleId);
-      res.json(updatedArticle);
+      res.json(toPublicArticle(updatedArticle));
     } catch (error) {
       next(error);
     }

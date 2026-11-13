@@ -1,3 +1,4 @@
+import { toPublicBiasAnalysis } from '../dto/public-article.dto';
 import { NextFunction, Request, Response } from 'express';
 import { ArticleBiasJsonParser } from '../../../application/parsers/ArticleBiasJsonParser';
 import { AnalyzeArticleBiasUseCase } from '../../../application/use-cases/bias-analysis/AnalyzeArticleBiasUseCase';
@@ -45,7 +46,7 @@ export class BiasAnalysisController {
           trigger: 'article_bias_endpoint',
         },
       });
-      res.json(result);
+      res.json({ ...result, analysis: toPublicBiasAnalysis(result.analysis) });
     } catch (error) {
       next(error);
     }
@@ -84,7 +85,7 @@ export class BiasAnalysisController {
         return;
       }
 
-      res.json(analysis);
+      res.json(toPublicBiasAnalysis(analysis));
     } catch (error) {
       next(error);
     }
