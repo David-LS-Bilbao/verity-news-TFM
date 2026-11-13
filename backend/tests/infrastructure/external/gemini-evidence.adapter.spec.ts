@@ -151,4 +151,8 @@ describe('GeminiEvidenceAdapter', () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
+  it.each([undefined, null, {}, { generate: null }])('refuses an unusable transport at construction: %j', (transport) => {
+    expect(() => new GeminiEvidenceAdapter(transport as unknown as IEvidenceGenerationTransport)).toThrow('Evidence transport required');
+  });
+
 });

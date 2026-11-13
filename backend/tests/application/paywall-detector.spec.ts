@@ -136,4 +136,9 @@ describe('detectPaywall', () => {
       .toMatchObject({ accessStatus: 'PAYWALLED', analysisBlocked: true, accessReason: 'metadata_subscriber_flag' });
   });
 
+  it.each([false, 0, null, {}, []])('does not infer a subscription restriction from non-truthy metadata %j', (flag) => {
+    expect(detectPaywall({ metadataFlags: { isSubscriberContent: flag }, extractedText: 'Accessible article text '.repeat(100) }))
+      .toMatchObject({ accessStatus: 'PUBLIC', analysisBlocked: false });
+  });
+
 });
