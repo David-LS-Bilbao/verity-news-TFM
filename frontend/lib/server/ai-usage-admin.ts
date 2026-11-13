@@ -32,13 +32,6 @@ class HttpError extends Error {
   }
 }
 
-function isDevelopmentAuthBypassEnabled(): boolean {
-  return (
-    process.env.NODE_ENV === 'development' &&
-    process.env.AI_USAGE_DEV_BYPASS_AUTH === 'true'
-  );
-}
-
 function getSourceConfigs(): SourceConfig[] {
   const verityBaseUrl =
     process.env.AI_USAGE_VERITY_API_URL ??
@@ -69,11 +62,11 @@ function normalizeBaseUrl(value: string | undefined | null): string | null {
 }
 
 function getAdminSecret(): string {
-  const secret = process.env.ADMIN_API_SECRET || process.env.CRON_SECRET;
+  const secret = process.env.ADMIN_API_SECRET;
 
   if (!secret) {
     throw new HttpError(
-      'Falta ADMIN_API_SECRET o CRON_SECRET para consultar observabilidad IA interna.',
+      'Falta ADMIN_API_SECRET para consultar observabilidad IA interna.',
       500
     );
   }
@@ -81,40 +74,40 @@ function getAdminSecret(): string {
   return secret;
 }
 
-export async function ensureAiUsageAuth(request: NextRequest): Promise<void> {
-  if (isDevelopmentAuthBypassEnabled()) {
-    return;
-  }
-
+export async function ensureAiUsageAuth(request: NextRequest): Promise<string> {
   const authorization = request.headers.get('authorization');
-
-  if (!authorization?.startsWith('Bearer ')) {
-    throw new HttpError('No hay sesión autenticada para acceder a la gestión interna de IA.', 401);
+  if (!authorization || !/^Bearer \S+$/.test(authorization)) {
+    throw new HttpError('Se requiere una sesión administrativa.', 401);
   }
-
-  const verityBaseUrl = getSourceConfigs().find((source) => source.key === 'verity')?.baseUrl;
-  if (!verityBaseUrl) {
-    throw new HttpError('No se ha configurado la URL del backend de Verity.', 500);
+  const baseUrl = getSourceConfigs().find(source => source.key === 'verity')?.baseUrl;
+  if (!baseUrl) throw new HttpError('Identidad administrativa no configurada.', 503);
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}/api/admin/session`, {
+      headers: { Authorization: authorization }, cache: 'no-store', redirect: 'error',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch {
+    throw new HttpError('No se pudo verificar el permiso administrativo.', 503);
   }
-
-  const response = await fetch(`${verityBaseUrl}/api/user/me`, {
-    method: 'GET',
-    headers: {
-      Authorization: authorization,
-    },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-
   if (!response.ok) {
-    throw new HttpError('La sesión no es válida para acceder a la gestión interna de IA.', 401);
+    const status = [401, 403].includes(response.status) ? response.status : 503;
+    throw new HttpError(status === 403 ? 'Acceso exclusivo de administración.' :
+      status === 401 ? 'La sesión no es válida.' : 'No se pudo verificar el permiso administrativo.', status);
   }
+  const body = await safeReadJson(response);
+  const data = body?.data as Record<string, unknown> | undefined;
+  if (body?.success !== true || data?.admin !== true || typeof data.uid !== 'string') {
+    throw new HttpError('Respuesta de identidad administrativa no válida.', 503);
+  }
+  return authorization;
 }
 
 export async function getMergedOverview(
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  authorization: string
 ): Promise<AiUsageEnvelope<AiUsageOverviewData>> {
-  const { availableResults, sources } = await fetchAllSources<AiUsageOverviewData>('overview', searchParams);
+  const { availableResults, sources } = await fetchAllSources<AiUsageOverviewData>('overview', searchParams, authorization);
 
   return {
     sources,
@@ -123,7 +116,8 @@ export async function getMergedOverview(
 }
 
 export async function getMergedRuns(
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  authorization: string
 ): Promise<AiUsageEnvelope<AiUsageRunsData>> {
   const limit = clampNumber(searchParams.get('limit'), 20, 1, 100);
   const backendParams = new URLSearchParams(searchParams);
@@ -134,7 +128,7 @@ export async function getMergedRuns(
   const { availableResults, sources } = await fetchAllSources<{
     total: number;
     runs: AiUsageRunsData['runs'];
-  }>('runs', backendParams);
+  }>('runs', backendParams, authorization);
 
   return {
     sources,
@@ -143,7 +137,8 @@ export async function getMergedRuns(
 }
 
 export async function getMergedPrompts(
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  authorization: string
 ): Promise<AiUsageEnvelope<AiUsagePromptsData>> {
   const limit = clampNumber(searchParams.get('limit'), 20, 1, 100);
   const backendParams = new URLSearchParams(searchParams);
@@ -154,7 +149,7 @@ export async function getMergedPrompts(
   const { availableResults, sources } = await fetchAllSources<{
     total: number;
     promptVersions: AiUsagePromptsData['promptVersions'];
-  }>('prompts', backendParams);
+  }>('prompts', backendParams, authorization);
 
   return {
     sources,
@@ -163,9 +158,10 @@ export async function getMergedPrompts(
 }
 
 export async function getMergedComparison(
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  authorization: string
 ): Promise<AiUsageEnvelope<AiUsageComparisonData>> {
-  const { availableResults, sources } = await fetchAllSources<AiUsageComparisonData>('compare', searchParams);
+  const { availableResults, sources } = await fetchAllSources<AiUsageComparisonData>('compare', searchParams, authorization);
 
   return {
     sources,
@@ -175,7 +171,8 @@ export async function getMergedComparison(
 
 async function fetchAllSources<T>(
   endpoint: 'overview' | 'runs' | 'prompts' | 'compare',
-  searchParams: URLSearchParams
+  searchParams: URLSearchParams,
+  authorization: string
 ): Promise<{
   availableResults: Array<{ sourceSystem: AiUsageSourceKey; data: T }>;
   sources: AiUsageSourceState[];
@@ -184,8 +181,11 @@ async function fetchAllSources<T>(
   const sourceConfigs = getSourceConfigs();
 
   const settled = await Promise.all(
-    sourceConfigs.map((source) => fetchSource<T>(source, endpoint, searchParams, adminSecret))
+    sourceConfigs.map((source) => fetchSource<T>(source, endpoint, searchParams, adminSecret, authorization))
   );
+
+  const denied = settled.find(entry => entry.deniedStatus);
+  if (denied) throw new HttpError('La autorización administrativa fue rechazada por una fuente.', denied.deniedStatus!);
 
   const availableResults = settled
     .filter((entry): entry is { sourceSystem: AiUsageSourceKey; state: AiUsageSourceState; data: T } => Boolean(entry.data))
@@ -209,11 +209,13 @@ async function fetchSource<T>(
   source: SourceConfig,
   endpoint: 'overview' | 'runs' | 'prompts' | 'compare',
   searchParams: URLSearchParams,
-  adminSecret: string
+  adminSecret: string,
+  authorization: string
 ): Promise<{
   sourceSystem: AiUsageSourceKey;
   state: AiUsageSourceState;
   data?: T;
+  deniedStatus?: number;
 }> {
   if (!source.baseUrl) {
     return {
@@ -235,22 +237,21 @@ async function fetchSource<T>(
       method: 'GET',
       headers: {
         'x-admin-secret': adminSecret,
+        Authorization: authorization,
       },
       cache: 'no-store',
+      redirect: 'error',
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     });
 
     if (!response.ok) {
       const body = await safeReadJson(response);
-      const message =
-        typeof body?.error === 'string'
-          ? body.error
-          : typeof body?.message === 'string'
-            ? body.message
-            : `HTTP ${response.status}`;
+      const identityUnavailable = response.status === 503 && body?.code === 'IDENTITY_UNAVAILABLE';
+      const message = `Fuente no disponible (HTTP ${response.status})`;
 
       return {
         sourceSystem: source.key,
+        deniedStatus: identityUnavailable ? 503 : [401, 403].includes(response.status) ? response.status : undefined,
         state: {
           key: source.key,
           label: source.label,
@@ -278,7 +279,7 @@ async function fetchSource<T>(
         key: source.key,
         label: source.label,
         available: false,
-        error: error instanceof Error ? error.message : 'Error de red',
+        error: 'Fuente no disponible',
       },
     };
   }
@@ -309,7 +310,7 @@ function clampNumber(
 export function toApiErrorResponse(error: unknown): Response {
   const status = error instanceof HttpError ? error.status : 500;
   const message =
-    error instanceof Error
+    error instanceof HttpError
       ? error.message
       : 'Error interno al consultar la observabilidad IA.';
 
@@ -318,6 +319,6 @@ export function toApiErrorResponse(error: unknown): Response {
       success: false,
       error: message,
     },
-    { status }
+    { status, headers: { 'Cache-Control': 'no-store' } }
   );
 }

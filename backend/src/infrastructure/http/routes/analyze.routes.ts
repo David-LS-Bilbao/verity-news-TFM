@@ -11,6 +11,8 @@
 import { Router } from 'express';
 import { AnalyzeController } from '../controllers/analyze.controller';
 import { authenticate } from '../middleware/auth.middleware';
+import { requireAdministrator } from '../middleware/admin-auth.middleware';
+import { guardAdminOperation } from '../middleware/admin-operation.middleware';
 import { asyncHandler } from '../middleware/async-handler';
 
 export function createAnalyzeRoutes(controller: AnalyzeController): Router {
@@ -34,7 +36,7 @@ export function createAnalyzeRoutes(controller: AnalyzeController): Router {
    * Analyze multiple unanalyzed articles
    * Body: { limit: number (1-100, default: 10) }
    */
-  router.post('/batch', asyncHandler(controller.analyzeBatch.bind(controller)));
+  router.post('/batch', requireAdministrator, guardAdminOperation(controller.analyzeBatch.bind(controller)));
 
   /**
    * GET /api/analyze/stats

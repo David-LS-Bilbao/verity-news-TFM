@@ -1,3 +1,4 @@
+import { UnsafeFeedUrlError } from '../network/safe-feed-reader';
 import express from 'express';
 import cors from 'cors';
 import { setupRoutes } from './routes';
@@ -19,6 +20,10 @@ export function createServer(): express.Application {
 
   // Error handler básico (Atrapando validaciones de Zod o errores controlados)
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction): void => {
+    if (err instanceof UnsafeFeedUrlError) {
+      res.status(400).json({ error: 'Unsafe feed URL' });
+      return;
+    }
     if (err.name === 'ZodError') {
       res.status(400).json({ error: 'Validation Error', details: err.errors });
       return;
@@ -26,9 +31,12 @@ export function createServer(): express.Application {
     
     // Errores controlados por dominio/casos de uso (ej. País no existe o Duplicado Prisma)
     let statusCode = 500;
-    let publicMessage = err.message;
+    let publicMessage = 'No se pudo completar la operación.';
 
-    if (err.message?.includes('not found') || err.message?.includes('no encontrado')) statusCode = 404;
+    if (err.message?.includes('not found') || err.message?.includes('no encontrado')) {
+      statusCode = 404;
+      publicMessage = 'Recurso no encontrado.';
+    }
     // P2002 es Unique Constraint Failed en Prisma
     if (err.code === 'P2002') { 
       statusCode = 409; // Conflicto
@@ -41,7 +49,7 @@ export function createServer(): express.Application {
 
     if (databaseUnavailable) {
       statusCode = 503;
-      publicMessage = 'La base de datos de Media Bias Atlas no está disponible. Verifica PostgreSQL en localhost:5433 y vuelve a intentarlo.';
+      publicMessage = 'El servicio de datos no está disponible temporalmente.';
     }
 
     res.status(statusCode).json({

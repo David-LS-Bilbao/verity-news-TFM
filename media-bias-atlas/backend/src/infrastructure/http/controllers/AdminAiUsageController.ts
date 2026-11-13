@@ -1,3 +1,4 @@
+import { aiUsageResponse } from './ai-usage-response';
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import {
@@ -56,7 +57,7 @@ export class AdminAiUsageController {
 
     res.status(200).json({
       success: true,
-      data: overview,
+      data: aiUsageResponse(overview),
     });
   }
 
@@ -71,7 +72,7 @@ export class AdminAiUsageController {
     const runs = await this.aiObservabilityService.listRuns(filters);
     res.status(200).json({
       success: true,
-      data: runs,
+      data: aiUsageResponse(runs),
     });
   }
 
@@ -88,7 +89,7 @@ export class AdminAiUsageController {
     const promptVersions = await this.aiObservabilityService.listPromptVersions(filters);
     res.status(200).json({
       success: true,
-      data: promptVersions,
+      data: aiUsageResponse(promptVersions),
     });
   }
 
@@ -99,7 +100,7 @@ export class AdminAiUsageController {
 
     res.status(200).json({
       success: true,
-      data: comparison,
+      data: aiUsageResponse(comparison),
     });
   }
 

@@ -87,7 +87,8 @@ describe('firebase.admin initialization (non-test env)', () => {
     vi.unmock('fs');
   });
 
-  it('reutiliza app existente sin inicializar de nuevo', async () => {
+  it('reutiliza app real en producción aunque VITEST esté activado', async () => {
+    process.env.VITEST = 'true';
     const mockVerifyIdToken = vi.fn().mockResolvedValue({ uid: 'u1' });
     const mockApp = {
       auth: () => ({
@@ -113,6 +114,8 @@ describe('firebase.admin initialization (non-test env)', () => {
 
     expect(adminMock.initializeApp).not.toHaveBeenCalled();
     expect(mockVerifyIdToken).toHaveBeenCalledWith('token-1');
+    await mod.firebaseAuth.verifyIdToken('token-admin', true);
+    expect(mockVerifyIdToken).toHaveBeenLastCalledWith('token-admin', true);
   });
 
   it('inicializa con variables de entorno cuando existen', async () => {

@@ -9,66 +9,10 @@
 import { Request, Response } from 'express';
 import { INewsArticleRepository, ParsedLocation } from '../../../domain/repositories/news-article.repository';
 import { ToggleFavoriteUseCase } from '../../../application/use-cases/toggle-favorite.usecase';
-import { IngestNewsUseCase } from '../../../application/use-cases/ingest-news.usecase';
 import { NewsArticle } from '../../../domain/entities/news-article.entity';
 import { getPrismaClient } from '../../persistence/prisma.client';
 import { ValidationError } from '../../../domain/errors/domain.error';
 import { z } from 'zod';
-
-/**
- * Sprint 23: Map category names to Topic slugs
- * Some categories don't have a 1:1 mapping to topics
- */
-const CATEGORY_TO_TOPIC_SLUG: Record<string, string> = {
-  // Direct mappings
-  'espana': 'espana',
-  'internacional': 'internacional',
-  'local': 'local',
-  'economia': 'economia',
-  'deportes': 'deportes',
-  'salud': 'salud',
-  'entretenimiento': 'entretenimiento',
-  // Unified category
-  'ciencia-tecnologia': 'ciencia-tecnologia',
-  'ciencia': 'ciencia-tecnologia', // Map to unified category
-  'tecnologia': 'ciencia-tecnologia', // Map to unified category
-  // Fallbacks for legacy categories
-  'general': 'internacional', // General news → International
-  'politica': 'espana', // Politics → Spain
-  'cultura': 'entretenimiento', // Culture → Entertainment
-};
-
-/**
- * Sprint 24: TTL cache for local ingestion
- * Prevents re-fetching Google News RSS for the same city too frequently
- * Key: city name (lowercase), Value: timestamp of last ingestion
- */
-const DEFAULT_LOCAL_INGEST_TTL_MINUTES = 15;
-const parsedLocalIngestTtlMinutes = Number(
-  process.env.LOCAL_INGEST_TTL_MINUTES ?? DEFAULT_LOCAL_INGEST_TTL_MINUTES
-);
-const LOCAL_INGEST_TTL =
-  Number.isFinite(parsedLocalIngestTtlMinutes) && parsedLocalIngestTtlMinutes > 0
-    ? parsedLocalIngestTtlMinutes * 60 * 1000
-    : DEFAULT_LOCAL_INGEST_TTL_MINUTES * 60 * 1000;
-// Sprint 37: increased from 6000 → 12000 (Google News RSS can take 8-10s on cold start)
-const DEFAULT_LOCAL_INGEST_TIMEOUT_MS = 12000;
-const parsedLocalIngestTimeoutMs = Number(
-  process.env.LOCAL_INGEST_TIMEOUT_MS ?? DEFAULT_LOCAL_INGEST_TIMEOUT_MS
-);
-const LOCAL_INGEST_TIMEOUT_MS =
-  Number.isFinite(parsedLocalIngestTimeoutMs) && parsedLocalIngestTimeoutMs > 0
-    ? parsedLocalIngestTimeoutMs
-    : DEFAULT_LOCAL_INGEST_TIMEOUT_MS;
-const DEFAULT_LOCAL_FORCE_REFRESH_TIMEOUT_MS = 20000;
-const parsedLocalForceRefreshTimeoutMs = Number(
-  process.env.LOCAL_FORCE_REFRESH_TIMEOUT_MS ?? DEFAULT_LOCAL_FORCE_REFRESH_TIMEOUT_MS
-);
-const LOCAL_FORCE_REFRESH_TIMEOUT_MS =
-  Number.isFinite(parsedLocalForceRefreshTimeoutMs) && parsedLocalForceRefreshTimeoutMs > 0
-    ? parsedLocalForceRefreshTimeoutMs
-    : DEFAULT_LOCAL_FORCE_REFRESH_TIMEOUT_MS;
-const localIngestCache = new Map<string, number>();
 
 const newsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -84,16 +28,6 @@ const newsSearchQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
   offset: z.coerce.number().int().min(0).optional(),
 }).passthrough();
-
-function shouldIngestLocal(city: string): boolean {
-  const key = city.toLowerCase().trim();
-  const lastIngest = localIngestCache.get(key);
-  return !lastIngest || Date.now() - lastIngest >= LOCAL_INGEST_TTL;
-}
-
-function markLocalIngested(city: string): void {
-  localIngestCache.set(city.toLowerCase().trim(), Date.now());
-}
 
 function parseLocationInput(input: string): ParsedLocation {
   const trimmed = input.trim();
@@ -224,8 +158,7 @@ function toHttpResponse(article: NewsArticle, maskAnalysis = false) {
 export class NewsController {
   constructor(
     private readonly repository: INewsArticleRepository,
-    private readonly toggleFavoriteUseCase: ToggleFavoriteUseCase,
-    private readonly ingestNewsUseCase: IngestNewsUseCase
+    private readonly toggleFavoriteUseCase: ToggleFavoriteUseCase
   ) {}
 
   /**
@@ -247,7 +180,8 @@ export class NewsController {
       const resolvedOffset = offset ?? 0;
       let resolvedCategory = category;
       const onlyFavorites = favorite === 'true';
-      const forceRefresh = refresh === 'true';
+      // refresh only re-reads persisted news; ingestion requires an administrative POST.
+      const refreshRequested = refresh === 'true';
 
       // Per-user favorites require authentication
       const userId = req.user?.uid;
@@ -287,8 +221,9 @@ export class NewsController {
         const ingestQuery = requestedInput ? buildLocalIngestQuery(requestedInput) : city;
         const refreshMeta: {
           forced: boolean;
+          requested: boolean;
           attempted: boolean;
-          status: 'skipped_ttl' | 'completed' | 'timeout' | 'error';
+          status: 'read_only';
           timeoutMs: number;
           durationMs: number;
           pending: boolean;
@@ -302,105 +237,16 @@ export class NewsController {
             timestamp: string;
           };
         } = {
-          forced: forceRefresh,
+          forced: false,
+          requested: refreshRequested,
           attempted: false,
-          status: 'skipped_ttl',
-          timeoutMs: forceRefresh ? LOCAL_FORCE_REFRESH_TIMEOUT_MS : LOCAL_INGEST_TIMEOUT_MS,
+          status: 'read_only',
+          timeoutMs: 0,
           durationMs: 0,
           pending: false,
           queryUsed: ingestQuery,
           ingest: null,
         };
-
-        // Sprint 24: Active Local Ingestion - fetch fresh news about the city via Google News RSS
-        if (forceRefresh || shouldIngestLocal(city)) {
-          refreshMeta.attempted = true;
-          const ingestStartedAt = Date.now();
-
-          const ingestionPromise = this.ingestNewsUseCase.execute({
-            category: 'local',
-            topicSlug: 'local',
-            query: ingestQuery,
-            pageSize: 40, // Sprint 37: increased from 20 → 40 for better local coverage
-            language: 'es',
-          })
-            .then((result) => ({ kind: 'completed' as const, result }))
-            .catch((ingestionError) => ({ kind: 'error' as const, error: ingestionError }));
-
-          const timeoutPromise = new Promise<{ kind: 'timeout' }>((resolve) => {
-            setTimeout(() => resolve({ kind: 'timeout' }), refreshMeta.timeoutMs);
-          });
-
-          const ingestionResult = await Promise.race([ingestionPromise, timeoutPromise]);
-          refreshMeta.durationMs = Date.now() - ingestStartedAt;
-
-          if (ingestionResult.kind === 'timeout') {
-            refreshMeta.status = 'timeout';
-            refreshMeta.pending = true;
-            console.warn(
-              `[NewsController.getNews] ⏱️ Local ingestion timeout after ${refreshMeta.timeoutMs}ms for "${city}". Returning cached DB data.`
-            );
-          } else if (ingestionResult.kind === 'error') {
-            refreshMeta.status = 'error';
-            console.error(`[NewsController.getNews] ❌ Local ingestion failed for "${city}":`, ingestionResult.error);
-          } else {
-            refreshMeta.status = 'completed';
-            const result = ingestionResult.result as Partial<{
-              totalFetched: number;
-              newArticles: number;
-              duplicates: number;
-              errors: number;
-              source: string;
-              timestamp: Date;
-            }>;
-            refreshMeta.ingest = {
-              totalFetched: result.totalFetched ?? 0,
-              newArticles: result.newArticles ?? 0,
-              duplicates: result.duplicates ?? 0,
-              errors: result.errors ?? 0,
-              source: result.source ?? 'local',
-              timestamp:
-                result.timestamp instanceof Date
-                  ? result.timestamp.toISOString()
-                  : new Date().toISOString(),
-            };
-            console.log(
-              `[NewsController.getNews] ✅ Local ingestion "${city}" (query="${ingestQuery}"): fetched=${refreshMeta.ingest.totalFetched}, new=${refreshMeta.ingest.newArticles}, duplicates=${refreshMeta.ingest.duplicates}, errors=${refreshMeta.ingest.errors}`
-            );
-          }
-
-          // Avoid repeated blocking attempts during TTL window.
-          markLocalIngested(city);
-
-          // Sprint 37.3: Secondary background ingestion for province level
-          // Populates DB with province-tagged articles so searchLocalArticles level 2
-          // (queryProvinceArticles) has data for small cities (e.g., Basauri → Bizkaia)
-          const province = parsed.province;
-          if (province && (forceRefresh || shouldIngestLocal(`province:${province}`))) {
-            markLocalIngested(`province:${province}`);
-            this.ingestNewsUseCase
-              .execute({
-                category: 'local',
-                topicSlug: 'local',
-                query: province, // e.g., "Bizkaia"
-                pageSize: 30,
-                language: 'es',
-              })
-              .then(() => {
-                console.log(
-                  `[NewsController.getNews] ✅ Province bg ingestion "${province}" completed`
-                );
-              })
-              .catch((err: Error) => {
-                console.warn(
-                  `[NewsController.getNews] ⚠️ Province bg ingestion failed for "${province}": ${err.message}`
-                );
-              });
-            console.log(
-              `[NewsController.getNews] 🗺️ Background province ingestion triggered for "${province}"`
-            );
-          }
-        }
 
         // Sprint 28 BUG #1 FIX + vNext: searchLocalArticles con fallback progresivo
         const { articles: localNews, scopeUsed } = await this.repository.searchLocalArticles(
@@ -507,34 +353,6 @@ export class NewsController {
           userId,
         });
 
-        // Sprint 22 FIX: Auto-fill if both categories are empty
-        if (cienciaNews.length === 0 && tecnologiaNews.length === 0 && !onlyFavorites) {
-          try {
-            await Promise.all([
-              this.ingestNewsUseCase.execute({ category: 'ciencia', topicSlug: 'ciencia-tecnologia', pageSize: 15, language: 'es' }),
-              this.ingestNewsUseCase.execute({ category: 'tecnologia', topicSlug: 'ciencia-tecnologia', pageSize: 15, language: 'es' }),
-            ]);
-
-            cienciaNews = await this.repository.findAll({
-              limit: fetchPerCategory,
-              offset: 0,
-              category: 'ciencia',
-              onlyFavorites,
-              userId,
-            });
-
-            tecnologiaNews = await this.repository.findAll({
-              limit: fetchPerCategory,
-              offset: 0,
-              category: 'tecnologia',
-              onlyFavorites,
-              userId,
-            });
-          } catch (ingestionError) {
-            console.error(`[NewsController.getNews] ❌ Auto-ingestion failed for ciencia-tecnologia:`, ingestionError);
-          }
-        }
-
         const mergedSequence: NewsArticle[] = [];
         const maxLength = Math.max(cienciaNews.length, tecnologiaNews.length);
         for (let i = 0; i < maxLength && mergedSequence.length < targetSize; i++) {
@@ -582,45 +400,13 @@ export class NewsController {
 
       // NORMAL CASE: Standard category or no category
       // Fetch articles with per-user favorite enrichment
-      let news = await this.repository.findAll({
+      const news = await this.repository.findAll({
         limit: resolvedLimit,
         offset: resolvedOffset,
         category: resolvedCategory,
         onlyFavorites,
         userId,
       });
-
-      // =========================================================================
-      // SPRINT 22 FIX: AUTO-FILL EMPTY CATEGORIES
-      // If category is specified but DB is empty, trigger automatic ingestion
-      // =========================================================================
-      if (news.length === 0 && resolvedCategory && !onlyFavorites && resolvedOffset === 0) {
-        try {
-          // Trigger ingestion for this category
-          // Sprint 23: Pass topicSlug to assign articles to correct Topic
-          const topicSlug = CATEGORY_TO_TOPIC_SLUG[resolvedCategory.toLowerCase()] || resolvedCategory;
-          const ingestionResult = await this.ingestNewsUseCase.execute({
-            category: resolvedCategory,
-            topicSlug, // Sprint 23: Map category to topic slug
-            pageSize: 30, // Fetch 30 articles to populate category
-            language: 'es',
-          });
-
-          // Re-query the database after ingestion
-          if (ingestionResult.newArticles > 0) {
-            news = await this.repository.findAll({
-              limit: resolvedLimit,
-              offset: resolvedOffset,
-              category: resolvedCategory,
-              onlyFavorites,
-              userId,
-            });
-          }
-        } catch (ingestionError) {
-          // Log error but don't break the request - return empty array with helpful message
-          console.error(`[NewsController.getNews] ❌ Auto-ingestion failed:`, ingestionError);
-        }
-      }
 
       // Get count for pagination
       const total = resolvedCategory || onlyFavorites
@@ -818,7 +604,7 @@ export class NewsController {
       // =====================================================================
       // LEVEL 1: QUICK DB SEARCH (Full-Text Search)
       // =====================================================================
-      let results = await this.repository.searchArticles(q, resolvedLimit, userId);
+      const results = await this.repository.searchArticles(q, resolvedLimit, userId);
 
       // If NO results, log warning
       if (results.length === 0) {
@@ -847,65 +633,6 @@ export class NewsController {
             query: q,
             level: 1,
             message: 'Results from database',
-          },
-        });
-        return;
-      }
-
-      // =====================================================================
-      // LEVEL 2: REACTIVE INGESTION ("Deep Search")
-      // =====================================================================
-      try {
-        // Trigger quick RSS ingestion (limited to general category)
-        // Timeout: 8 seconds maximum
-        const INGESTION_TIMEOUT = 8000;
-
-        const ingestionPromise = this.ingestNewsUseCase.execute({
-          category: 'general', // Only fetch from general category for speed
-        });
-
-        // Race between ingestion and timeout
-        await Promise.race([
-          ingestionPromise,
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('Ingestion timeout')), INGESTION_TIMEOUT)
-          ),
-        ]);
-      } catch (ingestionError) {
-        if (ingestionError instanceof Error && ingestionError.message === 'Ingestion timeout') {
-          console.warn(`[NewsController.search]    ⏱️ LEVEL 2: Ingestion timed out after 8s`);
-        } else {
-          console.error(`[NewsController.search]    ❌ LEVEL 2: Ingestion failed:`, ingestionError);
-        }
-        // Continue to retry search even if ingestion failed/timed out
-      }
-
-      // Retry DB search after ingestion
-      results = await this.repository.searchArticles(q, resolvedLimit, userId);
-
-      // If results found after ingestion, return with isFresh flag
-      if (results.length > 0) {
-        // Sprint 18.2: Mask analysis for articles user hasn't unlocked
-        let unlockedIds = new Set<string>();
-        if (userId) {
-          const articleIds = results.map(a => a.id);
-          unlockedIds = await this.repository.getUserUnlockedArticleIds(userId, articleIds);
-        }
-
-        const data = results.map(article => {
-          const shouldMask = !unlockedIds.has(article.id);
-          return toHttpResponse(article, shouldMask);
-        });
-
-        res.json({
-          success: true,
-          data,
-          meta: {
-            total: results.length,
-            query: q,
-            level: 2,
-            message: 'Fresh results after reactive ingestion',
-            isFresh: true,
           },
         });
         return;

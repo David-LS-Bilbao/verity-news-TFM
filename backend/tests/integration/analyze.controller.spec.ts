@@ -99,7 +99,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       if (response.status === 200 && response.body.success) {
         expect(response.body).toHaveProperty('data');
         expect(response.body).toHaveProperty('message');
-        
+
         // Verificar estructura del análisis
         expect(response.body.data).toHaveProperty('articleId');
         expect(response.body.data).toHaveProperty('summary');
@@ -326,7 +326,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       if (response.status >= 500) {
         expect(response.body).toHaveProperty('success', false);
         expect(response.body).toHaveProperty('error');
-        
+
         // Debe incluir información útil sobre el error
         expect(response.body.error).toBeDefined();
         expect(typeof response.body.error).toBe('string');
@@ -348,7 +348,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ASSERT - El servidor NO debe colgarse (status < 600)
       expect(response.status).toBeLessThan(600);
       expect(response.headers['content-type']).toMatch(/json/);
-      
+
       // Debe devolver JSON válido incluso en errores
       expect(response.body).toBeTypeOf('object');
       expect(response.body).toHaveProperty('success');
@@ -473,6 +473,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
+        .set('Authorization', 'Bearer test-token-admin')
         .send(requestBody);
 
       // ASSERT
@@ -486,7 +487,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
         expect(response.body.data).toHaveProperty('successful');
         expect(response.body.data).toHaveProperty('failed');
         expect(response.body.data).toHaveProperty('results');
-        
+
         // Verificar tipos
         expect(typeof response.body.data.processed).toBe('number');
         expect(typeof response.body.data.successful).toBe('number');
@@ -499,6 +500,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
+        .set('Authorization', 'Bearer test-token-admin')
         .send({ limit: 101 });
 
       // ASSERT
@@ -512,6 +514,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
+        .set('Authorization', 'Bearer test-token-admin')
         .send({ limit: 0 });
 
       // ASSERT
@@ -524,6 +527,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
+        .set('Authorization', 'Bearer test-token-admin')
         .send({ limit: 'invalid' });
 
       // ASSERT
@@ -553,13 +557,13 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
         expect(response.body.data).toHaveProperty('analyzed');
         expect(response.body.data).toHaveProperty('pending');
         expect(response.body.data).toHaveProperty('percentAnalyzed');
-        
+
         // Verificar tipos
         expect(typeof response.body.data.total).toBe('number');
         expect(typeof response.body.data.analyzed).toBe('number');
         expect(typeof response.body.data.pending).toBe('number');
         expect(typeof response.body.data.percentAnalyzed).toBe('number');
-        
+
         // Verificar rangos válidos
         expect(response.body.data.percentAnalyzed).toBeGreaterThanOrEqual(0);
         expect(response.body.data.percentAnalyzed).toBeLessThanOrEqual(100);
@@ -577,7 +581,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
           expect(response.body.data.biasDistribution).toHaveProperty('left');
           expect(response.body.data.biasDistribution).toHaveProperty('neutral');
           expect(response.body.data.biasDistribution).toHaveProperty('right');
-          
+
           expect(typeof response.body.data.biasDistribution.left).toBe('number');
           expect(typeof response.body.data.biasDistribution.neutral).toBe('number');
           expect(typeof response.body.data.biasDistribution.right).toBe('number');
@@ -613,7 +617,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
 
     it('RATE LIMIT: debe manejar múltiples peticiones concurrentes', async () => {
       // ARRANGE - Enviar 5 peticiones simultáneas
-      const requests = Array(5).fill(null).map(() => 
+      const requests = Array(5).fill(null).map(() =>
         request(app)
           .post('/api/analyze/article')
           .set('Authorization', 'Bearer mock-firebase-token')

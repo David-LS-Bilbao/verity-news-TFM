@@ -78,6 +78,7 @@ export class OpenAICompatibleArticleBiasAIProvider implements IArticleBiasAIProv
     try {
       const response = await fetch(`${this.baseUrl}/chat/completions`, {
         method: 'POST',
+        redirect: 'error',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this.apiKey}`,

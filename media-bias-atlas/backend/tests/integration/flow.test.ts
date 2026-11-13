@@ -34,6 +34,17 @@ describe('Media Bias Atlas - Integration Tests', () => {
     expect(res.body[0].code).toBe('XX');
   });
 
+  it.each([
+    '/outlets', '/outlets/id/feeds', '/feeds/id/sync',
+    '/feeds/id/classify-political', '/feeds/id/analyze-bias',
+    '/articles/id/classify-political', '/articles/id/analyze-bias',
+  ])('blocks anonymous and ordinary reader POST %s without creating data', async (path) => {
+    const before = await prisma.outlet.count();
+    expect((await request(app).post('/api' + path).send({ name: 'unauthorized' })).status).toBe(401);
+    expect((await request(app).post('/api' + path).set('Authorization', 'Bearer fixture-reader').send({ name: 'unauthorized' })).status).toBe(403);
+    expect(await prisma.outlet.count()).toBe(before);
+  });
+
   it('2. POST /api/outlets -> should create a new outlet for the existing country', async () => {
     const payload = {
       countryCode: 'XX',
@@ -41,7 +52,7 @@ describe('Media Bias Atlas - Integration Tests', () => {
       websiteUrl: 'https://thetesttimes.example.com',
     };
 
-    const res = await request(app).post('/api/outlets').send(payload);
+    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin').send(payload);
 
     expect(res.status).toBe(201);
     expect(res.body).toHaveProperty('id');
@@ -65,7 +76,7 @@ describe('Media Bias Atlas - Integration Tests', () => {
       websiteUrl: 'not-a-url', // Invalid
     };
 
-    const res = await request(app).post('/api/outlets').send(invalidPayload);
+    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin').send(invalidPayload);
 
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('Validation Error');
@@ -77,9 +88,9 @@ describe('Media Bias Atlas - Integration Tests', () => {
       name: 'Non Existent Times',
     };
 
-    const res = await request(app).post('/api/outlets').send(payload);
+    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin').send(payload);
 
     expect(res.status).toBe(404);
-    expect(res.body.message).toContain('not found');
+    expect(res.body.message).toBe('Recurso no encontrado.');
   });
 });

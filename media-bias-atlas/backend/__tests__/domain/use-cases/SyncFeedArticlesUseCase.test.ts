@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SyncFeedArticlesUseCase, SyncResult } from '../../../src/application/use-cases/feeds/SyncFeedArticlesUseCase';
 import { IRssFeedRepository } from '../../../src/domain/repositories/IRssFeedRepository';
 import { IArticleRepository } from '../../../src/domain/repositories/IArticleRepository';
-import Parser from 'rss-parser';
+const reader = { read: vi.fn() };
 
 // Mocks formales
-vi.mock('rss-parser');
+
 
 const mockFeedRepo: IRssFeedRepository = {
   save: vi.fn(),
@@ -23,7 +23,7 @@ describe('SyncFeedArticlesUseCase', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    useCase = new SyncFeedArticlesUseCase(mockFeedRepo, mockArticleRepo);
+    useCase = new SyncFeedArticlesUseCase(mockFeedRepo, mockArticleRepo, reader);
   });
 
   it('1. Debe devolver status failed si el RSS Parser lanza error (XML roto / TimeOut)', async () => {
@@ -31,7 +31,7 @@ describe('SyncFeedArticlesUseCase', () => {
     (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', url: 'https://elpais.com/rss' });
     
     // Forzar caída de red en rss-parser simulando timeout o DNS error
-    (Parser.prototype.parseURL as any).mockRejectedValue(new Error('Network TimeOut'));
+    reader.read.mockRejectedValue(new Error('Network TimeOut'));
 
     const result = await useCase.execute('f1');
     
@@ -44,7 +44,7 @@ describe('SyncFeedArticlesUseCase', () => {
   it('2. Debe saltarse artículos sin título o links inválidos', async () => {
     (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', url: 'https://fake-feed.com' });
     
-    (Parser.prototype.parseURL as any).mockResolvedValue({
+    reader.read.mockResolvedValue({
       items: [
         { title: 'Noticia Válida', link: 'https://valida.com' },
         { title: 'Sin Link', link: '' },

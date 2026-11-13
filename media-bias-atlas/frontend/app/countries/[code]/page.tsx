@@ -95,12 +95,7 @@ export default async function OutletsPage({ params, searchParams }: PageProps) {
           <h1 className="text-2xl font-bold tracking-tight text-gray-900">Medios de {code}</h1>
           <p className="text-gray-500 mt-1">Explora los medios registrados para este país.</p>
         </div>
-        <Link 
-          href={`/outlets/new?country=${code}`}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
-        >
-          Añadir Medio
-        </Link>
+
       </div>
 
       {!outlets || outlets.length === 0 ? (

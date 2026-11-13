@@ -95,11 +95,11 @@ export class IngestController {
 
   /**
    * POST /api/ingest/trigger
-   * Public endpoint for user-triggered manual refresh (Sprint 35)
+   * Administrative endpoint for manual refresh
    *
    * SECURITY:
    * - Rate limited to 1 request per 5 minutes per IP
-   * - No CRON_SECRET required (public access)
+   * - Verified Firebase administrator required; cron secrets are not browser credentials
    * - Validates input with Zod (Shift Left Security)
    */
   async triggerPublicIngest(req: Request, res: Response): Promise<void> {
@@ -107,8 +107,7 @@ export class IngestController {
       // Validate request body with Zod
       const validatedInput = publicTriggerSchema.parse(req.body);
 
-      console.log('🔄 [IngestController] Public trigger activated');
-      console.log(`   IP: ${req.ip}`);
+      console.log('🔄 [IngestController] Administrative trigger activated');
       console.log(`   Categories: ${validatedInput.categories?.join(', ') || 'ALL'}`);
 
       // Execute global ingestion (categories parameter currently ignored - always ingests all)

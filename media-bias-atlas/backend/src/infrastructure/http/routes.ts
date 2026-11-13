@@ -1,4 +1,7 @@
+import { auditAdminOperation } from './middleware/admin-audit';
 import { Application, Router } from 'express';
+import { requireAdmin } from './middleware/require-admin';
+import { createAdminOperationLimits } from './middleware/admin-operation-limits';
 import { CountryController } from './controllers/CountryController';
 import { OutletController } from './controllers/OutletController';
 import { RssFeedController } from './controllers/RssFeedController';
@@ -24,6 +27,7 @@ import { aiObservabilityService } from '../observability';
 
 export function setupRoutes(app: Application) {
   const apiRouter = Router();
+  const limits = createAdminOperationLimits();
 
   // Dependencias
   const countryRepo = new PrismaCountryRepository();
@@ -47,21 +51,21 @@ export function setupRoutes(app: Application) {
 
   // Rutas - Outlets
   apiRouter.get('/outlets/:id', (req, res, next) => outletController.getById(req, res, next));
-  apiRouter.post('/outlets', (req, res, next) => outletController.create(req, res, next));
+  apiRouter.post('/outlets', auditAdminOperation, requireAdmin, limits.rate, (req, res, next) => outletController.create(req, res, next));
   apiRouter.get('/outlets/:outletId/bias-profile', (req, res, next) => outletController.getBiasProfile(req, res, next));
   apiRouter.get('/outlets/:outletId/feeds', RssFeedController.listFeeds);
-  apiRouter.post('/outlets/:outletId/feeds', RssFeedController.addFeed);
+  apiRouter.post('/outlets/:outletId/feeds', auditAdminOperation, requireAdmin, limits.rate, RssFeedController.addFeed);
 
   // Rutas - Feeds (Sincronización Manual, Lectura y Clasificación)
   apiRouter.get('/feeds/:feedId/articles', ArticleController.listByFeed);
   apiRouter.get('/feeds/:feedId/bias-summary', BiasAnalysisController.getFeedBiasSummary);
-  apiRouter.post('/feeds/:feedId/sync', SyncController.syncFeed);
-  apiRouter.post('/feeds/:feedId/classify-political', RssFeedController.classifyFeed);
-  apiRouter.post('/feeds/:feedId/analyze-bias', BiasAnalysisController.analyzeFeed);
+  apiRouter.post('/feeds/:feedId/sync', auditAdminOperation, requireAdmin, limits.rate, limits.heavy(SyncController.syncFeed));
+  apiRouter.post('/feeds/:feedId/classify-political', auditAdminOperation, requireAdmin, limits.rate, limits.heavy(RssFeedController.classifyFeed));
+  apiRouter.post('/feeds/:feedId/analyze-bias', auditAdminOperation, requireAdmin, limits.rate, limits.heavy(BiasAnalysisController.analyzeFeed));
 
   // Rutas - Articles
-  apiRouter.post('/articles/:articleId/classify-political', ArticleController.classifyArticle);
-  apiRouter.post('/articles/:articleId/analyze-bias', BiasAnalysisController.analyzeArticle);
+  apiRouter.post('/articles/:articleId/classify-political', auditAdminOperation, requireAdmin, limits.rate, limits.heavy(ArticleController.classifyArticle));
+  apiRouter.post('/articles/:articleId/analyze-bias', auditAdminOperation, requireAdmin, limits.rate, limits.heavy(BiasAnalysisController.analyzeArticle));
   apiRouter.get('/articles/:articleId/bias-analysis', BiasAnalysisController.getArticleBiasAnalysis);
 
   app.use('/api', apiRouter);

@@ -173,7 +173,7 @@ let _firebaseApp: admin.app.App | null = null;
 
 /**
  * Obtiene la instancia de Firebase Admin App (lazy initialization)
- * 
+ *
  * Esta función inicializa Firebase Admin solo cuando es necesario,
  * permitiendo que el servidor arranque sin credenciales de Firebase
  * para desarrollo sin autenticación.
@@ -188,7 +188,7 @@ function getFirebaseApp(): admin.app.App {
 /**
  * Detectar si estamos en modo test
  */
-const isTestEnvironment = process.env.NODE_ENV === 'test' || process.env.VITEST === 'true';
+const isTestEnvironment = process.env.NODE_ENV === 'test' && process.env.VITEST === 'true';
 
 /**
  * Instancia de Firebase Auth (lazy initialization o mock en tests)
@@ -208,8 +208,11 @@ const isTestEnvironment = process.env.NODE_ENV === 'test' || process.env.VITEST 
 export const firebaseAuth = isTestEnvironment
   ? firebaseAuthMock
   : {
-      verifyIdToken: async (token: string) => {
-        return getFirebaseApp().auth().verifyIdToken(token);
+      verifyIdToken: async (token: string, checkRevoked?: boolean) => {
+        const auth = getFirebaseApp().auth();
+        return checkRevoked === undefined
+          ? auth.verifyIdToken(token)
+          : auth.verifyIdToken(token, checkRevoked);
       },
       getUser: async (uid: string) => {
         return getFirebaseApp().auth().getUser(uid);
@@ -235,7 +238,7 @@ export const firebaseAdmin = admin;
 
 /**
  * Helper: Verificar token de autenticación
- * 
+ *
  * @param idToken - Token JWT de Firebase
  * @returns Información del usuario decodificada
  * @throws Error si el token es inválido o expirado
@@ -252,7 +255,7 @@ export async function verifyAuthToken(idToken: string): Promise<admin.auth.Decod
 
 /**
  * Helper: Obtener información de usuario por UID
- * 
+ *
  * @param uid - UID de Firebase del usuario
  * @returns Registro completo del usuario
  */
@@ -268,7 +271,7 @@ export async function getUserByUid(uid: string): Promise<admin.auth.UserRecord> 
 
 /**
  * Helper: Obtener información de usuario por email
- * 
+ *
  * @param email - Email del usuario
  * @returns Registro completo del usuario
  */

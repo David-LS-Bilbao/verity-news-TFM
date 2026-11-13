@@ -68,6 +68,31 @@ describe('logger', () => {
     expect(mod.logger).toBeDefined();
   });
 
+  it('removes admin and cron credentials before writing a log stream', async () => {
+    process.env.NODE_ENV = 'production';
+    process.env.LOG_LEVEL = 'info';
+    delete process.env.SENTRY_DSN;
+    const lines: string[] = [];
+    const { Writable } = await import('node:stream');
+    vi.doMock('pino', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('pino')>();
+      const output = new Writable({ write(chunk, _encoding, callback) {
+        lines.push(chunk.toString()); callback();
+      } });
+      const wrapped = Object.assign((options: any) => actual.default(options, output), actual.default);
+      return { ...actual, default: wrapped };
+    });
+    const { logger } = await import('../../../src/infrastructure/logger/logger');
+    logger.info({ req: { headers: { 'x-admin-secret': 'fixture-admin-sensitive',
+      'x-cron-secret': 'fixture-cron-sensitive', authorization: 'fixture-bearer-sensitive',
+      'x-public': 'safe-value' } } }, 'Credential redaction');
+    const output = lines.join('');
+    expect(output).toContain('safe-value');
+    expect(output).not.toContain('fixture-admin-sensitive');
+    expect(output).not.toContain('fixture-cron-sensitive');
+    expect(output).not.toContain('fixture-bearer-sensitive');
+  });
+
   it('createModuleLogger usa child con contexto', async () => {
     process.env.NODE_ENV = 'test';
     const pinoMock = buildPinoMock();

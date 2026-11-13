@@ -1,4 +1,4 @@
-import Parser from 'rss-parser';
+import { IExternalFeedReader } from '../../contracts/IExternalFeedReader';
 import { IArticleRepository } from '../../../domain/repositories/IArticleRepository';
 import { IRssFeedRepository } from '../../../domain/repositories/IRssFeedRepository';
 
@@ -12,16 +12,12 @@ export interface SyncResult {
 }
 
 export class SyncFeedArticlesUseCase {
-  private parser: Parser;
 
   constructor(
     private readonly rssFeedRepository: IRssFeedRepository,
-    private readonly articleRepository: IArticleRepository
-  ) {
-    this.parser = new Parser({
-      timeout: 8000, 
-    });
-  }
+    private readonly articleRepository: IArticleRepository,
+    private readonly feedReader: IExternalFeedReader,
+  ) {}
 
   async execute(feedId: string): Promise<SyncResult> {
     const feed = await this.rssFeedRepository.findById(feedId);
@@ -41,7 +37,7 @@ export class SyncFeedArticlesUseCase {
     };
 
     try {
-      const parsedFeed = await this.parser.parseURL(feed.url);
+      const parsedFeed = await this.feedReader.read(feed.url);
       
       const articlesToInsert = [];
       const items = parsedFeed.items || [];

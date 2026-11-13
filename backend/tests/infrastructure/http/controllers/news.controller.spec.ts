@@ -109,7 +109,7 @@ describe('NewsController', () => {
     toggleFavoriteUseCase = { execute: vi.fn() };
     ingestNewsUseCase = { execute: vi.fn() };
 
-    controller = new NewsController(repository, toggleFavoriteUseCase, ingestNewsUseCase);
+    controller = new NewsController(repository, toggleFavoriteUseCase);
   });
 
   afterEach(() => {
@@ -122,6 +122,7 @@ describe('NewsController', () => {
       const req = { query: { favorite: 'true' } } as Request;
 
       await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       expect(statusMock).toHaveBeenCalledWith(401);
     });
@@ -131,6 +132,7 @@ describe('NewsController', () => {
       const req = { query: { category: 'local' } } as Request;
 
       await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       expect(statusMock).toHaveBeenCalledWith(401);
     });
@@ -145,6 +147,7 @@ describe('NewsController', () => {
       ingestNewsUseCase.execute.mockResolvedValueOnce({ newArticles: 0 });
 
       await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       // Should use fallback city 'Madrid' and return 200 with empty data + message
       const payload = jsonMock.mock.calls[0][0];
@@ -167,6 +170,7 @@ describe('NewsController', () => {
       ingestNewsUseCase.execute.mockResolvedValueOnce({ newArticles: 0 }); // province ingestion (Sprint 37.3)
 
       await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       expect(repository.searchLocalArticles).toHaveBeenCalledWith(
         { city: 'Bilbao', province: 'País Vasco', region: undefined },
@@ -195,6 +199,7 @@ describe('NewsController', () => {
       ingestNewsUseCase.execute.mockResolvedValueOnce({ newArticles: 0 });
 
       await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       expect(repository.searchLocalArticles).toHaveBeenCalledWith(
         { city: 'Bilbao', province: undefined, region: undefined },
@@ -217,7 +222,8 @@ describe('NewsController', () => {
       repository.count.mockResolvedValueOnce(1);
       repository.getUserUnlockedArticleIds.mockResolvedValueOnce(new Set(['article-1']));
 
-      await controller.getNews(req, res as Response);      const payload = jsonMock.mock.calls[0][0];
+      await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();      const payload = jsonMock.mock.calls[0][0];
       expect(payload.data[0].analysis).toEqual({ summary: 'Summary', biasScore: 0.2 });
       expect(payload.pagination.total).toBe(1);
       expect(typeof payload.data[0].publishedAt).toBe('string');
@@ -237,6 +243,7 @@ describe('NewsController', () => {
       repository.getUserUnlockedArticleIds.mockResolvedValueOnce(new Set(['article-1']));
 
       await controller.getNews(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       expect(statusMock).not.toHaveBeenCalled();
       const payload = jsonMock.mock.calls[0][0];
@@ -333,6 +340,7 @@ describe('NewsController', () => {
       const req = { query: {} } as Request;
 
       await controller.search(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       expect(statusMock).toHaveBeenCalledWith(400);
     });
@@ -345,6 +353,7 @@ describe('NewsController', () => {
       repository.getUserUnlockedArticleIds.mockResolvedValueOnce(new Set(['article-1']));
 
       await controller.search(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       const payload = jsonMock.mock.calls[0][0];
       expect(payload.meta.level).toBe(1);
@@ -361,6 +370,7 @@ describe('NewsController', () => {
       ingestNewsUseCase.execute.mockResolvedValueOnce({ success: true });
 
       await controller.search(req, res as Response);
+      expect(ingestNewsUseCase.execute).not.toHaveBeenCalled();
 
       const payload = jsonMock.mock.calls[0][0];
       expect(payload.meta.level).toBe(3);

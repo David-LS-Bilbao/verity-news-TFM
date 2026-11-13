@@ -3,8 +3,6 @@ import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
 import { Outlet, RssFeed } from '@/types';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { AddFeedForm } from '@/components/AddFeedForm';
-import { FeedRowActions } from '@/components/FeedRowActions';
 import { OutletBiasProfileCard } from '@/components/OutletBiasProfileCard';
 import { getOutletBiasProfile, getOutletBiasProfileErrorMessage } from '@/lib/outletBiasProfile';
 
@@ -77,8 +75,6 @@ export default async function OutletDetailPage({ params }: PageProps) {
 
       <OutletBiasProfileCard profile={biasProfile} errorMessage={biasProfileError} />
 
-      {/* Formulario de Alta Rápida de Feeds */}
-      <AddFeedForm outletId={outlet.id} />
 
       <div className="mt-10">
         <h2 className="text-xl font-semibold mb-4 text-gray-900 border-b pb-2">Fuentes RSS Configuradas</h2>
@@ -86,7 +82,7 @@ export default async function OutletDetailPage({ params }: PageProps) {
         {!feeds || feeds.length === 0 ? (
           <EmptyState 
             title="Sin fuentes activas" 
-            description="Añade la URL del feed RSS para empezar a ingerir noticias en el atlas." 
+            description="Todavía no hay fuentes RSS disponibles para este medio."
           />
         ) : (
           <div className="bg-white shadow-sm border border-gray-200 rounded-md overflow-hidden">
@@ -108,7 +104,6 @@ export default async function OutletDetailPage({ params }: PageProps) {
                       </span>
                     </div>
                   </div>
-                  <FeedRowActions feedId={feed.id} />
                 </li>
               ))}
             </ul>

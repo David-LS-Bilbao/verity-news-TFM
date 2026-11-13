@@ -1,10 +1,11 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { AdminAiUsageController } from '../controllers/admin-ai-usage.controller';
 import { asyncHandler } from '../middleware/async-handler';
+import { requireAdministrator } from '../middleware/admin-auth.middleware';
 
 function requireInternalSecret(req: Request, res: Response, next: NextFunction): void {
-  const providedSecret = req.header('x-admin-secret') || req.header('x-cron-secret');
-  const expectedSecret = process.env.ADMIN_API_SECRET || process.env.CRON_SECRET || '';
+  const providedSecret = req.header('x-admin-secret');
+  const expectedSecret = process.env.ADMIN_API_SECRET || '';
 
   if (!expectedSecret || !providedSecret || providedSecret !== expectedSecret) {
     res.status(401).json({
@@ -19,6 +20,7 @@ function requireInternalSecret(req: Request, res: Response, next: NextFunction):
 
 export function createAdminAiUsageRoutes(controller: AdminAiUsageController): Router {
   const router = Router();
+  router.use(requireAdministrator);
 
   router.get(
     '/overview',

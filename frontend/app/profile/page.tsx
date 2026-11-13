@@ -1,5 +1,7 @@
 'use client';
 
+import { useAdminAccess } from '@/hooks/useAdminAccess';
+
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
@@ -29,6 +31,7 @@ const AVAILABLE_CATEGORIES = [
 
 export default function ProfilePage() {
   const { user, authLoading, getToken } = useProfileAuth();
+  const { isAdmin } = useAdminAccess();
   const router = useRouter();
   const { profile, loading, saving, save } = useProfile(user, authLoading, getToken);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
@@ -167,7 +170,7 @@ export default function ProfilePage() {
                 plan={profile.plan}
                 createdAt={profile.createdAt}
                 userId={profile.id}
-                onOpenAiObserver={handleOpenAiObserver}
+                onOpenAiObserver={isAdmin ? handleOpenAiObserver : undefined}
               />
             </div>
 

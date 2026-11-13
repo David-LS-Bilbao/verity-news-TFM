@@ -3,7 +3,6 @@ import { apiFetch } from '@/lib/api';
 import { Article, FeedBiasSummary } from '@/types';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Alert } from '@/components/ui/Alert';
-import { SyncReloader } from './SyncReloader'; 
 import { FeedClassificationBar } from './FeedClassificationBar';
 import { ClassificationLabel } from './ClassificationLabel';
 import { BiasAnalysisBadge } from './BiasAnalysisBadge';
@@ -65,9 +64,6 @@ export default async function ArticlesPage({ params, searchParams }: PageProps) 
           <p className="text-gray-500 mt-1 text-sm">Clasificación política y sesgo ideológico sobre los artículos ya ingeridos del feed.</p>
         </div>
         
-        <div className="shrink-0 flex items-center gap-3">
-           <SyncReloader feedId={id} />
-        </div>
       </div>
 
       <FeedClassificationBar

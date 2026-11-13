@@ -1,3 +1,4 @@
+import { resolvePublicFeedUrl } from '../../network/safe-feed-reader';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { PrismaRssFeedRepository } from '../../database/PrismaRssFeedRepository';
@@ -29,6 +30,7 @@ export class RssFeedController {
   static async addFeed(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { outletId } = req.params;
+      await resolvePublicFeedUrl(req.body?.url);
       const useCase = new AddRssFeedUseCase(rssFeedRepository);
       
       const feed = await useCase.execute(outletId, req.body);

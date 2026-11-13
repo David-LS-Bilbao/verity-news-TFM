@@ -1,3 +1,5 @@
+const access = vi.hoisted(() => ({ isAdmin: false }));
+vi.mock('@/hooks/useAdminAccess', () => ({ useAdminAccess: () => access }));
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -41,6 +43,7 @@ describe('Sidebar ecosystem launcher', () => {
   };
 
   beforeEach(() => {
+    access.isAdmin = false;
     mockUseAuth.mockReturnValue({
       user: { uid: 'user-1', email: 'test@example.com' },
       logout: vi.fn(),
@@ -65,6 +68,18 @@ describe('Sidebar ecosystem launcher', () => {
     expect(launcher).toHaveAttribute('target', '_blank');
     expect(launcher).toHaveAttribute('rel', expect.stringContaining('noopener'));
     expect(screen.queryByText(/^Medios$/i)).not.toBeInTheDocument();
+  });
+
+  it('hides the Observer link and global ingestion for ordinary users', () => {
+    renderSidebar();
+    expect(screen.queryByRole('link', { name: 'Uso IA' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Actualizar Todo/i })).toBeDisabled();
+  });
+
+  it('shows the Observer link only after server permission is confirmed', () => {
+    access.isAdmin = true;
+    renderSidebar();
+    expect(screen.getByRole('link', { name: 'Uso IA' })).toHaveAttribute('href','/admin/ai-usage');
   });
 
   it('usa el fallback local explicito cuando no se define la URL de MBA', () => {

@@ -7,13 +7,13 @@ import {
 
 export async function GET(request: NextRequest) {
   try {
-    await ensureAiUsageAuth(request);
-    const data = await getMergedComparison(request.nextUrl.searchParams);
+    const authorization = await ensureAiUsageAuth(request);
+    const data = await getMergedComparison(request.nextUrl.searchParams, authorization);
 
     return NextResponse.json({
       success: true,
       ...data,
-    });
+    }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return toApiErrorResponse(error);
   }

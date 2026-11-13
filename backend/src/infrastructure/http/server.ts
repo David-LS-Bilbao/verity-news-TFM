@@ -16,9 +16,9 @@ import { createTopicRoutes } from './routes/topic.routes';
 import { createHealthRoutes } from './routes/health.routes';
 import { createSubscriptionRoutes } from './routes/subscription.routes';
 import { createAdminAiUsageRoutes } from './routes/admin-ai-usage.routes';
+import { requireAdministrator } from './middleware/admin-auth.middleware';
 import { errorHandler } from './middleware/error.handler';
 import { requestLogger } from './middleware/request.logger';
-import { createAutoIngestMiddleware } from './middleware/auto-ingest.middleware';
 import { EntityNotFoundError } from '../../domain/errors/domain.error';
 
 export function createServer(): Application {
@@ -79,13 +79,15 @@ export function createServer(): Application {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Sprint 35: Auto-ingest middleware - triggers background ingestion when threshold exceeded
-  const autoIngestMiddleware = createAutoIngestMiddleware(
-    container.ingestionTracker,
-    container.ingestNewsUseCase,
-    60 // Threshold: 60 minutes
-  );
-  app.use('/api/', autoIngestMiddleware);
+  // Administration is checked before middleware that may trigger background work.
+  app.get('/api/admin/session', requireAdministrator, (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, data: { admin: true, uid: res.locals.adminActor.uid } });
+  });
+  app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(container.adminAiUsageController));
+  app.use('/api/analyze', createAnalyzeRoutes(container.analyzeController));
+
+  // Public reads must not trigger ingestion. Use the scoped cron or admin trigger.
 
   // Health Routes - basic health check and readiness probe
   app.use('/health', createHealthRoutes(container.healthController));
@@ -104,7 +106,6 @@ export function createServer(): Application {
 
   app.use('/api/news', createNewsRoutes(container.newsController));
   app.use('/api/ingest', createIngestRoutes(container.ingestController));
-  app.use('/api/analyze', createAnalyzeRoutes(container.analyzeController));
   app.use('/api/chat', createChatRoutes(container.chatController));
   app.use('/api/search', createSearchRoutes(container.searchController));
   app.use('/api/sources', createSourcesRoutes(container.sourcesController));
@@ -112,7 +113,6 @@ export function createServer(): Application {
   app.use('/api/entitlements', createEntitlementsRoutes(container.entitlementsController));
   app.use('/api/topics', createTopicRoutes(container.topicController));
   app.use('/api/subscription', createSubscriptionRoutes(container.subscriptionController));
-  app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(container.adminAiUsageController));
 
   // 404 handler - Lanza error en lugar de enviar respuesta directa
   app.use((req: Request, _res: Response, next: NextFunction) => {

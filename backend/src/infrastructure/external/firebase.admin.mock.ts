@@ -20,7 +20,9 @@ const MOCK_USERS: Record<string, {
   displayName?: string;
   photoURL?: string;
   location?: string;
+  customClaims?: Record<string, unknown>;
 }> = {
+  'test-user-admin': { uid: 'test-user-admin', email: 'admin@test.example', customClaims: { admin: true } },
   // Usuario de prueba con ubicación Bilbao
   'test-user-bilbao': {
     uid: 'test-user-bilbao',
@@ -58,6 +60,7 @@ const MOCK_USERS: Record<string, {
  * - etc.
  */
 const TOKEN_TO_UID: Record<string, string> = {
+  'test-token-admin': 'test-user-admin',
   'test-token-bilbao': 'test-user-bilbao',
   'test-token-madrid': 'test-user-madrid',
   'test-token-no-location': 'test-user-no-location',
@@ -78,7 +81,7 @@ const TOKEN_TO_UID: Record<string, string> = {
  * @returns DecodedIdToken con datos del usuario mockeado
  * @throws Error si el token no es válido
  */
-async function mockVerifyIdToken(token: string): Promise<admin.auth.DecodedIdToken> {
+async function mockVerifyIdToken(token: string, _checkRevoked?: boolean): Promise<admin.auth.DecodedIdToken> {
   console.log(`🧪 [MOCK] Verificando token de test: ${token.substring(0, 20)}...`);
 
   // Buscar UID correspondiente al token
@@ -86,7 +89,7 @@ async function mockVerifyIdToken(token: string): Promise<admin.auth.DecodedIdTok
 
   if (!uid) {
     console.log(`🧪 [MOCK] Token inválido: ${token}`);
-    throw new Error('Invalid token - not found in mock database');
+    throw Object.assign(new Error('Invalid token - not found in mock database'), { code: 'auth/invalid-id-token' });
   }
 
   // Buscar usuario mockeado
@@ -102,6 +105,7 @@ async function mockVerifyIdToken(token: string): Promise<admin.auth.DecodedIdTok
   // Crear DecodedIdToken simulado
   const decodedToken: admin.auth.DecodedIdToken = {
     uid: user.uid,
+    admin: user.customClaims?.admin,
     email: user.email,
     name: user.displayName,
     picture: user.photoURL,
@@ -141,6 +145,7 @@ async function mockGetUser(uid: string): Promise<admin.auth.UserRecord> {
     displayName: user.displayName,
     photoURL: user.photoURL,
     disabled: false,
+    customClaims: user.customClaims,
     metadata: {
       creationTime: new Date().toISOString(),
       lastSignInTime: new Date().toISOString(),
@@ -220,6 +225,7 @@ export function addMockUser(uid: string, data: {
   displayName?: string;
   photoURL?: string;
   location?: string;
+  customClaims?: Record<string, unknown>;
 }): void {
   MOCK_USERS[uid] = {
     uid,

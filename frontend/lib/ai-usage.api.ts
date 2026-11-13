@@ -101,6 +101,9 @@ async function fetchInternalAiUsage<
     | ({ success: true } & AiUsageEnvelope<T>)
     | { success: false; error?: string };
 
+  if (response.status === 401 || response.status === 403) {
+    window.dispatchEvent(new Event('verity:admin-access-denied'));
+  }
   if (!response.ok || !payload.success) {
     throw new Error(
       !response.ok

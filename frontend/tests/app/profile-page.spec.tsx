@@ -3,6 +3,8 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import ProfilePage from '@/app/profile/page';
 
 const mockPush = vi.fn();
+const access = vi.hoisted(() => ({ isAdmin: true }));
+vi.mock('@/hooks/useAdminAccess', () => ({ useAdminAccess: () => access }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -90,6 +92,7 @@ vi.mock('@/components/subscription/pricing-modal', () => ({
 describe('ProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    access.isAdmin = true;
   });
 
   it('navega al panel completo de observabilidad desde el CTA actual', () => {
@@ -98,6 +101,13 @@ describe('ProfilePage', () => {
     fireEvent.click(screen.getByText('Abrir AI Observer'));
 
     expect(mockPush).toHaveBeenCalledWith('/admin/ai-usage');
+  });
+
+  it('does not give ordinary users an Observer navigation handler', () => {
+    access.isAdmin = false;
+    render(<ProfilePage />);
+    fireEvent.click(screen.getByText('Abrir AI Observer'));
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('ya no renderiza la tarjeta reducida de uso de tokens en perfil', () => {

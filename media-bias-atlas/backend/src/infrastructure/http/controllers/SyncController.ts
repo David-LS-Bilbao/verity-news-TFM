@@ -1,3 +1,4 @@
+import { SafeFeedReader } from '../../network/safe-feed-reader';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { PrismaRssFeedRepository } from '../../database/PrismaRssFeedRepository';
@@ -14,7 +15,7 @@ export class SyncController {
     try {
       const { feedId } = req.params;
       
-      const useCase = new SyncFeedArticlesUseCase(rssFeedRepo, articleRepo);
+      const useCase = new SyncFeedArticlesUseCase(rssFeedRepo, articleRepo, new SafeFeedReader());
       
       const result = await useCase.execute(feedId);
       

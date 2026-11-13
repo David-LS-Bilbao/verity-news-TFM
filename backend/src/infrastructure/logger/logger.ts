@@ -35,6 +35,8 @@ const baseConfig: pino.LoggerOptions = {
       'req.headers.authorization',
       'req.headers.cookie',
       'req.headers["x-api-key"]',
+      'req.headers["x-admin-secret"]',
+      'req.headers["x-cron-secret"]',
       'res.headers["set-cookie"]',
       'password',
       'token',

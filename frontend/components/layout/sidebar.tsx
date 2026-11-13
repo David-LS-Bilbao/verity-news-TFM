@@ -30,6 +30,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { LocationButton } from '@/components/ui/location-button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
+import { useAdminAccess } from '@/hooks/useAdminAccess';
 import { useGlobalRefresh } from '@/hooks/useNews';
 import { refreshLocalNews } from '@/lib/api';
 import { toast } from 'sonner';
@@ -54,6 +55,7 @@ export function Sidebar({
   const setIsMobileOpen = onMobileOpenChange ?? setIsMobileOpenInternal;
   const [isRefreshing, setIsRefreshing] = useState(false); // Global refresh loading state
   const { user, logout, getToken } = useAuth();
+  const { isAdmin } = useAdminAccess();
   const router = useRouter();
   const searchParams = useSearchParams();
   const currentTopic = searchParams.get('topic') || 'general';
@@ -61,7 +63,7 @@ export function Sidebar({
   const queryClient = useQueryClient();
   const mediaBiasAtlasUrl = process.env.NEXT_PUBLIC_MEDIA_BIAS_ATLAS_URL?.trim() || 'http://localhost:3004';
   // Sprint 35: Public endpoint, no CRON_SECRET needed
-  const canGlobalRefresh = true; // Rate-limited in backend (1 req/5min)
+  const canGlobalRefresh = isAdmin; // Rate-limited in backend (1 req/5min)
   const canRefreshCurrentTopic = currentTopic === 'local' ? !!user : canGlobalRefresh;
 
   // Sprint 28: Save detected location to backend and navigate to local news
@@ -265,7 +267,7 @@ export function Sidebar({
       icon: Bot,
       href: '/admin/ai-usage',
     },
-  ];
+  ].filter(item => item.href !== '/admin/ai-usage' || isAdmin);
 
   return (
     <>

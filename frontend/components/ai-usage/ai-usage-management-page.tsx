@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
+import { useAdminAccess } from '@/hooks/useAdminAccess';
 import { useAiUsageComparison, useAiUsageOverview, useAiUsagePrompts, useAiUsageRuns } from '@/hooks/useAiUsage';
 import {
   buildAiUsageFilterCatalog,
@@ -213,11 +214,24 @@ function SourceStatusCard({
 }
 
 export function AiUsageManagementPage() {
+  const { user, loading } = useAuth();
+  const { isAdmin, pending, status, recheck } = useAdminAccess();
+  const router = useRouter();
+  useEffect(() => {
+    if (!loading && (!user || status === 401)) router.replace('/login');
+  }, [user, loading, status, router]);
+  if (pending) return <p role="status">Verificando acceso administrativo...</p>;
+  if (!isAdmin) return <div role="alert">
+    <p>{status === 503 ? 'No se pudo verificar el acceso. Inténtalo de nuevo.' : 'Acceso exclusivo de administración.'}</p>
+    <button onClick={() => void recheck()}>Comprobar acceso</button>
+  </div>;
+  return <AuthorizedAiUsageManagementPage />;
+}
+
+function AuthorizedAiUsageManagementPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const authBypassEnabled = process.env.NEXT_PUBLIC_AI_USAGE_DEV_BYPASS_AUTH === 'true';
-  const canAccessWithoutAuth = authBypassEnabled;
-  const canQueryAiUsage = !authLoading && (Boolean(user) || canAccessWithoutAuth);
+  const canQueryAiUsage = !authLoading && Boolean(user);
 
   const [moduleFilter, setModuleFilter] = useState('');
   const [operationFilter, setOperationFilter] = useState('');
@@ -234,10 +248,10 @@ export function AiUsageManagementPage() {
   const [lastRefreshAt, setLastRefreshAt] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!authLoading && !user && !canAccessWithoutAuth) {
+    if (!authLoading && !user) {
       router.replace('/login');
     }
-  }, [authLoading, user, canAccessWithoutAuth, router]);
+  }, [authLoading, user, router]);
 
   const queryFilters = {
     module: moduleFilter || undefined,
@@ -274,7 +288,7 @@ export function AiUsageManagementPage() {
     );
   }
 
-  if (!user && !canAccessWithoutAuth) {
+  if (!user) {
     return null;
   }
 

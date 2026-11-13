@@ -9,6 +9,8 @@
 
 import { Router, Request, Response, NextFunction } from 'express';
 import { IngestController } from '../controllers/ingest.controller';
+import { requireAdministrator } from '../middleware/admin-auth.middleware';
+import { guardAdminOperation } from '../middleware/admin-operation.middleware';
 import {
   globalIngestRateLimiter,
   categoryIngestRateLimiter,
@@ -34,20 +36,12 @@ function requireCronSecret(req: Request, res: Response, next: NextFunction): voi
 export function createIngestRoutes(ingestController: IngestController): Router {
   const router = Router();
 
-  /**
-   * POST /api/ingest/trigger
-   * PUBLIC ENDPOINT - User-triggered manual refresh (Sprint 35)
-   *
-   * Rate Limit: 1 request per 5 minutes (STRICT)
-   * Security: No CRON_SECRET required (public access)
-   *
-   * IMPORTANT: This endpoint is placed BEFORE protected routes
-   * to ensure it's accessible without authentication.
-   */
+  /** Manual refresh requires administration; browsers never receive cron secrets. */
   router.post(
     '/trigger',
+    requireAdministrator,
     publicTriggerRateLimiter, // 1 req/5min to prevent abuse
-    (req, res) => ingestController.triggerPublicIngest(req, res)
+    guardAdminOperation(async (req, res) => ingestController.triggerPublicIngest(req, res))
   );
 
   /**

@@ -56,7 +56,16 @@ export class AdminAiUsageController {
 
     res.status(200).json({
       success: true,
-      data: overview,
+      data: {
+        ...selectFields(overview, ['filters', 'totals', 'byStatus', 'byModule', 'byOperation', 'byProviderModel']),
+        recentErrors: overview.recentErrors.map((run) => ({
+          ...selectFields(run, ['id', 'module', 'operationKey', 'status', 'provider', 'model', 'createdAt']),
+          requestId: null,
+          correlationId: null,
+          errorCode: null,
+          errorMessage: null,
+        })),
+      },
     });
   }
 
@@ -71,7 +80,26 @@ export class AdminAiUsageController {
     const runs = await this.aiObservabilityService.listRuns(filters);
     res.status(200).json({
       success: true,
-      data: runs,
+      data: {
+        page: runs.page,
+        pageSize: runs.pageSize,
+        total: runs.total,
+        runs: runs.runs.map((run) => ({
+          ...selectFields(run, ['id', 'module', 'operationKey', 'provider', 'model', 'status', 'entityType', 'promptTokens', 'completionTokens', 'totalTokens', 'estimatedCostMicrosEur', 'latencyMs', 'promptVersionId', 'createdAt', 'completedAt']),
+          // Free text, caller identity, URLs and arbitrary JSON stay in operational storage.
+          endpoint: null,
+          entityId: null,
+          userId: null,
+          requestId: null,
+          correlationId: null,
+          errorCode: null,
+          errorMessage: null,
+          metadataJson: null,
+          promptVersion: run.promptVersion
+            ? selectFields(run.promptVersion, ['id', 'module', 'promptKey', 'version', 'templateHash', 'sourceFile', 'isActive'])
+            : null,
+        })),
+      },
     });
   }
 
@@ -88,7 +116,13 @@ export class AdminAiUsageController {
     const promptVersions = await this.aiObservabilityService.listPromptVersions(filters);
     res.status(200).json({
       success: true,
-      data: promptVersions,
+      data: {
+        page: promptVersions.page,
+        pageSize: promptVersions.pageSize,
+        total: promptVersions.total,
+        promptVersions: promptVersions.promptVersions.map((version) => selectFields(version,
+          ['id', 'module', 'promptKey', 'version', 'templateHash', 'sourceFile', 'isActive', 'createdAt', 'updatedAt', 'runs', 'lastUsedAt'])),
+      },
     });
   }
 
@@ -120,4 +154,9 @@ export class AdminAiUsageController {
       to: query.to,
     };
   }
+}
+
+/** Whitelist response fields so new persistence/debug properties never escape by spreading a row. */
+function selectFields<T extends object, K extends keyof T>(value: T, keys: readonly K[]): Pick<T, K> {
+  return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<T, K>;
 }
