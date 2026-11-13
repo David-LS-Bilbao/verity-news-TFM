@@ -1,6 +1,6 @@
 # Verity Ecosystem: plan inicial de integración
 
-Estado: **fases 1 y 2 locales verificadas; piloto D3 real completado; selección del espacio/modelo, migración y staging pendientes**. Fecha: 2026-11-12.
+Estado vigente (2026-11-13): el itinerario hasta entrega pasa a [roadmap-v2.0.md](roadmap-v2.0.md). Primero revisión, correcciones, integración y aceptación de uso en local; después candidata, CI, ensayo y sustitución controlada de la V1 existente en IONOS. Firebase real y login email local ya tienen evidencia; RAG/operación y cadena conjunta mantienen pendientes. Las fases y notas siguientes son el registro histórico, no una autorización de despliegue.
 Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
 
 ## 1. Preparación realizada y alcance autorizado
@@ -265,3 +265,7 @@ Authentication de staging ya inicializado por el usuario. Ensayo real: 24 compro
 ## 29. Login visual real y destino staging — 2026-11-13
 
 Se habilita correo/contraseña solo en Firebase staging y se comprueba formulario real sin sesión inyectada: seis checks, cleanup completo y lectura independiente con cero identidades efímeras. 263 harness pasan. [Informe y límites](firebase-browser-validation.md). VPS IONOS/Ubuntu24.04/6CPU/8GB/240GB con n8n confirmado por usuario; [plan](staging-deployment-plan.md) preparado sin conectar o desplegar. Pendientes dominio/acceso y recetas verificadas; login desde dominio desplegado y bootstrap de aplicación no se consideran cubiertos por el ensayo local.
+
+## 30. Nuevo itinerario v2.0 — 2026-11-13
+
+David confirma V1 en https://verity.davlos.es/login y acuerda revisar/corregir/probar en local antes de sustituirla. El [roadmap maestro](roadmap-v2.0.md) fija nueve hitos desde auditoría hasta estabilización en producción, con preservación de datos/identidad y n8n. La siguiente tarea es V2-01; este lote solo documenta el plan, sin ejecutar pruebas o acciones externas.

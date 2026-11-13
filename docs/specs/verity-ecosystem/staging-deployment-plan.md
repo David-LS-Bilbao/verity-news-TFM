@@ -2,6 +2,10 @@
 
 Fecha: 2026-11-13. Estado: preparación documental basada en el repositorio observado. El usuario confirma VPS IONOS con Ubuntu 24.04, 6 CPU, 8 GB de RAM, 240 GB y n8n existente. Dominio y mecanismo de acceso todavía pendientes; estos datos proceden del usuario, sin inspección remota. Este documento no constituye un paquete Docker terminado, una autorización de acceso remoto ni evidencia de despliegue.
 
+## Dependencia del cierre local y versión actual
+
+David confirma que la versión anterior de Verity ya sirve https://verity.davlos.es/login en este VPS. El orden vigente es el [roadmap v2.0](roadmap-v2.0.md): revisión/correcciones/integración/UAT en local antes de ensayo o sustitución. Inventariar V1 y preservar datos, identidad Firebase productiva y recuperación; no asumir que main sea su imagen exacta. El proyecto Firebase de staging no sustituye al productivo. La web actual continúa durante el trabajo local; este documento solo prepara la entrega posterior.
+
 ## Destino confirmado y convivencia con n8n
 
 Mantener un proyecto Compose, redes, volúmenes y nombres de servicio exclusivos de Verity staging. Antes de instalar o publicar, inventariar el proxy/TLS y los puertos ya usados por n8n; no reemplazar sus contenedores, certificados, reglas de red o archivos de configuración por inferencia. El dominio de staging debe tener enrutamiento propio. La RAM/CPU indicadas son inventario, no una prueba de capacidad: medir consumo y construir imágenes de forma secuencial o fuera del VPS si compiten con n8n.

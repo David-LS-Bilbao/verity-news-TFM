@@ -6,6 +6,8 @@ Registro vigente: 2026-11-13. El usuario autoriza aplazar el bloqueo de RAG y av
 | --- | --- | --- | --- |
 | TD-RAG-001 | Abierta, P1 | Validación y activación del nuevo RAG con evidencia. | Desarrollo Verity, sin asignación individual; antes de publicar ese RAG. |
 | TD-RAG-002 | Abierta, P1 | Declarar búsqueda/RAG listos para producción. | Desarrollo Verity, sin asignación individual; antes de la entrega final de RAG. |
+| TD-OPS-001 | Abierta, P1 | Certificar o activar retención efectiva de observabilidad. | Desarrollo/operación; antes de su activación productiva. |
+| TD-OPS-002 | Abierta, P1 | Habilitar IA compartida de pago con techo monetario global. | Desarrollo/operación y presupuesto de David; antes de habilitar ese consumo. |
 
 ## TD-RAG-001 — contadores del proveedor
 
@@ -25,7 +27,7 @@ Cierre: modelo soportado elegido con evaluación y referencia revisada; espacio 
 
 ## Continuación acordada
 
-Se avanza en fase 4, navegación y lectura MBA, con contratos y datos separados. Estos bloqueos se revisarán antes de certificar RAG y la entrega final; no desaparecen por cerrar MBA, compilar o pasar tests. D4/D5, Firebase real y CI conservan sus pendientes en el [plan](plan.md). Sin fecha de calendario acordada; el hito obligatorio es anterior a publicación de RAG.
+Se avanza en fase 4, navegación y lectura MBA, con contratos y datos separados. Estos bloqueos se revisarán antes de certificar RAG y la entrega final; no desaparecen por cerrar MBA, compilar o pasar tests. D4 y el alcance local de Firebase real ya tienen evidencia; RAG, operación efectiva, aceptación conjunta y CI remoto conservan sus pendientes según el [roadmap v2.0](roadmap-v2.0.md). Sin fecha de calendario acordada; el hito obligatorio es anterior a publicación de RAG.
 
 ## TD-OPS-001 — cumplimiento efectivo de retención
 
