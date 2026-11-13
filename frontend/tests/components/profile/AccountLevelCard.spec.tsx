@@ -17,12 +17,12 @@ describe('AccountLevelCard', () => {
   it('muestra el progreso de analisis', () => {
     render(<AccountLevelCard {...defaultProps} />);
 
-    expect(screen.getByText('25 / 50')).toBeDefined();
-    expect(screen.getByText('Quedan 25 analisis este mes')).toBeDefined();
+    expect(screen.getByText('25 / 500')).toBeDefined();
+    expect(screen.getByText('Quedan 475 analisis este mes')).toBeDefined();
   });
 
-  it('muestra mensaje de limite alcanzado al llegar a 50', () => {
-    render(<AccountLevelCard {...defaultProps} articlesAnalyzed={50} />);
+  it('muestra mensaje de limite mensual al llegar a 500', () => {
+    render(<AccountLevelCard {...defaultProps} articlesAnalyzed={500} />);
 
     expect(screen.getByText('Has alcanzado el limite mensual')).toBeDefined();
   });
@@ -46,4 +46,18 @@ describe('AccountLevelCard', () => {
 
     expect(screen.getByText('Nivel de Cuenta')).toBeDefined();
   });
+  it('states Premium monthly limits and remaining analyses without an unlimited promise', () => {
+    render(<AccountLevelCard {...defaultProps} plan="PREMIUM" articlesAnalyzed={4900} />);
+    expect(screen.getByText('5.000 analisis al mes')).toBeInTheDocument();
+    expect(screen.getByText('200 mensajes de chat al mes')).toBeInTheDocument();
+    expect(screen.getByText('4900 / 5000')).toBeInTheDocument();
+    expect(screen.getByText('Quedan 100 analisis este mes')).toBeInTheDocument();
+    expect(screen.queryByText(/ilimitad|sin limites/i)).not.toBeInTheDocument();
+  });
+  it('does not display negative monthly availability above the limit', () => {
+    render(<AccountLevelCard {...defaultProps} articlesAnalyzed={501} />);
+    expect(screen.getByText('Has alcanzado el limite mensual')).toBeInTheDocument();
+    expect(screen.queryByText(/Quedan -/)).not.toBeInTheDocument();
+  });
+
 });

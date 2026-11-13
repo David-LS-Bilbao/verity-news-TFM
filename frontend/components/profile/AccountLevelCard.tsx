@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 
-const MONTHLY_LIMIT = 50;
+const MONTHLY_ANALYSIS_LIMITS = { FREE: 500, PREMIUM: 5000 } as const;
 
 export interface AccountLevelCardProps {
   articlesAnalyzed: number;
@@ -27,8 +27,9 @@ export function AccountLevelCard({
   onOpenAiObserver,
 }: AccountLevelCardProps) {
   const isPremium = plan === 'PREMIUM';
+  const monthlyLimit = MONTHLY_ANALYSIS_LIMITS[plan];
   const usagePercentage = Math.min(
-    (articlesAnalyzed / MONTHLY_LIMIT) * 100,
+    (articlesAnalyzed / monthlyLimit) * 100,
     100,
   );
 
@@ -46,8 +47,14 @@ export function AccountLevelCard({
       <CardContent className="space-y-4">
         {isPremium ? (
           <div className="rounded-lg border border-blue-200/70 bg-blue-50/60 p-4 text-sm text-blue-900/90 dark:border-blue-800/60 dark:bg-blue-900/30 dark:text-blue-100">
-            <p className="font-semibold">Analisis ilimitados</p>
-            <p className="text-xs opacity-80">Sin limites mensuales en tu plan.</p>
+            <p className="font-semibold">5.000 analisis al mes</p>
+            <p className="text-xs opacity-80">200 mensajes de chat al mes</p>
+            <p className="mt-2">{articlesAnalyzed} / {monthlyLimit}</p>
+            <p className="text-xs opacity-80">
+              {usagePercentage >= 100
+                ? 'Has alcanzado el limite mensual'
+                : `Quedan ${monthlyLimit - articlesAnalyzed} analisis este mes`}
+            </p>
           </div>
         ) : (
           <div>
@@ -56,14 +63,14 @@ export function AccountLevelCard({
                 Analisis realizados
               </span>
               <span className="text-sm font-semibold">
-                {articlesAnalyzed} / {MONTHLY_LIMIT}
+                {articlesAnalyzed} / {monthlyLimit}
               </span>
             </div>
             <Progress value={usagePercentage} className="h-3" />
             <p className="text-xs text-muted-foreground mt-2">
               {usagePercentage >= 100
                 ? 'Has alcanzado el limite mensual'
-                : `Quedan ${MONTHLY_LIMIT - articlesAnalyzed} analisis este mes`}
+                : `Quedan ${monthlyLimit - articlesAnalyzed} analisis este mes`}
             </p>
           </div>
         )}

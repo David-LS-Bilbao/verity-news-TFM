@@ -14,12 +14,12 @@ describe('AccountLevelCard', () => {
     render(<AccountLevelCard {...mockProps} />);
 
     expect(screen.getByText('Nivel de Cuenta')).toBeInTheDocument();
-    expect(screen.getByText('25 / 50')).toBeInTheDocument();
-    expect(screen.getByText('Quedan 25 analisis este mes')).toBeInTheDocument();
+    expect(screen.getByText('25 / 500')).toBeInTheDocument();
+    expect(screen.getByText('Quedan 475 analisis este mes')).toBeInTheDocument();
   });
 
   it('muestra mensaje cuando alcanza el limite', () => {
-    render(<AccountLevelCard {...mockProps} articlesAnalyzed={50} />);
+    render(<AccountLevelCard {...mockProps} articlesAnalyzed={500} />);
 
     expect(screen.getByText('Has alcanzado el limite mensual')).toBeInTheDocument();
   });
@@ -27,9 +27,9 @@ describe('AccountLevelCard', () => {
   it('calcula correctamente el porcentaje de uso', () => {
     const { container } = render(<AccountLevelCard {...mockProps} articlesAnalyzed={25} />);
 
-    // 25/50 = 50%
+    // 25/500 = 5%; the accessible value must agree with the monthly limit.
     const progressBar = container.querySelector('[role="progressbar"]');
-    expect(progressBar).toBeInTheDocument();
+    expect(progressBar).toHaveAttribute('aria-valuenow', '5');
   });
 
   it('formatea correctamente la fecha de creacion', () => {
