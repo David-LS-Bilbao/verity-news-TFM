@@ -28,3 +28,18 @@ test('unexpected billed thinking or input token overflow stops subsequent reques
 test('request body contains no tools or implicit retrieval',()=>{const b=requestBody('proposal',payload('proposal'),prompts);assert.equal(b.tools,undefined);assert.equal(b.cachedContent,undefined);assert.equal(PROFILE.model,'gemini-2.5-flash-lite');});
 
 test('two transport instances cannot concurrently consume the same ledger',async()=>{let release;const ledger=freshLedger('a'.repeat(64));const a=setup({ledger,wait:()=>new Promise(r=>{release=r;})});const b=setup({ledger});const pending=a.transport.generate('proposal',payload('proposal'));await assert.rejects(b.transport.generate('proposal',payload('proposal')));assert.equal(b.calls.length,0);release();await pending;assert.equal(ledger.attempts.length,1);});
+
+test('HTTP failures persist status and safe category without provider body or key',async()=>{
+ for(const status of [400,401,403,404,429,500]){
+  let calls=0;const x=setup({fetchImpl:async()=>{calls++;return new Response('sensitive-provider-body private-test-key',{status,headers:{'content-type':'application/json'}});}});
+  await assert.rejects(x.transport.generate('proposal',payload('proposal')));
+  assert.equal(x.ledger.attempts[0].httpStatus,status);assert.equal(x.ledger.attempts[0].failureCode,'http_error');assert.equal(calls,1);
+  assert(!JSON.stringify(x.ledger).includes('sensitive-provider-body'));assert(!JSON.stringify(x.ledger).includes('private-test-key'));
+ }
+});
+test('network failure records a safe category without inferring an HTTP response',async()=>{const x=setup({fetchImpl:async()=>{throw Error('private-network-detail');}});await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.ledger.attempts[0].failureCode,'network_error');assert.equal(x.ledger.attempts[0].httpStatus,undefined);assert(!JSON.stringify(x.ledger).includes('private-network-detail'));});
+test('invalid outer JSON and invalid model JSON remain distinguishable locally',async()=>{
+ const responses=[new Response('not-json',{headers:{'content-type':'application/json'}}),new Response(JSON.stringify({candidates:[{finishReason:'STOP',content:{parts:[{text:'not-json'}]}}]}),{headers:{'content-type':'application/json'}})];
+ for(const [i,r]of responses.entries()){const x=setup({fetchImpl:async()=>r});await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.ledger.attempts[0].failureCode,i===0?'invalid_response_json':'invalid_model_json');assert.equal(x.ledger.attempts[0].httpStatus,200);}
+});
+test('failure to save reservation is classified without attempting the network',async()=>{const x=setup({save:async()=>{throw Error('sensitive-path');}});await assert.rejects(x.transport.generate('proposal',payload('proposal')));assert.equal(x.ledger.attempts[0].failureCode,'persistence_failed');assert.equal(x.calls.length,0);});

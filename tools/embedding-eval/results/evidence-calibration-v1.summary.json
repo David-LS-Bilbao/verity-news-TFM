@@ -1,0 +1,30 @@
+{
+  "version": "evidence-calibration-v1-execution",
+  "date": "2026-11-13",
+  "executionCommit": "43bd105",
+  "approvedPlanHash": "01254e16f9bec38361ebbd71bc8a6db3f28e94a6bd9e69bd03c3d480b60c2fb8",
+  "authorization": {
+    "maxBudgetMicrosUSD": 200000,
+    "maxAttempts": 128,
+    "singleExecution": true,
+    "automaticRetries": false
+  },
+  "status": "interrupted_unavailable",
+  "attemptReservations": 1,
+  "completedAttempts": 0,
+  "failedAttempts": 1,
+  "verificationAttempts": 0,
+  "caseOutputs": 1,
+  "unavailableOutputs": 1,
+  "reservedMicrosUSD": 1229,
+  "actualBilledCostUSD": null,
+  "usageTokens": null,
+  "failureCategory": "not_recorded",
+  "httpStatus": null,
+  "providerReceiptConfirmed": false,
+  "qualityEvaluated": false,
+  "selected": null,
+  "validationEvaluated": false,
+  "releaseApproved": false,
+  "ledgerFileSha256": "885efd1391fdca0cab586a2e0fd712e70c252b817a14da68d0839c72b8c82a55"
+}

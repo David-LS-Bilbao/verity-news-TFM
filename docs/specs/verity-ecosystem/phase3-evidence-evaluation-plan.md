@@ -1,6 +1,6 @@
 # Evaluación real de evidencia: calibración v1
 
-Fecha: 2026-11-13. Estado: preparada y probada sin red; ejecución real pendiente de un presupuesto nuevo. No se selecciona modelo de producción, modifica el chat ni reindexa.
+Fecha: 2026-11-13. Estado histórico: autorizado y ejecutado una sola vez; interrumpido en el primer intento. [Resultado y límites](phase3-evidence-evaluation-results.md). El permiso está cerrado y este plan se conserva como evidencia. No se selecciona modelo de producción, modifica el chat ni reindexa.
 
 ## Plan exacto y muestra
 
@@ -39,7 +39,7 @@ node tools/embedding-eval/evidence-run.cjs plan
 node tools/embedding-eval/evidence-run.cjs apply --approved-plan 01254e16f9bec38361ebbd71bc8a6db3f28e94a6bd9e69bd03c3d480b60c2fb8 --budget-usd 0.20
 ```
 
-El segundo comando solo se ejecutará después de autorización explícita para este plan. La clave se suministra privadamente en el proceso, nunca como argumento o en el plan. El modo `plan` no lee la clave ni hace peticiones.
+El segundo comando se ejecutó con autorización explícita para este plan. No debe repetirse: el registro original bloquea una segunda ejecución y la aprobación está cerrada. La clave se suministra privadamente en el proceso, nunca como argumento o en el plan. El modo `plan` no lee la clave ni hace peticiones.
 
 La huella incluye corpus, revisión, ledger anterior, contextos, perfil, prompts y un manifiesto de código ejecutable. Un cambio produce otro plan. El ejecutor usa un destino fijo nuevo, `tmp/phase3/evidence-calibration-v1/`, con creación exclusiva y sin sobrescribir ni reanudar ejecuciones previas. Cada reserva se guarda antes de la petición; hay exclusión mutua compartida entre transportes. Un intento fallido o incierto consume su reserva y exige revisión. No se debe borrar el ledger para repetir.
 

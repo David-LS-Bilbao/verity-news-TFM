@@ -209,3 +209,7 @@ Se consolidan los lotes anteriores en tres commits locales y se añade un protot
 ## 15. Evaluación de evidencia preparada — 2026-11-13
 
 Se preparan adaptador, prompts y ejecutor aislados, con calibración de 64 casos, máximo 128 llamadas y reserva propuesta de 0,157312 USD bajo techo de 0,20 USD. Tipos, compilación, pruebas y ensayo completo con respuestas simuladas comprobados. No se ejecuta IA real ni se consume el permiso de pilotos anteriores. [Plan exacto y criterios](phase3-evidence-evaluation-plan.md). El siguiente paso requiere autorizar este nuevo presupuesto; D3 y la evaluación reservada siguen abiertas.
+
+## 16. Ensayo de evidencia autorizado e interrumpido — 2026-11-13
+
+Autorizado el nuevo techo de 0,20 USD, se ejecuta una sola vez el plan congelado. El primer intento queda fallido y produce indisponibilidad; se detiene sin reintentos. Reserva 0,001229 USD, facturación desconocida, sin métricas de calidad. Se corrige el diagnóstico local con categorías seguras y pruebas simuladas, sin nuevas peticiones. [Informe](phase3-evidence-evaluation-results.md). El permiso queda cerrado; cualquier diagnóstico real requiere un plan y autorización nuevos. D3 sigue abierta.

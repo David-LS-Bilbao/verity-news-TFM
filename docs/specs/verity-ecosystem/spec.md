@@ -185,3 +185,7 @@ Se prepara un mecanismo aislado con citas verificables y verificación semántic
 ## Evaluación de evidencia preparada — 2026-11-13
 
 Los adaptadores aislados y el [protocolo de calibración](phase3-evidence-evaluation-plan.md) permiten preparar una nueva evaluación presupuestada sin cambiar el producto. Se diferencia cobertura literal de referencia de exactitud semántica general. No se activa un proveedor ni se considera seleccionada una configuración por pasar pruebas con respuestas simuladas.
+
+## Resultado del ensayo de evidencia — 2026-11-13
+
+El [ensayo autorizado](phase3-evidence-evaluation-results.md) se interrumpe por indisponibilidad en el primer intento. No permite evaluar calidad ni elegir modelo. La corrección posterior del diagnóstico no cambia el producto ni acredita funcionamiento del proveedor. El conjunto reservado permanece sin puntuar.
