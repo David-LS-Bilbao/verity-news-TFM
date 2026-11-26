@@ -57,8 +57,8 @@ export interface AiUsageRunError {
   status: AiRunStatus;
   provider: string | null;
   model: string | null;
-  requestId: string;
-  correlationId: string;
+  requestId: string | null;
+  correlationId: string | null;
   errorCode: string | null;
   errorMessage: string | null;
   createdAt: string;
@@ -82,8 +82,8 @@ export interface AiUsageRunRecord {
   provider: string | null;
   model: string | null;
   status: AiRunStatus;
-  requestId: string;
-  correlationId: string;
+  requestId: string | null;
+  correlationId: string | null;
   endpoint: string | null;
   userId: string | null;
   entityType: string | null;
@@ -512,7 +512,7 @@ export function formatRunIdentifier(run: Pick<AiUsageRunRecord, 'requestId' | 'c
     return run.requestId;
   }
 
-  return run.correlationId;
+  return run.correlationId || 'Sin identificador';
 }
 
 export function formatEntityLabel(run: Pick<AiUsageRunRecord, 'entityType' | 'entityId'>): string {

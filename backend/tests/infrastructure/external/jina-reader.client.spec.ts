@@ -37,6 +37,59 @@ describe('JinaReaderClient', () => {
     vi.restoreAllMocks();
   });
 
+  it.each(['https://www.theguardian.com/world/example', 'https://theguardian.com/world/example'])(
+    'selects only the verified article container for Guardian: %s', async url => {
+      const client = new JinaReaderClient('key');
+      global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200, { data: { content: 'Article body', isSubscriberContent: false } }));
+      const result = await client.scrapeUrl(url);
+      expect(result.content).toBe('Article body');
+      expect(global.fetch).toHaveBeenCalledWith('https://r.jina.ai/' + encodeURIComponent(url), expect.objectContaining({
+        method: 'GET', headers: expect.objectContaining({
+          'X-Target-Selector': '.article-body-commercial-selector', 'X-Remove-Selector': 'nav,footer,aside,header,.ad-slot',
+          'X-Retain-Links': 'text', 'X-Retain-Images': 'none', 'X-Retain-Media': 'none',
+        }),
+      }));
+    },
+  );
+
+  it.each(['https://example.com/a', 'https://theguardian.com.evil.example/a', 'https://www.theguardian.com@evil.example/a'])(
+    'keeps other publishers and lookalike hosts on their existing extraction profile: %s', async url => {
+      const client = new JinaReaderClient('key');
+      global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200, { content: 'Other content' }));
+      await client.scrapeUrl(url);
+      const headers = new Headers(vi.mocked(global.fetch).mock.calls[0][1]?.headers);
+      expect(headers.has('X-Target-Selector')).toBe(false);
+      expect(headers.has('X-Remove-Selector')).toBe(false);
+    },
+  );
+
+  it('does not silently retry full-page extraction when the Guardian body selector returns empty', async () => {
+    const client = new JinaReaderClient('key');
+    global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200, { data: { content: '' } }));
+    await expect(client.scrapeUrl('https://www.theguardian.com/world/example')).rejects.toMatchObject({
+      statusCode: 422,
+    });
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves subscriber metadata on a partial scoped body so the access policy can reject it', async () => {
+    const client = new JinaReaderClient('key');
+    global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200, { data: { content: 'Contenido parcial', isSubscriberContent: true } }));
+    const result = await client.scrapeUrl('https://www.theguardian.com/world/example');
+    expect(result.content).toBe('Contenido parcial');
+    expect(result.metadataFlags?.isSubscriberContent).toBe(true);
+  });
+
+  it('availability remains a HEAD check with no article extraction selector', async () => {
+    const client = new JinaReaderClient('key');
+    global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200));
+    expect(await client.isAvailable()).toBe(true);
+    const [url, options] = vi.mocked(global.fetch).mock.calls[0];
+    expect(url).toBe('https://r.jina.ai/' + encodeURIComponent('https://example.com'));
+    expect(options?.method).toBe('HEAD');
+    expect(new Headers(options?.headers).has('X-Target-Selector')).toBe(false);
+  });
+
   it('no lanza error en desarrollo/test si apiKey vacia', () => {
     expect(() => new JinaReaderClient('')).not.toThrow();
   });

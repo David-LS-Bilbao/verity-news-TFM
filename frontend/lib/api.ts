@@ -130,6 +130,8 @@ export interface NewsArticle {
   biasScore: number | null;
   analysis: ArticleAnalysis | null;
   analyzedAt: string | null;
+  /** Article detail includes freshness only when the viewer can read the analysis. */
+  analysisFreshness?: 'current' | 'previous' | 'unversioned';
   isFavorite: boolean;
   /**
    * PRIVACY: Indicates if analysis exists globally in DB (for instant retrieval).
@@ -297,9 +299,10 @@ export async function analyzeArticleWithMode(
   articleId: string,
   token: string,
   analysisMode: AnalysisMode,
-  mode: AnalyzeDepthMode = 'standard'
+  mode: AnalyzeDepthMode = 'standard',
+  options?: { refresh?: boolean }
 ): Promise<AnalyzeResponse> {
-  const payload: Record<string, unknown> = { articleId, analysisMode, mode };
+  const payload = { articleId, analysisMode, mode, ...(options?.refresh && { refresh: true }) };
 
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/analyze/article`, {
     method: 'POST',
@@ -664,11 +667,13 @@ export interface DiscoverRssResponse {
  * @param name Nombre del medio (e.g., "El País", "BBC News")
  * @returns La URL del RSS encontrada o lanza un error
  */
-export async function discoverRssSource(name: string): Promise<string> {
+export async function discoverRssSource(name: string, token?: string): Promise<string> {
+  if (!token?.trim()) throw new Error('Inicia sesión para descubrir fuentes con IA');
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/sources/discover`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ query: name }),
   });
@@ -715,12 +720,15 @@ export interface DiscoverLocalSourcesResponse {
  */
 export async function discoverLocalSources(
   location: string,
-  limit: number = 10
+  limit: number = 10,
+  token?: string
 ): Promise<DiscoveredLocalSource[]> {
+  if (!token?.trim()) throw new Error('Inicia sesión para descubrir fuentes con IA');
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/sources/discover-local`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ location, limit }),
   });

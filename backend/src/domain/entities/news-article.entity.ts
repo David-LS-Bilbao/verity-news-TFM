@@ -3,6 +3,8 @@
  * Pure domain entity - NO external dependencies
  */
 
+import { getAnalysisFreshness } from '../services/article-analysis-freshness';
+
 export type ArticleAccessStatus = 'PUBLIC' | 'PAYWALLED' | 'RESTRICTED' | 'UNKNOWN';
 
 export interface NewsArticleProps {
@@ -68,6 +70,7 @@ export interface ArticleAnalysis {
   qualityNotice?: string;
   category?: string; // AI-suggested category for the article
   analysisModeUsed?: 'low_cost' | 'moderate' | 'standard' | 'deep';
+  promptVersion?: string; // Server-side analysis provenance
 
   // Legacy normalized score alias (0-1), kept for compatibility
   biasScore: number;
@@ -114,6 +117,46 @@ export interface ArticleAnalysis {
 
   // Token Taximeter: Cost tracking (Sprint 8.2)
   usage?: TokenUsage;
+}
+
+interface StoredAnalysis {
+  analysis: ArticleAnalysis;
+  analyzedAt: Date | null;
+}
+
+const STANDARD_ANALYSIS_KEY = '__standardAnalysis';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function readAnalysis(value: unknown): ArticleAnalysis | null {
+  if (!isRecord(value) || typeof value.summary !== 'string') return null;
+  const { [STANDARD_ANALYSIS_KEY]: _standardAnalysis, promptVersion, ...analysis } = value;
+  return {
+    ...analysis,
+    ...(typeof promptVersion === 'string' ? { promptVersion } : {}),
+  } as unknown as ArticleAnalysis;
+}
+
+function isDeepAnalysis(analysis: ArticleAnalysis): boolean {
+  return analysis.analysisModeUsed === 'deep' ||
+    (analysis.analysisModeUsed === undefined && isRecord(analysis.deep?.sections));
+}
+
+function readStandardAnalysis(value: unknown): StoredAnalysis | null {
+  if (!isRecord(value)) return null;
+  const analysis = readAnalysis(value.analysis);
+  if (!analysis || isDeepAnalysis(analysis)) return null;
+
+  if (value.analyzedAt === null) return { analysis, analyzedAt: null };
+  if (typeof value.analyzedAt !== 'string') return null;
+
+  const analyzedAt = new Date(value.analyzedAt);
+  if (!Number.isFinite(analyzedAt.getTime()) || analyzedAt.toISOString() !== value.analyzedAt) {
+    return null;
+  }
+  return { analysis, analyzedAt };
 }
 
 export class NewsArticle {
@@ -244,30 +287,75 @@ export class NewsArticle {
     return this.props.isFavorite;
   }
 
-  /**
-   * Get parsed analysis object
-   */
-  getParsedAnalysis(): ArticleAnalysis | null {
-    if (!this.props.analysis) return null;
+  private readAnalyses(): { primary: StoredAnalysis | null; standard: StoredAnalysis | null } {
+    const raw = this.props.analysis;
+    if (!raw) return { primary: null, standard: null };
+
+    let stored: unknown;
     try {
-      return JSON.parse(this.props.analysis) as ArticleAnalysis;
+      stored = JSON.parse(raw);
     } catch {
-      return null;
+      return { primary: null, standard: null };
     }
+
+    if (!isRecord(stored)) return { primary: null, standard: null };
+    const analysis = readAnalysis(stored);
+    if (!analysis) return { primary: null, standard: null };
+
+    return {
+      primary: { analysis, analyzedAt: this.props.analyzedAt },
+      standard: isDeepAnalysis(analysis) ? readStandardAnalysis(stored[STANDARD_ANALYSIS_KEY]) : null,
+    };
+  }
+
+  getStoredAnalysis(preferDeep?: boolean): StoredAnalysis | null {
+    const { primary, standard } = this.readAnalyses();
+    if (preferDeep === false && primary && standard) {
+      const sharedIsCurrent = getAnalysisFreshness(primary.analysis.promptVersion) === 'current';
+      const standardIsCurrent = getAnalysisFreshness(standard.analysis.promptVersion) === 'current';
+      if (!sharedIsCurrent || standardIsCurrent) return standard;
+    }
+    return primary;
+  }
+
+  getParsedAnalysis(): ArticleAnalysis | null {
+    return this.getStoredAnalysis()?.analysis ?? null;
   }
 
   /**
-   * Create a new instance with analysis data
+   * Deep analyses own the legacy columns. A later standard analysis has its own provenance.
    */
   withAnalysis(analysis: ArticleAnalysis): NewsArticle {
+    const { [STANDARD_ANALYSIS_KEY]: _standardAnalysis, ...next } =
+      analysis as ArticleAnalysis & { [STANDARD_ANALYSIS_KEY]?: unknown };
+    const { primary, standard } = this.readAnalyses();
+    const now = new Date();
+    const nextIsDeep = isDeepAnalysis(next);
+
+    if (!nextIsDeep && primary && isDeepAnalysis(primary.analysis)) {
+      return NewsArticle.reconstitute({
+        ...this.props,
+        analysis: JSON.stringify({
+          ...primary.analysis,
+          [STANDARD_ANALYSIS_KEY]: { analysis: next, analyzedAt: now },
+        }),
+        updatedAt: now,
+      });
+    }
+
+    const previousStandard = primary && !isDeepAnalysis(primary.analysis) ? primary : standard;
+    const stored = nextIsDeep && previousStandard
+      ? { ...next, [STANDARD_ANALYSIS_KEY]: previousStandard }
+      : next;
+
     return NewsArticle.reconstitute({
       ...this.props,
-      summary: analysis.summary,
-      biasScore: analysis.biasScoreNormalized,
-      analysis: JSON.stringify(analysis),
-      analyzedAt: new Date(),
-      internalReasoning: analysis.internal_reasoning || null, // Store for XAI auditing
-      updatedAt: new Date(),
+      summary: next.summary,
+      biasScore: next.biasScoreNormalized,
+      analysis: JSON.stringify(stored),
+      analyzedAt: now,
+      internalReasoning: next.internal_reasoning || null, // Store for XAI auditing
+      updatedAt: now,
     });
   }
 
@@ -310,6 +398,10 @@ export class NewsArticle {
     });
   }
 
+  withFavorite(isFavorite: boolean): NewsArticle {
+    return NewsArticle.reconstitute({ ...this.props, isFavorite });
+  }
+
   /**
    * Toggle favorite status
    */
@@ -323,9 +415,12 @@ export class NewsArticle {
 
   toJSON(): NewsArticleProps {
     const { internalReasoning, ...publicProps } = this.props;
+    const primary = this.getParsedAnalysis();
+    const { promptVersion, ...publicAnalysis } = primary ?? {};
     // Exclude internalReasoning from client responses (XAI auditing only per AI_RULES.md)
     return {
       ...publicProps,
+      analysis: primary ? JSON.stringify(publicAnalysis) : null,
       accessStatus: this.accessStatus,
       accessReason: this.accessReason,
       analysisBlocked: this.analysisBlocked,

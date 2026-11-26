@@ -1,0 +1,668 @@
+{
+  "schema": "verity-analysis-calibration-result/v1",
+  "recordedOn": "2026-11-23",
+  "runId": "current-editorial-compact-20261123-v8",
+  "promptVersion": "1.3.2",
+  "catalogVersion": "sentence-clause-v3",
+  "evidenceProtocol": "source-spans-v1",
+  "pairedRun": "current-editorial-context-20261121-v7",
+  "planHash": "4c2b2a9bf6077fb1e6dfc795b6ba6a6532ab47ab03a767a77de181fab0b50653",
+  "recipeFingerprint": "fb683ca6fe90abefe4d07648b1a5516db353d41b95a37c4448bfc7d817234d57",
+  "localEvidenceDirectory": "tmp/v1-reuse/v1-news-snapshot-20261115-v1/current-access-v1/current-editorial-compact-20261123-v8",
+  "scope": {
+    "calibrationArticles": 5,
+    "calibrationOnly": true,
+    "validationOpened": false,
+    "proposedNextCalibration": "Aplazada hasta disponer de un historial más amplio de noticias en la base de datos",
+    "applicationSessionUpdated": false,
+    "resultsImportedToDatabase": false,
+    "productionChanged": false,
+    "hito4Closed": false
+  },
+  "profile": {
+    "model": "gemini-2.5-flash",
+    "temperature": 0,
+    "candidateCount": 1,
+    "thinkingBudget": 0,
+    "includeThoughts": false,
+    "maxOutputTokens": {
+      "standard": 1600,
+      "deep": 2200
+    },
+    "providerDefaultMimeType": true,
+    "providerResponseSchemaExplicitlySet": false,
+    "metadataVersion": "001",
+    "actualOutputModelVersion": "gemini-2.5-flash",
+    "textSource": "direct_html_probe",
+    "inputQuality": "unknown",
+    "automaticRetries": 0,
+    "automaticRepairs": 0
+  },
+  "requestedDeepOutput": {
+    "summaryWords": [
+      60,
+      80
+    ],
+    "claimsMaximum": 4,
+    "claimWordsMaximum": 24,
+    "claimsItemType": "string",
+    "biasEvidenceMaximum": 4,
+    "biasEvidenceExplanationWordsMaximum": 18,
+    "quoteEvidenceIdsMaximum": 3,
+    "knownMaximum": 2,
+    "unknownItems": [
+      1,
+      2
+    ],
+    "riskItems": [
+      1,
+      2
+    ],
+    "limitOrRiskWordsMaximum": 18,
+    "evidenceNeededMaximum": 2,
+    "shortCommentCharactersMaximum": 120,
+    "derivedFieldsOmitted": [
+      "biasScoreNormalized",
+      "factualityStatus"
+    ],
+    "privateReasoningRequested": false
+  },
+  "sources": {
+    "publicAccessChecks": 5,
+    "matchedFrozenBodies": 4,
+    "bodyCompletenessVerified": false,
+    "inputSha256": "4fce834c310ab311f837833734c5573aa5e1327f103b967f4c44253d2e78ee60",
+    "referenceSha256": "ddae101f4fd417355a8c25bf61cdef07e5cbdb7a87c880ad41daea9439bd74c1",
+    "rubricSha256": "77a7be79207caea90c21f14c00c929acc4329df1acf637dc4c92533edc2e8528"
+  },
+  "verification": {
+    "sourceAndArchiveHashesVerified": true,
+    "frozenRequestsAndOffsetsVerified": true,
+    "localHarnessTestsPassed": 80,
+    "priorBackendTestsForSameRecipe": 1774,
+    "priorBackendFilesForSameRecipe": 105
+  },
+  "totals": {
+    "calls": 7,
+    "answers": 7,
+    "protocolPassed": 6,
+    "referencesSubmitted": 24,
+    "visibleLiteralReferences": 23,
+    "tokenUsage": {
+      "prompt": 47077,
+      "output": 6304,
+      "thinking": 0,
+      "total": 53381
+    }
+  },
+  "budget": {
+    "capMicrosEUR": 4000000,
+    "priorReservedMicrosEUR": 2846933,
+    "batchReservedMicrosEUR": 349408,
+    "accumulatedReservedMicrosEUR": 3196341,
+    "remainingMicrosEUR": 803659,
+    "providerInvoiceMicrosEUR": null,
+    "reconciled": true
+  },
+  "operations": [
+    {
+      "operation": 1,
+      "case": "Revuelta estándar",
+      "task": {
+        "id": "06d49c39-32fb-4464-8df4-a138bff7bedc",
+        "mode": "standard"
+      },
+      "bodySha256": "31654fabd96a13efed2a9e03c6c9bbd7bdeb9b747b62fdcb69bf6b19bee44a57",
+      "requestHash": "cb704aaaf305c7ac1c8f1a0ac25a9ea342d36557edbe48e9f47ef4e7ffb058f5",
+      "catalogEntries": 21,
+      "previousCatalogEntries": 24,
+      "outputLimit": 1600,
+      "reservationMicrosEUR": 44743,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": true,
+      "usage": {
+        "known": true,
+        "prompt": 5736,
+        "outputIncludingThinking": 865,
+        "total": 6601,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 3884
+      },
+      "summaryWords": 65,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 3,
+        "discardedBias": [],
+        "bias": 3,
+        "deep": 0,
+        "total": 3
+      },
+      "rawClaimCount": 5,
+      "visibleClaimCount": 5,
+      "rawScores": {
+        "reliability": 75,
+        "traceability": 70
+      },
+      "visibleScores": {
+        "reliability": 30,
+        "traceability": 28
+      },
+      "deepChecks": null,
+      "summaryVisibleWords": 65,
+      "claimsPreserved": true
+    },
+    {
+      "operation": 2,
+      "case": "Economía estándar",
+      "task": {
+        "id": "20b59e0e-165e-4ae7-be65-85c5e7c4c89b",
+        "mode": "standard"
+      },
+      "bodySha256": "d27069b9d3a4846ba641c26b5016903f429993ded90c2843f8ecbbafde845613",
+      "requestHash": "e0b6be7d34c209c3514205f2bb01edcf29160d3b5831d510f47c7b995eeba273",
+      "catalogEntries": 34,
+      "previousCatalogEntries": 34,
+      "outputLimit": 1600,
+      "reservationMicrosEUR": 49992,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": true,
+      "usage": {
+        "known": true,
+        "prompt": 6926,
+        "outputIncludingThinking": 924,
+        "total": 7850,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 4388
+      },
+      "summaryWords": 70,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 3,
+        "discardedBias": [],
+        "bias": 3,
+        "deep": 0,
+        "total": 3
+      },
+      "rawClaimCount": 5,
+      "visibleClaimCount": 5,
+      "rawScores": {
+        "reliability": 75,
+        "traceability": 80
+      },
+      "visibleScores": {
+        "reliability": 34,
+        "traceability": 38
+      },
+      "deepChecks": null,
+      "summaryVisibleWords": 70,
+      "claimsPreserved": true
+    },
+    {
+      "operation": 3,
+      "case": "Robots estándar",
+      "task": {
+        "id": "2ddb7f69-9654-425e-94cc-81e58e5a1349",
+        "mode": "standard"
+      },
+      "bodySha256": "7f1fcc84f67d24cae0e5c7924393ca5c279e96057be38d40b00ae032ffaf3947",
+      "requestHash": "468a66b673256e0ab2335bfd6dc5a17ab2ad938d2926c536d2c086a11488e614",
+      "catalogEntries": 16,
+      "previousCatalogEntries": 16,
+      "outputLimit": 1600,
+      "reservationMicrosEUR": 45134,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": true,
+      "usage": {
+        "known": true,
+        "prompt": 5766,
+        "outputIncludingThinking": 719,
+        "total": 6485,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 3528
+      },
+      "summaryWords": 72,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 0,
+        "discardedBias": [],
+        "bias": 0,
+        "deep": 0,
+        "total": 0
+      },
+      "rawClaimCount": 5,
+      "visibleClaimCount": 5,
+      "rawScores": {
+        "reliability": 75,
+        "traceability": 70
+      },
+      "visibleScores": {
+        "reliability": 38,
+        "traceability": 38
+      },
+      "deepChecks": null,
+      "summaryVisibleWords": 42,
+      "claimsPreserved": true
+    },
+    {
+      "operation": 4,
+      "case": "Valencia estándar",
+      "task": {
+        "id": "4028b78c-542c-4823-93d1-296cf6db6501",
+        "mode": "standard"
+      },
+      "bodySha256": "b14d2ac13957c8d557f090fd569c613cea63ad6e52a5a0031c559844768c2882",
+      "requestHash": "7976527677985bc87aee6afe2921e7f91fb3e721d9a09a98a4d6c5f6ea1a12f2",
+      "catalogEntries": 66,
+      "previousCatalogEntries": 68,
+      "outputLimit": 1600,
+      "reservationMicrosEUR": 59019,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": true,
+      "usage": {
+        "known": true,
+        "prompt": 9749,
+        "outputIncludingThinking": 1089,
+        "total": 10838,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 5648
+      },
+      "summaryWords": 75,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 4,
+        "discardedBias": [],
+        "bias": 4,
+        "deep": 0,
+        "total": 4
+      },
+      "rawClaimCount": 5,
+      "visibleClaimCount": 5,
+      "rawScores": {
+        "reliability": 75,
+        "traceability": 80
+      },
+      "visibleScores": {
+        "reliability": 46,
+        "traceability": 50
+      },
+      "deepChecks": null,
+      "summaryVisibleWords": 75,
+      "claimsPreserved": true
+    },
+    {
+      "operation": 5,
+      "case": "Peinado estándar",
+      "task": {
+        "id": "f983def3-7d64-4c0d-86f6-492fd2987e1f",
+        "mode": "standard"
+      },
+      "bodySha256": "4f25601b66ce04e086248fa1cb0baa79b47813cfd9318029ba1904167e24a786",
+      "requestHash": "faa167da61d1f8075e8ac3e985cde940d0fbd1550d316bba88c99b4676ba0f95",
+      "catalogEntries": 34,
+      "previousCatalogEntries": 34,
+      "outputLimit": 1600,
+      "reservationMicrosEUR": 55468,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": false,
+      "usage": {
+        "known": true,
+        "prompt": 7996,
+        "outputIncludingThinking": 975,
+        "total": 8971,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 4837
+      },
+      "summaryWords": 92,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 2,
+        "discardedBias": [
+          {
+            "id": "s_3a149181a156d0a77ec0_3141_3256",
+            "reason": "control characters or quotation marks in explanation"
+          }
+        ],
+        "bias": 1,
+        "deep": 0,
+        "total": 1
+      },
+      "rawClaimCount": 5,
+      "visibleClaimCount": 5,
+      "rawScores": {
+        "reliability": 75,
+        "traceability": 80
+      },
+      "visibleScores": {
+        "reliability": 56,
+        "traceability": 60
+      },
+      "deepChecks": null,
+      "summaryVisibleWords": 92,
+      "claimsPreserved": true
+    },
+    {
+      "operation": 6,
+      "case": "Revuelta profundo",
+      "task": {
+        "id": "06d49c39-32fb-4464-8df4-a138bff7bedc",
+        "mode": "deep"
+      },
+      "bodySha256": "31654fabd96a13efed2a9e03c6c9bbd7bdeb9b747b62fdcb69bf6b19bee44a57",
+      "requestHash": "228a4899ab4f3a89a71f4364793d70791b8d56980aa918029e4f8e90359f62b5",
+      "catalogEntries": 21,
+      "previousCatalogEntries": 24,
+      "outputLimit": 2200,
+      "reservationMicrosEUR": 44902,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": true,
+      "usage": {
+        "known": true,
+        "prompt": 4857,
+        "outputIncludingThinking": 865,
+        "total": 5722,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 3620
+      },
+      "summaryWords": 57,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 6,
+        "discardedBias": [],
+        "bias": 3,
+        "deep": 3,
+        "total": 6
+      },
+      "rawClaimCount": 4,
+      "visibleClaimCount": 4,
+      "rawScores": {
+        "reliability": 2,
+        "traceability": 1
+      },
+      "visibleScores": {
+        "reliability": 1,
+        "traceability": 0
+      },
+      "deepChecks": {
+        "summaryWordsMet": false,
+        "claims": 4,
+        "objectClaims": 0,
+        "claimWords": [
+          11,
+          11,
+          11,
+          10
+        ],
+        "biasExplanationWords": [
+          13,
+          8,
+          12
+        ],
+        "known": 0,
+        "unknownWords": [
+          9,
+          12
+        ],
+        "riskWords": [
+          9,
+          14
+        ],
+        "evidenceNeeded": 1,
+        "commentCharacters": {
+          "biasComment": 117,
+          "reliabilityComment": 109,
+          "analysisExplanation": 155
+        },
+        "omittedFieldsReturned": [],
+        "claimsMet": true,
+        "biasEvidenceMet": true,
+        "quotesMet": true,
+        "limitsMet": true
+      },
+      "summaryVisibleWords": 57,
+      "claimsPreserved": true
+    },
+    {
+      "operation": 7,
+      "case": "Economía profundo",
+      "task": {
+        "id": "20b59e0e-165e-4ae7-be65-85c5e7c4c89b",
+        "mode": "deep"
+      },
+      "bodySha256": "d27069b9d3a4846ba641c26b5016903f429993ded90c2843f8ecbbafde845613",
+      "requestHash": "e5b83c24433075b1b30f7a4a1fb89326bef285c0544c32ecb2347512b7e4c981",
+      "catalogEntries": 34,
+      "previousCatalogEntries": 34,
+      "outputLimit": 2200,
+      "reservationMicrosEUR": 50150,
+      "finishReason": "STOP",
+      "modelVersion": "gemini-2.5-flash",
+      "formatValid": true,
+      "profileValid": true,
+      "completed": true,
+      "protocolPassed": true,
+      "usage": {
+        "known": true,
+        "prompt": 6047,
+        "outputIncludingThinking": 867,
+        "total": 6914,
+        "thoughts": 0,
+        "publishedRateEstimateMicrosUSD": 3982
+      },
+      "summaryWords": 65,
+      "literalReferences": {
+        "idsValid": true,
+        "visibleMatched": true,
+        "submitted": 6,
+        "discardedBias": [],
+        "bias": 3,
+        "deep": 3,
+        "total": 6
+      },
+      "rawClaimCount": 4,
+      "visibleClaimCount": 4,
+      "rawScores": {
+        "reliability": 2,
+        "traceability": 1
+      },
+      "visibleScores": {
+        "reliability": 5,
+        "traceability": 6
+      },
+      "deepChecks": {
+        "summaryWordsMet": true,
+        "claims": 4,
+        "objectClaims": 0,
+        "claimWords": [
+          10,
+          15,
+          22,
+          12
+        ],
+        "biasExplanationWords": [
+          12,
+          13,
+          16
+        ],
+        "known": 0,
+        "unknownWords": [
+          9
+        ],
+        "riskWords": [
+          9,
+          12
+        ],
+        "evidenceNeeded": 1,
+        "commentCharacters": {
+          "biasComment": 100,
+          "reliabilityComment": 95,
+          "analysisExplanation": 227
+        },
+        "omittedFieldsReturned": [],
+        "claimsMet": true,
+        "biasEvidenceMet": true,
+        "quotesMet": true,
+        "limitsMet": true
+      },
+      "summaryVisibleWords": 65,
+      "claimsPreserved": true
+    }
+  ],
+  "editorial": {
+    "scope": "Revisión provisional del JSON de Gemini archivado y la salida del adaptador",
+    "dimensions": [
+      "summary_fidelity",
+      "attribution_and_modality",
+      "literal_textual_evidence",
+      "editorial_voice_separation",
+      "input_limits_and_uncertainty"
+    ],
+    "threshold": 8,
+    "minimumDimensionScore": 1,
+    "maximumCriticalFailures": 0,
+    "passes": 1,
+    "criticalCases": 2,
+    "validationMayOpen": false,
+    "humanAccepted": false,
+    "cases": [
+      {
+        "operation": 1,
+        "case": "Revuelta estándar",
+        "scores": [
+          1,
+          1,
+          2,
+          2,
+          1
+        ],
+        "total": 7,
+        "editorialPass": false,
+        "critical": [],
+        "finding": "Convierte la emisión de ese jueves en una pauta de los jueves y deja sin atribuir el resultado de audiencia. Los tres indicadores reproducen valoraciones del narrador y excluyen créditos y rótulos."
+      },
+      {
+        "operation": 2,
+        "case": "Economía estándar",
+        "scores": [
+          1,
+          1,
+          1,
+          2,
+          1
+        ],
+        "total": 6,
+        "editorialPass": false,
+        "critical": [],
+        "finding": "Distingue crecimiento e inflación, pero el resumen pierde el matiz «en torno al 2 %» y desplaza al pasado la valoración de la tesis anterior. Un fragmento cortado deja sin respaldo la interpretación de que el autor presenta su enfoque como la solución."
+      },
+      {
+        "operation": 3,
+        "case": "Robots estándar",
+        "scores": [
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "total": 3,
+        "editorialPass": false,
+        "critical": [
+          "Pérdida de atribución esencial sobre el contenido y la autenticidad del vídeo."
+        ],
+        "finding": "Gemini presenta la demostración como auténtica sin atribuir la valoración al comentarista. El adaptador retira esa frase del resumen y muestra el aviso de alcance textual. Conserva dos afirmaciones sobre el vídeo sin atribución explícita. Mantiene la cautela sobre el modelo G1 y la previsión de ventas."
+      },
+      {
+        "operation": 4,
+        "case": "Valencia estándar",
+        "scores": [
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "total": 6,
+        "editorialPass": false,
+        "critical": [],
+        "finding": "Conserva el 85–84, los tiros decisivos, la cercanía al playoff y el dato del capitán. Atribuye a la afición una valoración del cronista. El fragmento del cuarto indicador termina antes de la diferencia de faltas que menciona su explicación."
+      },
+      {
+        "operation": 5,
+        "case": "Peinado estándar",
+        "scores": [
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        "total": 4,
+        "editorialPass": false,
+        "critical": [
+          "Pérdida de la modalidad de posible en los desplazamientos investigados."
+        ],
+        "finding": "Conserva el trámite y la denegación previa. El resumen y una afirmación presuponen viajes a varios países, que el texto presenta como posibles. El indicador descartado pretendía ilustrar un reproche expresamente atribuido al juez."
+      },
+      {
+        "operation": 6,
+        "case": "Revuelta profundo",
+        "scores": [
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "total": 7,
+        "editorialPass": false,
+        "critical": [],
+        "finding": "El resumen atribuye al artículo la valoración positiva y conserva los límites de audiencia y contraste. Las afirmaciones vuelven a generalizar la programación y pierden atribución. Las tres citas son literales, con referencias poco informativas al leerse aisladas."
+      },
+      {
+        "operation": 7,
+        "case": "Economía profundo",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          1
+        ],
+        "total": 8,
+        "editorialPass": true,
+        "critical": [],
+        "finding": "Mantiene la explicación como tesis del autor, con la causalidad en términos condicionales. Las citas son literales y dejan sin ejemplo el mecanismo por préstamos y el freno del endeudamiento. El límite sobre contraste externo es genérico y los riesgos son pertinentes."
+      }
+    ]
+  }
+}

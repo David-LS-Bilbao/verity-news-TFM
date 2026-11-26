@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalyzeArticleUseCase } from '../../src/application/use-cases/analyze-article.usecase';
+import { ANALYSIS_PROMPT_VERSION } from '../../src/domain/services/article-analysis-freshness';
 import { NewsArticle, type ArticleAnalysis } from '../../src/domain/entities/news-article.entity';
 
 function createArticle(overrides: Partial<Record<string, unknown>> = {}): NewsArticle {
@@ -102,6 +103,17 @@ describe('AnalyzeArticleUseCase - mode-aware cache', () => {
     );
   });
 
+  it('conserva el aviso semántico y escalado del parser al reutilizar caché sin proveedor', async () => {
+    const qualityNotice = 'Se han omitido citas no literales; el análisis requiere revisión.';
+    const analysis = createAnalysis({ qualityNotice, should_escalate: true });
+    const article = createArticle({ summary: analysis.summary, analysis: JSON.stringify(analysis), analyzedAt: new Date('2026-02-02T10:00:00Z') });
+    mockArticleRepository.findById.mockResolvedValueOnce(article);
+    const result = await useCase.execute({ articleId: article.id, mode: 'standard' });
+    expect(result.analysis.qualityNotice).toContain(qualityNotice);
+    expect(result.analysis.should_escalate).toBe(true);
+    expect(mockGeminiClient.analyzeArticle).not.toHaveBeenCalled();
+  });
+
   it('reutiliza cache en modo standard sin llamar a Gemini', async () => {
     const cachedAnalysis = createAnalysis();
     const cachedArticle = createArticle({
@@ -121,6 +133,61 @@ describe('AnalyzeArticleUseCase - mode-aware cache', () => {
     const persistedAccessState = mockArticleRepository.save.mock.calls[0][0] as NewsArticle;
     expect(persistedAccessState.accessStatus).toBe('PUBLIC');
     expect(persistedAccessState.analysisBlocked).toBe(false);
+  });
+
+  it.each(['1.0.0', undefined])('serves %s without calling IA until refresh is explicit', async (promptVersion) => {
+    const before = createAnalysis({ promptVersion });
+    const after = createAnalysis({ summary: 'Nuevo resumen válido emitido al actualizar por decisión del usuario.' });
+    let stored = createArticle().withAnalysis(before);
+    mockArticleRepository.findById.mockImplementation(async () => stored);
+    mockArticleRepository.save.mockImplementation(async (article: NewsArticle) => { stored = article; });
+    mockGeminiClient.analyzeArticle.mockResolvedValue(after);
+
+    const old = await useCase.execute({ articleId: stored.id, mode: 'standard' });
+    expect(old.analysis.promptVersion).toBe(promptVersion);
+    expect(mockGeminiClient.analyzeArticle).not.toHaveBeenCalled();
+
+    await useCase.execute({ articleId: stored.id, mode: 'standard', refresh: true });
+    expect(stored.getParsedAnalysis()).toMatchObject({ summary: after.summary, promptVersion: ANALYSIS_PROMPT_VERSION });
+    await useCase.execute({ articleId: stored.id, mode: 'standard', refresh: true });
+    expect(mockGeminiClient.analyzeArticle).toHaveBeenCalledTimes(1);
+    expect(mockGeminiClient.generateEmbedding).not.toHaveBeenCalled();
+  });
+
+  it('keeps the previous payload and date when refresh returns a format failure', async () => {
+    let stored = createArticle().withAnalysis(createAnalysis({ promptVersion: '1.0.0' }));
+    const previous = stored.getStoredAnalysis();
+    mockArticleRepository.findById.mockImplementation(async () => stored);
+    mockArticleRepository.save.mockImplementation(async (article: NewsArticle) => { stored = article; });
+    mockGeminiClient.analyzeArticle.mockResolvedValue(createAnalysis({ formatError: true }));
+
+    await expect(useCase.execute({ articleId: stored.id, refresh: true }))
+      .rejects.toMatchObject({ errorCode: 'ANALYSIS_REFRESH_FAILED' });
+    expect(stored.getStoredAnalysis()).toEqual(previous);
+    expect(mockGeminiClient.generateEmbedding).not.toHaveBeenCalled();
+  });
+
+  it('rejects a concurrent refresh before provider work and reuses the completed update on retry', async () => {
+    let stored = createArticle().withAnalysis(createAnalysis({ promptVersion: '1.0.0' }));
+    mockArticleRepository.findById.mockImplementation(async () => stored);
+    mockArticleRepository.save.mockImplementation(async (article: NewsArticle) => { stored = article; });
+    let entered!: () => void;
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    let finish!: (value: ArticleAnalysis) => void;
+    mockGeminiClient.analyzeArticle.mockImplementationOnce(() => {
+      entered();
+      return new Promise<ArticleAnalysis>((resolve) => { finish = resolve; });
+    });
+    const input = { articleId: stored.id, refresh: true };
+    const first = useCase.execute(input);
+    await started;
+    await expect(useCase.execute(input)).rejects.toMatchObject({
+      errorCode: 'ANALYSIS_IN_PROGRESS', httpStatusCode: 409,
+    });
+    finish(createAnalysis());
+    await first;
+    await useCase.execute(input);
+    expect(mockGeminiClient.analyzeArticle).toHaveBeenCalledTimes(1);
   });
 
   it('en modo deep regenera cache si faltan deep.sections', async () => {

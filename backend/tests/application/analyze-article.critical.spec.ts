@@ -179,11 +179,44 @@ describe('additional analysis recovery contracts',()=>{
   const result=await x.useCase.execute({articleId:'critical-fixture'});
   expect(result.analysis.articleLeaning).toBe('extremista');expect(result.analysis.biasLeaning).toBe('otra');
  });
- it('rejects metadata-like claims as deep quotations and preserves meaningful analysis',async()=>{
-  const x=setup(article(),analysis({factCheck:{claims:['trackingId: fixture','Un hecho relevante'],verdict:'SupportedByArticle',reasoning:'Presente en el texto'},deep:{sections:{known:['Hecho relevante'],unknown:['Sin fuente externa'],quotes:[],risks:[]}}}));
-  const result=await x.useCase.execute({articleId:'critical-fixture',mode:'deep'});
-  expect(result.analysis.deep?.sections.quotes.join(' ')).not.toContain('trackingId');
-  expect(result.analysis.deep?.sections.quotes.join(' ')).toContain('Un hecho relevante');
+ it.each([
+  { scenario: 'an empty selection', quotes: [] },
+  {
+   scenario: 'a full literal quotation',
+   quotes: [
+    '«En SÃO PAULO,  el cafe\u0301 subió de precio y los comercios adelantaron que esperarían al mes siguiente para revisar la previsión con las cifras nuevas del instituto».',
+   ],
+  },
+ ])('preserves $scenario from the adapter through fresh analysis and cache', async ({ quotes }) => {
+  const unselectedQuote = '"Un testigo describió el informe como un comienzo importante".';
+  const x = setup(
+   article({ content: text + unselectedQuote }),
+   analysis({
+    mainTopics: ['  Tema   del informe  '],
+    factCheck: {
+     claims: ['Un hecho relevante'],
+     verdict: 'SupportedByArticle',
+     reasoning: 'Presente en el texto',
+    },
+    deep: {
+     sections: { known: ['Hecho relevante'], unknown: ['Sin fuente externa'], quotes, risks: [] },
+    },
+   }),
+  );
+  const request = { articleId: 'critical-fixture', mode: 'deep' as const };
+  const result = await x.useCase.execute(request);
+  expect(result.analysis.deep?.sections?.quotes).toEqual(quotes);
+  expect(result.analysis.factCheck.claims).toEqual(['Un hecho relevante']);
+  expect(result.analysis.mainTopics).toEqual(['Tema del informe']);
+
+  const stored = x.repository.save.mock.calls.find(([saved]) => saved.isAnalyzed)?.[0];
+  expect(stored?.getParsedAnalysis()?.deep?.sections?.quotes).toEqual(quotes);
+  x.repository.findById.mockResolvedValue(stored);
+
+  const cached = await x.useCase.execute(request);
+  expect(cached.analysis.deep?.sections?.quotes).toEqual(quotes);
+  expect(x.gemini.analyzeArticle).toHaveBeenCalledOnce();
+  expect(x.gemini.generateEmbedding).toHaveBeenCalledOnce();
  });
  it('recovers text after empty preferred wrapper fields and strips HTML entities',async()=>{
   const wrapped=JSON.stringify({content:null,text:[],data:{description:null,body:[],rawText:'El informe dice &#241; y &#xE1;, con &amp; evidencia. '.repeat(30)}});

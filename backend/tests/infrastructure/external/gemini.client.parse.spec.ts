@@ -58,7 +58,7 @@ describe('GeminiClient parseAnalysisResponse', () => {
       completionTokens: 2,
       totalTokens: 3,
       costEstimated: 0.01,
-    });
+    }, '', 'low_cost', 'siempre ocurre; todos lo saben; solo esta version');
 
     expect(result.summary).toBe('Resumen');
     expect(result.biasRaw).toBe(10);
@@ -140,7 +140,7 @@ describe('GeminiClient parseAnalysisResponse', () => {
       },
     });
 
-    const result = parse(text);
+    const result = parse(text, undefined, 'siempre; solo esto; sin duda');
 
     expect(result.summary).toBe('Resumen generado en formato objeto');
     expect(result.biasIndicators).toHaveLength(3);
@@ -180,7 +180,7 @@ describe('GeminiClient parseAnalysisResponse', () => {
       ],
     });
 
-    const result = parse(text);
+    const result = parse(text, undefined, 'es una derrota total; solo una version');
     expect(result.biasIndicators).toEqual([
       'Lenguaje enfatico: "es una derrota total"',
       'Framing parcial (solo una version)',

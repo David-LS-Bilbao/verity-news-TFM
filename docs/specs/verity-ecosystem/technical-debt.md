@@ -1,6 +1,10 @@
 # Deuda técnica y bloqueos de entrega
 
-Registro vigente:2026-11-13. Hito3 cerrado técnicamente en local según el [expediente](hito3-closure.md). Las deudas distinguen esa evidencia de aceptación humana y activación productiva; ninguna aprobación permite repetir ensayos consumidos o reiniciar el techo acumulado4EUR.
+Registro actualizado: 2026-11-26. Hito 3 permanece cerrado técnicamente según el [expediente](hito3-closure.md) y Hito 4 se cerró en su alcance de uso local según el [informe de interfaz](hito4-ui-validation.md). Las deudas distinguen esas evidencias de aceptación de candidata y activación productiva; ninguna aprobación permite repetir ensayos consumidos o reiniciar el techo acumulado de 4 EUR.
+
+**Decisión vigente sobre calidad editorial.** David aceptó provisionalmente los hallazgos de la receta 1.3.2 y aplazó nuevas calibraciones hasta contar con más noticias y uso en despliegue controlado. Esto permite cerrar la ronda local de Hito 4, pero la candidata debe presentar esos hallazgos y su alcance sin anunciar calidad editorial ya validada. Las notas históricas fechadas más abajo describen las puertas que regían cuando se escribieron.
+
+**Reproducibilidad RAG antes de V2-05.** El sembrado offline del 26 de noviembre detectó que el plan de cualificación actual calcula un hash distinto del archivado en Hito 3. Por ello la sesión de interfaz no reprodujo aquellos vectores y usó datos sintéticos mínimos. Antes de fijar la candidata, comprobar qué fuentes entraron en ese hash y si el índice/modelo o el comportamiento RAG cambiaron. Registrar una evidencia reproducible compatible o planificar una cualificación nueva con autorización y presupuesto propios. No reutilizar la aprobación de un plan diferente ni presentar el ensayo offline como replay RAG.
 
 | ID | Estado / prioridad | Bloquea | Responsable / objetivo |
 | --- | --- | --- | --- |
@@ -77,3 +81,73 @@ TD-RAG-002 tiene implementación y ensayo local de migración aditiva, namespace
 Cualificación independiente V2:calibración16/16+16/16; validación31/32positivas y32/32negativas,0sin respaldo/malformadas/indisponibles; búsquedaRecall@3/MRR@3=1. Replay SQL64vectores/96consultas sin nuevas llamadas. QA-02 crítico, rutas, composición, permisos y cadena Firebase acreditados; runtime paralelo local y retornooff probados. [Expediente](hito3-closure.md). Los ensayos anteriores permanecen rechazados/cerrados, sin repetición.
 
 El defecto contable original está resuelto y la selección literal/contextual tiene nueva evaluación válida; no se certifica factualidad poblacional. TD-RAG-001/002 conservan revisión humana y puertas productivas antes de publicar. OPS-001/002 y dependencias residuales mantienen sus condiciones; ninguna purga ni presupuesto productivo se activa. La reserva acumulada de pruebas es0,601147EUR de4EUR, no factura.
+
+
+## Bloqueos editoriales de Hito 4 — 2026-11-16
+
+El ensayo completo de la receta 1.2.3 obtiene 5/7 salidas provisionalmente conformes según revisión del asistente, sin aceptación humana. Se registran dos pendientes de calibración, distintos del cierre técnico histórico de TD-RAG-001/002:
+
+| ID | Hallazgo y mitigación actual | Condición de cierre |
+| --- | --- | --- |
+| H4-EDIT-001 | Revuelta/standard altera en bruto una cita mediante recorte y repuntuación. El parser elimina el indicador inválido, por lo que el fallo bruto no llega como cita visible. | Corregir la generación y comprobar fidelidad literal en una nueva evaluación completa; conservar la defensa del parser y contar también los fallos brutos. |
+| H4-EDIT-002 | Valencia/standard asigna a Jean Montero los 115 partidos que el texto atribuye a «El capitán», sin identificarlo como Montero. La vinculación incorrecta permanece visible. | Conservar identidades/roles solo cuando los respalde la entrada; añadir regresión y reevaluar sin resolver identidades por conocimiento externo. |
+
+Ambos mantienen cerrada la validación editorial y pendiente el cierre factual de Hito 4; no se aceptan como aplazamiento para certificar la candidata. Desarrollo Verity es responsable del seguimiento, con revisión humana posterior de David. [Resultados y limitaciones](hito4-calibration-full-v123.md).
+
+Reserva canónica acumulada al cierre de ese ensayo: 1,871077 EUR; disponible 2,128923 EUR del máximo 4 EUR. No es factura ni cierre de TD-OPS-002. No se consultó el conjunto reservado, reinició UAT, importaron las salidas a la aplicación, publicaron cambios ni modificó V1/VPS en esa repetición.
+
+
+### Seguimiento de H4-EDIT — receta 1.2.4
+
+[Último informe](hito4-calibration-attribution-v124.md): H4-EDIT-002 no reaparece en el lote completo (el dato permanece atribuido a «El capitán»); requiere aceptación/cualificación final y no garantiza resolución universal de identidades. H4-EDIT-001 sigue abierto: dos salidas alteran citas brutas, aunque el parser retira los cambios de verbo y puntuación. Una diferencia visible de capitalización durante el ensayo motivó un endurecimiento posterior del parser, comprobado offline, que también recupera un indicador largo literal antes descartado. No se alteran las notas brutas ni se declara nueva evaluación real del código posterior. Validación cerrada y Hito 4 abierto. Campaña: 2,158945 EUR reservados, 1,841055 EUR disponibles; los importes anteriores son históricos.
+
+
+### H4-EDIT-001: mecanismo estructurado implementado — 2026-11-21
+
+Prompt 1.3.0 y resolver de referencias con reconstrucción exacta probados offline; 1.737/1.737 backend y helper con cobertura100 %. Referencias inválidas no usan fallback legacy, y la reparación posterior conserva espacios y procedencia. [Informe](hito4-structured-evidence.md). El bloqueo de cualificación editorial sigue abierto hasta evaluar la receta completa con un ensayo identificado; no se declara resuelta la calidad real por pruebas simuladas. H4-EDIT-002 conserva la mejora observada y revisión semántica pendiente. Cero gasto nuevo: disponible1,841055EUR; no cierra TD-OPS-002 ni caché/versionado de resultados anteriores.
+
+
+### Calibración real de citas estructuradas — 2026-11-21
+
+[Ensayo1.3.0](hito4-calibration-v130.md):7/7protocolo y15/15referencias literales. H4-EDIT-001 dispone de evidencia técnica real de literalidad en este lote; esto no cierra la calidad editorial global. H4-EDIT-002 no reaparece (115partidos siguen en «El capitán» sin resolver nombre). La revisión del asistente mantiene5/7conformes, sin críticos nuevos identificados; validación cerrada y Hito4abierto.
+
+| Seguimiento | Pendiente de mejora / condición |
+| --- | --- |
+| H4-EDIT-003 | Contexto de evidencia: un indicador y dos citas profundas terminan a mitad de sintagma. Mejorar unidades citables y reevaluar pertinencia, sin alterar literales o reducir la rúbrica. |
+| H4-EDIT-004 | Fidelidad semántica: separar inflación/crecimiento y mantener tesis autoral, voces y alcance audiovisual. Economía/Robots estándar obtienen7/10 y requieren corrección. |
+| Coherencia de explicación y scores | Comentarios positivos no siempre concuerdan con la mezcla determinista40/60; registrar ambas capas y revisar contrato sin inflar scores. |
+
+La [fichaJSON](calibration/analysis-v130.json) registra valores y métricas para futuras variantes. La reserva nueva0,342067EUR deja acumulado2,501012EUR y disponible1,498988EURdelmáximo4EUR. No hubo gasto de validación ni cambio productivo; TD-OPS-002 y las puertas de entrega permanecen.
+
+### Seguimiento de H4-EDIT-003 y H4-EDIT-004 en 1.3.1
+
+| Seguimiento | Estado tras la calibración |
+| --- | --- |
+| Contexto de evidencia | Se excluyen los tres cortes detectados en 1.3.0. La selección aún cita un crédito en Valencia y una subordinada sin antecedente en Revuelta. |
+| Fidelidad semántica | Economía separa inflación y crecimiento y pierde parte de su atribución y sus límites. Robots reconoce el humor y pierde la autoría de un claim sobre autenticidad del vídeo. |
+| Formato profundo | Economía alcanza los 2.200 tokens de salida y deja incompleto el JSON. Compactar la salida y comprobar que el análisis preserve los campos necesarios dentro del límite. |
+
+Resultado preliminar de dos conformes entre seis salidas evaluables. Validación reservada cerrada. [Informe 1.3.1](hito4-calibration-v131.md).
+
+### Preparación de la versión 1.3.2
+
+H4-EDIT-003 dispone de filtro de contexto para créditos, relativos sin antecedente y citas que el flujo Premium añadía al rellenar. H4-EDIT-004 dispone de un control de afirmaciones audiovisuales. El caso de Robots archivado reproduce la omisión esperada. El prompt compacto conserva el límite profundo de 2.200 tokens. Estos ajustes quedan pendientes de calibración real y revisión editorial. [Ajuste y evidencia](hito4-editorial-v132.md).
+
+### Resultado real de la 1.3.2 — 2026-11-23
+
+El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. [Informe 1.3.2](hito4-calibration-v132.md).
+
+| Seguimiento | Evidencia y pendiente |
+| --- | --- |
+| H4-EDIT-001 | Los 24 IDs enviados corresponden a fragmentos del catálogo y las 23 citas reconstruidas son literales. Un indicador de Peinado incumple la regla sobre comillas en la explicación y se descarta. Sigue pendiente cualificar una receta completa sin rechazos. |
+| H4-EDIT-002 | El dato de 115 partidos se mantiene ligado al capitán en Valencia. La revisión final de atribución sigue pendiente. |
+| H4-EDIT-003 | Los cortes de crédito y relativa sin antecedente observados antes no reaparecen. Persisten fragmentos terminados en coma y evidencia que solo cubre parte de lo que explica el indicador. Revisar contexto y pertinencia sobre una muestra mayor. |
+| H4-EDIT-004 | Robots conserva dos afirmaciones de contenido del vídeo sin atribución expresa tras retirar la autenticidad del resumen. Peinado pierde la modalidad de posibles viajes. Revisar ambas formulaciones en el próximo corpus. |
+| Formato profundo | Revuelta y Economía completan el JSON con 865 y 867 tokens. Mantienen cuatro afirmaciones planas y los límites/riesgos. Revisar la longitud del resumen de Revuelta y las explicaciones que superan la longitud pedida. |
+| Coherencia de explicación y scores | En ambos profundos, la respuesta devuelve fiabilidad 2/100 y trazabilidad 1/100. El adaptador entrega 1/0 y 5/6 respectivamente. Revisar la coherencia del rango y la interpretación en pantalla con una muestra mayor. |
+
+### Caché de análisis y pruebas de interfaz — 2026-11-24
+
+Se comprobó desde Chromium que el análisis guardado persiste y se proyecta según los permisos de invitado, FREE y PREMIUM. La decisión de reutilización distingue modo y contenido. Este diagnóstico del 24 de noviembre motivó la política de versión resuelta después. Las nuevas calibraciones quedan aplazadas hasta disponer de un historial mayor. [Informe de interfaz](hito4-ui-validation.md).
+
+**Resolución técnica verificada el 26 de noviembre.** Verity identifica la versión de origen, mantiene estándar y profundo, y solo actualiza un resultado de otra versión ante una solicitud explícita. La prueba de persistencia y concurrencia en PostgreSQL aislado y 8/8 recorridos de la compilación integrada en Chromium quedan en el [informe de uso](hito4-ui-validation.md#cierre-de-la-carga-integrada--26-de-noviembre-de-2026). La generación real de una versión nueva permanece pendiente del próximo ensayo autorizado.

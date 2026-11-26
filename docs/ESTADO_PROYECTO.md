@@ -1,8 +1,49 @@
 # Estado del Proyecto - Verity News
 
-> **Última actualización**: 2026-02-18 - Sprint 35: Sistema de Auto-Ingestion con triggers manuales y automáticos
+> **Última actualización del estado vigente** — 2026-11-26 · Verity News 2.0, Hito 4 local cerrado.
+> Las secciones de sprints que siguen al resumen vigente son antecedentes de V1; sus etiquetas de producción, versiones y recuentos no certifican la candidata V2.
 > **Stack**: Next.js + Express + PostgreSQL + Prisma + Gemini AI + pgvector
 > **Arquitectura**: Clean Architecture (Hexagonal) + DDD
+
+
+## Estado vigente de Verity News 2.0 — 26 de noviembre de 2026
+
+V2 continúa en revisión local, en `integration/verity-ecosystem`. Hito 3 dispone de cierre técnico documentado y Hito 4 queda cerrado en su alcance de uso local y versionado de análisis. V1 sigue siendo la versión desplegada en el VPS IONOS según David. No se ha sustituido producción ni cerrado una candidata 2.0. La publicación de esta rama no acredita por sí sola los gates de la candidata V2-05.
+
+### Trabajo realizado y evidencia
+
+- Integración local de Verity, lectura MBA y AI Observer privado; autenticación Firebase de staging y aislamiento por roles con evidencia en el [cierre de Hito 3](specs/verity-ecosystem/hito3-closure.md).
+- Navegación administrativa y modo invitado implementados. David confirmó los cuatro recorridos planteados y la denegación de Observer a FREE/PREMIUM. El invitado abre la noticia original directamente y recibe una invitación a iniciar sesión para análisis/chat. Esta confirmación inicial precede a la aceptación de la ronda local del 24 de noviembre. [Sesión local](specs/verity-ecosystem/hito4-local-session.md).
+- Pruebas acotadas con fuentes reales, extracción Jina, análisis estándar/profundo y cadena de aplicación, con sus límites y correcciones registrados en [resultados de fuentes reales](specs/verity-ecosystem/hito4-real-sources-results.md).
+- Copia saneada y auditoría de datos locales de V1: 4.646 metadatos, 176 cuerpos, 64 análisis históricos, 10 fuentes y 8 categorías. Se preparó un corpus separado de calibración/validación, con comprobaciones de acceso actual. Los análisis antiguos no son verdad de referencia ni se importaron indiscriminadamente a V2. [Auditoría](specs/verity-ecosystem/hito4-v1-audit.md) y [corpus](specs/verity-ecosystem/hito4-v1-corpus.md).
+- Ajustes de metodología, prompts, parser, fidelidad de citas, modalidad/atribución, proyección por permisos y contabilidad de costes documentados en [correcciones de calibración](specs/verity-ecosystem/hito4-calibration-fixes.md). El último prompt editorial evaluado es 1.3.2; los ensayos directos del cliente no actualizan automáticamente el proceso persistente de UAT.
+
+### Selección estructurada de citas — 21 de noviembre
+
+Implementado el prompt 1.3.0 con catálogo de fragmentos e IDs ligados a la entrada. La IA selecciona referencias y el backend reconstruye las citas originales, conserva espacios/puntuación/Unicode y rechaza referencias inválidas sin rescatar texto libre. Se mantienen API pública y compatibilidad legacy; los IDs no se exponen. **1.737/1.737 pruebas de backend y TypeScript correctos; cobertura del helper nuevo del 100 %**. [Informe, límites y preparación offline](specs/verity-ecosystem/hito4-structured-evidence.md).
+
+La calibración real de 1.3.0 ya se ha realizado: siete respuestas, protocolo 7/7 y quince referencias literales válidas. No se reinició UAT ni se recalificaron cachés anteriores. [Informe detallado de calibración](specs/verity-ecosystem/hito4-calibration-v130.md) y [parámetros reutilizables JSON](specs/verity-ecosystem/calibration/analysis-v130.json).
+
+### Última calibración y controles
+
+El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. Economía profundo termina en 867/2.200 tokens. El adaptador reconstruye 23 citas literales y descarta un indicador en Peinado porque contiene comillas dentro de la explicación. En Robots retira del resumen la afirmación de autenticidad, con atribución aún insuficiente en dos afirmaciones.
+
+La tanda reservó 0,349408 € y deja 0,803659 € disponibles de los 4 €. Pasaron las 80 pruebas locales del harness de reutilización y calibración. La calidad editorial del prompt queda pendiente pese al cierre posterior del recorrido de uso local. [Informe 1.3.2](specs/verity-ecosystem/hito4-calibration-v132.md) · [Ajustes comprobados en local](specs/verity-ecosystem/hito4-editorial-v132.md).
+
+### Pruebas de interfaz del Hito 4
+
+La ronda en Chromium verificó invitado, MBA, cuentas de staging, análisis guardado por rol, cuota mensual y Observer. La repetición confirmó las correcciones de foco, recuperación y métricas de fuentes parciales. David aceptó el uso de la interfaz local el 24 de noviembre. El 26 de noviembre se cargó la nueva compilación y pasaron 8/8 comprobaciones de estados de versión y actualización, más 4/4 del lanzador. La nueva sesión aislada está disponible con cuentas temporales renovadas y la IA deshabilitada. [Informe y guion de revisión](specs/verity-ecosystem/hito4-ui-validation.md).
+
+### Pendientes
+
+1. Preparar V2-05 sobre la compilación integrada ya comprobada: auditar el trabajo local sin consolidar, fijar alcance y deudas aceptadas, y ejecutar los gates de la candidata. [Evidencia del cierre local](specs/verity-ecosystem/hito4-ui-validation.md#cierre-de-la-carga-integrada--26-de-noviembre-de-2026).
+2. Reunir un historial más amplio de noticias antes de retomar la calibración. Conservar los hallazgos editoriales como pendientes y mantener cerrada la validación reservada hasta superar la rúbrica y completar la revisión humana.
+3. Revisar y consolidar los cambios locales en lotes coherentes, con evidencias y comprobaciones proporcionales sobre la candidata final. Resolver o aceptar explícitamente la deuda aplicable; no cerrar por estos ensayos RAG productivo, retención, presupuesto global o avisos de dependencias.
+4. Congelar candidata, realizar revisión y CI sobre su SHA, inventariar V1/VPS y ensayar migración, backup, restauración y retorno. Después, sustitución controlada de V1 y estabilización. No hay despliegue autorizado por esta actualización documental.
+
+El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de aceptación](specs/verity-ecosystem/v2-acceptance-matrix.md) y el [registro de deuda](specs/verity-ecosystem/technical-debt.md) detallan las puertas. La metodología aportada por David está en [METODOLOGIA_ANALISIS_IA.md](architecture/METODOLOGIA_ANALISIS_IA.md).
+
+## Antecedentes de V1 — hasta febrero de 2026
 
 ---
 

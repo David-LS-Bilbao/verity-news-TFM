@@ -1,5 +1,8 @@
 # Verity Ecosystem: especificación
 
+Seguimiento de evidencia editorial del 23 de noviembre de 2026. El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. Economía profundo termina en 867/2.200 tokens. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. [Informe 1.3.2](hito4-calibration-v132.md).
+
+
 Estado vigente (2026-11-13): V2-03 completado técnicamente en local; entorno, permisos, MBA, Observer y RAG disponen de evidencia diferenciada. D3 local001/768/L2 y QA-02 crítico validados según [cierre de Hito3](hito3-closure.md). La revisión factual y aceptación humana corresponden a Hito4; operación productiva y entrega mantienen sus puertas. V1 continúa en IONOS sin sustitución.
 Actualización V2-02/03:16 correcciones auditadas y consolidación local completadas. Cadena Firebase/aislamiento/degradación, cualificación IA independiente y replay SQL acreditados; no equivalen a aceptación humana ni despliegue. El [roadmap vigente](roadmap-v2.0.md) y el expediente de cierre prevalecen sobre las observaciones históricas siguientes, sin alterar los requisitos.
 
@@ -57,6 +60,16 @@ Preservar funcionalidad válida no exige conservar accesos inseguros. Los cierre
 - Se preservan enlaces de detalle y el contexto de filtros/selección al navegar. Las rutas y la solución técnica exactas quedan pendientes en D1.
 - La experiencia lectora no ofrece controles de mantenimiento o análisis de MBA a personas sin permisos.
 
+### Acceso invitado aprobado durante Hito4 (2026-11-14)
+
+Invitado es un visitante sin sesión ni identidad anónima de Firebase; FREE sigue siendo una cuenta gratuita autenticada. La portada, los temas públicos, el detalle público (título, descripción, fuente, fecha y enlace original) y las vistas lectoras de MBA admiten invitados. No se expone el cuerpo completo ni el análisis privado del artículo a visitantes; se respetan los bloqueos de la fuente.
+
+Favoritos, ubicación y preferencias personales, generación/análisis/chat y búsqueda semántica requieren sesión; conservar cuotas y entitlements de FREE/PREMIUM. El descubrimiento de fuentes con IA requiere identidad, y el mantenimiento de caché requiere administración. La búsqueda léxica pública de la API no puede generar IA ni ingestas como efecto de consulta. La interfaz de búsqueda de esta ronda invita al registro antes de abrir su recorrido autenticado.
+
+El invitado recibe un aviso claro y acceso al formulario existente de inicio/registro al solicitar funciones personales o IA. Un logout vuelve a permitir la lectura pública y elimina datos privados de la sesión anterior. La invitación al registro no sustituye las denegaciones de las APIs. Esta ampliación no activa IA ni cambia límites de consumo.
+
+Ajuste de navegación aprobado tras la revisión del invitado: título, imagen y «Leer en el medio» abren la URL original válida en otra pestaña con un solo clic, manteniendo Verity y su aviso de inicio de sesión disponibles. «Analizar con IA» es una acción separada que requiere sesión. El mensaje permanece en Verity; no se inserta en webs de terceros. Los enlaces profundos /news/:id conservan el detalle público y las URLs originales inseguras no se usan como destino. El recorrido autenticado conserva su detalle interno.
+
 ### AI Observer
 
 - Acceso exclusivo a administradores autorizados; ocultar un enlace no basta. Aplicar autorización en servidor tanto a la página/datos como a todas sus APIs y vías de acceso directo.
@@ -98,6 +111,8 @@ Además de permisos, validar entradas y URLs externas, controlar concurrencia, r
 - Diferenciar confianza declarada por el modelo, tamaño de muestra y cobertura temporal. No presentar una confianza de modelo como probabilidad estadística de que la etiqueta del medio sea correcta.
 - Exponer proveedor/modelo y fecha del análisis donde ayuden a interpretar resultados, sin filtrar credenciales o detalles operativos privados. Detallar la versión de metodología en una explicación accesible.
 - Definir umbral de antigüedad y tratamiento de datos desactualizados en D4. Hasta entonces, mostrar fechas o su ausencia, sin inventar un umbral aprobado.
+
+- En Verity, identificar la versión del prompt de cada análisis generado. Mantener visibles los análisis históricos autorizados con su estado y ofrecer una actualización explícita según permisos, acceso y cuota. Conservar por separado estándar y profundo al actualizar. La lectura y la reutilización de un resultado compatible se resuelven desde datos guardados.
 
 ## 6. Límites de datos y contratos entre módulos
 

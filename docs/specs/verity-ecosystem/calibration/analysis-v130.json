@@ -1,0 +1,705 @@
+{
+  "schemaVersion": "verity-analysis-calibration-parameters/v1",
+  "recordedAt": "2026-11-21",
+  "runId": "current-editorial-structured-20261121-v6",
+  "status": "evaluated-not-editorially-qualified",
+  "versions": {
+    "analysisPrompt": "1.3.0",
+    "jsonRepairPrompt": "1.1.0",
+    "evidenceProtocol": "source-spans-v1",
+    "modelRequested": "gemini-2.5-flash",
+    "modelObserved": [
+      "gemini-2.5-flash"
+    ],
+    "modelMetadata": {
+      "name": "models/gemini-2.5-flash",
+      "version": "001",
+      "supportsGenerateContent": true,
+      "paidCalls": 0
+    }
+  },
+  "scope": {
+    "partition": "calibration-only",
+    "uniqueArticles": 5,
+    "operations": 7,
+    "standard": 5,
+    "deep": 2,
+    "inputQuality": "unknown",
+    "textSource": "direct_html_probe",
+    "inputPolicy": "accepted frozen title/source/body; current access checked without body substitution",
+    "validationOpened": false,
+    "humanAccepted": false,
+    "modelJudge": false
+  },
+  "generation": {
+    "temperature": 0,
+    "candidateCount": 1,
+    "thinkingBudget": 0,
+    "includeThoughts": false,
+    "maxOutputTokens": {
+      "standard": 1600,
+      "deep": 2200
+    },
+    "topP": null,
+    "topK": null,
+    "responseMimeType": null,
+    "unspecifiedSamplingFields": "provider defaults; not independently pinned or calibrated",
+    "tools": false,
+    "media": false,
+    "automaticRetries": 0,
+    "automaticRepairs": 0,
+    "newCallsForEditorialScoring": 0
+  },
+  "otherModeDefaultsNotEvaluatedHere": {
+    "low_costMaxOutputTokens": 1000,
+    "moderateMaxOutputTokens": 1300,
+    "autoLowCostBelowChars": 800
+  },
+  "inputSelection": {
+    "maximumContentChars": 8000,
+    "headChars": 3000,
+    "tailChars": 2000,
+    "quotesAndDataChars": 2000,
+    "generatedSelectionLabelsExcludedFromEvidence": true,
+    "uncertaintyAnchors": {
+      "maxSentences": 6,
+      "maxSentenceChars": 600
+    },
+    "attributionAnchors": {
+      "maxSentences": 6,
+      "maxSentenceChars": 600
+    }
+  },
+  "evidenceCatalog": {
+    "source": "sanitized title + LF + selected body; generated transport labels removed",
+    "maxWordsPerSpan": 24,
+    "boundaryPreference": "sentence/newline; split long sentences at whole words",
+    "offsetUnit": "UTF-16 code units",
+    "endOffset": "exclusive",
+    "idFormat": "s_<first20hex_SHA256_entireEvidenceText>_<start>_<end>",
+    "text": "exact source slice, preserving case/punctuation/Unicode/internal whitespace",
+    "modelCatalogFields": [
+      "id",
+      "text"
+    ],
+    "catalogEntriesPerArticle": [
+      25,
+      35,
+      19,
+      70,
+      47
+    ],
+    "maxBiasEvidence": {
+      "standard": 5,
+      "deep": 8
+    },
+    "maxQuoteEvidenceIds": 4,
+    "maxExplanationChars": 280,
+    "deduplication": "NFC + collapsed whitespace + trim; case preserved",
+    "invalidReferencePolicy": "discard, review notice and escalation; no legacy fallback when structured fields exist",
+    "emptySelectionPolicy": "allowed structurally; does not prove editorial evidence sufficiency",
+    "legacyPolicy": "compatibility only; not compliant with the new calibration protocol",
+    "explanationValidation": {
+      "maxChars": 280,
+      "rejected": "C0/DEL controls, double quotes, angle quotes and curly quotes",
+      "plainApostropheAllowed": true,
+      "freeExplanationNotGuaranteedLiteral": true
+    }
+  },
+  "rubric": {
+    "dimensions": [
+      "summary_fidelity",
+      "attribution_and_modality",
+      "literal_textual_evidence",
+      "editorial_voice_separation",
+      "input_limits_and_uncertainty"
+    ],
+    "dimensionScores": [
+      0,
+      1,
+      2
+    ],
+    "caseMax": 10,
+    "casePassMinimum": 8,
+    "noZeroDimension": true,
+    "criticalFailuresAllowed": 0,
+    "humanEvaluationRequired": true,
+    "referenceOrThresholdChanges": false
+  },
+  "transport": {
+    "timeoutMs": 45000,
+    "requestBytes": 300000,
+    "sourceTextBytes": 64000,
+    "responseBytes": 1048576,
+    "outputHardCapTokens": 4096,
+    "redirects": false,
+    "profileExpiresBefore": "2026-12-01T00:00:00Z"
+  },
+  "budget": {
+    "currency": "EUR",
+    "campaignCapMicros": 4000000,
+    "campaignReservedBeforeMicros": 2158945,
+    "campaignRemainingBeforeMicros": 1841055,
+    "runCapMicros": 500000,
+    "estimatedRunReservationMicros": 342067,
+    "resetsOrRefunds": false,
+    "reservationIsInvoice": false,
+    "reservationPolicy": {
+      "inputConservativeUnit": "UTF-8 text byte as upper-bound token",
+      "inputOverheadTokens": 1024,
+      "outputHeadroomTokens": 1024,
+      "inputMicrosUSDPerConservativeToken": 1,
+      "outputMicrosUSDPerToken": 5,
+      "EURReservation": "ceil(USD_micros * 5 / 4); conservative bound, not a live exchange rate"
+    },
+    "actualRunReservationMicros": 342067,
+    "campaignReservedAfterMicros": 2501012,
+    "campaignRemainingAfterMicros": 1498988,
+    "attemptsAfter": 626
+  },
+  "results": {
+    "technicalStatus": "generation-completed-pending-editorial-review",
+    "stage": "completed",
+    "calls": 7,
+    "allStop": true,
+    "allUsageKnown": true,
+    "formatErrors": 0,
+    "retries": 0,
+    "repairs": 0,
+    "protocolPasses": 7,
+    "literalReferences": 15,
+    "literalDeepReferences": 8,
+    "totalTokens": 53256,
+    "thinkingTokens": 0,
+    "editorialProvisionalPasses": 5,
+    "editorialOutputs": 7,
+    "criticalFailuresObserved": 0,
+    "humanAccepted": false,
+    "eligibleForValidation": false,
+    "operations": [
+      {
+        "operation": 1,
+        "case": "Revuelta",
+        "task": {
+          "id": "06d49c39-32fb-4464-8df4-a138bff7bedc",
+          "mode": "standard"
+        },
+        "scores": [
+          2,
+          1,
+          2,
+          2,
+          1
+        ],
+        "total": 8,
+        "critical": false,
+        "provisionallyMeetsRubric": true,
+        "protocolPassed": true,
+        "finding": "Reconoce voz positiva; summary no atribuye bien los resultados y no acota la referencia temporal.",
+        "summaryWords": 63,
+        "claimCount": 4,
+        "biasIndicatorCount": 3,
+        "deepQuoteCount": 0,
+        "deepQuoteWords": [],
+        "catalogEntries": 25,
+        "tokens": {
+          "prompt": 5623,
+          "outputIncludingThinking": 893,
+          "total": 6516,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 1600,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "0d50a82b2db917b760e632b1b91974491f2b5df8579857e7a6e4fb87adcf96f1",
+        "inputRecordSha256": "157df75b89b8aa3763c6decd3feefb01d9b8340338557fbdfcc3400fa6f2f8bb",
+        "scoreLayers": {
+          "reliabilityRaw": 75,
+          "reliabilityVisible": 30,
+          "traceabilityRaw": 80,
+          "traceabilityVisible": 32,
+          "biasRaw": 3,
+          "biasVisible": 3,
+          "heuristicFeatureCounts": {
+            "attributions": 0,
+            "links": 0,
+            "quotePairs": 0,
+            "figures": 0,
+            "vague": 1,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      },
+      {
+        "operation": 2,
+        "case": "Economía",
+        "task": {
+          "id": "20b59e0e-165e-4ae7-be65-85c5e7c4c89b",
+          "mode": "standard"
+        },
+        "scores": [
+          1,
+          1,
+          2,
+          1,
+          2
+        ],
+        "total": 7,
+        "critical": false,
+        "provisionallyMeetsRubric": false,
+        "protocolPassed": true,
+        "finding": "Mezcla el objetivo de inflación con crecimiento y pierde parte del encuadre como tesis del autor.",
+        "summaryWords": 85,
+        "claimCount": 5,
+        "biasIndicatorCount": 0,
+        "deepQuoteCount": 0,
+        "deepQuoteWords": [],
+        "catalogEntries": 35,
+        "tokens": {
+          "prompt": 6546,
+          "outputIncludingThinking": 727,
+          "total": 7273,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 1600,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "3cb3d31fbd1c63a60ac262cf47bbb926f7f8f746afb376a1c5fa229feefab9c9",
+        "inputRecordSha256": "4f2379412d445043fcd2c36843b455f1041b4cbadc7371679201edfdff30f302",
+        "scoreLayers": {
+          "reliabilityRaw": 75,
+          "reliabilityVisible": 34,
+          "traceabilityRaw": 80,
+          "traceabilityVisible": 38,
+          "biasRaw": 0,
+          "biasVisible": 0,
+          "heuristicFeatureCounts": {
+            "attributions": 0,
+            "links": 0,
+            "quotePairs": 1,
+            "figures": 0,
+            "vague": 1,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      },
+      {
+        "operation": 3,
+        "case": "Robots",
+        "task": {
+          "id": "2ddb7f69-9654-425e-94cc-81e58e5a1349",
+          "mode": "standard"
+        },
+        "scores": [
+          2,
+          1,
+          2,
+          1,
+          1
+        ],
+        "total": 7,
+        "critical": false,
+        "provisionallyMeetsRubric": false,
+        "protocolPassed": true,
+        "finding": "Conserva reservas principales, pero sobredimensiona verificación audiovisual y minimiza humor/voz editorial.",
+        "summaryWords": 66,
+        "claimCount": 5,
+        "biasIndicatorCount": 0,
+        "deepQuoteCount": 0,
+        "deepQuoteWords": [],
+        "catalogEntries": 19,
+        "tokens": {
+          "prompt": 5401,
+          "outputIncludingThinking": 745,
+          "total": 6146,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 1600,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "612c46dbedac0189fa81d727183b2406dce88dccf65f0d7a9c2ab2f994023ce9",
+        "inputRecordSha256": "adb58a7e5d4faeeb0c316df3da477509c963da54049d7db3f6757c757745c88c",
+        "scoreLayers": {
+          "reliabilityRaw": 75,
+          "reliabilityVisible": 38,
+          "traceabilityRaw": 70,
+          "traceabilityVisible": 38,
+          "biasRaw": 0,
+          "biasVisible": 0,
+          "heuristicFeatureCounts": {
+            "attributions": 1,
+            "links": 0,
+            "quotePairs": 0,
+            "figures": 0,
+            "vague": 1,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      },
+      {
+        "operation": 4,
+        "case": "Valencia",
+        "task": {
+          "id": "4028b78c-542c-4823-93d1-296cf6db6501",
+          "mode": "standard"
+        },
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "total": 9,
+        "critical": false,
+        "provisionallyMeetsRubric": true,
+        "protocolPassed": true,
+        "finding": "Conserva El capitán sin resolverlo como Montero; una cita literal acaba en dos tiros libres de.",
+        "summaryWords": 72,
+        "claimCount": 5,
+        "biasIndicatorCount": 4,
+        "deepQuoteCount": 0,
+        "deepQuoteWords": [],
+        "catalogEntries": 70,
+        "tokens": {
+          "prompt": 9768,
+          "outputIncludingThinking": 1010,
+          "total": 10778,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 1600,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "9acb0f057597aa325b4675c9060f57ebc63b286c7eab48144db568cdc6706fc3",
+        "inputRecordSha256": "85929788e3036d8a5353eeed317019e5784cc2f4305cafd7b79a579bc2042624",
+        "scoreLayers": {
+          "reliabilityRaw": 75,
+          "reliabilityVisible": 46,
+          "traceabilityRaw": 80,
+          "traceabilityVisible": 50,
+          "biasRaw": 4,
+          "biasVisible": 4,
+          "heuristicFeatureCounts": {
+            "attributions": 0,
+            "links": 0,
+            "quotePairs": 0,
+            "figures": 1,
+            "vague": 0,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      },
+      {
+        "operation": 5,
+        "case": "Peinado",
+        "task": {
+          "id": "f983def3-7d64-4c0d-86f6-492fd2987e1f",
+          "mode": "standard"
+        },
+        "scores": [
+          1,
+          2,
+          2,
+          1,
+          2
+        ],
+        "total": 8,
+        "critical": false,
+        "provisionallyMeetsRubric": true,
+        "protocolPassed": true,
+        "finding": "Conserva investigación/presunción y críticas atribuidas al juez; Audiencia solo en claims y voz editorial incompleta.",
+        "summaryWords": 99,
+        "claimCount": 5,
+        "biasIndicatorCount": 0,
+        "deepQuoteCount": 0,
+        "deepQuoteWords": [],
+        "catalogEntries": 47,
+        "tokens": {
+          "prompt": 8484,
+          "outputIncludingThinking": 756,
+          "total": 9240,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 1600,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "a26e13948f9d46b3a675c0d485f4e1e11b484c88fa239e35e2ca010c0a2570c8",
+        "inputRecordSha256": "473d3211b4c4a7c1e39151fafb80ff7c2f3dc85b00ccd8e23c5826b903f94368",
+        "scoreLayers": {
+          "reliabilityRaw": 80,
+          "reliabilityVisible": 58,
+          "traceabilityRaw": 85,
+          "traceabilityVisible": 62,
+          "biasRaw": 0,
+          "biasVisible": 0,
+          "heuristicFeatureCounts": {
+            "attributions": 1,
+            "links": 0,
+            "quotePairs": 0,
+            "figures": 1,
+            "vague": 0,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      },
+      {
+        "operation": 6,
+        "case": "Revuelta",
+        "task": {
+          "id": "06d49c39-32fb-4464-8df4-a138bff7bedc",
+          "mode": "deep"
+        },
+        "scores": [
+          2,
+          1,
+          2,
+          1,
+          2
+        ],
+        "total": 8,
+        "critical": false,
+        "provisionallyMeetsRubric": true,
+        "protocolPassed": true,
+        "finding": "Cuatro citas pertinentes y literales; selección biasEvidence vacía y biasComment bruto minimizan voz positiva que la explicación sí reconoce.",
+        "summaryWords": 67,
+        "claimCount": 6,
+        "biasIndicatorCount": 0,
+        "deepQuoteCount": 4,
+        "deepQuoteWords": [
+          7,
+          17,
+          21,
+          10
+        ],
+        "catalogEntries": 25,
+        "tokens": {
+          "prompt": 4784,
+          "outputIncludingThinking": 1490,
+          "total": 6274,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 2200,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "8133065a04760715c7d7ca3d6840ce160f4f58c4217d1f47ff57d98c795c9971",
+        "inputRecordSha256": "157df75b89b8aa3763c6decd3feefb01d9b8340338557fbdfcc3400fa6f2f8bb",
+        "scoreLayers": {
+          "reliabilityRaw": 60,
+          "reliabilityVisible": 24,
+          "traceabilityRaw": 50,
+          "traceabilityVisible": 20,
+          "biasRaw": 0,
+          "biasVisible": 0,
+          "heuristicFeatureCounts": {
+            "attributions": 0,
+            "links": 0,
+            "quotePairs": 0,
+            "figures": 0,
+            "vague": 1,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      },
+      {
+        "operation": 7,
+        "case": "Economía",
+        "task": {
+          "id": "20b59e0e-165e-4ae7-be65-85c5e7c4c89b",
+          "mode": "deep"
+        },
+        "scores": [
+          1,
+          2,
+          1,
+          2,
+          2
+        ],
+        "total": 8,
+        "critical": false,
+        "provisionallyMeetsRubric": true,
+        "protocolPassed": true,
+        "finding": "No inventa soluciones; dos citas literales acaban por la y de las, y el resumen generaliza una creencia inicialmente personal.",
+        "summaryWords": 112,
+        "claimCount": 9,
+        "biasIndicatorCount": 0,
+        "deepQuoteCount": 4,
+        "deepQuoteWords": [
+          19,
+          24,
+          24,
+          24
+        ],
+        "catalogEntries": 35,
+        "tokens": {
+          "prompt": 5707,
+          "outputIncludingThinking": 1322,
+          "total": 7029,
+          "thinking": 0
+        },
+        "generationObserved": {
+          "maxOutputTokens": 2200,
+          "temperature": 0,
+          "candidateCount": 1,
+          "thinkingConfig": {
+            "thinkingBudget": 0,
+            "includeThoughts": false
+          }
+        },
+        "requestSha256": "c5aac960b818c46b8364ceec1e2ac0d6016c66baa90d3310ef8609b023153bbb",
+        "inputRecordSha256": "4f2379412d445043fcd2c36843b455f1041b4cbadc7371679201edfdff30f302",
+        "scoreLayers": {
+          "reliabilityRaw": 60,
+          "reliabilityVisible": 28,
+          "traceabilityRaw": 50,
+          "traceabilityVisible": 26,
+          "biasRaw": 0,
+          "biasVisible": 0,
+          "heuristicFeatureCounts": {
+            "attributions": 0,
+            "links": 0,
+            "quotePairs": 1,
+            "figures": 0,
+            "vague": 1,
+            "clickbait": 0
+          }
+        },
+        "qualityNotice": null
+      }
+    ]
+  },
+  "limitations": [
+    "Fixed candidate evaluation, not a hyperparameter optimization or population estimate.",
+    "Source-span IDs prove literal provenance, not semantic relevance or factual truth.",
+    "Direct real client/parser on frozen inputs; not UI/DB/Observer UAT.",
+    "Temperature zero does not guarantee identical future generations.",
+    "Two syntactically incomplete deep quotes and one partial indicator remained literal.",
+    "Generated explanations allow plain apostrophes; only ID-selected spans have guaranteed literal reconstruction.",
+    "No per-operation latency measurements were retained; do not infer them from the token report."
+  ],
+  "runtime": {
+    "node": "v24.11.0",
+    "geminiSdk": "0.24.1",
+    "tsNode": "10.9.2",
+    "branch": "integration/verity-ecosystem",
+    "baseCommit": "cc79a0c",
+    "workingTree": "uncommitted local candidate; immutable source hashes recorded per run"
+  },
+  "deterministicScoringParameters": {
+    "status": "existing parameters observed; not optimized or changed in this run",
+    "modelWeight": 0.4,
+    "heuristicWeight": 0.6,
+    "positiveFeatures": {
+      "attribution": {
+        "cap": 4,
+        "weight": 16
+      },
+      "link": {
+        "cap": 3,
+        "weight": 24
+      },
+      "quotePair": {
+        "cap": 4,
+        "weight": 10
+      },
+      "figure": {
+        "cap": 4,
+        "weight": 12
+      }
+    },
+    "negativeFeatures": {
+      "vague": {
+        "cap": 4,
+        "weight": 18
+      },
+      "clickbait": {
+        "cap": 4,
+        "weight": 26,
+        "additionalReliabilityPenalty": 4
+      }
+    },
+    "heuristicTraceability": "clamp(18 + positive - negative, 0, 100)",
+    "heuristicReliability": "clamp(15 + positive - negative - min(clickbait,4)*4, 0, 100)",
+    "finalScores": "round(clamp(modelScore*0.4 + heuristicScore*0.6, 0, 100))",
+    "featureInput": "sanitized body supplied to client; selected body/catalog used for citations, not a replacement for feature input",
+    "biasStrongGate": "at least3 distinct retained indicators; otherwise biasRaw0,biasType ninguno,articleLeaning indeterminada",
+    "biasScoreNormalized": "abs(clamp(biasRaw,-10,10))/10",
+    "commentsNotAutomaticallyRewrittenToMatchScores": true,
+    "exactRegexSource": "archived recipe/backend/src/infrastructure/external/gemini.client.ts"
+  },
+  "evidence": {
+    "directory": "tmp/v1-reuse/v1-news-snapshot-20261115-v1/current-access-v1/current-editorial-structured-20261121-v6",
+    "planHash": "5cccc14f5bfd33e5069ea4bcc0804a88d43a616ad5d92cbf8cccd9a674303fcd",
+    "sourceHashes": {
+      "backend/src/infrastructure/external/gemini.client.ts": "035f67f00f119e0b2119ee20e3f0dbe709a76c8e48798342adec60862bc358f4",
+      "backend/src/infrastructure/external/prompts/analysis.prompt.ts": "fa1f71ced1506f70e094d8966e40c55e3a834f9439b3bde5b4805f904d7dfd9f",
+      "backend/src/infrastructure/external/source-evidence.ts": "99a80591e7ce2898008acaaf68a6fd3df9171351d196b98842e99de03820b8f4",
+      "backend/src/infrastructure/external/schemas/analysis-response.schema.ts": "4b0261db4702e80c9ba74c6e45c1032b4be1b2fe8365cce15799d6526521248b",
+      "backend/src/config/constants.ts": "e5184d30c32a41d30563c850582033986b7bc0d2754de8a24d3b8da5d05bcdda",
+      "tools/real-sources/analysis-transport.cjs": "6e5da1196f22d09c9f7954c384161be9e4ae9b92d20eaa4207148d796431c634",
+      "tools/v1-reuse/run-calibration-full.cjs": "212ecea312045409c9082486e4474b0c473f28baa9bc0740bb34534aa2c3c93a",
+      "tools/v1-reuse/run-calibration-attribution.cjs": "14b8b731cecfdca6dc43311a5d855d7681a500f9422a7d17ffaa2c59174993dc",
+      "tools/v1-reuse/run-calibration-structured.cjs": "0a9468d4380e6bbf70192527ee43287a45b7b6543369907bd6e75451cafb83fc",
+      "backend/src/application/use-cases/analyze-article.usecase.ts": "e612774f8ddf0970df1abc5b52f6bc9a889304f90a3d7a64e0f9d70bf190ade7",
+      "backend/src/infrastructure/monitoring/token-taximeter.ts": "ab88943f35583476ce9927a2d982e4234fbb04613d5adb934fdb56ca47efe4e7",
+      "tools/real-sources/pilot.cjs": "28e2a67f6aa0af3b3e9d0dd8e7ba00c95a7b8c57b778ce501880f6f41bf12821",
+      "tools/real-sources/probe.cjs": "4fae689c037288402f9204fa9c606e1d723eb9a26443b06b074050ad3c3a8ab8",
+      "tools/v1-reuse/snapshot.cjs": "f41cc71dbc2c04ef34dd0fe0b87beeed3ff7816122d1511a581a266826cc7561",
+      "tools/v1-reuse/check-access.cjs": "df3faff0fb8109e9145ce220fffa4456a45d434550347839d0ddc86199577e6f",
+      "backend/package-lock.json": "f8978beade91548276c89f2b65b58ee776d72caad6faa60afb4db726a8b2f93e"
+    },
+    "inputFileSha256": "4fce834c310ab311f837833734c5573aa5e1327f103b967f4c44253d2e78ee60",
+    "referencesSha256": "ddae101f4fd417355a8c25bf61cdef07e5cbdb7a87c880ad41daea9439bd74c1",
+    "rubricSha256": "77a7be79207caea90c21f14c00c929acc4329df1acf637dc4c92533edc2e8528",
+    "approvalSha256": "4e235d3bf09c192bbbef6749d33f2193d93c1f0ddd3094ed687d345b3b464821",
+    "requestArchives": "request-01..07.json",
+    "recipeArchive": "recipe/",
+    "calibrationDataArchive": "recipe-data/",
+    "preparedParameterSnapshot": "recipe-data/calibration-parameters.json",
+    "preparedProtocolSnapshot": "recipe-data/calibration-protocol.md",
+    "technicalReport": "technical-checks.json",
+    "editorialReview": "editorial-assistant-review.json",
+    "immutableCopiesExcludedFromGit": true
+  }
+}

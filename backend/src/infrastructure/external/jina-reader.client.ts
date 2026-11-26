@@ -46,6 +46,7 @@ export class JinaReaderClient implements IJinaReaderClient {
         headers: this.buildHeaders({
           Accept: 'application/json',
           'X-Return-Format': 'json',
+          ...this.articleExtractionHeaders(url),
         }),
         signal: controller.signal,
       });
@@ -118,6 +119,19 @@ export class JinaReaderClient implements IJinaReaderClient {
     } catch {
       return false;
     }
+  }
+
+  /** A verified publisher body selector; no global fallback to full-page navigation. */
+  private articleExtractionHeaders(url: string): Record<string, string> {
+    const hostname = new URL(url).hostname;
+    if (hostname !== 'www.theguardian.com' && hostname !== 'theguardian.com') return {};
+    return {
+      'X-Target-Selector': '.article-body-commercial-selector',
+      'X-Remove-Selector': 'nav,footer,aside,header,.ad-slot',
+      'X-Retain-Links': 'text',
+      'X-Retain-Images': 'none',
+      'X-Retain-Media': 'none',
+    };
   }
 
   private buildHeaders(extraHeaders: Record<string, string> = {}): Record<string, string> {

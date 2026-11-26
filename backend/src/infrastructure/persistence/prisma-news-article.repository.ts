@@ -3,6 +3,7 @@
  */
 
 import { PrismaClient, Prisma } from '@prisma/client';
+import { Client } from 'pg';
 import {
   INewsArticleRepository,
   FindAllParams,
@@ -28,6 +29,46 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
     }
   }
 
+  async tryWithAnalysisLock<T>(
+    articleId: string,
+    work: () => Promise<T>
+  ): Promise<{ acquired: true; value: T } | { acquired: false }> {
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) throw new DatabaseError('DATABASE_URL is required for analysis locks');
+
+    // A dedicated connection keeps the application's Prisma pool available during the work.
+    // A transaction-scoped lock also works with PgBouncer in transaction mode.
+    const client = new Client({ connectionString, connectionTimeoutMillis: 5_000, query_timeout: 5_000 });
+    let connectionError: Error | undefined;
+    client.on('error', (error) => { connectionError = error; });
+
+    let transactionStarted = false;
+    try {
+      let acquired: boolean;
+      try {
+        await client.connect();
+        await client.query('BEGIN');
+        transactionStarted = true;
+        const result = await client.query<{ acquired: boolean }>(
+          'SELECT pg_try_advisory_xact_lock(hashtextextended($1::text, 0::bigint)) AS acquired',
+          [`verity:article-analysis:${articleId}`]
+        );
+        acquired = result.rows[0]?.acquired === true;
+      } catch (error) {
+        throw new DatabaseError('Failed to acquire article analysis lock', error as Error);
+      }
+
+      if (!acquired) return { acquired: false };
+      const value = await work();
+      if (connectionError) throw new DatabaseError('Lost article analysis lock', connectionError);
+      return { acquired: true, value };
+    } finally {
+      // Closing the connection also releases the lock if a ROLLBACK cannot be delivered.
+      if (transactionStarted) await client.query('ROLLBACK').catch(() => undefined);
+      await client.end();
+    }
+  }
+
   async saveMany(articles: NewsArticle[]): Promise<void> {
     if (articles.length === 0) return;
 
@@ -44,7 +85,23 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
       // todo el bucle (incompatible con Neon PgBouncer bajo alta concurrencia → P2028 timeout).
       // La ingesta es idempotente (upsert por URL), así que la atomicidad global no es necesaria.
       for (const article of articles) {
-        await this.prisma.article.upsert(this.mapper.toUpsertData(article));
+        const { where, update, create } = this.mapper.toUpsertData(article);
+        // Feed refreshes may race with analysis, so only the create branch carries these fields.
+        const suppliedAnalysis = [
+          article.analysis,
+          article.analyzedAt,
+          article.summary,
+          article.biasScore,
+          article.internalReasoning,
+        ].some((value) => value !== null);
+        if (!suppliedAnalysis) {
+          delete update.summary;
+          delete update.biasScore;
+          delete update.analysis;
+          delete update.analyzedAt;
+          delete update.internalReasoning;
+        }
+        await this.prisma.article.upsert({ where, update, create });
       }
 
       console.log(`[Repository] UPSERT completado exitosamente para ${articles.length} articulos`);

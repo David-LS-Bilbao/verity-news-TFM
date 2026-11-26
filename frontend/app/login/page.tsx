@@ -280,7 +280,7 @@ export default function LoginPage() {
               onClick={() => router.push('/')}
               className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
             >
-              ← Volver al inicio
+              Continuar como invitado
             </button>
           </div>
         </div>

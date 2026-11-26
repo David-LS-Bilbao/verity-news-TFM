@@ -14,6 +14,7 @@ import { z } from 'zod';
  * Schema for single article analysis request
  */
 export const analyzeArticleSchema = z.object({
+  refresh: z.boolean().optional(),
   articleId: z
     .string()
     .uuid('articleId must be a valid UUID'),

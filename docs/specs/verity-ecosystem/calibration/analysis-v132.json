@@ -1,0 +1,159 @@
+{
+  "recipeVersion": "1.3.2",
+  "catalogVersion": "sentence-clause-v3",
+  "evidenceProtocol": "source-spans-v1",
+  "pairedRun": "current-editorial-context-20261121-v7",
+  "sourceHashes": {
+    "backend/src/application/use-cases/analyze-article.usecase.ts": "470fff7046723e231a84d9caa51bfe4547b3779f90aba20d94ef828baece7cb8",
+    "backend/src/infrastructure/external/gemini.client.ts": "ba7656db5c5faf41df5424ee1a27d6321dcbb32abc9068a335a321b8944b894f",
+    "backend/src/infrastructure/external/audiovisual-scope.ts": "31d5cf2e379eff89612fad5571da4817d90f7493a8e305858ea49f0e40290887",
+    "backend/src/infrastructure/external/prompts/analysis.prompt.ts": "16ddd90d77960ec0f128760fafe1a2e7e75d85c0ba70aa923e562e26e60a8bb5",
+    "backend/src/infrastructure/external/source-evidence.ts": "f46ac90a27fbe85a7eccfc29fc3b476561b92915459840051c240ec4bdec57ba",
+    "backend/src/infrastructure/external/schemas/analysis-response.schema.ts": "4b0261db4702e80c9ba74c6e45c1032b4be1b2fe8365cce15799d6526521248b",
+    "backend/package-lock.json": "f8978beade91548276c89f2b65b58ee776d72caad6faa60afb4db726a8b2f93e",
+    "tools/real-sources/analysis-transport.cjs": "6e5da1196f22d09c9f7954c384161be9e4ae9b92d20eaa4207148d796431c634"
+  },
+  "sameGenerationProfile": true,
+  "maximumRealCallsIfAuthorized": 7,
+  "inputHash": "4fce834c310ab311f837833734c5573aa5e1327f103b967f4c44253d2e78ee60",
+  "referenceHash": "ddae101f4fd417355a8c25bf61cdef07e5cbdb7a87c880ad41daea9439bd74c1",
+  "rubricHash": "77a7be79207caea90c21f14c00c929acc4329df1acf637dc4c92533edc2e8528",
+  "providerCalls": 0,
+  "validationOpened": false,
+  "operations": [
+    {
+      "mode": "standard",
+      "id": "06d49c39-32fb-4464-8df4-a138bff7bedc",
+      "catalogEntries": 21,
+      "requestHash": "cb704aaaf305c7ac1c8f1a0ac25a9ea342d36557edbe48e9f47ef4e7ffb058f5",
+      "maxOutputTokens": 1600,
+      "inputBytes": 21650,
+      "conservativeReservationMicrosEUR": 44743
+    },
+    {
+      "mode": "standard",
+      "id": "20b59e0e-165e-4ae7-be65-85c5e7c4c89b",
+      "catalogEntries": 34,
+      "requestHash": "e0b6be7d34c209c3514205f2bb01edcf29160d3b5831d510f47c7b995eeba273",
+      "maxOutputTokens": 1600,
+      "inputBytes": 25849,
+      "conservativeReservationMicrosEUR": 49992
+    },
+    {
+      "mode": "standard",
+      "id": "2ddb7f69-9654-425e-94cc-81e58e5a1349",
+      "catalogEntries": 16,
+      "requestHash": "468a66b673256e0ab2335bfd6dc5a17ab2ad938d2926c536d2c086a11488e614",
+      "maxOutputTokens": 1600,
+      "inputBytes": 21963,
+      "conservativeReservationMicrosEUR": 45134
+    },
+    {
+      "mode": "standard",
+      "id": "4028b78c-542c-4823-93d1-296cf6db6501",
+      "catalogEntries": 66,
+      "requestHash": "7976527677985bc87aee6afe2921e7f91fb3e721d9a09a98a4d6c5f6ea1a12f2",
+      "maxOutputTokens": 1600,
+      "inputBytes": 33071,
+      "conservativeReservationMicrosEUR": 59019
+    },
+    {
+      "mode": "standard",
+      "id": "f983def3-7d64-4c0d-86f6-492fd2987e1f",
+      "catalogEntries": 34,
+      "requestHash": "faa167da61d1f8075e8ac3e985cde940d0fbd1550d316bba88c99b4676ba0f95",
+      "maxOutputTokens": 1600,
+      "inputBytes": 30230,
+      "conservativeReservationMicrosEUR": 55468
+    },
+    {
+      "mode": "deep",
+      "id": "06d49c39-32fb-4464-8df4-a138bff7bedc",
+      "catalogEntries": 21,
+      "requestHash": "228a4899ab4f3a89a71f4364793d70791b8d56980aa918029e4f8e90359f62b5",
+      "maxOutputTokens": 2200,
+      "inputBytes": 18777,
+      "conservativeReservationMicrosEUR": 44902
+    },
+    {
+      "mode": "deep",
+      "id": "20b59e0e-165e-4ae7-be65-85c5e7c4c89b",
+      "catalogEntries": 34,
+      "requestHash": "e5b83c24433075b1b30f7a4a1fb89326bef285c0544c32ecb2347512b7e4c981",
+      "maxOutputTokens": 2200,
+      "inputBytes": 22976,
+      "conservativeReservationMicrosEUR": 50150
+    }
+  ],
+  "historicalReplay": {
+    "operation": 3,
+    "actualPriorOutput": true,
+    "modelInvoked": false,
+    "claimsBefore": 5,
+    "claimsAfter": 4,
+    "audiovisualOverstatementOmitted": true,
+    "selectedSpansExcludeKnownContextErrors": true
+  },
+  "estimatedCalibrationReservationMicrosEUR": 349408,
+  "campaignRemainingMicrosEUR": 1153067,
+  "status": "implemented-tested-offline",
+  "production": false,
+  "humanAccepted": false,
+  "editorialCalibrationCompleted": false,
+  "requestedDeepOutput": {
+    "summaryWords": [
+      60,
+      80
+    ],
+    "claimsMaximum": 4,
+    "claimWordsMaximum": 24,
+    "claimsItemType": "string",
+    "biasEvidenceMaximum": 4,
+    "biasEvidenceExplanationWordsMaximum": 18,
+    "quoteEvidenceIdsMaximum": 3,
+    "knownMaximum": 2,
+    "unknownItems": [
+      1,
+      2
+    ],
+    "riskItems": [
+      1,
+      2
+    ],
+    "limitOrRiskWordsMaximum": 18,
+    "evidenceNeededMaximum": 2,
+    "shortCommentCharactersMaximum": 120,
+    "derivedFieldsOmitted": [
+      "biasScoreNormalized",
+      "factualityStatus"
+    ],
+    "privateReasoningRequested": false
+  },
+  "profile": {
+    "model": "gemini-2.5-flash",
+    "temperature": 0,
+    "candidateCount": 1,
+    "thinkingBudget": 0,
+    "includeThoughts": false,
+    "maxOutputTokens": {
+      "standard": 1600,
+      "deep": 2200
+    },
+    "providerDefaultMimeType": true,
+    "providerResponseSchemaExplicitlySet": false
+  },
+  "localChecks": {
+    "backendFiles": 105,
+    "backendUnitTests": 1774,
+    "typecheck": "passed",
+    "v1ReuseHarnessTests": 77
+  },
+  "previousObservation": {
+    "latestCalibratedVersion": "1.3.1",
+    "plannedOperations": 7,
+    "completedOperations": 6,
+    "preliminaryEditorialPasses": 2,
+    "deepEconomyFinishReason": "MAX_TOKENS",
+    "deepEconomyOutputTokens": 2200
+  }
+}

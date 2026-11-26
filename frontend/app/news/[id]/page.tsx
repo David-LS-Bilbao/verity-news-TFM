@@ -27,6 +27,7 @@ import { DeepAnalysisButton } from '@/components/deep-analysis-button';
 import { DeepAnalysisRedeemSheet } from '@/components/deep-analysis-redeem-sheet';
 import { NewsChatDrawer } from '@/components/news-chat-drawer';
 import { GeneralChatDrawer } from '@/components/general-chat-drawer';
+import { GuestAccessPrompt } from '@/components/auth/guest-access-prompt';
 
 /**
  * Loading skeleton for the article
@@ -96,9 +97,13 @@ export default function NewsDetailPage() {
   } = useArticle({ id });
 
   // Local state for AI analysis
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisRequest, setAnalysisRequest] = useState<'analyze' | 'refresh' | null>(null);
+  const isAnalyzing = analysisRequest !== null;
+  const isRefreshing = analysisRequest === 'refresh';
+  const analysisInFlight = useRef(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
-  const [paywallBlocked, setPaywallBlocked] = useState(false);
+  const [paywallBlockedArticleId, setPaywallBlockedArticleId] = useState<string | null>(null);
+  const paywallBlocked = paywallBlockedArticleId === id;
   const [isRedeemSheetOpen, setIsRedeemSheetOpen] = useState(false);
   const [lastAnalyzeTime, setLastAnalyzeTime] = useState<number>(0);
   const [lastScrapedContentLength, setLastScrapedContentLength] = useState<number | null>(null);
@@ -116,7 +121,7 @@ export default function NewsDetailPage() {
   // perceived value of AI analysis regardless of cache status.
   // =========================================================================
   const [revealedAnalysisKey, setRevealedAnalysisKey] = useState<string | null>(null);
-  const revealKey = shouldAutoAnalyze && article?.analyzedAt && !isAnalyzing
+  const revealKey = user && shouldAutoAnalyze && article?.analyzedAt && !isAnalyzing
     ? `${id}:${article.analyzedAt}` : null;
   const isRevealing = revealKey !== null && revealedAnalysisKey !== revealKey;
 
@@ -140,28 +145,36 @@ export default function NewsDetailPage() {
   // Must be before any conditional returns to follow Rules of Hooks
   const articleContent = article?.content;
   const sanitizedContent = useMemo(() => {
-    if (!articleContent) return '';
+    if (!user || !articleContent || paywallBlocked) return '';
     return DOMPurify.sanitize(articleContent, {
       ALLOWED_TAGS: ['p', 'br', 'b', 'i', 'em', 'strong', 'a', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'],
       ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
       ALLOWED_URI_REGEXP: /^(?:https?|mailto):/i, // Only HTTP(S) and mailto URLs
     });
-  }, [articleContent]);
+  }, [articleContent, user, paywallBlocked]);
+
+  const hasDeepAnalysisEntitlement = isUserPremium({ plan: profile?.plan, entitlements });
+  const canViewDeepSections = hasDeepAnalysisEntitlement && !entitlementsLoading && !profileLoading;
+  const visibleAnalysisFreshness = article?.analyzedAt && article.analysis
+    ? article.analysisFreshness
+    : undefined;
+  const canRefreshAnalysis = !paywallBlocked &&
+    (visibleAnalysisFreshness === 'previous' || visibleAnalysisFreshness === 'unversioned');
 
   const handleAnalyze = async (
     analysisMode: AnalysisMode = 'moderate',
     mode: AnalyzeDepthMode = 'standard',
-    providedToken?: string | null
+    { token: providedToken, refresh = false }: { token?: string | null; refresh?: boolean } = {},
   ) => {
-    if (!article) {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!article || authLoading || analysisInFlight.current || (refresh && !canRefreshAnalysis)) {
       return;
     }
 
     const premiumRequiredMessage = 'Solo para usuarios Premium';
-    const canUseDeepAnalysis = isUserPremium({
-      plan: profile?.plan,
-      entitlements,
-    });
 
     if (mode === 'deep') {
       if (profileLoading || entitlementsLoading) {
@@ -169,7 +182,7 @@ export default function NewsDetailPage() {
         return;
       }
 
-      if (!canUseDeepAnalysis) {
+      if (!hasDeepAnalysisEntitlement) {
         setAnalyzeError(premiumRequiredMessage);
         toast.info(premiumRequiredMessage);
         return;
@@ -183,9 +196,9 @@ export default function NewsDetailPage() {
       return;
     }
 
-    setIsAnalyzing(true);
+    analysisInFlight.current = true;
+    setAnalysisRequest(refresh ? 'refresh' : 'analyze');
     setAnalyzeError(null);
-    setPaywallBlocked(false);
     setLastAnalyzeTime(now);
 
     try {
@@ -196,21 +209,29 @@ export default function NewsDetailPage() {
         return;
       }
 
-      const analyzeResponse = await analyzeArticleWithMode(article.id, token, analysisMode, mode);
+      const analyzeResponse = refresh
+        ? await analyzeArticleWithMode(article.id, token, analysisMode, mode, { refresh: true })
+        : await analyzeArticleWithMode(article.id, token, analysisMode, mode);
       setLastScrapedContentLength(analyzeResponse.data.scrapedContentLength);
-      setPaywallBlocked(false);
+      setPaywallBlockedArticleId(blockedArticleId => blockedArticleId === id ? null : blockedArticleId);
 
       // Invalidate caches to refetch article and update dashboard buttons
-      queryClient.invalidateQueries({ queryKey: ['article', id] });
-      queryClient.invalidateQueries({ queryKey: ['news'] });
+      const articleInvalidation = queryClient.invalidateQueries({ queryKey: ['article', id] });
+      void queryClient.invalidateQueries({ queryKey: ['news'] });
+      if (refresh) await articleInvalidation;
     } catch (e) {
       console.error(`[page.tsx]    ❌ Analysis failed:`, e);
       if (e instanceof APIError && e.errorCode === 'PAYWALL_BLOCKED') {
         const blockedMessage =
           'Articulo de pago o suscripcion al medio. No se puede realizar el analisis sin el texto completo.';
-        setPaywallBlocked(true);
+        setPaywallBlockedArticleId(id);
         setAnalyzeError(blockedMessage);
         toast.error(blockedMessage);
+        if (refresh) await queryClient.invalidateQueries({ queryKey: ['article', id] });
+        return;
+      }
+      if (e instanceof APIError && e.errorCode === 'QUOTA_EXCEEDED') {
+        setAnalyzeError('Has alcanzado el límite mensual de análisis. Podrás volver a analizar el próximo mes.');
         return;
       }
       if (
@@ -221,16 +242,23 @@ export default function NewsDetailPage() {
         setAnalyzeError(premiumRequiredMessage);
         return;
       }
-      setAnalyzeError(e instanceof Error ? e.message : 'Error al analizar');
+      if (refresh && e instanceof APIError && e.errorCode === 'ANALYSIS_IN_PROGRESS') {
+        setAnalyzeError('Ya hay una actualización del análisis en curso. Inténtalo de nuevo en unos segundos.');
+        return;
+      }
+      setAnalyzeError(refresh
+        ? 'No se pudo actualizar el análisis. Inténtalo de nuevo.'
+        : e instanceof Error ? e.message : 'Error al analizar');
     } finally {
-      setIsAnalyzing(false);
+      analysisInFlight.current = false;
+      setAnalysisRequest(null);
     }
   };
 
   // Token resolution is an external event; reuse it instead of requesting another token.
   const analyzeWithToken = useEffectEvent((token: string | null, articleId: string, uid: string | undefined) => {
     if (articleId !== id || uid !== user?.uid) return;
-    return handleAnalyze('moderate', 'standard', token);
+    return handleAnalyze('moderate', 'standard', { token });
   });
   const reportAutoAnalyzeError = useEffectEvent((error: unknown, articleId: string, uid: string | undefined) => {
     if (articleId !== id || uid !== user?.uid) return;
@@ -238,7 +266,8 @@ export default function NewsDetailPage() {
   });
 
   useEffect(() => {
-    if (!shouldAutoAnalyze || !article || isAnalyzing || autoAnalyzeArticleRef.current === id) return;
+    if (authLoading || !user || !shouldAutoAnalyze || !article || isAnalyzing || paywallBlocked ||
+        canRefreshAnalysis || autoAnalyzeArticleRef.current === id) return;
     if (!article.analyzedAt || !article.isFavorite) {
       autoAnalyzeArticleRef.current = id;
       getToken().then(
@@ -246,7 +275,7 @@ export default function NewsDetailPage() {
         error => reportAutoAnalyzeError(error, id, user?.uid),
       );
     }
-  }, [shouldAutoAnalyze, article, isAnalyzing, id, getToken, user?.uid]);
+  }, [authLoading, shouldAutoAnalyze, article, isAnalyzing, paywallBlocked, canRefreshAnalysis, id, getToken, user]);
 
   // Keep the existing reveal interval once per available analysis, including cached data.
   useEffect(() => {
@@ -255,7 +284,7 @@ export default function NewsDetailPage() {
     return () => clearTimeout(timer);
   }, [revealKey]);
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return <ArticleSkeleton />;
   }
 
@@ -280,13 +309,47 @@ export default function NewsDetailPage() {
     );
   }
 
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+        <header className="border-b bg-white dark:bg-zinc-900 dark:border-zinc-800">
+          <nav className="container mx-auto flex items-center justify-between px-4 py-4" aria-label="Navegación de noticia">
+            <Link href="/" className="text-sm font-medium">Volver a noticias</Link>
+            <Link href="/medios" className="text-sm font-medium">Explorador de medios</Link>
+          </nav>
+        </header>
+        <main className="container mx-auto max-w-4xl space-y-6 px-4 py-8">
+          <article className="space-y-5">
+            <h1 className="text-3xl font-bold leading-tight text-zinc-900 dark:text-white">{article.title}</h1>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+              <Badge>{article.source}</Badge>
+              <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+              {article.category && <Badge variant="secondary">{article.category}</Badge>}
+            </div>
+            {article.description && <p className="text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">{article.description}</p>}
+            <p className="text-sm text-muted-foreground">Consulta el artículo completo en su fuente original. Verity respeta las restricciones de acceso de cada medio.</p>
+            {isSafeUrl(article.url) ? (
+              <Button asChild className="gap-2">
+                <a href={article.url} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  Leer noticia completa en {article.source}
+                </a>
+              </Button>
+            ) : <p className="text-sm text-red-500">URL no válida o insegura</p>}
+          </article>
+          <GuestAccessPrompt reason="Inicia sesión para solicitar análisis y conversar con la IA sobre esta noticia." />
+        </main>
+      </div>
+    );
+  }
+
   const isAnalyzed = article.analyzedAt !== null;
-  const canUseDeepAnalysis = isUserPremium({
-    plan: profile?.plan,
-    entitlements,
-  });
-  const hasDeepAnalysisEntitlement = canUseDeepAnalysis;
-  const deepSections = article.analysis?.deep?.sections;
+  const previousAnalysisMode = article.analysis?.analysisModeUsed;
+  const refreshDepth = previousAnalysisMode === 'deep' && canViewDeepSections ? 'deep' : 'standard';
+  const refreshCostMode = previousAnalysisMode && previousAnalysisMode !== 'deep'
+    ? previousAnalysisMode
+    : refreshDepth === 'deep' ? 'standard' : 'moderate';
+  const deepSections = canViewDeepSections ? article.analysis?.deep?.sections : undefined;
   const sentimentInfo = article.analysis?.sentiment ? getSentimentInfo(article.analysis.sentiment) : null;
   const articleLeaningLabels: Record<'progresista' | 'conservadora' | 'extremista' | 'neutral' | 'indeterminada', string> = {
     progresista: 'Progresista',
@@ -315,9 +378,7 @@ export default function NewsDetailPage() {
         })
       : null;
 
-  // Determine if we should show analysis content or skeleton
-  // Show skeleton if: analyzing OR revealing (artificial delay)
-  const showAnalysisSkeleton = isAnalyzing || isRevealing;
+  const showAnalysisSkeleton = (isAnalyzing && !isRefreshing) || isRevealing;
   const showAnalysisContent = isAnalyzed && !showAnalysisSkeleton && !paywallBlocked;
   const hasAnalysisFormatError =
     article.analysis?.formatError === true ||
@@ -489,6 +550,23 @@ export default function NewsDetailPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
+                {canRefreshAnalysis && !showAnalysisSkeleton && (
+                  <div className="space-y-2">
+                    <Badge variant="outline">
+                      {visibleAnalysisFreshness === 'previous' ? 'Análisis anterior' : 'Versión no registrada'}
+                    </Badge>
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      disabled={isAnalyzing}
+                      aria-busy={isRefreshing}
+                      onClick={() => handleAnalyze(refreshCostMode, refreshDepth, { refresh: true })}
+                    >
+                      {isRefreshing ? 'Actualizando análisis…' : 'Actualizar análisis'}
+                    </Button>
+                  </div>
+                )}
+
                 {showAnalysisSkeleton ? (
                   // ========== SKELETON DURING ANALYSIS/REVEAL ==========
                   <div className="space-y-6 animate-pulse">
@@ -544,7 +622,7 @@ export default function NewsDetailPage() {
                       </Button>
                     </div>
                     {analyzeError && (
-                      <p className="text-sm text-red-500">{analyzeError}</p>
+                      <p role="alert" className="text-sm text-red-500">{analyzeError}</p>
                     )}
                   </>
                 ) : showAnalysisContent && biasInfo ? (
@@ -648,7 +726,7 @@ export default function NewsDetailPage() {
                       </div>
                     )}
 
-                    <DeepAnalysisPanel sections={deepSections} />
+                    {canViewDeepSections && <DeepAnalysisPanel sections={deepSections} />}
                     <DeepAnalysisButton
                       hasEntitlement={hasDeepAnalysisEntitlement && !entitlementsLoading && !profileLoading}
                       isBusy={isAnalyzing || isRevealing}
@@ -664,7 +742,7 @@ export default function NewsDetailPage() {
                       </Button>
                     )}
                     {analyzeError && (
-                      <p className="text-sm text-red-500">{analyzeError}</p>
+                      <p role="alert" className="text-sm text-red-500">{analyzeError}</p>
                     )}
                   </>
                 ) : (
@@ -695,7 +773,7 @@ export default function NewsDetailPage() {
                         )}
                       </Button>
                       {analyzeError && (
-                        <p className="text-sm text-red-500 mt-3">{analyzeError}</p>
+                        <p role="alert" className="text-sm text-red-500 mt-3">{analyzeError}</p>
                       )}
                     </div>
                   </>

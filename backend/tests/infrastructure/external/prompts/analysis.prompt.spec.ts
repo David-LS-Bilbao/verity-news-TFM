@@ -18,13 +18,15 @@ describe('ANALYSIS_PROMPT vNext.1', () => {
     expect(ANALYSIS_PROMPT).toContain('</ARTICLE>');
   });
 
-  it('incluye dos few-shot de calibracion', () => {
-    expect(ANALYSIS_PROMPT).toContain('FEW-SHOT 1');
-    expect(ANALYSIS_PROMPT).toContain('FEW-SHOT 2');
+  it('selecciona evidencia por referencias y retira ejemplos de citas libres', () => {
+    expect(ANALYSIS_PROMPT).toContain('EJEMPLOS DE SELECCION');
+    expect(ANALYSIS_PROMPT).toContain('evidenceProtocol="source-spans-v1"');
+    expect(ANALYSIS_PROMPT).toContain('NO emitas biasIndicators ni deep.sections.quotes');
+    expect(ANALYSIS_PROMPT).not.toContain('FEW-SHOT 1');
   });
 
   it('permite 1-2 biasIndicators citados, pero solo escala sesgo fuerte con 3+', () => {
-    expect(ANALYSIS_PROMPT).toContain('entre 1 y 5 indicadores');
+    expect(ANALYSIS_PROMPT).toContain('entre 0 y 5 indicadores');
     expect(ANALYSIS_PROMPT).toContain('1-2 indicadores citados');
     expect(ANALYSIS_PROMPT).toContain('Solo escala sesgo fuerte cuando haya 3 o mas indicadores citados');
   });
@@ -48,8 +50,9 @@ describe('ANALYSIS_PROMPT vNext.1', () => {
     expect(ANALYSIS_PROMPT).toMatch(/Soportado por el art/i);
   });
 
-  it('exige frase literal para no_determinable en reliabilityComment', () => {
-    expect(ANALYSIS_PROMPT).toContain('no verificable con fuentes internas');
+  it('aclara ausencia de verificacion externa sin negar respaldo interno', () => {
+    expect(ANALYSIS_PROMPT).toContain('sin verificacion externa');
+    expect(ANALYSIS_PROMPT).not.toContain('incluye literalmente: "no verificable con fuentes internas"');
   });
 
   it('define reglas editoriales de summary en todas las variantes', () => {
@@ -72,7 +75,7 @@ describe('ANALYSIS_PROMPT vNext.1', () => {
     expect(ANALYSIS_PROMPT_DEEP).toContain('unknown');
     expect(ANALYSIS_PROMPT_DEEP).toContain('quotes');
     expect(ANALYSIS_PROMPT_DEEP).toContain('risks');
-    expect(ANALYSIS_PROMPT_DEEP).toMatch(/6.*10 claims/i);
+    expect(ANALYSIS_PROMPT_DEEP).toContain('factCheck.claims: hasta 4 cadenas planas');
   });
 
   it('en modo standard/moderate exige resumen de 3-5 frases y maximo 90 palabras', () => {

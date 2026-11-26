@@ -391,6 +391,13 @@ export function SourcesDrawer({ isOpen, onOpenChange }: SourcesDrawerProps) {
   const { user, loading: authLoading, getToken } = useAuth();
   const { profile } = useProfile(user, authLoading, getToken);
 
+  const discoveryToken = async (): Promise<string> => {
+    if (authLoading || !user) throw new Error('Inicia sesión para descubrir fuentes con IA');
+    const token = await getToken();
+    if (!token?.trim()) throw new Error('La sesión no está disponible. Inicia sesión de nuevo.');
+    return token;
+  };
+
   const [editedSources, setSources] = useState<RssSource[] | null>(null);
   const [newName, setNewName] = useState('');
   const [isSearching, setIsSearching] = useState(false);
@@ -433,7 +440,7 @@ export function SourcesDrawer({ isOpen, onOpenChange }: SourcesDrawerProps) {
     setIsSearching(true);
 
     try {
-      const rssUrl = await discoverRssSource(newName.trim());
+      const rssUrl = await discoverRssSource(newName.trim(), await discoveryToken());
       
       // Añadir automáticamente la fuente encontrada
       const newSource: RssSource = {
@@ -538,12 +545,12 @@ export function SourcesDrawer({ isOpen, onOpenChange }: SourcesDrawerProps) {
       console.log(`[SourcesDrawer] 🔍 Discovering local sources for "${city}" (province: "${province ?? 'none'}")`);
 
       // Buscar primero por ciudad específica
-      let discovered = await discoverLocalSources(city, 10);
+      let discovered = await discoverLocalSources(city, 10, await discoveryToken());
 
       // Si la ciudad devuelve pocos resultados (<3) y hay provincia, intentar por provincia
       if (discovered.length < 3 && province) {
         console.log(`[SourcesDrawer] ⚠️ Few results for "${city}" (${discovered.length}), falling back to province: "${province}"`);
-        const provinceResults = await discoverLocalSources(province, 10);
+        const provinceResults = await discoverLocalSources(province, 10, await discoveryToken());
 
         // Combinar resultados, evitando duplicados por nombre
         const existingNames = new Set(discovered.map(d => d.name.toLowerCase()));

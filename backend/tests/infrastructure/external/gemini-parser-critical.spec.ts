@@ -14,7 +14,7 @@ vi.mock('@google/generative-ai', () => ({
   getGenerativeModel() { return { generateContent: generate, embedContent: vi.fn() }; }
  },
 }));
-const input={title:'Título ficticio',content:'El informe describe un hecho y sus antecedentes verificables. '.repeat(20),source:'Fuente ficticia',language:'es',analysisMode:'moderate' as const};
+const input={title:'Título ficticio',content:'El informe describe un hecho y sus antecedentes verificables. '.repeat(20)+' una cita primera; una cita segunda; una cita tercera',source:'Fuente ficticia',language:'es',analysisMode:'moderate' as const};
 const valid={summary:'Un resumen editorial válido del hecho descrito.',factCheck:{claims:['El informe presenta datos'],verdict:'SupportedByArticle',reasoning:'Aparece en el texto'}};
 const response=(text:string,usageMetadata:unknown=null)=>({response:{text:()=>text,usageMetadata}});
 function setup() {const taximeter=new TokenTaximeter();return {client:new GeminiClient('fixture-key',taximeter),taximeter};}
@@ -40,7 +40,7 @@ describe('Gemini parser and repair through the public analysis API',()=>{
  });
  it('normalizes deep section objects and caps their size at the public boundary',async()=>{
   const {client}=setup();generate.mockResolvedValue(response(JSON.stringify({...valid,deep:{sections:{known:Array.from({length:14},(_,i)=>({text:'Conocido '+i})),unknown:[{value:'Sin contraste externo'}],quotes:[{quote:'Una cita literal'}],risks:Array.from({length:8},(_,i)=>({item:'Riesgo '+i}))}}})));
-  const result=await client.analyzeArticle({...input,analysisMode:'deep'});
+  const result=await client.analyzeArticle({...input,content:input.content+' Una cita literal',analysisMode:'deep'});
   expect(result.deep?.sections.known).toHaveLength(10);expect(result.deep?.sections.risks).toHaveLength(4);expect(result.deep?.sections.unknown).toEqual(['Sin contraste externo']);expect(result.deep?.sections.quotes).toEqual(['Una cita literal']);expect(generate).toHaveBeenCalledOnce();
  });
  it('uses a bounded source extract when the model omits a summary, with no repair request',async()=>{
@@ -245,9 +245,9 @@ describe('public parser boundaries and native codec recovery',()=>{
   const{client}=setup();generate.mockResolvedValueOnce(response(JSON.stringify({...valid,biasIndicators:quotedSignals,biasComment:'   ',reliabilityComment:'  Una   explicación  '}))).mockResolvedValueOnce(response(JSON.stringify({...valid,biasIndicators:quotedSignals,biasComment:'x'.repeat(221)})));
   const result=await client.analyzeArticle(input);expect(result.biasComment).toBeUndefined();expect(result.reliabilityComment).toBe('Una explicación');expect((await client.analyzeArticle(input)).biasComment).toHaveLength(220);expect(generate).toHaveBeenCalledTimes(2);
  });
- it('limits deep quotes to24words and uses explicit fallback when cleaning removes all source characters',async()=>{
+ it('preserves complete deep quotes and uses explicit fallback when cleaning removes all source characters',async()=>{
   const{client}=setup();generate.mockResolvedValueOnce(response(JSON.stringify({...valid,deep:{sections:{quotes:['palabra '.repeat(30)]}}}))).mockResolvedValueOnce(response('{}'));
-  expect((await client.analyzeArticle({...input,analysisMode:'deep'})).deep?.sections.quotes[0].split(/\s+/)).toHaveLength(24);
+  expect((await client.analyzeArticle({...input,content:input.content+' palabra '.repeat(30),analysisMode:'deep'})).deep?.sections.quotes[0]).toBe('palabra '.repeat(30).trim());
   expect((await client.analyzeArticle({...input,content:'\u0000'.repeat(60)})).summary).toBe('No hay texto suficiente para resumir con el extracto disponible.');expect(generate).toHaveBeenCalledTimes(2);
  });
  it('recovers safely when the native JSON decoder throws a non-Error diagnostic without exposing it',async()=>{

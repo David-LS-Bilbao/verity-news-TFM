@@ -32,10 +32,9 @@ describe('TokenTaximeter - Zona Crítica (100% coverage)', () => {
     it('should calculate cost correctly for input and output tokens', () => {
       const cost = taximeter['calculateCostEUR'](1_000_000, 1_000_000);
       
-      // 1M input: (1M / 1M) * 0.075 = 0.075 USD
-      // 1M output: (1M / 1M) * 0.30 = 0.30 USD
-      // Total: 0.375 USD * 0.95 EUR/USD = 0.35625 EUR
-      expect(cost).toBeCloseTo(0.35625, 5);
+      // Published gemini-2.5-flash rates: 0.30 USD input + 2.50 USD output.
+      // Existing reporting conversion: 2.80 USD * 0.95 = 2.66 EUR.
+      expect(cost).toBeCloseTo(2.66, 8);
     });
 
     it('should calculate cost for zero tokens', () => {
@@ -46,10 +45,21 @@ describe('TokenTaximeter - Zona Crítica (100% coverage)', () => {
     it('should calculate cost for realistic API call (5K input, 500 output)', () => {
       const cost = taximeter['calculateCostEUR'](5000, 500);
       
-      // 5K input: (5000 / 1M) * 0.075 = 0.000375 USD
-      // 500 output: (500 / 1M) * 0.30 = 0.00015 USD
-      // Total: 0.000525 USD * 0.95 = 0.00049875 EUR
-      expect(cost).toBeCloseTo(0.00049875, 8);
+      // 5K input costs 0.00150 USD; 500 output costs 0.00125 USD.
+      // (0.00150 + 0.00125) * 0.95 = 0.0026125 EUR.
+      expect(cost).toBeCloseTo(0.0026125, 10);
+    });
+  });
+
+  describe('Published model price regressions', () => {
+    it.each([
+      { input: 1_000_000, output: 0, eur: 0.285 },
+      { input: 0, output: 1_000_000, eur: 2.375 },
+      { input: 1, output: 1, eur: 0.00000266 },
+      // 38 completion tokens already include 36 candidate + 2 thinking tokens.
+      { input: 449, output: 38, eur: 0.000218215 },
+    ])('charges input=$input and billable output=$output at the configured model rates', ({ input, output, eur }) => {
+      expect(taximeter.calculateCost(input, output)).toBeCloseTo(eur, 12);
     });
   });
 

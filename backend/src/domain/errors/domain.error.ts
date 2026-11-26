@@ -82,6 +82,13 @@ export class PaywallBlockedError extends DomainError {
   }
 }
 
+export class AnalysisInProgressError extends DomainError {
+  constructor() {
+    super('Ya hay una actualización en curso para esta noticia. Vuelve a intentarlo en unos segundos.',
+      409, 'ANALYSIS_IN_PROGRESS');
+  }
+}
+
 export class QuotaExceededError extends DomainError {
   constructor(message: string = 'Monthly quota exceeded', details?: Record<string, unknown>) {
     super(message, 429, 'QUOTA_EXCEEDED', details);

@@ -33,6 +33,15 @@ export interface INewsArticleRepository {
   save(article: NewsArticle): Promise<void>;
 
   /**
+   * Run analysis work under an exclusive lock shared by backend instances.
+   * Returns immediately when another worker holds the article's lock.
+   */
+  tryWithAnalysisLock?<T>(
+    articleId: string,
+    work: () => Promise<T>
+  ): Promise<{ acquired: true; value: T } | { acquired: false }>;
+
+  /**
    * Save multiple news articles in a transaction
    * @throws InfrastructureError if database operation fails
    */

@@ -13,9 +13,9 @@ import { Request, Response } from 'express';
 import { AnalyzeArticleUseCase } from '../../../application/use-cases/analyze-article.usecase';
 import { analyzeArticleSchema, analyzeBatchSchema } from '../schemas/analyze.schema';
 import { UserStatsTracker } from '../../monitoring/user-stats-tracker';
-import { EntityNotFoundError, PaywallBlockedError, QuotaExceededError, FeatureLockedError, UnauthorizedError } from '../../../domain/errors/domain.error';
+import { AnalysisInProgressError, EntityNotFoundError, PaywallBlockedError, QuotaExceededError, FeatureLockedError, UnauthorizedError } from '../../../domain/errors/domain.error';
 import { AiDisabledError } from '../../../domain/errors/infrastructure.error';
-import { sanitizeArticleAnalysis } from '../dto/article-analysis.dto';
+import { canViewDeepAnalysis, sanitizeArticleAnalysis } from '../dto/article-analysis.dto';
 
 export class AnalyzeController {
   constructor(private readonly analyzeArticleUseCase: AnalyzeArticleUseCase) {}
@@ -43,9 +43,7 @@ export class AnalyzeController {
     const validatedInput = analyzeArticleSchema.parse(req.body);
     console.log(`[AnalyzeController]    ✅ Validation passed`);
 
-    const hasPremiumPlan = req.user?.subscriptionPlan === 'PREMIUM';
-    const hasDeepEntitlement = req.user?.entitlements?.deepAnalysis === true;
-    const canUseDeepAnalysis = hasPremiumPlan || hasDeepEntitlement;
+    const canUseDeepAnalysis = canViewDeepAnalysis(req.user);
     if (validatedInput.mode === 'deep' && !canUseDeepAnalysis) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.status(403).json({
@@ -101,7 +99,8 @@ export class AnalyzeController {
     } catch (error) {
       // These errors are guaranteed before provider execution in this use case.
       if (error instanceof EntityNotFoundError || error instanceof PaywallBlockedError ||
-          error instanceof QuotaExceededError || error instanceof FeatureLockedError || error instanceof AiDisabledError) {
+          error instanceof QuotaExceededError || error instanceof FeatureLockedError ||
+          error instanceof AiDisabledError || error instanceof AnalysisInProgressError) {
         await UserStatsTracker.releaseUsage(reservation);
       }
       // Unknown/provider/DB outcomes remain reserved across retries and restarts.
@@ -113,7 +112,7 @@ export class AnalyzeController {
       biasScore: result.biasScore,
     });
 
-    const publicAnalysis = sanitizeArticleAnalysis(result.analysis);
+    const publicAnalysis = sanitizeArticleAnalysis(result.analysis, req.user);
 
     console.log(`[AnalyzeController]    📤 Sending response (200 OK)`);
 

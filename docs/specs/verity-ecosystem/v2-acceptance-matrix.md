@@ -1,5 +1,13 @@
 # Matriz de aceptación v2.0 tras V2-01
 
+**Seguimiento — 2026-11-26.** Verificados desde la interfaz el análisis guardado por rol, la cuota, la navegación en escritorio y vista móvil, MBA y Observer. David aceptó esa ronda de uso local el 24 de noviembre. La compilación nueva pasó el 26 de noviembre 8/8 recorridos integrados de versión de análisis, aviso, actualización fallida y privacidad, además de 4/4 pruebas del lanzador. AC13 conserva la aceptación de navegación en ese alcance. AC01 mantiene la revisión factual aplazada y la candidata final requiere aceptación propia. [Informe de interfaz](hito4-ui-validation.md).
+
+**Calibración del 23 de noviembre.** El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. La revisión factual mantiene sus criterios. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. [Informe 1.3.2](hito4-calibration-v132.md).
+
+
+**Seguimiento de Hito 4 del 16 de noviembre:** recorridos parciales confirmados por David, sin aceptación integral. El lote completo del prompt 1.2.4 termina 7/7 técnicamente y mantiene 5/7 conformes provisionalmente: la atribución personal incorrecta anterior no reaparece, pero dos salidas alteran citas brutas. El parser se endureció después y se comprobó offline; no se hereda la calificación de otro código. Validación editorial cerrada; aceptación factual de AC01 y uso de AC13 pendientes. La evaluación RAG histórica de AC12 conserva su alcance propio. [Informe 1.2.4](hito4-calibration-attribution-v124.md).
+
+
 **Actualización de cierre Hito3:** AC01/AC12 verificados técnicamente en local con evaluación real independiente y replay SQL. QA-02 cerrado en su alcance crítico. La aceptación de producto/candidata continúa pendiente de David en Hito4. [Evidencia y límites](hito3-closure.md).
 
 Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md); incidencias en [v2-backlog.md](v2-backlog.md). AUDnnn abrevia V2-AUD-nnn. Esta matriz distingue evidencia histórica, inspección y sondas actuales de aceptación final. Ningún AC se da por cerrado para la candidata completa en este hito.
@@ -7,7 +15,7 @@ Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md
 | Criterio | Estado vigente | Objetivo | Evidencia / bloqueo | Comprobación restante |
 | --- | --- | --- | --- | --- |
 | AC01 | Verificado técnicamente en local; UAT pendiente | Flujos Verity y aislamiento | Cadena Firebase A/B, cuotas/concurrencia, parser100%, RAG independiente V2 y replay SQL correctos. | Revisión factual y aceptación integral de David antes de candidata. |
-| AC02 | Lector local validado; UAT pendiente | Lectura MBA sin efectos | Cinco recorridos reales,8 tablas idénticas y contadores externos0 en el backend; cadena conjunta sin cambios MBA. | Aceptación de la candidata final con David. |
+| AC02 | Lector local validado y uso local aceptado | Lectura MBA sin efectos | Cinco recorridos reales,8 tablas idénticas y contadores externos0 en el backend; cadena conjunta sin cambios MBA. | Aceptación de la candidata final con David. |
 | AC03 | Regresiones y cadena local correctas | Observer denegado a no-admin | Persistencia limitada a público, purga por UID; denegaciones reales de lector/anónimo y ausencia de datosA tras loginB. | Revisión final de privacidad y aceptación, sin confundir acceso lector con rol admin. |
 | AC04 | Cadena local positiva validada | Observer administrativo | Cuatro APIs agregadas con ambas fuentes/DB y panel visible con Firebase real; sin secreto interno deniega. | Revisión de entrega/configuración sobre artefacto candidato. |
 | AC05 | Denegaciones locales verificadas | POST MBA sin efectos | Pruebas de permisos, denegaciones reales a visitante/lector y snapshots completos idénticos. | Repetir pruebas afectadas si cambian roles, rutas o empaquetado. |
@@ -18,7 +26,7 @@ Fecha: 2026-11-13. Código auditado:65f1df4. Fuente normativa: [spec.md](spec.md
 | AC10 | Evidencia local diferenciada | Fallos e identidad | Caída real MBA, cuenta desactivada401 y token revocado401; errores de identidad/ambas fuentes cubiertos por pruebas aisladas. | No atribuir a Firebase real los fallos simulados de indisponibilidad; revisión de entrega. |
 | AC11 | Caída aislada comprobada | Independencia noticias/MBA | MBA detenido: noticias200, proxy lector503 y Observer parcial200. | Ensayo de recuperación/operación y aceptación según candidata. |
 | AC12 | Verificado técnicamente en local; corte productivo pendiente | Búsqueda/chat/espacio |001/768/L2 y frases verificadas:31/32positivas,32/32negativas; namespace/backfill/retorno y64vectores/96consultas en SQL. | Revisión factual/UAT; presupuesto operativo, inventario y migración/corte autorizados antes de producción. |
-| AC13 | Técnica local parcial; UAT pendiente | Navegación y uso | Filtros rápidos corregidos; historial/retorno/móvil del lector5/5; cambio real de cuenta correcto. | Guion de David en escritorio/móvil/teclado y segunda ronda de correcciones. |
+| AC13 | Uso de interfaz local aceptado el 24 de noviembre | Navegación y uso | Chromium verificó invitado, MBA, perfiles por rol, móvil y teclado. El retorno de foco del menú móvil pasó tras corregirlo. David aceptó la ronda local. | Repetir los recorridos afectados por los cambios de la candidata. |
 | AC14 | Correcciones funcionales verificadas; cierre final pendiente | Privacidad y permisos | DTO privado excluido, UID/cache/perfil, autenticación actual y pruebas reales de almacenamiento/denegación. | Revisión global de logs/configuración y privacidad de la candidata; no certificada por recuento de tests. |
 
 ## Correcciones y validación posterior — revisión3
@@ -39,7 +47,7 @@ La revisión2 del [roadmap](roadmap-v2.0.md) estableció estas dependencias; la 
 
 ## Preparación de las pruebas de uso locales
 
-Sin ejecución de UAT ni aceptación de David todavía. Preparar visitante, lectorA, lectorB y administrador de prueba; datos sintéticos o autorizados y destinos aislados. Las pruebas que necesiten IA real tendrán plan/presupuesto específico. No usar credenciales o datos de V1 por conveniencia.
+El guion siguiente se conserva como plan de tareas. Ya hay ejecución parcial y confirmaciones de David según el seguimiento vigente; no hay aceptación integral. Mantener visitante, lectorA, lectorB y administrador de prueba; datos sintéticos o autorizados y destinos aislados. Las pruebas que necesiten IA real tendrán plan/presupuesto específico. No usar credenciales o datos de V1 por conveniencia.
 
 | Tarea de David | Caso de preparación | Resultado a observar |
 | --- | --- | --- |
@@ -54,3 +62,11 @@ Sin ejecución de UAT ni aceptación de David todavía. Preparar visitante, lect
 | Usar móvil y teclado | Repetir recorridos prioritarios con viewport móvil y sin ratón. | Foco, controles accesibles, sin desbordamientos ni acciones inaccesibles. |
 
 Registrar ID de tarea/incidencia, rol, dispositivo, resultado esperado/real, impacto, evidencia saneada, commit y repetición. Dos rondas: descubrimiento y comprobación de correcciones. La aceptación la realiza David; no se deduce de un test automatizado.
+
+## Ampliación aprobada durante Hito4: invitado sin sesión
+
+Recorrido añadido el2026-11-14: abrir portada en navegador limpio, filtrar un tema público, abrir un detalle y su fuente original, explorar medios y volver sin crear identidad Firebase. Favoritos, ubicación personal, preferencias e IA ofrecen inicio/registro. La búsqueda semántica y el descubrimiento IA requieren identidad también por API; Observer y mantenimiento siguen restringidos. Repetir A→logout→invitado→B para comprobar que no reaparecen favoritos, análisis, plan o perfil de A. Verificar escritorio, móvil y enlace directo /news/:id?analyze=true sin generación ni peticiones privadas.
+
+La implementación y comprobación técnica de esta ampliación se registran en hito4-local-session.md; la aceptación humana y el resto del guion de Hito4 continúan abiertos.
+
+Ajuste posterior de la tarea invitado: comprobar un solo clic en título/imagen/«Leer en el medio» → URL original en otra pestaña; Verity conserva el banner de registro y «Analizar con IA» ofrece inicio de sesión. Probar también el enlace profundo público /news/:id, destino original inseguro y el recorrido interno sin cambios para usuarios con sesión. El banner se muestra en Verity, no dentro de la web del medio.

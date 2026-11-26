@@ -1,0 +1,22 @@
+{
+  "version": "verity-real-editorial-sources/v1",
+  "selectedFrom": "prior successful RSS probes; public at time of probe, rechecked before generation",
+  "articles": [
+    {
+      "sourceId": "eldiario",
+      "url": "https://www.eldiario.es/canariasahora/politica/irene-montero-gran-canaria-culpan-mujeres-migrantes-no-miremos_1_13664077.html",
+      "title": "Irene Montero, a Jordi Wild: “Culpan a las mujeres y a los migrantes para que no miremos hacia arriba”",
+      "publishedAt": "2026-11-14T12:58:19.000Z",
+      "sourceContentSha256": "4e66d4a95665dffedc2a93e5c93c52b2d27efd7a8c5f6cc7b9fc9bc8b08cfb6e",
+      "sourceProbeReport": "tmp/real-sources/probe-2026-11-14T13-37-35-887Z.json"
+    },
+    {
+      "sourceId": "guardian",
+      "url": "https://www.theguardian.com/uk-news/2026/nov/14/uk-weather-milder-weekend-autumn-freeze-frost",
+      "title": "Milder weekend forecast in UK as autumn freeze eases off",
+      "publishedAt": "2026-11-14T13:10:33.000Z",
+      "sourceContentSha256": "d2c4228d8a6b0c4e66cb4e8c24df060c585b515991bb7d35c39eb7da9b9201b3",
+      "sourceProbeReport": "tmp/real-sources/probe-2026-11-14T13-35-10-769Z.json"
+    }
+  ]
+}

@@ -18,16 +18,17 @@
 // ============================================================================
 // 1. GEMINI PRICING (USD per 1M tokens)
 // ============================================================================
-// Source: https://ai.google.dev/pricing
-// Last updated: 2026-02-05
-// Model: Gemini 2.5 Flash
+// Source: https://aistudio.google.com/docs/pricing#gemini-2.5-flash
+// Verified: 2026-11-14. Model: gemini-2.5-flash; standard text requests (not Batch).
+// Fallback estimates only: preserve the existing reporting currency conversion.
+// Revalidate before the 2026-12-01 alias migration; no automatic model or price swap.
 
 export const GEMINI_PRICING = {
-  /** Input tokens cost in USD per 1M tokens */
-  INPUT_COST_PER_1M_TOKENS: 0.075,
+  /** Text input cost in USD per 1M tokens */
+  INPUT_COST_PER_1M_TOKENS: 0.30,
 
-  /** Output tokens cost in USD per 1M tokens */
-  OUTPUT_COST_PER_1M_TOKENS: 0.30,
+  /** Text output cost in USD per 1M tokens, including billable thinking tokens */
+  OUTPUT_COST_PER_1M_TOKENS: 2.50,
 } as const;
 
 // ============================================================================

@@ -8,6 +8,8 @@
 
 import { Router } from 'express';
 import { SourcesController } from '../controllers/sources.controller';
+import { authenticate } from '../middleware/auth.middleware';
+import { requireAdministrator } from '../middleware/admin-auth.middleware';
 
 export function createSourcesRoutes(controller: SourcesController): Router {
   const router = Router();
@@ -19,7 +21,7 @@ export function createSourcesRoutes(controller: SourcesController): Router {
    * Body: { query: string }
    * Response: { success: true, data: { query: string, rssUrl: string } }
    */
-  router.post('/discover', async (req, res) => {
+  router.post('/discover', authenticate, async (req, res) => {
     await controller.discover(req, res);
   });
 
@@ -30,7 +32,7 @@ export function createSourcesRoutes(controller: SourcesController): Router {
    * Body: { location: string, limit?: number }
    * Response: { success: true, data: { sources: [...], fromCache: boolean, location: string } }
    */
-  router.post('/discover-local', async (req, res) => {
+  router.post('/discover-local', authenticate, async (req, res) => {
     await controller.discoverLocal(req, res);
   });
 
@@ -38,7 +40,7 @@ export function createSourcesRoutes(controller: SourcesController): Router {
    * GET /api/sources/cache-stats
    * Obtiene estadísticas del caché de descubrimiento local
    */
-  router.get('/cache-stats', async (req, res) => {
+  router.get('/cache-stats', requireAdministrator, async (req, res) => {
     await controller.getCacheStats(req, res);
   });
 
@@ -46,7 +48,7 @@ export function createSourcesRoutes(controller: SourcesController): Router {
    * POST /api/sources/clear-cache
    * Limpia el caché de descubrimiento local (admin/debugging)
    */
-  router.post('/clear-cache', async (req, res) => {
+  router.post('/clear-cache', requireAdministrator, async (req, res) => {
     await controller.clearCache(req, res);
   });
 

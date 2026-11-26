@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type RefObject } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,6 +41,49 @@ interface SidebarProps {
   onOpenChat?: () => void;
   isMobileOpen?: boolean;
   onMobileOpenChange?: (open: boolean) => void;
+  mobileMenuButton?: RefObject<HTMLButtonElement | null>;
+}
+
+function EcosystemLinks({ expanded, isAdmin, onNavigate }: {
+  expanded: boolean;
+  isAdmin: boolean;
+  onNavigate?: () => void;
+}) {
+  const links = [
+    { href: '/medios', label: 'Explorador de medios', icon: BarChart3 },
+    ...(isAdmin ? [{ href: '/admin/ai-usage', label: 'Administración IA', icon: Bot }] : []),
+  ];
+
+  return (
+    <div className="space-y-1 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+      {links.map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          onClick={onNavigate}
+          aria-label={label}
+          title={href === '/admin/ai-usage' ? 'AI Observer: uso y costes de IA' : label}
+          className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950"
+        >
+          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {expanded && <span className="text-sm font-medium">{label}</span>}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function GuestSignIn({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) {
+  return (
+    <div className="space-y-2">
+      {expanded && <p className="px-3 text-xs text-zinc-500">Modo invitado</p>}
+      <Link href="/login" onClick={onNavigate} aria-label="Iniciar sesión" title="Iniciar sesión o registrarse"
+        className="flex min-h-11 items-center justify-center gap-3 rounded-lg bg-blue-700 px-3 text-sm font-medium text-white hover:bg-blue-800">
+        <User className="h-5 w-5 shrink-0" aria-hidden="true" />
+        {expanded && <span>Iniciar sesión</span>}
+      </Link>
+    </div>
+  );
 }
 
 export function Sidebar({
@@ -48,8 +91,9 @@ export function Sidebar({
   onOpenChat,
   isMobileOpen: isMobileOpenProp,
   onMobileOpenChange,
+  mobileMenuButton,
 }: SidebarProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [isMobileOpenInternal, setIsMobileOpenInternal] = useState(false);
   const isMobileOpen = typeof isMobileOpenProp === 'boolean' ? isMobileOpenProp : isMobileOpenInternal;
   const setIsMobileOpen = onMobileOpenChange ?? setIsMobileOpenInternal;
@@ -245,14 +289,9 @@ export function Sidebar({
       label: 'Chat IA',
       icon: MessageSquare,
       onClick: () => {
+        if (!user) { router.push('/login'); return; }
         onOpenChat?.();
       },
-    },
-    {
-      label: 'Medios',
-      icon: BarChart3,
-      href: '/medios',
-      external: false,
     },
     {
       label: 'Fuentes RSS',
@@ -261,18 +300,22 @@ export function Sidebar({
         onOpenSources?.();
       },
     },
-    {
-      label: 'Uso IA',
-      icon: Bot,
-      href: '/admin/ai-usage',
-    },
-  ].filter(item => item.href !== '/admin/ai-usage' || isAdmin);
+  ].filter(item => Boolean(user) || !['Actualizar Todo', 'Fuentes RSS'].includes(item.label));
 
   return (
     <>
       {/* Mobile Sidebar Sheet */}
       <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
-        <SheetContent side="left" className="w-72 p-0">
+        <SheetContent
+          side="left"
+          className="w-72 p-0"
+          onCloseAutoFocus={(event) => {
+            const button = mobileMenuButton?.current;
+            if (!button?.isConnected) return;
+            event.preventDefault();
+            button.focus({ preventScroll: true });
+          }}
+        >
           <SheetHeader className="border-b border-zinc-200 dark:border-zinc-800 px-4 py-4">
             <SheetTitle className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
@@ -283,6 +326,7 @@ export function Sidebar({
           </SheetHeader>
 
           <nav className="px-3 py-4 space-y-4 overflow-y-auto h-[calc(100vh-80px)]">
+            <EcosystemLinks expanded isAdmin={isAdmin} onNavigate={() => setIsMobileOpen(false)} />
             <div className="px-2 py-2">
               <h3 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                 Temas
@@ -395,7 +439,7 @@ export function Sidebar({
 
             <div className="space-y-2">
               <Link
-                href="/settings"
+                href={user ? '/settings' : '/login'}
                 onClick={() => setIsMobileOpen(false)}
                 className="w-full h-11 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors flex items-center gap-3 px-3 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
               >
@@ -403,6 +447,7 @@ export function Sidebar({
                 <span className="text-sm">Ajustes</span>
               </Link>
 
+              {!user && <GuestSignIn expanded onNavigate={() => setIsMobileOpen(false)} />}
               {user && (
                 <Link
                   href="/profile"
@@ -428,7 +473,7 @@ export function Sidebar({
                 </Link>
               )}
 
-              <Button
+              {user && (<Button
                 variant="ghost"
                 size="icon"
                 onClick={async () => {
@@ -444,7 +489,7 @@ export function Sidebar({
               >
                 <LogOut className="h-5 w-5" />
                 <span className="text-sm ml-2">Salir</span>
-              </Button>
+              </Button>)}
             </div>
           </nav>
         </SheetContent>
@@ -480,6 +525,8 @@ export function Sidebar({
             variant="ghost"
             size="icon"
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? 'Contraer menú' : 'Expandir menú'}
+            aria-expanded={isOpen}
             className="h-9 w-9 shrink-0"
           >
             {isOpen ? (
@@ -492,6 +539,7 @@ export function Sidebar({
 
         {/* Navigation Items */}
         <nav className="flex-1 px-2 py-6 space-y-4 overflow-y-auto">
+          <EcosystemLinks expanded={isOpen} isAdmin={isAdmin} />
           {/* Sprint 20: Temas/Categorías */}
           {isOpen && (
             <div className="px-3 py-2">
@@ -611,7 +659,7 @@ export function Sidebar({
         <div className="border-t border-zinc-200 dark:border-zinc-800 px-2 py-4 space-y-2">
           {/* Settings Button (Sprint 19.8) */}
           <Link
-            href="/settings"
+            href={user ? '/settings' : '/login'}
             className="w-full h-11 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors flex items-center justify-center gap-3 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
             title={!isOpen ? 'Ajustes de Visualización' : undefined}
             onClick={() => setIsOpen(false)}
@@ -621,6 +669,7 @@ export function Sidebar({
           </Link>
 
           {/* User Profile */}
+          {!user && <GuestSignIn expanded={isOpen} />}
           {user && (
             <Link
               href="/profile"
@@ -647,7 +696,7 @@ export function Sidebar({
           )}
 
           {/* Logout Button */}
-          <Button
+          {user && (<Button
             variant="ghost"
             size="icon"
             onClick={async () => {
@@ -662,7 +711,7 @@ export function Sidebar({
           >
             <LogOut className="h-5 w-5" />
             {isOpen && <span className="text-sm ml-2">Salir</span>}
-          </Button>
+          </Button>)}
         </div>
       </aside>
 

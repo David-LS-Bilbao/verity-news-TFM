@@ -5,6 +5,12 @@ const logger = createModuleLogger('TokenAndCostService');
 
 const MICROS_PER_ONE_EUR = 1_000_000n;
 
+// Gemini 2.5 Flash standard text rates verified 2026-11-14:
+// https://aistudio.google.com/docs/pricing#gemini-2.5-flash
+// USD 0.30 input / 2.50 output per 1M (including billable thinking),
+// converted with the existing reporting factor 0.95 => EUR micros 285000 / 2375000.
+// Revalidate before the 2026-12-01 alias migration; no automatic price/model swap.
+// Defaults seed missing rows only; persisted historical price versions are not rewritten.
 const DEFAULT_MODEL_PRICING_CATALOG: Array<{
   provider: string;
   model: string;
@@ -16,8 +22,8 @@ const DEFAULT_MODEL_PRICING_CATALOG: Array<{
     provider: 'google',
     model: 'gemini-2.5-flash',
     currency: 'EUR',
-    inputCostMicrosPer1M: 71_250n,
-    outputCostMicrosPer1M: 285_000n,
+    inputCostMicrosPer1M: 285_000n,
+    outputCostMicrosPer1M: 2_375_000n,
   },
   {
     provider: 'google',

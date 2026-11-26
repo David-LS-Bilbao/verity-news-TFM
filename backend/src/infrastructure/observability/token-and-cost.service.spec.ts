@@ -21,7 +21,7 @@ describe('TokenAndCostService', () => {
     service = new TokenAndCostService(prismaMock);
   });
 
-  it('calculates estimated cost in micros EUR using active pricing', async () => {
+  it('uses the supplied persisted pricing version rather than silently rewriting its rates', async () => {
     prismaMock.aiModelPricing.findFirst.mockResolvedValue({
       id: 'pricing-1',
       currency: 'EUR',
@@ -67,5 +67,36 @@ describe('TokenAndCostService', () => {
     await service.ensureDefaultPricingCatalog();
 
     expect(prismaMock.aiModelPricing.create).toHaveBeenCalledTimes(2);
+    expect(prismaMock.aiModelPricing.create.mock.calls[0][0].data).toMatchObject({
+      provider: 'google', model: 'gemini-2.5-flash', currency: 'EUR',
+      inputCostMicrosPer1M: 285_000n, outputCostMicrosPer1M: 2_375_000n,
+    });
+    expect(prismaMock.aiModelPricing.create.mock.calls[1][0].data).toMatchObject({
+      model: 'text-embedding-004', inputCostMicrosPer1M: 71_250n, outputCostMicrosPer1M: 0n,
+    });
+  });
+
+  it.each([
+    { prompt: 1_000_000, output: 1_000_000, micros: 2_660_000n },
+    { prompt: 1_000_000, output: 0, micros: 285_000n },
+    { prompt: 0, output: 1_000_000, micros: 2_375_000n },
+    { prompt: 5000, output: 500, micros: 2613n },
+  ])('uses corrected Gemini rates and integer micro rounding for $prompt/$output', async ({ prompt, output, micros }) => {
+    prismaMock.aiModelPricing.findFirst.mockResolvedValue({ id: 'price-2026-11-14', currency: 'EUR',
+      inputCostMicrosPer1M: 285_000n, outputCostMicrosPer1M: 2_375_000n });
+    const observedAt = new Date('2026-11-14T12:00:00Z');
+    expect(await service.estimateCostMicrosEur({ provider: 'google', model: 'gemini-2.5-flash',
+      promptTokens: prompt, completionTokens: output, observedAt })).toEqual({
+        estimatedCostMicrosEur: micros, pricingId: 'price-2026-11-14', currency: 'EUR',
+      });
+    expect(prismaMock.aiModelPricing.findFirst.mock.calls[0][0].where.validFrom).toEqual({ lte: observedAt });
+    expect(prismaMock.aiModelPricing.create).not.toHaveBeenCalled();
+  });
+
+  it('does not automatically replace an existing active catalog with the new source defaults', async () => {
+    prismaMock.aiModelPricing.findFirst.mockResolvedValue({ id: 'older-persisted-price', inputCostMicrosPer1M: 71_250n });
+    await service.ensureDefaultPricingCatalog();
+    expect(prismaMock.aiModelPricing.create).not.toHaveBeenCalled();
+    expect(prismaMock.aiModelPricing.updateMany).not.toHaveBeenCalled();
   });
 });

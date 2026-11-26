@@ -8,17 +8,19 @@ import {
   getDailyAnalysisLimit,
   getMonthlyChatLimit,
   getUserPlanConfig,
-  GEMINI_PRICING,
-  CURRENCY_RATES,
 } from '../../src/config/constants';
 
 describe('constants helpers', () => {
-  it('calculateCostEUR calcula coste correctamente', () => {
-    const cost = calculateCostEUR(1_000_000, 1_000_000);
-    const expected = (GEMINI_PRICING.INPUT_COST_PER_1M_TOKENS + GEMINI_PRICING.OUTPUT_COST_PER_1M_TOKENS)
-      * CURRENCY_RATES.EUR_USD_RATE;
-
-    expect(cost).toBeCloseTo(expected, 6);
+  it.each([
+    { input: 1_000_000, output: 1_000_000, eur: 2.66 },
+    { input: 1_000_000, output: 0, eur: 0.285 },
+    { input: 0, output: 1_000_000, eur: 2.375 },
+    { input: 5000, output: 500, eur: 0.0026125 },
+    { input: 0, output: 0, eur: 0 },
+  ])('calculateCostEUR uses published model rates for input=$input/output=$output', ({ input, output, eur }) => {
+    // Independent expected amounts: Gemini 2.5 Flash 0.30/2.50 USD per 1M,
+    // retaining the existing 0.95 reporting conversion rather than deriving from the constants.
+    expect(calculateCostEUR(input, output)).toBeCloseTo(eur, 12);
   });
 
   it('getUserPlanConfig retorna plan por defecto y plan PRO', () => {

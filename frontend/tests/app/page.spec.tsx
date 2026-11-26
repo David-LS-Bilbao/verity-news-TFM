@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Home from '@/app/page';
 import type { NewsArticle } from '@/lib/api';
@@ -236,18 +236,36 @@ describe('Home Page - Infinite Scroll', () => {
     expect(screen.getByText(/Verificando sesi[oó]n/i)).toBeInTheDocument();
   });
 
-  it('redirige a /login si no hay usuario autenticado', async () => {
-    mockUseAuth.mockReturnValue({
-      user: null,
-      loading: false,
-    });
-
+  it('permite consultar noticias como invitado sin redirigir al login ni montar funciones privadas', () => {
+    mockUseAuth.mockReturnValue({ user: null, loading: false });
     renderWithProviders();
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Verity News' })).toBeInTheDocument();
+    expect(screen.getByRole('complementary', { name: 'Modo invitado' })).toBeInTheDocument();
+    expect(screen.getByText('Inicia sesión para solicitar análisis y conversar con la IA sobre esta noticia.')).toBeInTheDocument();
+    expect(screen.getByText('Puedes seguir consultando noticias y explorando medios sin registrarte.')).toBeInTheDocument();
+    expect(screen.getByTestId('news-grid')).toBeInTheDocument();
+    expect(screen.queryByTestId('general-chat-drawer')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('sources-drawer')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Iniciar sesión o registrarse' })).toHaveAttribute('href', '/login');
+  });
 
-    await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith('/login');
-    });
-    expect(screen.queryByText(/Verity News/i)).not.toBeInTheDocument();
+  it.each(['favorites', 'local'])('pide sesión en el tema personal %s sin mostrar datos privados', (topic) => {
+    mockUseAuth.mockReturnValue({ user: null, loading: false });
+    mockSearchParams.set('topic', topic);
+    renderWithProviders();
+    expect(screen.getByRole('heading', { name: 'Inicia sesión para continuar' })).toBeInTheDocument();
+    expect(screen.queryByTestId('news-grid')).not.toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('permite filtrar un tema público sin sesión', () => {
+    mockUseAuth.mockReturnValue({ user: null, loading: false });
+    mockSearchParams.set('topic', 'economia');
+    renderWithProviders();
+    expect(mockUseNewsInfinite).toHaveBeenCalledWith({ category: 'economia', limit: 20 });
+    expect(screen.getByTestId('news-grid')).toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('muestra estado de error cuando falla la carga', async () => {

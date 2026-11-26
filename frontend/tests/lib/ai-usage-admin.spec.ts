@@ -122,3 +122,13 @@ it('returns a controlled unavailable response when both source contracts are inv
   const response=await overview(request('admin-token'));
   expect(response.status).toBe(502); expect(response.headers.get('cache-control')).toBe('no-store');
 });
+
+describe('AI Observer redacted nonempty source aggregation', () => {
+ it('keeps a source available when its real run identifiers were intentionally redacted', async () => {
+  const row = { id: 'real-shaped-run', module: 'verity', operationKey: 'article_analysis', status: 'COMPLETED', provider: 'gemini', model: 'gemini-2.5-flash', requestId: null, correlationId: null, errorCode: null, errorMessage: null, createdAt: '2026-11-14T10:00:00.000Z', endpoint: null, userId: null, entityType: 'article', entityId: null, promptVersionId: null, completedAt: '2026-11-14T10:00:01.000Z', promptTokens: 100, completionTokens: 50, totalTokens: 150, latencyMs: 1000, estimatedCostMicrosEur: '340', promptVersion: null, metadataJson: null };
+  fetchMock.mockResolvedValueOnce(verified()).mockResolvedValueOnce(json({ success: true, data: { total: 1, runs: [row] } })).mockResolvedValueOnce(json({ success: true, data: { total: 0, runs: [] } }));
+  const response = await runs(request('admin-token')); expect(response.status).toBe(200);
+  const body = await response.json(); expect(body.sources.find((source: { key: string }) => source.key === 'verity').available).toBe(true);
+  expect(body.data.runs).toHaveLength(1); expect(body.data.runs[0]).toMatchObject({ requestId: null, correlationId: null, sourceSystem: 'verity' });
+ });
+});

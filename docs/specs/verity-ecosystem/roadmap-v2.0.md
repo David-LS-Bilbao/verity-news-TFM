@@ -1,6 +1,13 @@
 # Verity News 2.0: roadmap revisado tras la auditoría
 
+**Seguimiento más reciente — 2026-11-26.** Ronda de interfaz aceptada por David el 24 de noviembre. El 26 de noviembre se cargó la compilación conjunta con versionado de análisis y pasaron 8/8 comprobaciones de navegador y 4/4 del lanzador offline. V2-04 queda cerrado en su alcance técnico y de uso local. La revisión editorial aplazada permanece como deuda y V2-05 aún no tiene candidata congelada. [Informe de interfaz](hito4-ui-validation.md).
+
+**Calibración del 23 de noviembre.** El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. Economía profundo termina en 867/2.200 tokens. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. Reserva acumulada 3,196341 € de 4 €, con 0,803659 € disponibles. [Informe 1.3.2](hito4-calibration-v132.md).
+
+
 **Revisión4 — Hito 3 técnico cerrado (2026-11-13):** evaluación independiente V2 superada, replay SQL y cadena Firebase correctos; QA-02 acreditado en su alcance crítico. [Informe de cierre](hito3-closure.md). Corresponde Hito4 de revisión factual y uso con David. No hay aceptación humana ni habilitación productiva. Las referencias de revisión3 se conservan como antecedentes.
+
+**Seguimiento de Hito 4 del 16 de noviembre:** recorridos parciales confirmados por David; aceptación integral pendiente. La calibración completa del prompt 1.2.4 obtiene 7/7 respuestas técnicas y 5/7 conformes provisionalmente según revisión del asistente. Ya no atribuye el dato del capitán a Montero, pero las citas brutas alteradas mantienen cerrada la validación. Después se corrigieron dos huecos del parser sin nuevas llamadas; esa corrección no se presenta como receta completa evaluada realmente. [Informe 1.2.4](hito4-calibration-attribution-v124.md). Reserva acumulada: 2,158945 EUR de 4 EUR; disponible 1,841055 EUR, sin equivaler a factura o presupuesto productivo.
 
 Revisión3, 2026-11-13. Ejecución local autorizada de 02A–F y de V2-03 técnico, con commits separados y pruebas. Base de esta ejecución:4f332af; auditoría histórica de código65f1df4. Rama integration/verity-ecosystem; main sigue en f081f4c. La autorización no incluye publicación, despliegue ni aceptación humana.
 
@@ -13,12 +20,12 @@ Entregar Verity News 2.0 con noticias, MBA integrado para lectores y AI Observer
 | Área | Evidencia disponible vigente | Bloqueo/pendiente actual |
 | --- | --- | --- |
 | Diagnóstico | V2-01 cerrado y16 correcciones posteriores implementadas. | Cierre de producto sujeto a gates/aceptación, no al diagnóstico. |
-| Calidad |1538 pruebas backend,467 harness,145 integración Verity con replay actual y67 checkpoints Firebase; tipos/build correctos. QA-02 crítico100% documentado. MBA/frontend conservan evidencia anterior sin cambios de código. | Aceptación humana, revisión de candidata y45 advertencias frontend visibles. |
+| Calidad (evidencia de cierre Hito 3, anterior a los cambios de Hito 4) |1538 pruebas backend,467 harness,145 integración Verity con replay actual y67 checkpoints Firebase; tipos/build correctos. QA-02 crítico100% documentado. MBA/frontend conservan evidencia anterior sin cambios de código. | Aceptación humana, revisión de candidata y45 advertencias frontend visibles. |
 | Verity | DTO, identidad, cuotas/favoritos y RAG local con namespace/modelo explícitos, evidencia y retorno probado. | Revisión factual/UAT y controles/corte productivos. |
 | Cliente/sesión | Caché/persistencia por identidad, perfil/entitlements tardíos, UI de cuotas y cambio real A→salida→B correctos. | Aceptación humana escritorio/móvil/teclado y revisión de candidata. |
 | MBA | DTO público, frontera de telemetría, lotes pendientes y lectura real5/5 con snapshots idénticos. | Calidad/operación de IA según alcance, revisión de deuda residual y UAT. |
 | Observer | Cuatro APIs y panel con administrador real; parcial real al detenerMBA; denegación de roles/revocación verificadas. | Configuración/privacidad y operación de la candidata final. |
-| IA/RAG/operación | D3 local001/768/L2; calibración16/16+16/16 y validación31/32+32/32; replay64vectores/96consultas. Reserva acumulada0,601147EUR de4EUR. | Aceptación/corte de RAG; OPS productivos y TD-DEP-001/002 permanecen con sus puertas. |
+| IA/RAG/operación | D3 local001/768/L2; calibración16/16+16/16 y validación31/32+32/32; replay64vectores/96consultas. Reserva histórica al cierre de Hito 3:0,601147EUR de4EUR; el acumulado vigente figura al inicio. | Aceptación/corte de RAG; OPS productivos y TD-DEP-001/002 permanecen con sus puertas. |
 | Entrega | Plan/workflow preparados; todo este lote local y sin desplegar. | CI remoto, recetas/imágenes, inventarioV1/VPS, backup/retorno y aceptación. |
 
 Fuentes: [auditoría](v2-audit.md), [backlog](v2-backlog.md), [matriz AC](v2-acceptance-matrix.md), [deuda](technical-debt.md), [especificación](spec.md) y [CALIDAD](../../CALIDAD.md). Los límites y fechas de las evidencias se conservan en los informes originales.
@@ -40,8 +47,8 @@ Fuentes: [auditoría](v2-audit.md), [backlog](v2-backlog.md), [matriz AC](v2-acc
 | V2-01 Auditoría | Cerrado como diagnóstico. Base del backlog/matriz. | Entregables disponibles; no da por cerrados los AC del producto. |
 | V2-02 Correcciones | 02A–F y consolidación técnica local completadas; controles productivos mantienen puertas propias. | Once P1 corregidos con evidencia; P2 cerrados o aceptados como deuda con mitigación; RAG/OPS resueltos según capacidades entregadas. |
 | V2-03 Integración local | Cerrado técnicamente: cadena67, calidad crítica, cualificación IA real V2 y replay SQL correctos. | Cadena completa navegador→Next→Verity/MBA→DB/Observer con identidad real de prueba, fallos y privacidad; QA01/02 y QA03-local satisfechos. |
-| V2-04 Pruebas de uso | Siguiente hito; guion preparado y pendiente de ejecución con David. | David completa tareas y segunda ronda de correcciones en escritorio/móvil/teclado. Si aparece un P1, volver al lote correspondiente y repetir. |
-| V2-05 Candidata | Fijar alcance y SHA después de aceptación local. | AC aplicables con evidencia, sin P0/P1 abiertos, decisiones de deuda explícitas y notas de versión. Identificar v2.0.0-rc.N. |
+| V2-04 Pruebas de uso | Cerrado en alcance local: ronda aceptada por David el 24 de noviembre y recorrido de versionado repetido sobre la compilación conjunta el 26. | Interfaz, roles y caché comprobados. Hallazgos editoriales aplazados registrados; no equivalen a aprobación de IA productiva ni de la candidata. |
+| V2-05 Candidata | Fijar alcance y SHA después de aceptación local. | AC aplicables con evidencia, sin P0/P1 abiertos, decisiones de deuda explícitas y notas de versión. Resolver la discrepancia entre el hash de cualificación RAG actual y el archivo de Hito 3 antes de atribuirle ese replay a la candidata. Identificar v2.0.0-rc.N. |
 | V2-06 CI y revisión de entrega | Preparación/feedback puede empezar antes; cierre sobre resultado final. | Revisión completa y CI remoto verde sobre el SHA final. Si el merge cambia el SHA, repetir CI y comprobaciones afectadas antes de estable. |
 | V2-07 Ensayo de entrega | Solo tras puertas locales, con destino/configuración concretos. | Paquete verificado, staging separado si capacidad lo permite, migraciones y restauración ensayadas, identidad/datos preservados y convivencia con V1/n8n. |
 | V2-08 Sustitución controlada | Corte revisado en verity.davlos.es. | Artefactos productivos verificados, backup/política de escrituras, salud y recorridos esenciales correctos; retorno ejecutable. |
@@ -127,4 +134,36 @@ Medir CPU/RAM/disco y carga de n8n antes de alojarV1/candidata a la vez; 8 GB no
 
 Objetivo final: alcance acordado y AC aplicables cerrados sobre el SHA/artefactos finales, aceptación local y desplegada, datos/identidad preservados, CI remoto correcto, ensayo de entrega/retorno y estabilización completados. Las deudas residuales se documentan y aceptan; no se oculta una función incluida rota.
 
-Ahora: V2-03 cerrado técnicamente según el [expediente de cierre](hito3-closure.md). AC01/AC12 están verificados técnicamente en local y conservan aceptación de producto/corte posterior; QA-02 crítico acreditado. Corresponde ejecutar V2-04 con David, sin presentar los tests como aceptación humana. QA-05 reduce a cero los críticos reportados; TD-DEP-001/002 conservan dos avisos altos condicionados pendientes de revisión. TD-OPS-002 permanece como puerta antes de IA productiva compartida; el guard de4EUR es exclusivamente de pruebas. No se ha publicado, fusionado ni desplegado esta revisión.
+Ahora: V2-03 cerrado técnicamente según el [expediente de cierre](hito3-closure.md) y V2-04 cerrado en su alcance local tras la aceptación de interfaz del 24 de noviembre y la repetición integrada del 26. AC01/AC12 conservan aceptación de producto/corte posterior y AC01 mantiene revisión factual aplazada; QA-02 crítico acreditado. Corresponde preparar V2-05 sin presentar la verificación de navegador como aprobación de la candidata. QA-05 reduce a cero los críticos reportados; TD-DEP-001/002 conservan dos avisos altos condicionados pendientes de revisión. TD-OPS-002 permanece como puerta antes de IA productiva compartida; el guard de 4 EUR es exclusivamente de pruebas. La publicación de la rama de integración se comprueba por separado y no implica fusión ni despliegue.
+
+## Seguimiento Hito4: fuentes reales y metodología (2026-11-14)
+
+David confirma los recorridos funcionales y solicita evaluar RSS/contenido/modelos reales según METODOLOGIA_ANALISIS_IA.md. [Primer resultado editorial](hito4-real-sources-results.md): sondas reales,12 generaciones y comparación pareada exploratoria; contratos/citas/magnitudes y estimación de costes corregidos. No equivale a validación independiente ni a cadena completa. Últimos ajustes1.2.1/1.1.1 conservan prueba offline y validación real pendiente al cambiar los cuerpos. Actualización posterior: Jina gratuito comunicado por David y extracción/ingesta acotada con standard/deep reales completadas; verificación de permisos/cache y contrato Observer corregidos. Esto no certifica todos los RSS ni el índice real. Antes de certificar candidata: corpus congelado, validación independiente, RAG sobre noticias reales, caché por versión y revisión del modelo antes de su cambio de alias anunciado. V1/VPS siguen sin sustitución.
+
+
+## Seguimiento tras la calibración del 16 de noviembre
+
+Corregir la atribución de identidades/roles no explícitos y la generación de citas, conservar las entradas/referencias/rúbrica y reevaluar la receta. No abrir la validación independiente con el resultado actual. El ensayo anterior dirigido de 2/2 no sustituye el resultado completo de 5/7; tampoco se combinan aprobados de recetas distintas para declarar éxito.
+
+Después corresponde validar el conjunto reservado con receta congelada, actualizar de forma controlada la sesión local y completar la cadena UI→API→DB/Observer y la aceptación humana afectada. La última repetición utilizó cliente/parser reales sobre textos congelados; no importó sus siete resultados a UAT ni acreditó automáticamente todo el sistema desde la interfaz. Los 48/48 tests específicos y la última suite completa de backend de 1.664/1.664 tienen alcances distintos.
+
+La secuencia posterior se mantiene: cierre de Hito 4 → candidata y revisión del trabajo local → CI final → ensayo de entrega/retorno → sustitución controlada de V1 → estabilización. Las secciones anteriores conservan antecedentes fechados; esta actualización y su informe enlazado fijan el estado actual, sin cerrar los bloqueos de operación o entrega.
+
+
+### Actualización de la puerta siguiente — receta 1.2.4
+
+La corrección y el nuevo lote están realizados según el informe vigente. Resolver la generación de citas con evidencia estructurada/verificable, conservar la puerta de calibración y cualificar la receta final, incluido el parser corregido después del ensayo. La validación independiente sigue cerrada. No se abren nuevos ensayos de pago por el mero remanente del subtecho anterior. Después se mantienen UAT integral y los hitos de candidata, CI, entrega y sustitución controlada.
+
+
+### Seguimiento de la selección estructurada — 2026-11-21
+
+La implementación offline del mecanismo ya está completada. La reserva estimada de un lote de siete peticiones es 0,342067 EUR; no se ha consumido. Restan 1,841055 EUR de la campaña. El cierre editorial exige calibración completa de la receta final y revisión humana: no se sustituye por cobertura, compatibilidad legacy o selección vacía. Tras esa puerta se mantienen validación reservada, actualización controlada de UAT y pruebas de uso integrales antes de candidata/CI/entrega.
+
+
+### Calibración real 1.3.0 terminada — 2026-11-21
+
+La preparación offline anterior se ha ejecutado sin cambiar parámetros durante el lote. El protocolo/literalidad mejora, pero no cierra la calidad editorial. La ficha JSON y el informe registran valores efectivos, hashes, scores antes/después del backend, longitudes, tokens y tres selecciones incompletas. Se conservan UAT integral, aceptación y los hitos posteriores de candidata/CI/entrega. No se inicia la validación reservada ni se modifica V1/VPS.
+
+### Calibración real 1.3.2 registrada — 2026-11-23
+
+El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. Se retoma el guion funcional local con noticias, persistencia, caché, roles, MBA y Observer. La preparación de una candidata sigue condicionada a la aceptación local y al tratamiento explícito de los pendientes aplicables. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. [Informe 1.3.2](hito4-calibration-v132.md).

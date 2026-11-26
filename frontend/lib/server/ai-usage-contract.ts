@@ -12,7 +12,8 @@ const array = (value: unknown, check: (row: unknown) => boolean): boolean => Arr
 const status = (value: unknown): boolean => ['PENDING','COMPLETED','FAILED','TIMEOUT','CANCELLED'].includes(String(value));
 const filters = (value: unknown): boolean => object(value) && nullableText(value.from) && nullableText(value.to);
 const optionalCount = (row: Row, names: string[]): boolean => names.every(name => row[name] === undefined || count(row[name]));
-const errorRow = (value: unknown): boolean => object(value) && fields(value, ['id','module','operationKey','requestId','correlationId','createdAt'], text) &&
+const errorRow = (value: unknown): boolean => object(value) && fields(value, ['id','module','operationKey','createdAt'], text) &&
+  fields(value, ['requestId','correlationId'], nullableText) &&
   status(value.status) && fields(value, ['provider','model','errorCode','errorMessage'], nullableText);
 const totals = (value: unknown): boolean => object(value) && fields(value, ['runs','promptTokens','completionTokens','totalTokens'], count) &&
   money(value.estimatedCostMicrosEur) && nullableNumber(value.avgLatencyMs) && optionalCount(value, ['tokenizedRuns','costedRuns','latencyRuns']);

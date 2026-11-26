@@ -16,6 +16,8 @@
 'use client';
 
 import { Suspense } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { GuestAccessPrompt } from '@/components/auth/guest-access-prompt';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Search, ExternalLink, AlertCircle, Zap, RefreshCw, Sparkles } from 'lucide-react';
@@ -203,6 +205,14 @@ function SearchResults() {
 
 // Wrapper with Suspense to handle useSearchParams
 export default function SearchPage() {
+  const { user, loading } = useAuth();
+  if (loading) return <p role="status" className="p-8">Comprobando sesión...</p>;
+  if (!user) {
+    return <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+      <h1 className="text-2xl font-bold">Búsqueda de noticias</h1>
+      <GuestAccessPrompt reason="Inicia sesión para buscar noticias. Puedes seguir consultando las noticias y sus temas como invitado." />
+    </main>;
+  }
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center">

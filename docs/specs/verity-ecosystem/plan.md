@@ -1,6 +1,6 @@
 # Verity Ecosystem: plan inicial de integración
 
-Estado vigente2026-11-13:V2-03 cerrado técnicamente en local; siguienteHito4 de revisión factual y uso con David. [Expediente de cierre](hito3-closure.md) y [roadmap v2.0](roadmap-v2.0.md). Las fases originales siguientes conservan su trazabilidad; no autorizan producción ni repetir ensayos consumidos.
+Estado vigente 2026-11-26: V2-03 cerrado técnicamente y V2-04 cerrado en alcance de uso local y versionado integrado. Sigue V2-05, preparación de candidata; la revisión editorial pendiente se conserva como deuda explícita. [Expediente de cierre Hito 3](hito3-closure.md), [interfaz Hito 4](hito4-ui-validation.md) y [roadmap v2.0](roadmap-v2.0.md). Las fases originales siguientes conservan su trazabilidad; no autorizan producción ni repetir ensayos consumidos.
 
 Estado vigente (2026-11-13): el itinerario hasta entrega pasa a [roadmap-v2.0.md](roadmap-v2.0.md). Primero revisión, correcciones, integración y aceptación de uso en local; después candidata, CI, ensayo y sustitución controlada de la V1 existente en IONOS. Firebase real y login email local ya tienen evidencia; La cadena conjunta ya tiene67 checkpoints locales correctos con Firebase real; RAG/operación y los gates restantes mantienen pendientes según el [informe vigente](v2-local-validation.md). Las fases y notas siguientes son el registro histórico, no una autorización de despliegue.
 Requisitos y decisiones: [spec.md](spec.md). Instrucciones: [AGENTS.md](../../../AGENTS.md).
@@ -279,3 +279,33 @@ Base65f1df4: once controles pasan y sondas offline documentan fallos fuera de su
 ## 32. Roadmap revisión2 tras auditoría — 2026-11-13
 
 A petición de David se revisa la planificación antes de implementar nada. El [roadmap único](roadmap-v2.0.md) conserva nueve IDs y desglosa V2-02 en contratosA y lotesB–F; adelanta integridad/QA-03-local, explicita RAG/OPS y hace incremental la validación. Backlog/matriz/deuda alineados;16 incidencias abiertas sin cambios. Propuesta para revisión, sin código, tests nuevos, servicios o acciones externas. Siguiente paso propuesto tras validación del itinerario:02A, no implementación inmediata del antiguo lote de privacidad.
+
+
+## 33. Hito 4: selección estructurada de citas — 2026-11-21
+
+Implementado catálogo de spans e IDs ligados a la fuente, selección por referencias y reconstrucción en backend; prompt1.3.0/reparación1.1.0, API pública conservada. Backend1.737/1.737, tipos correctos y cobertura100 % del helper nuevo. [Contrato, evidencia y siguientes puertas](hito4-structured-evidence.md). Sin nuevas llamadas reales, migraciones, reinicio UAT, cambios de stage, commit o publicación. Siguiente: cualificación real completa con protocolo/receta nuevos; validación editorial sigue cerrada y el último lote real conserva5/7provisional.
+
+
+## 34. Hito 4: calibración real 1.3.0 y parámetros registrados — 2026-11-21
+
+Ejecutadas las siete tareas originales con referencias/criterios intactos; protocolo7/7 y15referencias literales. Revisión preliminar del asistente5/7: fallan Economía/Robots estándar y persisten límites de contexto. Validación cerrada y Hito4abierto. [Informe detallado](hito4-calibration-v130.md), [parámetros JSON](calibration/analysis-v130.json) y copias privadas de receta/peticiones sin credenciales. Runner/harness62/62; mismos hashes de aplicación ya probados. Reserva0,342067EUR; restante1,498988EUR. No se modifica app, UAT, datos, stage, commits o despliegue en este ensayo. Siguiente: mejorar semántica/contexto con regresiones y nueva receta antes de reevaluar; aceptación humana y cadena integral siguen pendientes.
+
+## 35. Hito 4 · Ajuste semántico y citas contextuales
+
+El prompt 1.3.1 separa magnitudes y exige atribución de interpretaciones audiovisuales. La segmentación usa oraciones y cláusulas completas cuando caben. Se ejecutaron siete llamadas, con seis respuestas utilizables y dos conformes editorialmente en la revisión preliminar. Economía profundo alcanzó el límite de 2.200 tokens y la validación reservada queda cerrada. El siguiente lote requiere compactar el modo profundo y mejorar la atribución de claims y la selección de contexto. [Informe y evidencia](hito4-calibration-v131.md) y [parámetros y resultados](calibration/analysis-v131.json).
+
+## 36. Hito 4 · Preparación de la receta 1.3.2
+
+Ajustados el prompt profundo, el control de atribución y la selección y proyección de citas. Las pruebas locales incluyen persistencia de citas vacías, compatibilidad de forma y un replay del fallo audiovisual anterior. Se han reconstruido las siete peticiones para la siguiente calibración real, con reserva estimada de 0,349408 €. [Evidencia y parámetros](hito4-editorial-v132.md).
+
+## 37. Hito 4 · Calibración real 1.3.2 — 2026-11-23
+
+El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. El modo profundo cerró los dos JSON dentro del límite. La reserva fue de 0,349408 € dentro del máximo de pruebas de 4 €. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. El siguiente trabajo es el guion funcional en local sobre una sesión controlada, con aceptación integral pendiente. [Informe 1.3.2](hito4-calibration-v132.md) · [Resultados y parámetros efectivos](calibration/results-v132.json).
+
+## 38. Hito 4 · Pruebas de interfaz local — 2026-11-24
+
+Completada la ronda técnica en Chromium, con correcciones y repetición de las pruebas de foco, cuota, chat y Observer. David aceptó esa ronda local el 24 de noviembre de 2026. La implementación y la evidencia del versionado se registran en el informe de interfaz. El 26 de noviembre se cargó una sesión nueva con la compilación conjunta, cuentas temporales renovadas, datos sintéticos e IA deshabilitada; pasaron 8/8 recorridos integrados y 4/4 pruebas del lanzador. V2-04 se cierra en su alcance local. [Informe de interfaz](hito4-ui-validation.md).
+
+## 39. Cierre local de Hito 4 y entrada en V2-05 — 2026-11-26
+
+El cierre no activa IA real, RAG, CI remoto ni despliegue. La última revisión editorial provisional 1.3.2 continúa en 1/7, con hallazgos pendientes; David decidió aplazar nuevas calibraciones hasta disponer de más noticias. Siguiente trabajo: auditar los cambios locales sin consolidar, fijar alcance y deudas de la candidata, ejecutar los gates proporcionales y preparar un SHA reproducible para `v2.0.0-rc.N`. El VPS de V1 permanece fuera de este paso.

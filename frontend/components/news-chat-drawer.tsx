@@ -269,7 +269,7 @@ export function NewsChatDrawer({ articleId, articleTitle, onOpenGeneralChat }: N
               disabled={isLoading}
               className="flex-1"
             />
-            <Button type="submit" size="icon" disabled={isLoading || !inputValue.trim()}>
+            <Button type="submit" size="icon" aria-label="Enviar pregunta" disabled={isLoading || !inputValue.trim()}>
               {isLoading ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (

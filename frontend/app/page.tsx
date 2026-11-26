@@ -4,6 +4,8 @@ import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useInView } from 'react-intersection-observer';
 import { Menu } from 'lucide-react';
+import Link from 'next/link';
+import { GuestAccessPrompt } from '@/components/auth/guest-access-prompt';
 import { useAuth } from '@/context/AuthContext';
 import { type NewsArticle, type BiasDistribution } from '@/lib/api';
 import { NewsGrid } from '@/components/news/news-grid';
@@ -149,6 +151,7 @@ function HomeContent() {
   const [isSourcesOpen, setIsSourcesOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
 
   // The URL is the single source of truth for topic navigation.
   const topic = urlTopic || 'general';
@@ -214,16 +217,6 @@ function HomeContent() {
       ? queryError.message
       : 'Error al cargar las noticias'
     : null;
-
-  // =========================================================================
-  // PROTECCIÓN DE RUTA: Redirigir a /login si no hay usuario autenticado
-  // =========================================================================
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.replace('/login');
-    }
-  }, [authLoading, user, router]);
-
 
   // =========================================================================
   // Invalidar caché de React Query al cambiar de topic
@@ -296,37 +289,30 @@ function HomeContent() {
     );
   }
 
-  // =========================================================================
-  // NO AUTENTICADO: No renderizar nada (el useEffect redirige a /login)
-  // =========================================================================
-  if (!user) {
-    return null;
-  }
+  const guestPersonalTopic = !user && (topic === 'favorites' || topic === 'local');
 
-  // =========================================================================
-  // AUTENTICADO: Renderizar Dashboard completo
-  // =========================================================================
   return (
     <div className="flex h-screen bg-zinc-50 dark:bg-zinc-950">
       {/* Sidebar */}
       <Sidebar
         onOpenSources={() => setIsSourcesOpen(true)}
-        onOpenChat={() => setIsChatOpen(true)}
+        onOpenChat={() => user ? setIsChatOpen(true) : router.push('/login')}
         isMobileOpen={isMobileSidebarOpen}
         onMobileOpenChange={setIsMobileSidebarOpen}
+        mobileMenuButton={mobileMenuButton}
       />
 
       {/* Sources Drawer */}
-      <SourcesDrawer
+      {user && <SourcesDrawer
         isOpen={isSourcesOpen}
         onOpenChange={setIsSourcesOpen}
-      />
+      />}
 
       {/* General Chat Drawer (Sprint 19.6) */}
-      <GeneralChatDrawer
+      {user && <GeneralChatDrawer
         isOpen={isChatOpen}
         onOpenChange={setIsChatOpen}
-      />
+      />}
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden lg:ml-0">
@@ -339,7 +325,10 @@ function HomeContent() {
                 <Button
                   variant="outline"
                   size="icon"
+                  ref={mobileMenuButton}
                   onClick={() => setIsMobileSidebarOpen(true)}
+                  aria-expanded={isMobileSidebarOpen}
+                  aria-haspopup="dialog"
                   className="lg:hidden h-9 w-9 rounded-full bg-white/90 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-800 shadow-sm mt-1 sm:mt-0"
                   aria-label="Abrir menú"
                 >
@@ -379,6 +368,17 @@ function HomeContent() {
 
         {/* Scrollable Content Area */}
         <div className="flex-1 overflow-y-auto">
+          {!user && !guestPersonalTopic && (
+            <aside aria-label="Modo invitado" className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 bg-blue-50 px-4 py-3 text-sm dark:border-blue-900 dark:bg-blue-950 sm:px-6">
+              <div className="space-y-1">
+                <h2 className="font-semibold">Inicia sesión para continuar</h2>
+                <p>Inicia sesión para solicitar análisis y conversar con la IA sobre esta noticia.</p>
+                <p>Puedes seguir consultando noticias y explorando medios sin registrarte.</p>
+              </div>
+              <Link href="/login" className="shrink-0 font-semibold underline">Iniciar sesión o registrarse</Link>
+            </aside>
+          )}
+
           {/* WarmUp Banner (inline) - visible cuando hay datos cacheados + backend warming */}
           {backendStatus !== 'ready' && backendStatus !== 'checking' && newsData && newsData.data.length > 0 && (
             <WarmUpBanner
@@ -389,6 +389,10 @@ function HomeContent() {
           )}
 
           <div className="px-4 sm:px-6 py-8">
+            {guestPersonalTopic ? (
+              <GuestAccessPrompt reason={topic === 'favorites' ? 'Inicia sesión para guardar y consultar tus favoritos.' : 'Inicia sesión para personalizar las noticias de tu ubicación.'} />
+            ) : <>
+
             {/* Error State - solo mostrar si backend está ready (errores reales, no cold start) */}
             {error && backendStatus === 'ready' && (
               <div className="max-w-2xl mx-auto p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
@@ -517,6 +521,7 @@ function HomeContent() {
                 />
               </>
             )}
+            </>}
           </div>
         </div>
 

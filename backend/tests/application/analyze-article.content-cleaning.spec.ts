@@ -52,15 +52,14 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
   });
 
   it('filters garbage quote tokens from deep sections', () => {
-    const cleanedQuotes = (useCase as any).normalizeDeepQuotes(
-      ['"isSuscriberContent"', '"1003744124282_0"', '"Cita textual valida"'],
-      'El texto base incluye una cita: "Cita textual valida".',
-      ['Claim limpio sin metadatos']
-    ) as string[];
+    const cleanedQuotes = (useCase as any).normalizeDeepQuotes([
+      '"isSuscriberContent"',
+      '"1003744124282_0"',
+      '"Cita textual valida"',
+      '"\\u0069sSubscriberContent"',
+    ]);
 
-    expect(cleanedQuotes.some((quote) => /isSuscriberContent/i.test(quote))).toBe(false);
-    expect(cleanedQuotes.some((quote) => /1003744124282_0/.test(quote))).toBe(false);
-    expect(cleanedQuotes.some((quote) => /Cita textual valida/.test(quote))).toBe(true);
+    expect(cleanedQuotes).toEqual(['"Cita textual valida"']);
   });
 
   it('cuando hay formatError no genera secciones deep synthetic', () => {
@@ -249,7 +248,7 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
     ).toBeLessThanOrEqual(45);
   });
 
-  it('ensureDeepSections rellena known/unknown/risks/quotes cuando faltan datos', () => {
+  it('ensureDeepSections rellena known, unknown y risks y conserva quotes vacío', () => {
     const analysis = {
       summary: 'Resumen base para secciones deep',
       factualityStatus: 'no_determinable',
@@ -262,13 +261,12 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
       scrapedContentLength: 100,
       usedFallback: true,
       rssSnippetDetected: true,
-      analyzedText: 'Texto "cita valida" con soporte parcial.',
     });
 
     expect(result.deep.sections.known.length).toBeGreaterThan(0);
     expect(result.deep.sections.unknown.length).toBeGreaterThan(0);
     expect(result.deep.sections.risks.length).toBeGreaterThan(0);
-    expect(result.deep.sections.quotes.length).toBeGreaterThan(0);
+    expect(result.deep.sections.quotes).toEqual([]);
   });
 
   it('normalizeDeepSectionArray y normalizeDeepQuotes filtran ruido y respetan limites', () => {
@@ -282,12 +280,15 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
     expect(cleaned.length).toBeLessThanOrEqual(2);
     expect(cleaned[0].split(/\s+/).length).toBeLessThanOrEqual(5);
 
-    const quotes = (useCase as any).normalizeDeepQuotes(
-      ['"Quote uno valida"', '"Quote dos valida"'],
-      'Texto sin extras',
-      []
-    );
-    expect(quotes).toHaveLength(2);
+    const validQuotes = ['"Cita uno"', '"Cita dos"', '"Cita tres"', '"Cita cuatro"', '"Cita cinco"'];
+    const quotes = (useCase as any).normalizeDeepQuotes([
+      ' ',
+      validQuotes[0],
+      validQuotes[0],
+      '"isSuscriberContent"',
+      ...validQuotes.slice(1),
+    ]);
+    expect(quotes).toEqual(validQuotes.slice(0, 4));
   });
 
   it('isGarbageQuote, sanitizePotentialMojibake y clampNumber cubren ramas defensivas', () => {
@@ -481,7 +482,7 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
     expect((useCase as any).decodeHtmlEntities('&amp; &#35; &#x20;')).toContain('& #');
   });
 
-  it('ensureDeepSections y citas cubren branches de relleno y filtros de basura', () => {
+  it('ensureDeepSections deja quotes vacío cuando solo se reciben metadatos', () => {
     const enriched = (useCase as any).ensureDeepSections(
       {
         summary: 'Resumen utilizable',
@@ -494,14 +495,12 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
         scrapedContentLength: 1400,
         usedFallback: false,
         rssSnippetDetected: false,
-        analyzedText:
-          '"Cita 1 valida en articulo" "Cita 2 valida en articulo" "Cita 3 valida en articulo" "Cita 4 valida en articulo" "Cita 5 extra"',
       }
     );
 
     expect(enriched.deep.sections.known.length).toBeGreaterThan(0);
     expect(enriched.deep.sections.risks.length).toBeGreaterThan(0);
-    expect(enriched.deep.sections.quotes.length).toBeLessThanOrEqual(4);
+    expect(enriched.deep.sections.quotes).toEqual([]);
 
     expect((useCase as any).isGarbageQuote('')).toBe(true);
     expect((useCase as any).isGarbageQuote('"abc_12"')).toBe(true);

@@ -13,7 +13,8 @@ import { NewsArticle } from '../../../domain/entities/news-article.entity';
 import { getPrismaClient } from '../../persistence/prisma.client';
 import { ValidationError } from '../../../domain/errors/domain.error';
 import { z } from 'zod';
-import { sanitizeArticleAnalysis } from '../dto/article-analysis.dto';
+import { getAnalysisFreshness } from '../../../domain/services/article-analysis-freshness';
+import { canViewDeepAnalysis, sanitizeArticleAnalysis } from '../dto/article-analysis.dto';
 
 const newsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
@@ -128,30 +129,36 @@ function sanitizeResponsePayload<T>(value: T): T {
  * @param article - Domain entity
  * @param maskAnalysis - If true, hides AI analysis fields for privacy (user hasn't favorited)
  */
-function toHttpResponse(article: NewsArticle, maskAnalysis = false) {
+function toHttpResponse(article: NewsArticle, maskAnalysis = false, publicPreviewOnly = false, viewer?: unknown) {
   const json = article.toJSON();
-  const parsedAnalysis = article.getParsedAnalysis();
+  const blocked = json.analysisBlocked || json.accessStatus === 'PAYWALLED' || json.accessStatus === 'RESTRICTED';
+  if (publicPreviewOnly || blocked) json.content = null;
+  const hasAnalysis = !blocked && json.analyzedAt !== null;
 
-  // Check if analysis exists globally in DB
-  const hasAnalysis = json.analyzedAt !== null;
-
-  // PRIVACY: If user hasn't favorited, mask sensitive AI data
-  if (maskAnalysis) {
+  // Only unlocked, accessible results expose the analysis or its freshness.
+  if (maskAnalysis || publicPreviewOnly || blocked) {
     return sanitizeResponsePayload({
       ...json,
       // Mask AI fields (null indicates not available to this user)
       analysis: null,
       summary: null,
       biasScore: null,
+      ...(blocked ? { analyzedAt: null } : {}),
       // Signal that analysis exists and is ready for instant retrieval
       hasAnalysis,
     });
   }
 
-  // Normal response with full analysis (user has favorited or analysis doesn't exist)
+  const stored = article.getStoredAnalysis(canViewDeepAnalysis(viewer));
+  if (!stored) return sanitizeResponsePayload({ ...json, analysis: null, hasAnalysis });
+
   return sanitizeResponsePayload({
     ...json,
-    analysis: sanitizeArticleAnalysis(parsedAnalysis),
+    summary: stored.analysis.summary,
+    biasScore: stored.analysis.biasScoreNormalized ?? stored.analysis.biasScore ?? json.biasScore,
+    analyzedAt: stored.analyzedAt,
+    analysis: sanitizeArticleAnalysis(stored.analysis, viewer),
+    analysisFreshness: getAnalysisFreshness(stored.analysis.promptVersion),
     hasAnalysis,
   });
 }
@@ -285,7 +292,7 @@ export class NewsController {
 
         const data = localNews.map(article => {
           const shouldMask = !unlockedIds.has(article.id);
-          return toHttpResponse(article, shouldMask);
+          return toHttpResponse(article, shouldMask, !userId, req.user);
         });
 
         setOptionalHeader(res, 'x-local-refresh-status', refreshMeta.status);
@@ -380,7 +387,7 @@ export class NewsController {
 
         const data = news.map(article => {
           const shouldMask = !unlockedIds.has(article.id);
-          return toHttpResponse(article, shouldMask);
+          return toHttpResponse(article, shouldMask, !userId, req.user);
         });
 
         res.json({
@@ -424,7 +431,7 @@ export class NewsController {
 
       const data = news.map(article => {
         const shouldMask = !unlockedIds.has(article.id); // If not unlocked, hide analysis
-        return toHttpResponse(article, shouldMask);
+        return toHttpResponse(article, shouldMask, !userId, req.user);
       });
 
       res.json({
@@ -489,15 +496,9 @@ export class NewsController {
       if (userId) {
         const favoriteIds = await this.repository.getUserFavoriteArticleIds(userId, [id]);
         const isFav = favoriteIds.has(id);
-        enrichedArticle = NewsArticle.reconstitute({
-          ...article.toJSON(),
-          isFavorite: isFav,
-        });
+        enrichedArticle = article.withFavorite(isFav);
       } else {
-        enrichedArticle = NewsArticle.reconstitute({
-          ...article.toJSON(),
-          isFavorite: false,
-        });
+        enrichedArticle = article.withFavorite(false);
       }
 
       // Sprint 18.2: PRIVACY - Mask analysis if user hasn't UNLOCKED it
@@ -510,7 +511,7 @@ export class NewsController {
 
       res.json({
         success: true,
-        data: toHttpResponse(enrichedArticle, shouldMask),
+        data: toHttpResponse(enrichedArticle, shouldMask, !userId, req.user),
       });
     } catch (error) {
       console.error('Error fetching article:', error);
@@ -623,7 +624,7 @@ export class NewsController {
 
         const data = results.map(article => {
           const shouldMask = !unlockedIds.has(article.id);
-          return toHttpResponse(article, shouldMask);
+          return toHttpResponse(article, shouldMask, !userId, req.user);
         });
 
         res.json({

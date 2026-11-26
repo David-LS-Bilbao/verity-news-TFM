@@ -49,11 +49,12 @@ vi.mock('@google/generative-ai', () => {
 });
 
 // ============================================================================
-// CONSTANTES DE PRECIO (COPIADAS DESDE EL CÓDIGO FUENTE)
+// REFERENCIA INDEPENDIENTE DE PRECIOS PUBLICADOS (2026-11-14)
 // ============================================================================
 
-const PRICE_INPUT_1M = 0.075; // USD por 1M tokens entrada
-const PRICE_OUTPUT_1M = 0.30; // USD por 1M tokens salida
+// https://aistudio.google.com/docs/pricing#gemini-2.5-flash
+const PRICE_INPUT_1M = 0.30; // USD por 1M tokens de texto de entrada
+const PRICE_OUTPUT_1M = 2.50; // USD por 1M tokens de salida, incluido pensamiento facturable
 const EUR_USD_RATE = 0.95;
 
 /**
@@ -228,7 +229,7 @@ describe('GeminiClient - Token Taximeter & Cost Calculation (ZONA CRÍTICA)', ()
       // ASSERT
       expect(result.usage?.costEstimated).toBeCloseTo(expectedCostEUR, 10); // 10 decimales de precisión
       expect(result.usage?.costEstimated).toBeGreaterThan(0);
-      expect(result.usage?.costEstimated).toBeLessThan(0.01); // Sanity check
+      expect(result.usage?.costEstimated).toBeCloseTo(0.0196422, 10); // Regresión numérica independiente de tarifa
     });
 
     it('CASO ASIMÉTRICO: muchos tokens de entrada, pocos de salida', async () => {
@@ -551,16 +552,16 @@ describe('GeminiClient - Token Taximeter & Cost Calculation (ZONA CRÍTICA)', ()
       const completionTokens = 50_000;
 
       // ACT - Cálculo manual paso a paso
-      const costInputUSD = (promptTokens / 1_000_000) * PRICE_INPUT_1M; // 0.0075 USD
-      const costOutputUSD = (completionTokens / 1_000_000) * PRICE_OUTPUT_1M; // 0.015 USD
-      const totalUSD = costInputUSD + costOutputUSD; // 0.0225 USD
-      const totalEUR = totalUSD * EUR_USD_RATE; // 0.021375 EUR
+      const costInputUSD = (promptTokens / 1_000_000) * PRICE_INPUT_1M; // 0.030 USD
+      const costOutputUSD = (completionTokens / 1_000_000) * PRICE_OUTPUT_1M; // 0.125 USD
+      const totalUSD = costInputUSD + costOutputUSD; // 0.155 USD
+      const totalEUR = totalUSD * EUR_USD_RATE; // 0.14725 EUR
 
       const calculatedCost = calculateExpectedCostEUR(promptTokens, completionTokens);
 
       // ASSERT
       expect(calculatedCost).toBeCloseTo(totalEUR, 10);
-      expect(calculatedCost).toBeCloseTo(0.021375, 6);
+      expect(calculatedCost).toBeCloseTo(0.14725, 10);
     });
 
     it('EDGE CASE: 1 token entrada = coste mínimo calculable', () => {
@@ -578,7 +579,7 @@ describe('GeminiClient - Token Taximeter & Cost Calculation (ZONA CRÍTICA)', ()
       expect(cost).toBeLessThan(0.0001); // Menor a 0.01 céntimos
     });
 
-    it('COMPARACIÓN: entrada vs salida - salida es 4x más cara', () => {
+    it('COMPARACIÓN: salida cuesta 25/3 veces la entrada por igual número de tokens', () => {
       // ARRANGE - Mismo número de tokens
       const tokens = 10_000;
 
@@ -587,8 +588,10 @@ describe('GeminiClient - Token Taximeter & Cost Calculation (ZONA CRÍTICA)', ()
       const costOnlyOutput = calculateExpectedCostEUR(0, tokens);
 
       // ASSERT
-      // PRICE_OUTPUT_1M (0.30) / PRICE_INPUT_1M (0.075) = 4x
-      expect(costOnlyOutput).toBeCloseTo(costOnlyInput * 4, 6);
+      // Published 0.30/2.50 USD rates, retaining the existing 0.95 conversion.
+      expect(costOnlyInput).toBeCloseTo(0.00285, 12);
+      expect(costOnlyOutput).toBeCloseTo(0.02375, 12);
+      expect(costOnlyOutput / costOnlyInput).toBeCloseTo(25 / 3, 12);
     });
   });
 
@@ -888,7 +891,8 @@ describe('GeminiClient - Token Taximeter & Cost Calculation (ZONA CRÍTICA)', ()
         contents?: Array<{ parts?: Array<{ text?: string }> }>;
       };
       const promptUsed = requestUsed?.contents?.[0]?.parts?.[0]?.text ?? '';
-      expect(promptUsed).toContain('FEW-SHOT 1');
+      expect(promptUsed).toContain('EJEMPLOS DE SELECCION');
+      expect(promptUsed).toContain('SOURCE_EVIDENCE_CATALOG=');
     });
 
     it('usa prompt low-cost cuando detecta fallback title+description aunque el contenido sea largo', async () => {

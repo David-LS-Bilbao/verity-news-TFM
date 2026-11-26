@@ -28,6 +28,7 @@ import {
   formatTokenMetric,
   getErrorRunsCount,
   type AiUsageRunRecord,
+  type AiUsageSourceState,
 } from '@/lib/ai-usage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,6 +47,22 @@ import { cn } from '@/lib/utils';
 type PromptStateFilter = 'all' | 'active' | 'inactive';
 
 const RUN_STATUS_OPTIONS = ['PENDING', 'COMPLETED', 'FAILED', 'TIMEOUT', 'CANCELLED'] as const;
+const UNAVAILABLE_MEASUREMENT = 'Dato no disponible';
+
+function getPartialSourceLabels(sources: AiUsageSourceState[] | undefined): string | undefined {
+  if (sources?.some((source) => !source.available)) {
+    return sources.filter((source) => source.available).map((source) => source.label).join(', ');
+  }
+}
+
+function hasGroupedMeasurement(
+  measuredRuns: number,
+  runsOutsideGroup: number,
+  hasPositiveSum: boolean
+): boolean {
+  // A zero is known only if at least one measurement must belong to the group.
+  return measuredRuns > 0 && (hasPositiveSum || measuredRuns > runsOutsideGroup);
+}
 
 function getStatusBadgeClass(status: string): string {
   switch (status) {
@@ -160,8 +177,8 @@ function SectionTable<K extends string>({
           )}
           {rows.slice(0, 6).map((row) => {
             const labelValue = row[labelKey];
-            const runs = row.runs as number;
-            const errorRate = row.errorRate as number;
+            const avgTokens = (row.tokenizedRuns ?? 0) > 0 ? row.avgTokens : null;
+            const avgCost = (row.costedRuns ?? 0) > 0 ? row.avgCostMicrosEur : null;
 
             return (
               <div key={`${labelKey}-${String(labelValue)}`} className="rounded-lg border border-zinc-200 p-3">
@@ -171,13 +188,15 @@ function SectionTable<K extends string>({
                       {labelValue ? String(labelValue) : 'Sin dato'}
                     </p>
                     <p className="text-xs text-zinc-500">
-                      {runs} runs · {formatTokenMetric((row.avgTokens as number | null) ?? null)} tokens medios
+                      {row.runs} runs · {avgTokens === null
+                        ? 'Tokens medios no disponibles'
+                        : `${formatTokenMetric(avgTokens)} tokens medios`}
                     </p>
                   </div>
                   <div className="text-right text-xs text-zinc-500">
-                    <div>{formatMicrosEur(row.avgCostMicrosEur as string | null)}</div>
-                    <div>{formatLatency((row.avgLatencyMs as number | null) ?? null)}</div>
-                    <div>{formatErrorRate(errorRate)}</div>
+                    <div>{formatMicrosEur(avgCost, { fallback: 'Coste medio no disponible' })}</div>
+                    <div>{formatLatency(row.avgLatencyMs)}</div>
+                    <div>{formatErrorRate(row.errorRate)}</div>
                   </div>
                 </div>
               </div>
@@ -297,6 +316,14 @@ function AuthorizedAiUsageManagementPage() {
   const prompts = promptsQuery.data?.data;
   const comparison = comparisonQuery.data?.data;
   const sourceStatus = overviewQuery.data?.sources ?? runsQuery.data?.sources ?? [];
+  const overviewCoverage = getPartialSourceLabels(overviewQuery.data?.sources);
+  const runsCoverage = getPartialSourceLabels(runsQuery.data?.sources);
+  const promptsCoverage = getPartialSourceLabels(promptsQuery.data?.sources);
+  const comparisonCoverage = getPartialSourceLabels(comparisonQuery.data?.sources);
+  const totals = overview?.totals;
+  const totalRuns = totals?.runs ?? 0;
+  const tokenizedRuns = totals?.tokenizedRuns ?? 0;
+  const costedRuns = totals?.costedRuns ?? 0;
   const totalErrors = overview ? getErrorRunsCount(overview) : 0;
   const filterCatalog = buildAiUsageFilterCatalog({
     overview: filterCatalogQuery.data?.data ?? overview,
@@ -476,26 +503,32 @@ function AuthorizedAiUsageManagementPage() {
           </Card>
         )}
 
+        {overviewCoverage && (
+          <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            Cobertura parcial. Los totales y las distribuciones reflejan los datos disponibles de {overviewCoverage}.
+          </p>
+        )}
+
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Card className="border-zinc-200 bg-white/95">
             <CardHeader>
-              <CardDescription>Total de runs</CardDescription>
-              <CardTitle className="text-3xl">{overview ? overview.totals.runs : '...'}</CardTitle>
+              <CardDescription>{overviewCoverage ? 'Total de runs (fuentes disponibles)' : 'Total de runs'}</CardDescription>
+              <CardTitle className="text-3xl">{totals ? totals.runs : '...'}</CardTitle>
             </CardHeader>
           </Card>
           <Card className="border-zinc-200 bg-white/95">
             <CardHeader>
               <CardDescription>Total de tokens conocidos</CardDescription>
-              <CardTitle className="text-3xl">
-                {overview ? formatTokenMetric(overview.totals.totalTokens) : '...'}
+              <CardTitle className={totals && tokenizedRuns === 0 ? 'text-xl' : 'text-3xl'}>
+                {totals ? (tokenizedRuns > 0 ? formatTokenMetric(totals.totalTokens) : UNAVAILABLE_MEASUREMENT) : '...'}
               </CardTitle>
             </CardHeader>
           </Card>
           <Card className="border-zinc-200 bg-white/95">
             <CardHeader>
               <CardDescription>Coste estimado conocido</CardDescription>
-              <CardTitle className="text-3xl">
-                {overview ? formatMicrosEur(overview.totals.estimatedCostMicrosEur) : '...'}
+              <CardTitle className={totals && costedRuns === 0 ? 'text-xl' : 'text-3xl'}>
+                {totals ? (costedRuns > 0 ? formatMicrosEur(totals.estimatedCostMicrosEur) : UNAVAILABLE_MEASUREMENT) : '...'}
               </CardTitle>
             </CardHeader>
           </Card>
@@ -547,7 +580,11 @@ function AuthorizedAiUsageManagementPage() {
                 <div key={entry.operationKey} className="flex items-center justify-between gap-3 text-sm">
                   <div>
                     <div className="font-medium text-zinc-900">{entry.operationKey}</div>
-                    <div className="text-zinc-500">{formatMicrosEur(entry.estimatedCostMicrosEur)}</div>
+                    <div className="text-zinc-500">
+                      {hasGroupedMeasurement(costedRuns, totalRuns - entry.runs, entry.estimatedCostMicrosEur !== '0')
+                        ? formatMicrosEur(entry.estimatedCostMicrosEur)
+                        : UNAVAILABLE_MEASUREMENT}
+                    </div>
                   </div>
                   <Badge variant="outline">{entry.runs} runs</Badge>
                 </div>
@@ -569,7 +606,11 @@ function AuthorizedAiUsageManagementPage() {
                     <div className="font-medium text-zinc-900">
                       {entry.provider ?? 'Sin provider'} / {entry.model ?? 'Sin modelo'}
                     </div>
-                    <div className="text-zinc-500">{formatTokenMetric(entry.totalTokens)}</div>
+                    <div className="text-zinc-500">
+                      {hasGroupedMeasurement(tokenizedRuns, totalRuns - entry.runs, entry.totalTokens > 0)
+                        ? formatTokenMetric(entry.totalTokens)
+                        : UNAVAILABLE_MEASUREMENT}
+                    </div>
                   </div>
                   <Badge variant="outline">{entry.runs} runs</Badge>
                 </div>
@@ -588,6 +629,7 @@ function AuthorizedAiUsageManagementPage() {
               <CardDescription>
                 El detalle de un run se abre en panel lateral y usa metadatos saneados. Las métricas nulas se muestran sin inventar valores.
               </CardDescription>
+              {runsCoverage && <CardDescription>Cobertura parcial. Ejecuciones disponibles de {runsCoverage}.</CardDescription>}
             </CardHeader>
             <CardContent className="pt-4">
               <div className="overflow-x-auto">
@@ -666,6 +708,7 @@ function AuthorizedAiUsageManagementPage() {
               <CardDescription>
                 Versiones registradas sin exponer prompts interpolados ni respuestas completas.
               </CardDescription>
+              {promptsCoverage && <CardDescription>Cobertura parcial. Versiones disponibles de {promptsCoverage}.</CardDescription>}
             </CardHeader>
             <CardContent className="pt-4">
               <div className="mb-4 flex flex-wrap gap-2">
@@ -737,7 +780,9 @@ function AuthorizedAiUsageManagementPage() {
             <CardHeader className="border-b border-zinc-100">
               <CardTitle className="text-base">Errores recientes</CardTitle>
               <CardDescription>
-                Últimos runs fallidos, timeout o cancelados en ambos módulos.
+                {overviewCoverage
+                  ? `Últimos runs fallidos, timeout o cancelados de ${overviewCoverage}.`
+                  : 'Últimos runs fallidos, timeout o cancelados en ambos módulos.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-4">
@@ -768,6 +813,11 @@ function AuthorizedAiUsageManagementPage() {
         </section>
 
         <section className="grid gap-4 xl:grid-cols-2">
+          {comparisonCoverage && (
+            <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 xl:col-span-2">
+              Cobertura parcial. El comparador refleja los datos disponibles de {comparisonCoverage}.
+            </p>
+          )}
           <SectionTable
             title="Comparador por módulo"
             description="Runs, medias y tasa de error por módulo."

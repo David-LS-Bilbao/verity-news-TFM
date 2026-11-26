@@ -16,6 +16,7 @@
  */
 
 import { ArticleAnalysis, NewsArticle } from '../../domain/entities/news-article.entity';
+import { ANALYSIS_PROMPT_VERSION, getAnalysisFreshness } from '../../domain/services/article-analysis-freshness';
 import { INewsArticleRepository } from '../../domain/repositories/news-article.repository';
 import {
   AnalysisMode,
@@ -25,6 +26,8 @@ import {
 import { IJinaReaderClient } from '../../domain/services/jina-reader-client.interface';
 import { IVectorClient } from '../../domain/services/vector-client.interface';
 import {
+  AnalysisInProgressError,
+  DomainError,
   EntityNotFoundError,
   PaywallBlockedError,
   ValidationError,
@@ -71,6 +74,7 @@ export interface AnalyzeArticleInput {
   articleId: string;
   analysisMode?: AnalysisMode;
   mode?: 'standard' | 'deep';
+  refresh?: boolean;
   observabilityContext?: AIObservabilityContext;
   user?: {
     id: string;
@@ -119,6 +123,8 @@ interface AnalysisNormalizationContext {
 type AnalysisInputQuality = 'full' | 'snippet_rss' | 'paywall_o_vacio' | 'unknown';
 
 export class AnalyzeArticleUseCase {
+  private readonly activeArticles = new Set<string>();
+
   constructor(
     private readonly articleRepository: INewsArticleRepository,
     private readonly geminiClient: IGeminiClient,
@@ -132,6 +138,12 @@ export class AnalyzeArticleUseCase {
    * Analyze a single article by ID
    */
   async execute(input: AnalyzeArticleInput): Promise<AnalyzeArticleOutput> {
+    return this.articleRepository.tryWithAnalysisLock
+      ? this.executeAnalysis(input, false)
+      : this.lockAndAnalyze(input);
+  }
+
+  private async executeAnalysis(input: AnalyzeArticleInput, hasAnalysisLock: boolean): Promise<AnalyzeArticleOutput> {
     const { articleId, user, observabilityContext } = input;
     const requestedMode = this.normalizeRequestedMode(input.mode);
     const requestedAnalysisMode =
@@ -177,6 +189,9 @@ export class AnalyzeArticleUseCase {
       extractionFailed: false,
     });
 
+    if (!hasAnalysisLock && this.getAccessStatusUpdate(article, initialDetection)) {
+      return this.lockAndAnalyze(input);
+    }
     article = await this.persistAccessStatusIfChanged(article, initialDetection);
 
     if (initialDetection.analysisBlocked) {
@@ -202,8 +217,9 @@ export class AnalyzeArticleUseCase {
     // sobre el contenido de la noticia, no subjetivo al perfil del usuario.
     // =========================================================================
     if (article.isAnalyzed) {
-      const existingAnalysis = article.getParsedAnalysis();
-      if (existingAnalysis) {
+      const stored = article.getStoredAnalysis(requestedMode === 'deep');
+      if (stored) {
+        const { analysis: existingAnalysis } = stored;
         const cachedContentLength = article.content?.length || 0;
         const requiredModeForCache =
           requestedMode === 'deep'
@@ -216,12 +232,16 @@ export class AnalyzeArticleUseCase {
           requiredModeForCache
         );
         const shouldRegenerateCachedSummary = this.shouldRegenerateCachedSummary(
-          article.summary ?? existingAnalysis.summary
+          existingAnalysis.summary
         );
         const shouldRegenerateCachedDeep =
           requestedMode === 'deep' && !this.hasDeepSections(existingAnalysis);
 
+        const refreshRequired = input.refresh === true &&
+          getAnalysisFreshness(existingAnalysis.promptVersion) !== 'current';
+
         if (
+          !refreshRequired &&
           !shouldUpgradeCachedAnalysis &&
           !shouldRegenerateCachedSummary &&
           !shouldRegenerateCachedDeep
@@ -235,7 +255,7 @@ export class AnalyzeArticleUseCase {
             articleTitle: article.title,
             rssSnippetDetected: this.detectRssSnippet(article.content || ''),
           });
-          console.log(`   [CACHE GLOBAL] Analisis ya existe en BD (analizado: ${article.analyzedAt?.toLocaleString('es-ES')})`);
+          console.log(`   [CACHE GLOBAL] Analisis ya existe en BD (analizado: ${stored.analyzedAt?.toLocaleString('es-ES')})`);
           console.log(`   Serving cached analysis -> Gemini NO llamado -> Ahorro de ~1500 tokens`);
           console.log(
             `   Score: ${article.biasScore} | Summary: ${normalizedAnalysis.summary.substring(0, 50)}...`
@@ -260,7 +280,9 @@ export class AnalyzeArticleUseCase {
           };
         }
 
-        if (shouldRegenerateCachedDeep) {
+        if (refreshRequired) {
+          console.log('   [CACHE GLOBAL] Actualizacion solicitada para otra version del prompt.');
+        } else if (shouldRegenerateCachedDeep) {
           console.log('   [CACHE GLOBAL] Se fuerza re-analisis por cache deep inexistente o incompleta.');
         } else if (shouldRegenerateCachedSummary) {
           console.log('   [CACHE GLOBAL] Se fuerza re-analisis por summary legacy o demasiado corto.');
@@ -271,6 +293,8 @@ export class AnalyzeArticleUseCase {
         }
       }
     }
+
+    if (!hasAnalysisLock) return this.lockAndAnalyze(input);
 
     // 3. Scrape full content if needed
     let contentToAnalyze = article.content ?? '';
@@ -468,6 +492,15 @@ export class AnalyzeArticleUseCase {
       throw mappedError;
     }
 
+    if (input.refresh && (
+      analysis.formatError || this.shouldRegenerateCachedSummary(analysis.summary) ||
+      (requestedMode === 'deep' && !this.hasDeepSections(analysis))
+    )) {
+      throw new DomainError('No se pudo actualizar el análisis. El análisis anterior sigue disponible.',
+        502, 'ANALYSIS_REFRESH_FAILED');
+    }
+    analysis = { ...analysis, promptVersion: analysis.formatError ? undefined : ANALYSIS_PROMPT_VERSION };
+
     // 5. Update article with analysis (global cache)
     const analyzedArticle = article.withAnalysis(analysis);
     await this.articleRepository.save(analyzedArticle);
@@ -482,6 +515,15 @@ export class AnalyzeArticleUseCase {
         console.warn(`   [Auto-favorito] Fallo (no critico): ${favError instanceof Error ? favError.message : 'Error'}`);
       }
     }
+
+    const output = {
+      articleId: article.id,
+      summary: analysis.summary,
+      biasScore: analysis.biasScoreNormalized,
+      analysis,
+      scrapedContentLength,
+    };
+    if (input.refresh) return output;
 
     // 6. Generate and store embedding in pgvector for semantic search
     try {
@@ -535,13 +577,7 @@ export class AnalyzeArticleUseCase {
       console.warn(`   âš ï¸ Almacenamiento de embedding fallÃ³ (anÃ¡lisis completado): ${indexError instanceof Error ? indexError.message : 'Error desconocido'}`);
     }
 
-    return {
-      articleId: article.id,
-      summary: analysis.summary,
-      biasScore: analysis.biasScoreNormalized,
-      analysis,
-      scrapedContentLength,
-    };
+    return output;
   }
 
   private normalizeAnalysis(
@@ -674,9 +710,13 @@ export class AnalyzeArticleUseCase {
     const normalizedSummary = this.normalizeSummaryText(analysis.summary, summaryContext);
     const hasFormatError =
       analysis.formatError === true || this.isFormatFallbackSummary(normalizedSummary);
-    const qualityNotice = hasFormatError
+    const sourceQualityNotice = hasFormatError
       ? ANALYSIS_FORMAT_ERROR_NOTICE
       : this.buildQualityNotice(summaryContext);
+    const qualityNotice = [sourceQualityNotice, analysis.qualityNotice]
+      .filter((notice): notice is string => typeof notice === 'string' && notice.trim().length > 0)
+      .filter((notice, index, all) => all.indexOf(notice) === index)
+      .join(' ') || undefined;
     const forceInsufficientEvidenceVerdict = this.shouldForceInsufficientVerdict({
       scrapedContentLength,
       usedFallback: context?.usedFallback === true,
@@ -766,12 +806,7 @@ export class AnalyzeArticleUseCase {
 
     const enrichedResult =
       analysisModeUsed === 'deep' && !hasFormatError
-        ? this.ensureDeepSections(normalizedResult, {
-            scrapedContentLength,
-            usedFallback: context?.usedFallback === true,
-            rssSnippetDetected: context?.rssSnippetDetected === true,
-            analyzedText: context?.analyzedText ?? '',
-          })
+        ? this.ensureDeepSections(normalizedResult, summaryContext)
         : hasFormatError
           ? { ...normalizedResult, deep: undefined }
           : normalizedResult;
@@ -1249,10 +1284,7 @@ export class AnalyzeArticleUseCase {
     );
   }
 
-  private async persistAccessStatusIfChanged(
-    article: NewsArticle,
-    detection: DetectPaywallResult
-  ): Promise<NewsArticle> {
+  private getAccessStatusUpdate(article: NewsArticle, detection: DetectPaywallResult): NewsArticle | null {
     const reasonToPersist =
       detection.analysisBlocked || detection.accessStatus === 'PUBLIC'
         ? detection.accessReason.slice(0, 180)
@@ -1263,18 +1295,38 @@ export class AnalyzeArticleUseCase {
       article.analysisBlocked === detection.analysisBlocked &&
       (article.accessReason ?? null) === reasonToPersist;
 
-    if (unchanged) {
-      return article;
-    }
+    if (unchanged) return null;
 
-    const updatedArticle = article.withAccessStatus({
+    return article.withAccessStatus({
       accessStatus: detection.accessStatus,
       accessReason: reasonToPersist,
       analysisBlocked: detection.analysisBlocked,
     });
+  }
 
-    await this.articleRepository.save(updatedArticle);
-    return updatedArticle;
+  private async persistAccessStatusIfChanged(article: NewsArticle, detection: DetectPaywallResult): Promise<NewsArticle> {
+    const updated = this.getAccessStatusUpdate(article, detection);
+    if (!updated) return article;
+    await this.articleRepository.save(updated);
+    return updated;
+  }
+
+  private async lockAndAnalyze(input: AnalyzeArticleInput): Promise<AnalyzeArticleOutput> {
+    // Re-read under the lock so a completed update is reused before contacting any provider.
+    const work = () => this.executeAnalysis(input, true);
+    if (this.articleRepository.tryWithAnalysisLock) {
+      const outcome = await this.articleRepository.tryWithAnalysisLock(input.articleId, work);
+      if (outcome.acquired) return outcome.value;
+      throw new AnalysisInProgressError();
+    }
+
+    if (this.activeArticles.has(input.articleId)) throw new AnalysisInProgressError();
+    this.activeArticles.add(input.articleId);
+    try {
+      return await work();
+    } finally {
+      this.activeArticles.delete(input.articleId);
+    }
   }
 
   private mergeMetadataFlags(
@@ -1662,9 +1714,7 @@ export class AnalyzeArticleUseCase {
       Array.isArray(sections.unknown) &&
       Array.isArray(sections.quotes) &&
       Array.isArray(sections.risks) &&
-      sections.known.length > 0 &&
       sections.unknown.length > 0 &&
-      sections.quotes.length > 0 &&
       sections.risks.length > 0
     );
   }
@@ -1888,18 +1938,12 @@ export class AnalyzeArticleUseCase {
       scrapedContentLength: number;
       usedFallback: boolean;
       rssSnippetDetected: boolean;
-      analyzedText: string;
     }
   ): ArticleAnalysis {
     const existingSections = analysis.deep?.sections;
     const known = this.normalizeDeepSectionArray(existingSections?.known, 10);
     const unknown = this.normalizeDeepSectionArray(existingSections?.unknown, 10);
     const risks = this.normalizeDeepSectionArray(existingSections?.risks, 4);
-    const quotes = this.normalizeDeepQuotes(
-      existingSections?.quotes,
-      context.analyzedText,
-      analysis.factCheck?.claims ?? []
-    );
 
     if (known.length === 0) {
       known.push(...(analysis.factCheck?.claims ?? []).slice(0, 8));
@@ -1939,7 +1983,7 @@ export class AnalyzeArticleUseCase {
         sections: {
           known: known.slice(0, 10),
           unknown: unknown.slice(0, 10),
-          quotes: quotes.slice(0, 4),
+          quotes: this.normalizeDeepQuotes(existingSections?.quotes),
           risks: risks.slice(0, 4),
         },
       },
@@ -1973,48 +2017,17 @@ export class AnalyzeArticleUseCase {
     return Array.from(unique);
   }
 
-  private normalizeDeepQuotes(
-    quotes: string[] | undefined,
-    analyzedText: string,
-    claims: string[]
-  ): string[] {
-    const normalizedQuotes = this.normalizeDeepSectionArray(quotes, 4, 24).filter(
-      (quote) => !this.isGarbageQuote(quote)
-    );
-    if (normalizedQuotes.length >= 2) {
-      return normalizedQuotes;
-    }
-
-    const extractedFromText = this.extractCandidateQuotes(analyzedText);
-    const extractedFromClaims = this.normalizeDeepSectionArray(claims, 4, 24).map(
-      (claim) => `"${claim}"`
-    );
-    const merged = [...normalizedQuotes, ...extractedFromText, ...extractedFromClaims];
-    const unique = new Set<string>();
-    for (const quote of merged) {
-      const compact = quote.replace(/\s+/g, ' ').trim();
-      if (this.isGarbageQuote(compact)) {
-        continue;
-      }
-      unique.add(this.limitSummaryWords(compact, 24));
-      if (unique.size >= 4) {
-        break;
-      }
-    }
-
-    return Array.from(unique);
-  }
-
-  private extractCandidateQuotes(text: string): string[] {
-    if (!text) {
+  private normalizeDeepQuotes(quotes: string[] | undefined): string[] {
+    if (!Array.isArray(quotes)) {
       return [];
     }
 
-    const matches = text.match(/["'“”][^"'“”]{8,180}["'“”]/g) ?? [];
     const unique = new Set<string>();
-    for (const rawMatch of matches) {
-      const compact = rawMatch.replace(/\s+/g, ' ').trim();
-      unique.add(this.limitSummaryWords(compact, 24));
+    for (const quote of quotes) {
+      if (typeof quote !== 'string' || this.isGarbageQuote(this.decodeUnicodeEscapes(quote))) {
+        continue;
+      }
+      unique.add(quote);
       if (unique.size >= 4) {
         break;
       }
@@ -2049,6 +2062,7 @@ export class AnalyzeArticleUseCase {
   }
 
   private sanitizeAnalysisTextFields(analysis: ArticleAnalysis): ArticleAnalysis {
+    const deepSections = analysis.deep?.sections;
     const sanitizeValue = (value: unknown): unknown => {
       if (typeof value === 'string') {
         return this.sanitizePotentialMojibake(value);
@@ -2061,7 +2075,9 @@ export class AnalyzeArticleUseCase {
       if (value && typeof value === 'object') {
         const sanitizedRecord: Record<string, unknown> = {};
         for (const [key, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-          sanitizedRecord[key] = sanitizeValue(nestedValue);
+          // Deep quotes are literal excerpts selected by the analysis adapter.
+          sanitizedRecord[key] =
+            key === 'quotes' && value === deepSections ? nestedValue : sanitizeValue(nestedValue);
         }
         return sanitizedRecord;
       }

@@ -3,6 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { Client } from 'pg';
 import { PrismaNewsArticleRepository } from '../../../src/infrastructure/persistence/prisma-news-article.repository';
 import { NewsArticle } from '../../../src/domain/entities/news-article.entity';
 import { DatabaseError } from '../../../src/domain/errors/infrastructure.error';
@@ -11,7 +12,27 @@ import { DatabaseError } from '../../../src/domain/errors/infrastructure.error';
 // HELPERS
 // ============================================================================
 
+vi.mock('pg', async (importOriginal) => ({
+  ...await importOriginal<typeof import('pg')>(),
+  Client: vi.fn(),
+}));
+
 const baseDate = new Date('2026-01-01T00:00:00Z');
+
+function mockLockConnection(acquired: boolean) {
+  const connection = {
+    connect: vi.fn().mockResolvedValue(undefined),
+    query: vi.fn().mockImplementation(async (sql: string) =>
+      sql.startsWith('SELECT') ? { rows: [{ acquired }] } : { rows: [] }
+    ),
+    on: vi.fn(),
+    end: vi.fn().mockResolvedValue(undefined),
+  };
+  vi.mocked(Client).mockImplementation(function () {
+    return connection as unknown as Client;
+  });
+  return connection;
+}
 
 function makePrismaArticle(overrides: Partial<any> = {}) {
   return {
@@ -98,6 +119,76 @@ describe('PrismaNewsArticleRepository', () => {
 
     expect(prisma.article.upsert).toHaveBeenCalledTimes(2);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('una actualización del feed conserva el análisis, pero puede crearlo al insertar', async () => {
+    const analysis = '{"summary":"Análisis anterior"}';
+    await repository.saveMany([
+      makeDomainArticle(),
+      makeDomainArticle({ id: 'a2', url: 'https://example.com/a2', analysis, analyzedAt: baseDate }),
+    ]);
+
+    const [feed, analyzed] = prisma.article.upsert.mock.calls.map(([data]: any[]) => data);
+    for (const key of ['analysis', 'summary', 'biasScore', 'analyzedAt', 'internalReasoning']) {
+      expect(feed.update).not.toHaveProperty(key);
+      expect(feed.create).toHaveProperty(key, null);
+    }
+    expect(analyzed.update).toHaveProperty('analysis', analysis);
+    expect(analyzed.create).toHaveProperty('analysis', analysis);
+  });
+
+  it('un análisis activo impide que otro proceso ejecute el mismo trabajo', async () => {
+    const connection = mockLockConnection(false);
+    const work = vi.fn();
+
+    await expect(repository.tryWithAnalysisLock('a1', work)).resolves.toEqual({ acquired: false });
+
+    expect(work).not.toHaveBeenCalled();
+    expect(connection.query).toHaveBeenNthCalledWith(1, 'BEGIN');
+    expect(connection.query).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('pg_try_advisory_xact_lock'),
+      ['verity:article-analysis:a1']
+    );
+    expect(connection.query).toHaveBeenNthCalledWith(3, 'ROLLBACK');
+    expect(connection.end).toHaveBeenCalledOnce();
+  });
+
+  it('conserva el bloqueo hasta que acaba el trabajo y devuelve el resultado', async () => {
+    const connection = mockLockConnection(true);
+    const work = vi.fn(async () => {
+      expect(connection.query).not.toHaveBeenCalledWith('ROLLBACK');
+      expect(connection.end).not.toHaveBeenCalled();
+      return 'resultado';
+    });
+
+    await expect(repository.tryWithAnalysisLock('a2', work)).resolves.toEqual({
+      acquired: true,
+      value: 'resultado',
+    });
+    expect(work).toHaveBeenCalledOnce();
+    expect(connection.query).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('pg_try_advisory_xact_lock'),
+      ['verity:article-analysis:a2']
+    );
+    expect(connection.query).toHaveBeenNthCalledWith(3, 'ROLLBACK');
+    expect(connection.end).toHaveBeenCalledOnce();
+  });
+
+  it('cierra la conexión y conserva el error del trabajo si falla el rollback', async () => {
+    const connection = mockLockConnection(true);
+    connection.query.mockImplementation(async (sql: string) => {
+      if (sql === 'ROLLBACK') throw new Error('Conexión interrumpida');
+      return { rows: [{ acquired: true }] };
+    });
+    const failure = new Error('No se pudo analizar');
+
+    await expect(repository.tryWithAnalysisLock('a1', async () => {
+      throw failure;
+    })).rejects.toBe(failure);
+    expect(connection.query).toHaveBeenCalledWith('ROLLBACK');
+    expect(connection.end).toHaveBeenCalledOnce();
   });
 
   it('findById retorna null si no existe', async () => {
