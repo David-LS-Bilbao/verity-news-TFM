@@ -24,6 +24,7 @@ import { ArticleAnalysis, TokenUsage } from '../../domain/entities/news-article.
 import {
   ExternalAPIError,
   ConfigurationError,
+  AiDisabledError,
 } from '../../domain/errors/infrastructure.error';
 import { TokenTaximeter } from '../monitoring/token-taximeter';
 import { GeminiErrorMapper } from './gemini-error-mapper';
@@ -220,6 +221,10 @@ interface GeminiClientDependencies {
   aiObservabilityService?: AIObservabilityService;
   promptRegistryService?: PromptRegistryService;
   tokenAndCostService?: TokenAndCostService;
+  paidAiBudget?: {
+    dispatchVerityFlash<T>(input: { model: string; payload: unknown; grounding: boolean; maxOutputTokens: number },
+      request: () => Promise<T>): Promise<T>;
+  };
 }
 
 /** A dispatched response with invalid usage has unknown cost: never retry it. */
@@ -269,6 +274,7 @@ export class GeminiClient implements IGeminiClient {
   private readonly aiObservabilityService?: AIObservabilityService;
   private readonly promptRegistryService?: PromptRegistryService;
   private readonly tokenAndCostService?: TokenAndCostService;
+  private readonly paidAiBudget?: GeminiClientDependencies['paidAiBudget'];
 
   constructor(
     apiKey: string,
@@ -284,16 +290,62 @@ export class GeminiClient implements IGeminiClient {
     this.aiObservabilityService = dependencies.aiObservabilityService;
     this.promptRegistryService = dependencies.promptRegistryService;
     this.tokenAndCostService = dependencies.tokenAndCostService;
+    this.paidAiBudget = dependencies.paidAiBudget;
 
     // Modelo base para anÃ¡lisis (sin herramientas externas)
-    this.model = this.genAI.getGenerativeModel({ model: GEMINI_ANALYSIS_MODEL });
+    this.model = this.createModel({ model: GEMINI_ANALYSIS_MODEL }, false);
 
     // Modelo para chat con Google Search habilitado (Grounding)
-    this.chatModel = this.genAI.getGenerativeModel({
+    this.chatModel = this.createModel({
       model: GEMINI_ANALYSIS_MODEL,
           // @ts-expect-error - googleSearch tool typing not yet available in current SDK
           tools: [{ googleSearch: {} }],
+    }, true);
+  }
+
+  private createModel(
+    parameters: Parameters<GoogleGenerativeAI['getGenerativeModel']>[0],
+    grounding: boolean
+  ): GenerativeModel {
+    const model = this.genAI.getGenerativeModel(parameters);
+    if (!this.paidAiBudget) return model; // Direct test fixtures inject a mocked SDK; runtime DI always supplies the guard.
+    return new Proxy(model, {
+      get: (target, property) => {
+        if (property === 'generateContent') return (request: Parameters<GenerativeModel['generateContent']>[0]) => {
+          const bounded = this.boundGenerationRequest(request);
+          return this.paidAiBudget!.dispatchVerityFlash({ model: parameters.model, payload: bounded,
+            grounding, maxOutputTokens: 8192 }, () => target.generateContent(bounded));
+        };
+        if (property === 'embedContent') return () => { throw new ConfigurationError('Legacy embedding has no approved cost profile'); };
+        const value = Reflect.get(target, property, target);
+        // A newly used SDK method must get its own bounded cost profile first.
+        return typeof value === 'function'
+          ? () => { throw new ConfigurationError('Gemini operation has no approved cost profile'); }
+          : value;
+      },
     });
+  }
+
+  private boundGenerationRequest(request: Parameters<GenerativeModel['generateContent']>[0]) {
+    const maxOutputTokens = 8192;
+    if (typeof request === 'string') {
+      return { contents: [{ role: 'user', parts: [{ text: request }] }], generationConfig: { maxOutputTokens } };
+    }
+    if (Array.isArray(request)) throw new ConfigurationError('Unbounded AI request format');
+    if (!request || !Array.isArray(request.contents) ||
+        Object.keys(request).some(key => !['contents', 'generationConfig'].includes(key)) ||
+        request.contents.some(content => content.role !== 'user' || !Array.isArray(content.parts) ||
+          content.parts.some(part => !('text' in part) || typeof part.text !== 'string')) ||
+        (request.generationConfig && Object.keys(request.generationConfig).some(key =>
+          !['maxOutputTokens', 'temperature', 'responseMimeType'].includes(key)))) {
+      throw new ConfigurationError('Unbounded AI request format');
+    }
+    const configured = request.generationConfig?.maxOutputTokens;
+    if (configured !== undefined && (!Number.isSafeInteger(configured) || configured < 1 || configured > maxOutputTokens)) {
+      throw new ConfigurationError('Unbounded AI output');
+    }
+    return { ...request, generationConfig: { ...request.generationConfig,
+      maxOutputTokens: configured ?? maxOutputTokens } };
   }
 
   /**
@@ -320,6 +372,7 @@ export class GeminiClient implements IGeminiClient {
         return await operation();
       } catch (error) {
         if (error instanceof GeminiUsageMetadataError) throw error;
+        if ((error as { code?: string })?.code === 'AI_BUDGET_UNAVAILABLE') throw new AiDisabledError('GlobalBudget');
         const lastError = error as Error;
         const errorMessage = lastError.message || '';
 
@@ -756,9 +809,9 @@ export class GeminiClient implements IGeminiClient {
             },
           },
           async () => {
-            const embeddingModel = this.genAI.getGenerativeModel({
+            const embeddingModel = this.createModel({
               model: GEMINI_EMBEDDING_MODEL,
-            });
+            }, false);
             const result = await embeddingModel.embedContent(truncatedText);
             const values = result.embedding.values;
             const usageMetadata = (

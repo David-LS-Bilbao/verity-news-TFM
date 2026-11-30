@@ -25,3 +25,7 @@ Windows puede devolver EPERM/EACCES/EBUSY temporalmente al sustituir el archivo 
 Esto nunca repite el callback HTTP, devuelve una reserva, cambia el nonce ni inicia otra campaña. El esquema y el techo acumulado de 4 EUR se conservan. Las pruebas específicas cubren errores transitorios/permanentes, manipulación y una única llamada al proveedor con un ledger temporal real.
 
 La campaña actual ya está inicializada: utilizar status para consultarla y no volver a ejecutar initialize.
+
+## Alcance ampliado del techo — 30 de noviembre de 2026
+
+David fijó **4 EUR acumulados para todo Verity, incluida la futura V2.0**. El identificador del registro sigue diciendo `tests` por su origen histórico, pero no se crea otro saldo para producción. Al ampliar el alcance, el estado contenía 3.196.341 microEUR reservados y quedaban 803.659 microEUR; consultar `status` antes de planificar cualquier uso posterior. Este acuerdo de techo no autoriza nuevas llamadas ni cambia las condiciones particulares de ensayos cerrados. La IA de V2 en otro equipo o contenedor permanece desactivada hasta trasladar la autoridad única sin duplicación y proteger cada ruta pagada. [Contrato O2](../../docs/specs/verity-ecosystem/hito5-global-ai-budget.md).

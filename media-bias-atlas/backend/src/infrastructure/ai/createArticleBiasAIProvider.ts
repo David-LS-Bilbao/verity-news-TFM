@@ -1,7 +1,6 @@
 import { IArticleBiasAIProvider } from '../../application/contracts/IArticleBiasAIProvider';
 import { DisabledArticleBiasAIProvider } from './DisabledArticleBiasAIProvider';
 import { GeminiArticleBiasAIProvider } from './GeminiArticleBiasAIProvider';
-import { OpenAICompatibleArticleBiasAIProvider } from './OpenAICompatibleArticleBiasAIProvider';
 
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 
@@ -33,19 +32,8 @@ export function createArticleBiasAIProvider(): IArticleBiasAIProvider {
     });
   }
 
-  if (provider === 'openai' || provider === 'openai-compatible') {
-    if (!apiKey || !configuredModel) {
-      return new DisabledArticleBiasAIProvider();
-    }
-
-    return new OpenAICompatibleArticleBiasAIProvider({
-      apiKey,
-      model: configuredModel,
-      providerName: provider,
-      baseUrl: process.env.BIAS_AI_BASE_URL?.trim() || 'https://api.openai.com/v1',
-      timeoutMs,
-    });
-  }
+  // An arbitrary compatible endpoint/model has no verified upper cost bound under the lifetime 4 EUR cap.
+  if (provider === 'openai' || provider === 'openai-compatible') return new DisabledArticleBiasAIProvider();
 
   return new DisabledArticleBiasAIProvider();
 }

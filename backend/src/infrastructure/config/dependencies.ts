@@ -4,6 +4,7 @@ import { DisabledJinaClient } from '../external/disabled-jina.client';
 import { DisabledGeminiClient } from '../external/disabled-gemini.client';
 import type { IGeminiClient } from '../../domain/services/gemini-client.interface';
 import { readRuntimePolicy } from './runtime-policy';
+import { resolve } from 'node:path';
 /**
  * Dependency Injection Container
  * Wires up all dependencies following Clean Architecture principles
@@ -107,6 +108,14 @@ export class DependencyContainer {
       aiObservabilityService: this.aiObservabilityService,
       promptRegistryService: this.promptRegistryService,
       tokenAndCostService: this.tokenAndCostService,
+      paidAiBudget: {
+        dispatchVerityFlash: (input, request) => {
+          let budget;
+          try { budget = require(resolve(__dirname, '../../../../tools/ops/lifetime-ai-budget.cjs')); }
+          catch { throw Object.assign(new Error('IA no disponible por presupuesto global'), { code: 'AI_BUDGET_UNAVAILABLE' }); }
+          return budget.dispatchVerityFlash(input, request);
+        },
+      },
     }) : new DisabledGeminiClient();
     const jinaReaderClient = startupPolicy.aiEnabled ? new JinaReaderClient(process.env.JINA_API_KEY || '') : new DisabledJinaClient();
     const metadataExtractor = new MetadataExtractor();

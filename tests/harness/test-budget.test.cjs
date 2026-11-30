@@ -13,3 +13,21 @@ test('invalid or corrupted state, lowered reservations and stale locks fail clos
 test('malformed inputs and getters are refused without dispatch or reservation',()=>{const x=fixture();try{x.budget.initialize();for(const value of [0,-1,NaN,Infinity,1.2,'100'])assert.throws(()=>x.budget.reserve(reservation('bad',value)));for(const change of [{planHash:'wrong'},{attemptId:'../escape'},{requestHash:'x'.repeat(64)}])assert.throws(()=>x.budget.reserve({...reservation(),...change}));const input=reservation();Object.defineProperty(input,'requestHash',{get:()=>assert.fail('getter executed'),enumerable:true});assert.throws(()=>x.budget.reserve(input));assert.equal(x.budget.inspect().attempts,0);}finally{x.cleanup();}});
 test('conservative USD/EUR conversion rounds up and rejects non-integer or unsafe reservations',()=>{assert.equal(guard.microsEurReservation(1229),1537);assert.equal(guard.microsEurReservation(1),2);assert.equal(guard.microsEurReservation(4),5);for(const v of [0,-1,1.2,NaN,Number.MAX_SAFE_INTEGER])assert.throws(()=>guard.microsEurReservation(v));});
 test('separate processes cannot reserve beyond the same cumulative project cap',async()=>{const x=fixture();try{x.budget.initialize();const script="const g=require(process.argv[1]).openBudget({stateFile:process.argv[2]});try{g.reserve({attemptId:process.argv[3],planHash:'a'.repeat(64),requestHash:'b'.repeat(64),reservationMicrosEUR:3000000});process.exitCode=0;}catch{process.exitCode=1;}";const launch=index=>new Promise((resolve,reject)=>{const child=spawn(process.execPath,['-e',script,path.resolve(__dirname,'../../tools/test-budget/guard.cjs'),x.stateFile,'process-'+index],{shell:false,stdio:'ignore'});child.once('error',reject);child.once('close',code=>resolve(code));});const codes=await Promise.all(Array.from({length:5},(_,index)=>launch(index)));assert.equal(codes.filter(code=>code===0).length,1);assert.equal(x.budget.inspect().reservedMicrosEUR,3000000);assert.equal(x.budget.inspect().attempts,1);}finally{x.cleanup();}});
+test('Verity and MBA share one lifetime balance after the historical 3.196341 EUR carry-forward',async()=>{
+ const x=fixture();try{
+  x.budget.initialize();x.budget.reserve(reservation('historical-verity-v2',3196341));
+  let verityCalls=0,mbaCalls=0;
+  const verity=guard.openBudget({stateFile:x.stateFile}),mba=guard.openBudget({stateFile:x.stateFile});
+  await Promise.all([
+   verity.dispatch(reservation('verity-next',400000),async()=>{verityCalls++;return 'verity';}),
+   mba.dispatch(reservation('mba-next',400000),async()=>{mbaCalls++;return 'mba';}),
+  ]);
+  assert.equal(verityCalls,1);assert.equal(mbaCalls,1);
+  const afterRestart=guard.openBudget({stateFile:x.stateFile});
+  assert.equal(afterRestart.inspect().reservedMicrosEUR,3996341);
+  assert.equal(afterRestart.inspect().remainingMicrosEUR,3659);
+  await assert.rejects(afterRestart.dispatch(reservation('mba-over-cap',3660),async()=>assert.fail('provider must not run')));
+  await assert.rejects(afterRestart.dispatch(reservation('verity-replay',4000),async()=>assert.fail('provider must not run')));
+  assert.equal(afterRestart.inspect().attempts,3);
+ }finally{x.cleanup();}
+});

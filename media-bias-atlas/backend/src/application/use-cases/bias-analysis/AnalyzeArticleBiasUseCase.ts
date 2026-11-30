@@ -215,7 +215,7 @@ export class AnalyzeArticleBiasUseCase {
           this.articleBiasAIProvider.modelName
         ),
         reusedExisting: false,
-        invokedAI: true,
+        invokedAI: (error as { code?: string })?.code !== 'AI_BUDGET_UNAVAILABLE',
       };
     }
   }
@@ -517,6 +517,7 @@ export class AnalyzeArticleBiasUseCase {
   }
 
   private mapErrorCode(error: unknown): string {
+    if ((error as { code?: string })?.code === 'AI_BUDGET_UNAVAILABLE') return 'AI_BUDGET_UNAVAILABLE';
     const normalized = this.normalizeError(error);
     const httpStatusMatch = normalized.match(/respondio\s+(\d{3})/i);
 

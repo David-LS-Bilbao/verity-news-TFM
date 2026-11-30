@@ -2,6 +2,8 @@
 
 **Seguimiento más reciente — 2026-11-30.** V2-04 conserva su cierre de uso local. V2-05 acredita compatibilidad de la evidencia RAG, [correcciones probadas de Effect y Zod](hito5-dependency-remediation.md) y un [ensayo de retención en bases desechables](hito5-retention-maintenance.md) con copia/restauración y señales de alerta. La [CI de `daf891b`](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46485973250) pasó 11/11 trabajos. La [revisión de puertas](hito5-release-readiness.md) mantiene sin SHA congelado la candidata por operación productiva, seguridad residual y aceptación; el ensayo no activa purgas ni gasto de IA.
 
+**O2, decisión posterior del mismo día:** [4 EUR acumulados de por vida del proyecto](hito5-global-ai-budget.md), incluidos los 3,196341 EUR reservados hasta ahora. No habrá presupuesto independiente de producción ni reinicio periódico. Restan 0,803659 EUR. Las rutas Gemini locales de Verity y MBA ya usan el guard común; empaquetado, traslado único y corte efectivo de facturación siguen pendientes. No se han autorizado nuevas llamadas por fijar este techo.
+
 **Calibración del 23 de noviembre.** El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión editorial provisional obtuvo 1/7 conformes, con críticos en Robots y Peinado. Economía profundo termina en 867/2.200 tokens. Las nuevas calibraciones se aplazan hasta disponer de un historial más amplio de noticias en la base de datos. La validación editorial reservada sigue cerrada. Reserva acumulada 3,196341 € de 4 €, con 0,803659 € disponibles. [Informe 1.3.2](hito4-calibration-v132.md).
 
 

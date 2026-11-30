@@ -43,9 +43,9 @@ Preparación V2-05: [ejecutor de mantenimiento](hito5-retention-maintenance.md) 
 
 ## TD-OPS-002 — presupuesto global de IA operativa
 
-Abierta, P1 antes de certificar un techo monetario de operaciones IA en producción. Las cuotas de usuario y límites de peticiones/concurrencia ya existen; no garantizan un presupuesto global entre módulos, reinicios o réplicas. No se ha elegido un importe de producción ni se inventa como decisión técnica.
+Abierta, P1 antes de certificar un techo monetario de operaciones IA en producción. David fijó **4 EUR acumulados para todo el proyecto, incluida V2.0**, contando 3,196341 EUR ya reservados; restan 0,803659 EUR según la lectura del registro canónico del 30 de noviembre. No se reinicia por periodo o despliegue. Las cuotas de usuario y límites de peticiones/concurrencia no garantizan un presupuesto global entre módulos, reinicios o réplicas. [Contrato O2](hito5-global-ai-budget.md).
 
-Cierre: importe y periodo aprobados, reserva atómica antes de proveedor, tratamiento de coste desconocido/fallos, contabilidad persistente y pruebas de concurrencia. Hasta entonces no presentar los rate limits como un límite de factura; cualquier ensayo real sigue limitado a su autorización independiente. El alcance inicial de despliegue es una instancia por backend; escalar requiere coordinación compartida. No bloquea completar vistas lectoras sin IA.
+Cierre: conservar el saldo histórico único, reservar atómicamente antes de **cada** petición pagada, bloquear coste desconocido, probar fallos/reintentos/concurrencia y trasladar el registro sin duplicarlo. Hasta entonces no presentar los rate limits ni el guard interno como límite de factura; no hay autorización para nuevas llamadas por esta decisión de techo. El alcance inicial de despliegue es una instancia por backend; escalar requiere coordinación compartida. No bloquea completar vistas lectoras sin IA.
 
 ## Auditoría V2-01 — 2026-11-13
 

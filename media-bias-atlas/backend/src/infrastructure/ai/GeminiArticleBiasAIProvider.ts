@@ -1,4 +1,5 @@
 import { GenerateContentResult, GoogleGenerativeAI, GenerativeModel } from '@google/generative-ai';
+import { resolve } from 'node:path';
 import {
   ArticleBiasAIInput,
   ArticleBiasAIResponse,
@@ -22,7 +23,18 @@ interface GeminiProviderConfig {
   model: string;
   providerName: string;
   timeoutMs: number;
+  budget?: {
+    dispatchMbaGemini<T>(input: { model: string; prompt: string; maxOutputTokens: number }, request: () => Promise<T>): Promise<T>;
+  };
 }
+
+const loadLifetimeBudget = (): NonNullable<GeminiProviderConfig['budget']> =>
+  ({ dispatchMbaGemini: (input, request) => {
+    let budget;
+    try { budget = require(resolve(__dirname, '../../../../../tools/ops/lifetime-ai-budget.cjs')); }
+    catch { throw Object.assign(new Error('IA no disponible por presupuesto global'), { code: 'AI_BUDGET_UNAVAILABLE' }); }
+    return budget.dispatchMbaGemini(input, request);
+  } });
 
 const DEFAULT_RETRIES = 3;
 const DEFAULT_INITIAL_DELAY_MS = 1000;
@@ -33,6 +45,7 @@ export class GeminiArticleBiasAIProvider implements IArticleBiasAIProvider {
 
   private readonly model: GenerativeModel;
   private readonly timeoutMs: number;
+  private readonly budget: NonNullable<GeminiProviderConfig['budget']>;
 
   constructor(config: GeminiProviderConfig) {
     if (!config.apiKey.trim()) {
@@ -42,6 +55,7 @@ export class GeminiArticleBiasAIProvider implements IArticleBiasAIProvider {
     this.providerName = config.providerName;
     this.modelName = config.model;
     this.timeoutMs = config.timeoutMs;
+    this.budget = config.budget ?? loadLifetimeBudget();
 
     const genAI = new GoogleGenerativeAI(config.apiKey);
     this.model = genAI.getGenerativeModel({ model: config.model });
@@ -75,7 +89,9 @@ export class GeminiArticleBiasAIProvider implements IArticleBiasAIProvider {
   async analyzeArticle(input: ArticleBiasAIInput): Promise<ArticleBiasAIResponse> {
     return this.executeWithRetry(async () => {
       const prompt = buildArticleBiasPrompt(input);
-      const result = await this.withTimeout(
+      const result = await this.budget.dispatchMbaGemini({
+        model: this.modelName, prompt, maxOutputTokens: 2000,
+      }, () => this.withTimeout(
         this.model.generateContent({
           contents: [{ role: 'user', parts: [{ text: prompt }] }],
           generationConfig: {
@@ -85,7 +101,7 @@ export class GeminiArticleBiasAIProvider implements IArticleBiasAIProvider {
           },
         }),
         this.timeoutMs
-      );
+      ));
 
       const rawText = result.response.text()?.trim();
 
@@ -121,6 +137,8 @@ export class GeminiArticleBiasAIProvider implements IArticleBiasAIProvider {
         return await operation();
       } catch (error) {
         lastError = error;
+
+        if ((error as { code?: string })?.code === 'AI_BUDGET_UNAVAILABLE') throw error;
 
         if (!this.isRetryableError(error) || attempt >= retries) {
           throw this.mapProviderError(error);

@@ -174,6 +174,29 @@ describe('AnalyzeArticleBiasUseCase', () => {
     }));
   });
 
+  it('registra el rechazo del presupuesto sin marcar una llamada a IA', async () => {
+    vi.mocked(mockArticleRepository.findById).mockResolvedValue(buildArticle());
+    vi.mocked(mockArticleBiasAnalysisRepository.findByArticleId).mockResolvedValue(null);
+    vi.mocked(mockArticleBiasAnalysisRepository.upsertByArticleId)
+      .mockResolvedValueOnce(buildAnalysis({ status: BiasAnalysisStatus.PENDING }))
+      .mockResolvedValueOnce(buildAnalysis({
+        status: BiasAnalysisStatus.FAILED,
+        errorMessage: 'Error invocando IA: IA no disponible por presupuesto global',
+      }));
+    vi.mocked(mockAIProvider.analyzeArticle).mockRejectedValue(
+      Object.assign(new Error('IA no disponible por presupuesto global'), { code: 'AI_BUDGET_UNAVAILABLE' })
+    );
+
+    const result = await useCase.execute('article-1');
+
+    expect(result.analysis.status).toBe(BiasAnalysisStatus.FAILED);
+    expect(result.invokedAI).toBe(false);
+    expect(mockArticleBiasAnalysisRepository.upsertByArticleId).toHaveBeenLastCalledWith(expect.objectContaining({
+      status: BiasAnalysisStatus.FAILED,
+      errorMessage: expect.stringContaining('presupuesto global'),
+    }));
+  });
+
   it('persiste COMPLETED cuando la IA devuelve JSON valido', async () => {
     vi.mocked(mockArticleRepository.findById).mockResolvedValue(buildArticle());
     vi.mocked(mockArticleBiasAnalysisRepository.findByArticleId).mockResolvedValue(null);

@@ -32,6 +32,9 @@ describe('GeminiArticleBiasAIProvider', () => {
   });
 
   it('devuelve rawText JSON usando el SDK oficial de Gemini', async () => {
+    const dispatchMbaGemini = vi.fn();
+    const budget = { dispatchMbaGemini: async <T>(input: { model: string; prompt: string; maxOutputTokens: number },
+      request: () => Promise<T>): Promise<T> => { dispatchMbaGemini(input); return request(); } };
     generateContentMock.mockResolvedValue({
       response: {
         text: () => '{"ideologyLabel":"CENTER","confidence":0.61,"summary":"Resumen","reasoningShort":"Motivo"}',
@@ -53,6 +56,7 @@ describe('GeminiArticleBiasAIProvider', () => {
       model: 'gemini-2.5-flash',
       providerName: 'gemini',
       timeoutMs: 500,
+      budget,
     });
 
     const result = await provider.analyzeArticle({
@@ -65,6 +69,9 @@ describe('GeminiArticleBiasAIProvider', () => {
     expect(googleGenerativeAIMock).toHaveBeenCalledWith('gemini-test-key');
     expect(getGenerativeModelMock).toHaveBeenCalledWith({ model: 'gemini-2.5-flash' });
     expect(generateContentMock).toHaveBeenCalledTimes(1);
+    expect(dispatchMbaGemini).toHaveBeenCalledWith(expect.objectContaining({
+      model: 'gemini-2.5-flash', maxOutputTokens: 2000,
+    }));
     expect(result).toEqual({
       provider: 'gemini',
       model: 'gemini-2.5-flash',
@@ -99,5 +106,16 @@ describe('GeminiArticleBiasAIProvider', () => {
       'article_bias_instructions',
       'article_bias_input_context',
     ]);
+  });
+
+  it('no envía la noticia si el presupuesto global rechaza la reserva', async () => {
+    const provider = new GeminiArticleBiasAIProvider({
+      apiKey: 'gemini-test-key', model: 'gemini-2.5-flash', providerName: 'gemini', timeoutMs: 500,
+      budget: { dispatchMbaGemini: async () => { throw new Error('AI budget exhausted'); } },
+    });
+    await expect(provider.analyzeArticle({ articleId: 'article-1', title: 'Prueba',
+      url: 'https://example.com/article-1', publishedAt: '2026-03-17T10:00:00.000Z' }))
+      .rejects.toThrow();
+    expect(generateContentMock).not.toHaveBeenCalled();
   });
 });
