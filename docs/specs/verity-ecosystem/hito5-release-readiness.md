@@ -1,0 +1,47 @@
+# V2-05 · Revisión de alcance y puertas de la candidata
+
+Fecha: 30 de noviembre de 2026. Rama: `integration/verity-ecosystem`. Base examinada: `75da5d9`, limpia y publicada; [CI de esa base](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46463228040) correcta en 11/11 jobs. Esta revisión no crea etiqueta `v2.0.0-rc.N`, no cambia datos ni activa IA o despliegue.
+
+## Alcance conservado
+
+La candidata mantiene noticias, invitado, autenticación y funciones personales, análisis y chat con los límites mensuales acordados, lectura MBA y AI Observer privado. No se aprueba retirar RAG ni reducir AC01/AC12. El código de RAG cualificado conserva su activación controlada; incluirlo en el árbol no autoriza habilitar IA compartida de pago. V1 permanece en el VPS hasta los hitos de ensayo y sustitución.
+
+La ronda de uso local fue aceptada el 24 de noviembre y el recorrido de versionado del análisis se repitió el 26. David aceptó provisionalmente los hallazgos editoriales de la receta 1.3.2 y aplazó nuevas calibraciones hasta disponer de más noticias y uso controlado. Esa decisión permite continuar la preparación, pero no acredita exactitud factual general ni aceptación final de la candidata.
+
+## Decisión sobre el replay SQL
+
+**No repetir ahora el replay SQL cualificado solo por el hash del plan.** La [auditoría de compatibilidad](hito5-rag-provenance.md) demuestra byte a byte que el único cambio en los 22 archivos cualificados es una clase de error editorial ajena al flujo RAG; descriptor, namespace, recetas e índice no cambian. El replay SQL de Hito 3 ya verificó 64 vectores y 96 consultas. La CI actual vuelve a pasar la integración de base Verity y las rutas semánticas, aunque esas pruebas no son el replay cualificado. El guard original debe continuar rechazando el plan histórico sobre un árbol distinto. No se reabre la autorización de generación ni se atribuye una cualificación nueva al hash actual.
+
+Reabrir esta decisión si cambia cualquier fuente cualificada, el descriptor, la indexación o el contrato de búsqueda/chat. El corte y backfill sobre datos de staging/productivos requieren su propio ensayo y retorno antes de activar RAG allí; no se deducen del replay sintético antiguo. Si la revisión final exige un replay sobre el SHA de candidata aun sin cambios de RAG, preparar un ejecutor aislado de solo lectura de vectores guardados, con procedencia estricta y base nueva, sin relajar el guard original.
+
+## Puertas de candidata
+
+| Área | Evidencia actual | Pendiente antes de congelar `rc.N` |
+| --- | --- | --- |
+| Código y CI | `75da5d9` pasó 11/11 jobs; pruebas de navegador, integración Verity/MBA, cobertura y arnés. | Repetir CI sobre el SHA final de candidata y revisar cualquier cambio posterior. |
+| Uso y permisos | Hito 4 aceptado en alcance local; Firebase staging y rutas por rol probadas. | Aceptación específica de la candidata y revisión de privacidad/configuración del artefacto final. |
+| RAG | Cualificación independiente y replay SQL históricos; compatibilidad de código actual demostrada. | Ensayo de corte/backfill/retorno en destino controlado antes de activación. AC01/AC12 no se anuncian como aceptación productiva. |
+| Calidad editorial | Hallazgos 1.3.2 aceptados provisionalmente para continuar. | Presentar límites visibles y plan de observación; revisión factual con historial ampliado antes de afirmar calidad general. |
+| Retención, TD-OPS-001 | Vista previa y métodos probados con datos aislados. | Programación, identidad operativa, alertas y retorno; ninguna purga sobre datos reales por inferencia. |
+| Gasto IA, TD-OPS-002 | Cuotas personales y guard de pruebas acumulado de 4 EUR. | Importe/periodo productivos decididos, reserva monetaria persistente y pruebas de concurrencia antes de habilitar IA compartida. |
+| Dependencias, QA-05 | Auditoría nueva de los cuatro módulos: cero críticos reportados. | Resolver o aceptar explícitamente avisos altos y repetir sobre artefacto final; no inferir seguridad por CI verde. |
+| Entrega | VPS V1 y n8n no modificados. | Inventario, backup/restauración, configuración, ensayo de staging y plan de retorno en V2-07/08. |
+
+## Seguridad de dependencias observada hoy
+
+Consulta `npm audit --json` de los cuatro módulos el 30 de noviembre, sin cambiar locks ni instalar paquetes:
+
+| Módulo | Total | Críticos | Altos | Origen alto |
+| --- | ---: | ---: | ---: | --- |
+| Verity backend | 15 | 0 | 3 | `effect` 3.20.0, `@prisma/config` y `prisma` 7.10.1: una cadena de aviso. |
+| Verity frontend | 15 | 0 | 1 | `@grpc/grpc-js` en Firebase/Firestore transitivo. |
+| MBA backend | 14 | 0 | 1 | `zod` 3.25.76. |
+| MBA frontend | 8 | 0 | 0 | Ninguno alto reportado. |
+
+La [alerta de Effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw) afecta a `Schema.TemplateLiteral` con varios tramos de texto y entrada no confiable; se corrigió en 3.22.1. El código de aplicación inspeccionado no importa Effect ni usa esa API directamente. `@prisma/config` 7.10.1 fija `effect` 3.20.0 y npm propone bajar `prisma` a 6.12.0; no se hace ese cambio mayor ni un override sin pruebas de Prisma, migración y arranque. `npm audit --omit=dev` sigue reportando los tres nodos en backend, así que no se descarta el aviso como solo de desarrollo. La ruta de entrada efectiva de Prisma queda por revisar. Los avisos de gRPC y Zod conservan la mitigación y el trabajo pendiente del [informe QA-05](v2-dependency-security.md). Los recuentos son un resultado de npm en esta fecha, no una evaluación de explotación.
+
+## Decisión de avance
+
+**No congelar todavía `v2.0.0-rc.N`.** La CI preliminar es verde, pero TD-OPS-001/002 siguen P1 de entrega/activación, los avisos altos requieren tratamiento, y la candidata completa necesita revisión de artefacto y aceptación propia. Las desviaciones editoriales aceptadas provisionalmente se mantienen como deuda visible, sin convertirlas en un pase de calidad factual.
+
+Orden inmediato: precisar y probar el control operativo de gasto y la retención; cerrar la revisión de dependencias con mitigación o decisión explícita; preparar notas/artefacto de candidata y repetir comprobaciones sobre su SHA. El presupuesto productivo necesita la decisión de importe y periodo de David; hasta entonces la IA compartida de pago permanece bloqueada.
