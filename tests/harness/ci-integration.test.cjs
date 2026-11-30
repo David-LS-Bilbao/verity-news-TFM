@@ -58,7 +58,7 @@ test('occupied database port prevents startup and cleanup of unrelated resources
  const deps=fake({portBusy:true});await assert.rejects(integration.run('mba',deps));
  assert.equal(deps.calls.some(c=>c.args.includes('up')||c.args.includes('down')),false);
 });
-test('each module generates, starts only its DB, migrates, tests, and removes its own project', async () => {
+test('each module generates, starts only its DB, migrates, tests, smokes retention, and removes its own project', async () => {
  for(const module of ['verity','mba']) {
   const deps=fake();const result=await integration.run(module,deps);
   assert.deepEqual(result,{module,status:'passed',cleanup:'completed'});
@@ -66,15 +66,17 @@ test('each module generates, starts only its DB, migrates, tests, and removes it
   const start=calls.findIndex(c=>c.args.includes('up'));
   const migrate=calls.findIndex(c=>c.args.some(a=>a.endsWith('prepare-databases.cjs')));
   const suite=calls.findIndex(c=>c.args.includes('--config=vitest.integration.config.ts'));
-  assert.ok(start>=0 && start<migrate && migrate<suite && suite<calls.length-1);
+  const retention=calls.findIndex(c=>c.args.some(a=>a.endsWith('retention-disposable.cjs')));
+  assert.ok(start>=0 && start<migrate && migrate<retention && retention<suite && suite<calls.length-1);
   assert.equal(calls[start].args.at(-1),integration.target(module).service);
   assert.equal(calls[start].args[calls[start].args.indexOf('-p')+1],'verity-ci-integration-'+module);
   assert.ok(calls.at(-1).args.includes('down'));assert.equal(calls.at(-1).config.signal,undefined);
   for(const call of calls) assert.equal(call.config.env.DATABASE_URL,integration.target(module).url);
  }
 });
-test('partial startup, migration and suite failures all trigger owned-project cleanup', async () => {
- for(const fail of [a=>a.includes('up'),a=>a.some(x=>x.endsWith('prepare-databases.cjs')),a=>a.includes('--config=vitest.integration.config.ts')]) {
+test('partial startup, migration, suite and retention failures all trigger owned-project cleanup', async () => {
+ for(const fail of [a=>a.includes('up'),a=>a.some(x=>x.endsWith('prepare-databases.cjs')),
+  a=>a.includes('--config=vitest.integration.config.ts'),a=>a.some(x=>x.endsWith('retention-disposable.cjs'))]) {
   const deps=fake({fail});await assert.rejects(integration.run('verity',deps));
   assert.ok(deps.calls.at(-1).args.includes('down'));
  }

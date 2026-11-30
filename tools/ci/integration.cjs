@@ -4,6 +4,7 @@ const path = require('node:path');
 const net = require('node:net');
 const fs = require('node:fs');
 const os = require('node:os');
+const { randomUUID } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { environment, commands } = require('./checks.cjs');
 const { requireIntegrationDatabase } = require('../../tests/harness/database-guard.cjs');
@@ -22,7 +23,9 @@ function target(module) {
 function plan() { return { version: 'verity-db-integration/v1', modules: Object.keys(TARGETS),
  projectPrefix: 'verity-ci-integration-', database: 'new local tmpfs containers only',
  steps: ['verify local Docker, unused project and port', 'generate local Prisma client', 'compose up selected database',
-  'verify database identity and migrate deploy', 'run isolated integration suite', 'compose down in finally'],
+  'verify database identity and migrate deploy',
+  'build backend and smoke retention CLI with disposable PostgreSQL backup/restore',
+  'run isolated integration suite', 'compose down in finally'],
  exclusions: ['real providers', 'real Firebase', 'real data', 'reader browser E2E', 'deployment'] }; }
 function integrationEnvironment(module, inherited = process.env) {
  const t = target(module);
@@ -109,8 +112,9 @@ async function runOwned(module, dependencies = {}) {
  for (const entry of commands(moduleName, 'generate')) await command(entry.executable, entry.args, { cwd: entry.cwd });
  // Set ownership before up: a failed up may still have created a network or container.
  const marker = path.join(ROOT, 'tmp', project + '.owned');
+ const retentionToken = randomUUID();
  const ownership = dependencies.ownership || {
-  create: () => { fs.mkdirSync(path.dirname(marker), { recursive: true }); fs.writeFileSync(marker, project, { flag: 'wx' }); },
+  create: () => { fs.mkdirSync(path.dirname(marker), { recursive: true }); fs.writeFileSync(marker, project + '\n' + retentionToken, { flag: 'wx' }); },
   remove: () => fs.unlinkSync(marker),
  };
  ownership.create();
@@ -119,6 +123,9 @@ async function runOwned(module, dependencies = {}) {
   started = true;
   await command('docker', [...compose, 'up', '-d', '--wait', '--wait-timeout', '90', t.service]);
   await command(process.execPath, [path.join(ROOT, 'tests/harness/prepare-databases.cjs'), module]);
+  for (const entry of commands(moduleName, 'build')) await command(entry.executable, entry.args, { cwd: entry.cwd });
+  await command(process.execPath, [path.join(ROOT, 'tools/ops/retention-disposable.cjs'), module],
+   { timeout: 180000, env: { ...env, RETENTION_DISPOSABLE_TOKEN: retentionToken } });
   const cwd = path.join(ROOT, t.directory);
   await command(process.execPath, [path.join(cwd, 'node_modules/vitest/vitest.mjs'), 'run', '--config=vitest.integration.config.ts'],
    { cwd, timeout: 600000 });
