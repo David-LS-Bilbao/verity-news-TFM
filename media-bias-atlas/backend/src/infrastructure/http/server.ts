@@ -25,7 +25,7 @@ export function createServer(): express.Application {
       return;
     }
     if (err.name === 'ZodError') {
-      res.status(400).json({ error: 'Validation Error', details: err.errors });
+      res.status(400).json({ error: 'Validation Error', details: err.issues });
       return;
     }
     
