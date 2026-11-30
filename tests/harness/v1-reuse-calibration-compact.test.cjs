@@ -64,10 +64,12 @@ function readFrozenArchive() {
   };
 }
 
+// Historical inputs are private, ignored local artifacts. CI cannot reconstruct them.
+const archivedTest = fs.existsSync(path.join(archive, 'archive-manifest.json')) ? test : test.skip;
 let frozen;
-before(() => { frozen = readFrozenArchive(); });
+before(() => { if (archivedTest === test) frozen = readFrozenArchive(); });
 
-test('live planning rejects archive source drift without using the network', t => {
+archivedTest('live planning rejects archive source drift without using the network', t => {
   const deny = () => assert.fail('Planning attempted a network request');
   const network = [
     t.mock.method(globalThis, 'fetch', deny),
@@ -87,7 +89,7 @@ test('live planning rejects archive source drift without using the network', t =
   assert.ok(network.every(mock => mock.mock.callCount() === 0));
 });
 
-test('checks the approved archived plan and both historical baselines', () => {
+archivedTest('checks the approved archived plan and both historical baselines', () => {
   const { recipe, recipeFingerprint } = frozen;
   const distinctIds = mode => new Set(recipe.tasks.filter(task => task.mode === mode).map(task => task.id));
   const plannedAgain = readFrozenArchive();
@@ -114,7 +116,7 @@ test('checks the approved archived plan and both historical baselines', () => {
   assert.doesNotThrow(frozen.verifyFrozen);
 });
 
-test('rejects a changed request and requires the whole reservation in the canonical campaign', () => {
+archivedTest('rejects a changed request and requires the whole reservation in the canonical campaign', () => {
   const { operations, data } = frozen;
   const preparation = JSON.parse(data.preparation);
   const validBudget = budget(RESERVATION);
@@ -127,7 +129,7 @@ test('rejects a changed request and requires the whole reservation in the canoni
   assert.throws(() => checkPreparation(preparation, operations, { ...validBudget, capMicrosEUR: 500000 }), /CANONICAL_BUDGET_REQUIRED/);
 });
 
-test('freezes only the calibration data and headerless requests and detects archive changes', t => {
+archivedTest('freezes only the calibration data and headerless requests and detects archive changes', t => {
   const tempRoot = fs.realpathSync(os.tmpdir());
   const out = fs.mkdtempSync(path.join(tempRoot, 'verity-compact-calibration-test-'));
   t.after(() => {

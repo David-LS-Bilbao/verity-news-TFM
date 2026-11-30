@@ -30,7 +30,7 @@ test.describe('Smoke E2E', () => {
     await expect(
       page.getByRole('button', { name: /continuar con google|conectando/i })
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: /volver al inicio/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /continuar como invitado/i })).toBeVisible();
   });
 });
 

@@ -12,7 +12,7 @@ function fake(options={}){
   assert.ok(!Object.values(opts.env).includes('inherited-secret'));
   if(args.includes('down')){events.push('down');if(options.cleanupFailure)throw Error('cleanup');return '';}
   if(args.includes('up')){events.push('up');if(options.upFailure)throw Error('partial startup');return '';}
-  if(args.includes('inspect'))return options.remote?'tcp://remote.invalid:2376':'npipe:////./pipe/docker_engine';
+  if(args.includes('inspect'))return options.remote?'tcp://remote.invalid:2376':(process.platform==='win32'?'npipe:////./pipe/docker_engine':'unix:///var/run/docker.sock');
   if(args.includes('info'))return 'linux';
   if(args.includes('ls'))return options.existing?'existing-resource':'';
   events.push('command');return '';

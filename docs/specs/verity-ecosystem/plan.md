@@ -309,3 +309,7 @@ Completada la ronda técnica en Chromium, con correcciones y repetición de las 
 ## 39. Cierre local de Hito 4 y entrada en V2-05 — 2026-11-26
 
 El cierre no activa IA real, RAG, CI remoto ni despliegue. La última revisión editorial provisional 1.3.2 continúa en 1/7, con hallazgos pendientes; David decidió aplazar nuevas calibraciones hasta disponer de más noticias. Siguiente trabajo: auditar los cambios locales sin consolidar, fijar alcance y deudas de la candidata, ejecutar los gates proporcionales y preparar un SHA reproducible para `v2.0.0-rc.N`. El VPS de V1 permanece fuera de este paso.
+
+## 40. V2-05 · Auditoría inicial de procedencia RAG — 2026-11-30
+
+La [comprobación reproducible](hito5-rag-provenance.md) atribuye el cambio del hash de cualificación a una única clase nueva de error del análisis editorial. Los otros 21 archivos del manifiesto y el descriptor RAG conservan sus valores originales. El verificador local y sus cuatro pruebas de rechazo pasan sin red, IA ni DB. El guard del replay original permanece cerrado; no se atribuye un replay SQL nuevo a la candidata. El siguiente lote de V2-05 debe revisar alcance y deudas de release y decidir si necesita un replay SQL compatible y aislado antes de fijar el SHA de `v2.0.0-rc.N`.

@@ -1,14 +1,14 @@
 # Estado del Proyecto - Verity News
 
-> **Última actualización del estado vigente** — 2026-11-26 · Verity News 2.0, Hito 4 local cerrado.
+> **Última actualización del estado vigente** — 2026-11-30 · Verity News 2.0, V2-05 iniciado.
 > Las secciones de sprints que siguen al resumen vigente son antecedentes de V1; sus etiquetas de producción, versiones y recuentos no certifican la candidata V2.
 > **Stack**: Next.js + Express + PostgreSQL + Prisma + Gemini AI + pgvector
 > **Arquitectura**: Clean Architecture (Hexagonal) + DDD
 
 
-## Estado vigente de Verity News 2.0 — 26 de noviembre de 2026
+## Estado vigente de Verity News 2.0 — 30 de noviembre de 2026
 
-V2 continúa en revisión local, en `integration/verity-ecosystem`. Hito 3 dispone de cierre técnico documentado y Hito 4 queda cerrado en su alcance de uso local y versionado de análisis. V1 sigue siendo la versión desplegada en el VPS IONOS según David. No se ha sustituido producción ni cerrado una candidata 2.0. La publicación de esta rama no acredita por sí sola los gates de la candidata V2-05.
+V2 continúa en revisión local, en `integration/verity-ecosystem`. Hito 3 dispone de cierre técnico documentado y Hito 4 queda cerrado en su alcance de uso local y versionado de análisis. V2-05 comenzó con la auditoría de procedencia de la evidencia RAG. V1 sigue siendo la versión desplegada en el VPS IONOS según David. No se ha sustituido producción ni cerrado una candidata 2.0. La publicación de esta rama no acredita por sí sola los gates de la candidata V2-05.
 
 ### Trabajo realizado y evidencia
 
@@ -36,7 +36,7 @@ La ronda en Chromium verificó invitado, MBA, cuentas de staging, análisis guar
 
 ### Pendientes
 
-1. Preparar V2-05 sobre la compilación integrada ya comprobada: auditar el trabajo local sin consolidar, fijar alcance y deudas aceptadas, y ejecutar los gates de la candidata. [Evidencia del cierre local](specs/verity-ecosystem/hito4-ui-validation.md#cierre-de-la-carga-integrada--26-de-noviembre-de-2026).
+1. Continuar V2-05 sobre la base publicada `67d55ba`: la [auditoría RAG](specs/verity-ecosystem/hito5-rag-provenance.md) ya explica el cambio de hash sin repetir IA, pero no es replay SQL nuevo. Fijar alcance y deudas aceptadas, y ejecutar los gates de la candidata. [Cierre local anterior](specs/verity-ecosystem/hito4-ui-validation.md#cierre-de-la-carga-integrada--26-de-noviembre-de-2026).
 2. Reunir un historial más amplio de noticias antes de retomar la calibración. Conservar los hallazgos editoriales como pendientes y mantener cerrada la validación reservada hasta superar la rúbrica y completar la revisión humana.
 3. Revisar y consolidar los cambios locales en lotes coherentes, con evidencias y comprobaciones proporcionales sobre la candidata final. Resolver o aceptar explícitamente la deuda aplicable; no cerrar por estos ensayos RAG productivo, retención, presupuesto global o avisos de dependencias.
 4. Congelar candidata, realizar revisión y CI sobre su SHA, inventariar V1/VPS y ensayar migración, backup, restauración y retorno. Después, sustitución controlada de V1 y estabilización. No hay despliegue autorizado por esta actualización documental.

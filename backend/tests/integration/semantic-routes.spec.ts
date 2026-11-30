@@ -69,8 +69,9 @@ afterEach(async()=>{
 });
 afterAll(async()=>{await prisma.$disconnect();});
 describe('semantic HTTP routes with real isolated persistence and synthetic evidence decisions',()=>{
- it('returns anonymous search results without granting analysis or internal reasoning',async()=>{
-  const response=await request(app()).get('/api/search').query({q:'presupuesto',limit:2});expect(response.status).toBe(200);expect(response.headers['cache-control']).toContain('no-store');
+ it('requires a session for semantic search and returns masked results without internal reasoning',async()=>{
+  const server=app();expect((await request(server).get('/api/search').query({q:'presupuesto',limit:2})).status).toBe(401);
+  const response=await request(server).get('/api/search').query({q:'presupuesto',limit:2}).set('Authorization','Bearer '+premium.token);expect(response.status).toBe(200);expect(response.headers['cache-control']).toContain('no-store');
   expect(response.body.data.results).toHaveLength(2);for(const result of response.body.data.results){expect(result.summary).toBeNull();expect(result.analysis).toBeNull();expect(result.biasScore).toBeNull();expect(result.isFavorite).toBe(false);expect(result.hasAnalysis).toBe(true);}
   expect(JSON.stringify(response.body)).not.toMatch(/EDITORIAL_PRIVATE|INTERNAL_PRIVATE|internalReasoning/);expect(propose).not.toHaveBeenCalled();noLegacy();
  });
@@ -111,7 +112,7 @@ describe('semantic HTTP routes with real isolated persistence and synthetic evid
   const stats=await ledger(premium.id);expect(Object.values(stats._quota!.reservations)[0].state).toBe('reserved');noLegacy();
  });
  it('returns disabled status without calling the retired model and releases unstarted usage',async()=>{
-  const server=app(new DisabledSemanticRetrieval());expect((await request(server).get('/api/search').query({q:'presupuesto'})).status).toBe(503);expect((await chat(server,premium.token)).status).toBe(503);
+  const server=app(new DisabledSemanticRetrieval());expect((await request(server).get('/api/search').query({q:'presupuesto'}).set('Authorization','Bearer '+premium.token)).status).toBe(503);expect((await chat(server,premium.token)).status).toBe(503);
   expect((await ledger(premium.id)).chatMessages).toBe(0);expect(embed).not.toHaveBeenCalled();expect(propose).not.toHaveBeenCalled();expect(verify).not.toHaveBeenCalled();noLegacy();
  });
 });
