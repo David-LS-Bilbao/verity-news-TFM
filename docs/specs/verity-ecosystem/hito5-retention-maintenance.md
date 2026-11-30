@@ -31,4 +31,8 @@ Para MBA se usa `mba` en lugar de `verity`, con su propia base y política. No c
 - Antes de programar en un destino persistente: verificar un backup completo restaurable, propietario de la tarea, horario, destino del archivo de estado, supervisor que ejecute `check`, canal de notificación real y ensayo de recepción. Definir la identidad del servicio y limitar permisos de base al destino adecuado. El monitor actual solo emite la señal para ese supervisor; no envía correos ni notificaciones por sí mismo.
 - No se instaló cron, timer ni tarea en el VPS. No se ejecutó `apply` sobre datos existentes. La activación real y el cierre de TD-OPS-001 siguen pendientes de revisión operativa y autorización para ese destino.
 
-La CI verde de seguridad y este ejecutor no acreditan por sí solos retención efectiva en producción.
+## Resultado del ensayo — 30 de noviembre de 2026
+
+La [CI de `daf891b`](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46485973250) pasó 11/11 trabajos. En **cada** integración de base, el registro confirma las siete etapas: fixture, copia, preview, señales de fallo, aplicación, restauración y monitor. El arnés creó y retiró los contenedores temporales; ninguna fila real intervino. Las 26 pruebas dirigidas de arnés/operación pasaron localmente. No se repitió el ensayo PostgreSQL en el equipo Windows porque Docker Desktop no estaba disponible; la evidencia de base proviene de GitHub Actions.
+
+Esto cierra la **validación técnica en datos desechables de O1**. La monitorización entrega una señal JSON y código de fallo, pero necesita un supervisor y un canal de notificación reales. La copia ensayada es de la tabla de ejecuciones en el contenedor efímero; no demuestra una restauración del destino futuro. La programación, permisos operativos, backup/retorno del destino y activación de una purga real siguen pendientes. Por ello TD-OPS-001 no se cierra ni se acredita retención efectiva en producción.

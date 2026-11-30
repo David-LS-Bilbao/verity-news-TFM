@@ -39,7 +39,7 @@ Abierta, P1 antes de certificar la retención operativa en producción. Responsa
 
 Cierre: procedimiento de mantenimiento con identidad y destino explícitos, preview, respaldo/retorno aplicable, programación y alerta de fallos; validación con datos aislados y autorización antes de activar una purga real. Los métodos de limpieza existentes no se invocan implícitamente. [ADR-005](../../adrs/ADR-005-operational-controls.md).
 
-Preparación V2-05: [ejecutor de mantenimiento](hito5-retention-maintenance.md) con destino explícito, preview y barreras de aplicación. El arnés incorpora un ensayo de CLI, `pg_dump`/`pg_restore` y señales de fallo en bases desechables; su resultado requiere CI del commit final. Falta backup/retorno del destino real, programación, entrega de alertas e identidad de servicio. Permanece abierta.
+Preparación V2-05: [ejecutor de mantenimiento](hito5-retention-maintenance.md) con destino explícito, preview y barreras de aplicación. La [CI de `daf891b`](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46485973250) pasó 11/11 trabajos, incluido CLI, `pg_dump`/`pg_restore` y señales de fallo/ausencia en bases desechables de ambos módulos. Falta backup/retorno del destino real, programación, entrega de alertas e identidad de servicio. Permanece abierta.
 
 ## TD-OPS-002 — presupuesto global de IA operativa
 

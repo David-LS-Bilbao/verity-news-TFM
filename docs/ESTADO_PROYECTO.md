@@ -8,7 +8,7 @@
 
 ## Estado vigente de Verity News 2.0 — 30 de noviembre de 2026
 
-V2 continúa en revisión local, en `integration/verity-ecosystem`. Hito 3 dispone de cierre técnico documentado y Hito 4 queda cerrado en su alcance de uso local y versionado de análisis. V2-05 comenzó con la auditoría de procedencia de la evidencia RAG. V1 sigue siendo la versión desplegada en el VPS IONOS según David. No se ha sustituido producción ni cerrado una candidata 2.0. La CI remota del commit be43968 pasó 11/11 jobs. La [revisión de puertas V2-05](specs/verity-ecosystem/hito5-release-readiness.md) conserva el alcance; [dos avisos altos se corrigieron](specs/verity-ecosystem/hito5-dependency-remediation.md). La candidata sigue sin congelar por operación, seguridad residual y aceptación.
+V2 continúa en revisión local, en `integration/verity-ecosystem`. Hito 3 dispone de cierre técnico documentado y Hito 4 queda cerrado en su alcance de uso local y versionado de análisis. V2-05 acredita compatibilidad de la evidencia RAG, [dos correcciones de dependencias](specs/verity-ecosystem/hito5-dependency-remediation.md) y [validación técnica de retención](specs/verity-ecosystem/hito5-retention-maintenance.md) en bases desechables; la [CI de `daf891b`](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46485973250) pasó 11/11 trabajos. V1 sigue siendo la versión desplegada en el VPS IONOS según David. No se ha sustituido producción ni cerrado una candidata 2.0. La [revisión de puertas V2-05](specs/verity-ecosystem/hito5-release-readiness.md) conserva el alcance; la candidata sigue sin congelar por operación, seguridad residual y aceptación.
 
 ### Trabajo realizado y evidencia
 
