@@ -29,6 +29,7 @@ import {
   InfrastructureError,
   ExternalAPIError,
   DatabaseError,
+  AiDisabledError,
 } from '../../../../src/domain/errors/infrastructure.error';
 
 // ============================================================================
@@ -68,6 +69,20 @@ describe('Error Handler Middleware', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('informa del límite de gasto sin exponer detalles internos', async () => {
+    app.get('/test/budget', (_req: Request, _res: Response, next: NextFunction) => {
+      next(new AiDisabledError('GlobalBudget'));
+    });
+    app.use(errorHandler);
+
+    const response = await request(app).get('/test/budget');
+
+    expect(response.status).toBe(503);
+    expect(response.body.error.code).toBe('AI_BUDGET_UNAVAILABLE');
+    expect(response.body.error.message).toContain('límite global de gasto');
+    expect(response.body.error.details).toBeUndefined();
   });
 
   // ==========================================================================

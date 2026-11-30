@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Request, Response } from 'express';
 import { ChatController } from '../../../../src/infrastructure/http/controllers/chat.controller';
 import { ValidationError, EntityNotFoundError, FeatureLockedError } from '../../../../src/domain/errors/domain.error';
-import { ExternalAPIError, DatabaseError, InfrastructureError } from '../../../../src/domain/errors/infrastructure.error';
+import { ExternalAPIError, DatabaseError, InfrastructureError, AiDisabledError } from '../../../../src/domain/errors/infrastructure.error';
 
 // ============================================================================
 // MOCKS (hoisted)
@@ -147,6 +147,22 @@ describe('ChatController', () => {
       await controller.chatWithArticle(req, res as Response);
 
       expect(statusMock).toHaveBeenCalledWith(503);
+    });
+
+    it('libera la cuota y explica el bloqueo por presupuesto', async () => {
+      const { res, statusMock, jsonMock } = createRes();
+      const req = { body: validArticleBody, user: authUser } as Request;
+      chatArticleUseCase.execute.mockRejectedValueOnce(new AiDisabledError('GlobalBudget'));
+
+      await controller.chatWithArticle(req, res as Response);
+
+      expect(statusMock).toHaveBeenCalledWith(503);
+      expect(mockReleaseUsage).toHaveBeenCalledOnce();
+      expect(mockCompleteUsage).not.toHaveBeenCalled();
+      expect(jsonMock).toHaveBeenCalledWith(expect.objectContaining({
+        errorCode: 'AI_BUDGET_UNAVAILABLE',
+        message: expect.stringContaining('límite global de gasto'),
+      }));
     });
 
     it('500 si DatabaseError', async () => {

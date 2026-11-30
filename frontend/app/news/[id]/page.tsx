@@ -234,6 +234,10 @@ export default function NewsDetailPage() {
         setAnalyzeError('Has alcanzado el límite mensual de análisis. Podrás volver a analizar el próximo mes.');
         return;
       }
+      if (e instanceof APIError && e.errorCode === 'AI_BUDGET_UNAVAILABLE') {
+        setAnalyzeError('La IA no está disponible por el límite global de gasto. Puedes seguir consultando noticias y medios.');
+        return;
+      }
       if (
         mode === 'deep' &&
         e instanceof APIError &&

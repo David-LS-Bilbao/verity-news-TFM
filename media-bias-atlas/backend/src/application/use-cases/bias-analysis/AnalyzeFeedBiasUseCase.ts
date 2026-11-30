@@ -11,6 +11,7 @@ export interface AnalyzeFeedBiasResult {
   alreadyCompleted: number;
   analyzedNow: number;
   failed: number;
+  budgetUnavailable?: boolean;
 }
 
 export class AnalyzeFeedBiasUseCase {
@@ -71,6 +72,12 @@ export class AnalyzeFeedBiasUseCase {
         if (result.reusedExisting && result.analysis.status === BiasAnalysisStatus.COMPLETED) {
           metrics.alreadyCompleted++;
           continue;
+        }
+
+        if (result.budgetUnavailable) {
+          metrics.failed++;
+          metrics.budgetUnavailable = true;
+          break;
         }
 
         if (result.analysis.status === BiasAnalysisStatus.COMPLETED) {

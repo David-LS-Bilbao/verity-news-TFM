@@ -1,0 +1,38 @@
+# Read-only package probe. The host directory must contain an isolated initialized
+# fixture named test-budget-2026-11-13-eur4.json and its .initialized marker.
+# This file is not a deployment recipe for V1 or V2.
+services:
+  verity-budget-probe:
+    profiles: [budget-smoke]
+    build:
+      context: ../..
+      dockerfile: deploy/v2/Dockerfile.verity-backend
+    network_mode: none
+    read_only: true
+    restart: "no"
+    volumes:
+      - type: bind
+        source: ${VERITY_BUDGET_PROBE_DIR:?Set an absolute path to an isolated budget fixture}
+        target: /root/.codex/project-state/verity-news
+        read_only: true
+    entrypoint:
+      - node
+      - -e
+      - "const s=require('/workspace/tools/ops/lifetime-ai-budget.cjs').verifiedBudget().inspect();console.log(JSON.stringify({module:'verity',capMicrosEUR:s.capMicrosEUR,reservedMicrosEUR:s.reservedMicrosEUR,remainingMicrosEUR:s.remainingMicrosEUR}));"
+  mba-budget-probe:
+    profiles: [budget-smoke]
+    build:
+      context: ../..
+      dockerfile: deploy/v2/Dockerfile.mba-backend
+    network_mode: none
+    read_only: true
+    restart: "no"
+    volumes:
+      - type: bind
+        source: ${VERITY_BUDGET_PROBE_DIR:?Set an absolute path to an isolated budget fixture}
+        target: /root/.codex/project-state/verity-news
+        read_only: true
+    entrypoint:
+      - node
+      - -e
+      - "const s=require('/workspace/tools/ops/lifetime-ai-budget.cjs').verifiedBudget().inspect();console.log(JSON.stringify({module:'mba',capMicrosEUR:s.capMicrosEUR,reservedMicrosEUR:s.reservedMicrosEUR,remainingMicrosEUR:s.remainingMicrosEUR}));"

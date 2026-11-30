@@ -250,6 +250,17 @@ export class ChatController {
       return;
     }
 
+    if (error instanceof AiDisabledError && error.service === 'GlobalBudget') {
+      res.status(503).json({
+        success: false,
+        error: 'AI Budget Unavailable',
+        code: 'AI_BUDGET_UNAVAILABLE',
+        errorCode: 'AI_BUDGET_UNAVAILABLE',
+        message: 'La IA no está disponible por el límite global de gasto. Puedes seguir consultando noticias y medios.',
+      });
+      return;
+    }
+
     // External API errors (Gemini)
     if (error instanceof ExternalAPIError) {
       res.status(error.statusCode || 502).json({

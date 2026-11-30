@@ -24,6 +24,7 @@ export interface AnalyzeArticleBiasResult {
   analysis: ArticleBiasAnalysis;
   reusedExisting: boolean;
   invokedAI: boolean;
+  budgetUnavailable?: boolean;
 }
 
 export class AnalyzeArticleBiasUseCase {
@@ -216,6 +217,7 @@ export class AnalyzeArticleBiasUseCase {
         ),
         reusedExisting: false,
         invokedAI: (error as { code?: string })?.code !== 'AI_BUDGET_UNAVAILABLE',
+        ...((error as { code?: string })?.code === 'AI_BUDGET_UNAVAILABLE' ? { budgetUnavailable: true } : {}),
       };
     }
   }

@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { DomainError } from '../../../domain/errors/domain.error';
-import { InfrastructureError, ExternalAPIError } from '../../../domain/errors/infrastructure.error';
+import { InfrastructureError, ExternalAPIError, AiDisabledError } from '../../../domain/errors/infrastructure.error';
 import { logger } from '../../logger/logger';
 import { ZodError } from 'zod';
 
@@ -56,6 +56,11 @@ export function errorHandler(
     details = error.details;
   }
   // Errores de APIs externas
+  else if (error instanceof AiDisabledError && error.service === 'GlobalBudget') {
+    statusCode = 503;
+    errorCode = 'AI_BUDGET_UNAVAILABLE';
+    message = 'La IA no está disponible por el límite global de gasto. Puedes seguir consultando noticias y medios.';
+  }
   else if (error instanceof ExternalAPIError) {
     statusCode = 503; // Service Unavailable
     errorCode = 'EXTERNAL_SERVICE_ERROR';

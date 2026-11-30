@@ -46,6 +46,11 @@ export class BiasAnalysisController {
           trigger: 'article_bias_endpoint',
         },
       });
+      if (result.budgetUnavailable) {
+        res.status(503).json({ code: 'AI_BUDGET_UNAVAILABLE',
+          message: 'La IA no está disponible por el límite global de gasto. Puedes seguir consultando noticias y medios.' });
+        return;
+      }
       res.json({ ...result, analysis: toPublicBiasAnalysis(result.analysis) });
     } catch (error) {
       next(error);
@@ -66,6 +71,12 @@ export class BiasAnalysisController {
           trigger: 'feed_bias_endpoint',
         },
       });
+      if (result.budgetUnavailable) {
+        res.status(503).json({ code: 'AI_BUDGET_UNAVAILABLE',
+          message: 'La IA no está disponible por el límite global de gasto. Puedes seguir consultando noticias y medios.',
+          analyzedNow: result.analyzedNow, alreadyCompleted: result.alreadyCompleted, failed: result.failed });
+        return;
+      }
       res.json(result);
     } catch (error) {
       next(error);

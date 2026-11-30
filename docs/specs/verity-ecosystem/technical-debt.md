@@ -47,6 +47,8 @@ Abierta, P1 antes de certificar un techo monetario de operaciones IA en producci
 
 Cierre: conservar el saldo histórico único, reservar atómicamente antes de **cada** petición pagada, bloquear coste desconocido, probar fallos/reintentos/concurrencia y trasladar el registro sin duplicarlo. Hasta entonces no presentar los rate limits ni el guard interno como límite de factura; no hay autorización para nuevas llamadas por esta decisión de techo. El alcance inicial de despliegue es una instancia por backend; escalar requiere coordinación compartida. No bloquea completar vistas lectoras sin IA.
 
+Avance local V2-05: ambos módulos comparten el guard en ensayos con procesos independientes, reinicio y agotamiento; las respuestas HTTP informan del bloqueo y el lote MBA se detiene. Hay recetas de contenedor y montaje aislado verificadas por configuración, pendientes de construcción porque el motor Docker local no estaba disponible. El corte del registro real y un límite efectivo de facturación siguen abiertos; IA de pago en el VPS continúa desactivada.
+
 ## Auditoría V2-01 — 2026-11-13
 
 El [backlog de auditoría](v2-backlog.md) registra16 incidencias nuevas con IDs V2-AUD, evidencia y condiciones de cierre. Se mantienen separadas de TD-RAG/OPS para no duplicar las deudas existentes. La [matriz AC](v2-acceptance-matrix.md) continúa abierta; el diagnóstico no autoriza desplegar o aplazar los bloqueos identificados.

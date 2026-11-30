@@ -191,6 +191,7 @@ describe('AnalyzeArticleBiasUseCase', () => {
 
     expect(result.analysis.status).toBe(BiasAnalysisStatus.FAILED);
     expect(result.invokedAI).toBe(false);
+    expect(result.budgetUnavailable).toBe(true);
     expect(mockArticleBiasAnalysisRepository.upsertByArticleId).toHaveBeenLastCalledWith(expect.objectContaining({
       status: BiasAnalysisStatus.FAILED,
       errorMessage: expect.stringContaining('presupuesto global'),

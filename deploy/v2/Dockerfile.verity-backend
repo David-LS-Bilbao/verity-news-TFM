@@ -1,0 +1,22 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /workspace/backend
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY backend/package.json backend/package-lock.json backend/prisma.config.ts ./
+COPY backend/prisma ./prisma
+RUN npm ci
+COPY backend/tsconfig.json ./
+COPY backend/src ./src
+RUN npm run build
+
+FROM node:24-bookworm-slim
+WORKDIR /workspace/backend
+ENV NODE_ENV=production
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY backend/package.json backend/package-lock.json backend/prisma.config.ts ./
+COPY backend/prisma ./prisma
+RUN npm ci --omit=dev
+COPY --from=build /workspace/backend/dist ./dist
+COPY tools/test-budget/guard.cjs /workspace/tools/test-budget/guard.cjs
+COPY tools/ops/lifetime-ai-budget.cjs /workspace/tools/ops/lifetime-ai-budget.cjs
+# No automatic migration or budget initialization. A separate release step owns migrations.
+CMD ["node", "dist/index.js"]
