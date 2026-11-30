@@ -25,7 +25,7 @@ Para MBA se usa `mba` en lugar de `verity`, con su propia base y política. No c
 ## Evidencia y puertas
 
 - Las pruebas unitarias del ejecutor cubren plan inerte, URL y destino explícitos, rechazo de opciones erróneas, bloqueo de aplicación, lectura sin escritura, rechazo de vista previa alterada, desconexión y una aplicación simulada. No conectan con una base.
-- Las pruebas de integración existentes de ambos servicios verifican los filtros, el límite exacto, el borrado y la idempotencia en bases desechables. No equivalen a un ensayo del ejecutor completo contra PostgreSQL.
+- Las pruebas de integración de ambos servicios recorren ahora el parser, la vista previa y la aplicación del ejecutor sobre PostgreSQL desechable con datos sintéticos; inyectan la conexión de prueba. Verifican que la vista previa no cambia filas, y después el límite exacto, borrado e idempotencia. La creación autónoma de conexión y el proceso CLI completo quedan para el ensayo operativo.
 - Antes de programar: ensayar el ejecutor completo en ambas bases nuevas con datos sintéticos; comprobar backup/restauración, propietario de la tarea, horario, alerta por fallo o ausencia de ejecución y registro de resultados. Definir la identidad del servicio y limitar permisos de base al destino adecuado.
 - No se instaló cron, timer ni tarea en el VPS. No se ejecutó `apply` sobre datos existentes. La activación real y el cierre de TD-OPS-001 siguen pendientes de revisión operativa y autorización para ese destino.
 

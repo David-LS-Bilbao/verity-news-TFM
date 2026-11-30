@@ -4,6 +4,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import guard from '../../../tests/harness/database-guard.cjs';
 import { AIObservabilityService } from '../../src/infrastructure/observability/ai-observability.service';
+const maintenance = require('../../../tools/ops/retention-maintenance.cjs');
 
 // No development defaults: only the module's explicit disposable loopback database.
 const databaseUrl = guard.requireIntegrationDatabase({ module: 'verity', env: process.env });
@@ -59,7 +60,21 @@ describe('verity real PostgreSQL retention preview and enforcement', () => {
     expect(afterPreview).toEqual(before);
     expect(hash(afterPreview)).toBe(beforeHash);
 
-    expect(await service.enforceRetentionPolicies(reference)).toEqual({ deletedRuns: 1, scrubbedDebugPayloads: 1 });
+    const endpoint = new URL(databaseUrl).host;
+    const previewInput = maintenance.parseArgs(['preview', 'verity', '--target', 'disposable-verity',
+      '--endpoint', endpoint, '--database', 'verity_news_integration_test', '--reference', reference.toISOString()],
+    { RETENTION_DATABASE_URL: databaseUrl });
+    const connection = { service, prisma: { $disconnect: async () => {} } };
+    const summary = await maintenance.run(previewInput, { makeService: async () => connection });
+    expect(summary).toMatchObject({ deletableRuns: 1, scrubbableDebugPayloads: 1 });
+    expect(hash(await fixtureRows())).toBe(beforeHash);
+    const applyInput = maintenance.parseArgs(['apply', 'verity', '--target', 'disposable-verity',
+      '--endpoint', endpoint, '--database', 'verity_news_integration_test', '--reference', reference.toISOString(),
+      '--preview-id', summary.previewId, '--approval', 'disposable-test', '--backup-id', 'disposable-fixture',
+      '--operator', 'integration-test'], { RETENTION_DATABASE_URL: databaseUrl, RETENTION_ALLOW_APPLY: '1' });
+    expect(await maintenance.run(applyInput, { makeService: async () => connection })).toMatchObject({
+      deletedRuns: 1, scrubbedDebugPayloads: 1,
+    });
     const after = await fixtureRows();
     expect(after).toHaveLength(3);
     expect(after.find(row => row.id === ids[0])).toBeUndefined();
