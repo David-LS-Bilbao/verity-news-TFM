@@ -10,7 +10,7 @@ La ronda de uso local fue aceptada el 24 de noviembre y el recorrido de versiona
 
 ## Decisión sobre el replay SQL
 
-**No repetir ahora el replay SQL cualificado solo por el hash del plan.** La [auditoría de compatibilidad](hito5-rag-provenance.md) demuestra byte a byte que el único cambio en los 22 archivos cualificados es una clase de error editorial ajena al flujo RAG; descriptor, namespace, recetas e índice no cambian. El replay SQL de Hito 3 ya verificó 64 vectores y 96 consultas. La CI actual vuelve a pasar la integración de base Verity y las rutas semánticas, aunque esas pruebas no son el replay cualificado. El guard original debe continuar rechazando el plan histórico sobre un árbol distinto. No se reabre la autorización de generación ni se atribuye una cualificación nueva al hash actual.
+**No repetir ahora el replay SQL cualificado solo por el hash del plan.** La [auditoría de compatibilidad](hito5-rag-provenance.md) demostró inicialmente una clase de error editorial ajena a RAG. El parche posterior de Effect cambia exclusivamente el lock de dependencias cualificado y su override en el manifiesto de paquete, con atestación estricta; los otros veinte archivos, descriptor, namespace, recetas e índice no cambian. El replay SQL de Hito 3 ya verificó 64 vectores y 96 consultas. La CI actual vuelve a pasar la integración de base Verity y las rutas semánticas, aunque esas pruebas no son el replay cualificado. El guard original debe continuar rechazando el plan histórico sobre un árbol distinto. No se reabre la autorización de generación ni se atribuye una cualificación nueva al hash actual.
 
 Reabrir esta decisión si cambia cualquier fuente cualificada, el descriptor, la indexación o el contrato de búsqueda/chat. El corte y backfill sobre datos de staging/productivos requieren su propio ensayo y retorno antes de activar RAG allí; no se deducen del replay sintético antiguo. Si la revisión final exige un replay sobre el SHA de candidata aun sin cambios de RAG, preparar un ejecutor aislado de solo lectura de vectores guardados, con procedencia estricta y base nueva, sin relajar el guard original.
 
@@ -29,7 +29,7 @@ Reabrir esta decisión si cambia cualquier fuente cualificada, el descriptor, la
 
 ## Seguridad de dependencias observada hoy
 
-Consulta `npm audit --json` de los cuatro módulos el 30 de noviembre, sin cambiar locks ni instalar paquetes:
+Consulta inicial `npm audit --json` de los cuatro módulos el 30 de noviembre, antes de los parches posteriores:
 
 | Módulo | Total | Críticos | Altos | Origen alto |
 | --- | ---: | ---: | ---: | --- |
@@ -38,10 +38,13 @@ Consulta `npm audit --json` de los cuatro módulos el 30 de noviembre, sin cambi
 | MBA backend | 14 | 0 | 1 | `zod` 3.25.76. |
 | MBA frontend | 8 | 0 | 0 | Ninguno alto reportado. |
 
-La [alerta de Effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw) afecta a `Schema.TemplateLiteral` con varios tramos de texto y entrada no confiable; se corrigió en 3.22.1. El código de aplicación inspeccionado no importa Effect ni usa esa API directamente. `@prisma/config` 7.10.1 fija `effect` 3.20.0 y npm propone bajar `prisma` a 6.12.0; no se hace ese cambio mayor ni un override sin pruebas de Prisma, migración y arranque. `npm audit --omit=dev` sigue reportando los tres nodos en backend, así que no se descarta el aviso como solo de desarrollo. La ruta de entrada efectiva de Prisma queda por revisar. Los avisos de gRPC y Zod conservan la mitigación y el trabajo pendiente del [informe QA-05](v2-dependency-security.md). Los recuentos son un resultado de npm en esta fecha, no una evaluación de explotación.
+La [alerta de Effect](https://github.com/advisories/GHSA-7589-6fvf-x4pw) afecta a `Schema.TemplateLiteral` con varios tramos de texto y entrada no confiable; se corrigió en 3.22.1. El código de aplicación inspeccionado no importa Effect ni usa esa API directamente. `@prisma/config` 7.10.1 fija `effect` 3.20.0 y npm propone bajar `prisma` a 6.12.0; no se hace ese cambio mayor ni un override sin pruebas de Prisma, migración y arranque. `npm audit --omit=dev` sigue reportando los tres nodos en backend, así que no se descarta el aviso como solo de desarrollo. La ruta de entrada efectiva de Prisma queda por revisar. Los avisos de gRPC y Zod conservan la mitigación y el trabajo pendiente del [informe QA-05](v2-dependency-security.md). Los recuentos anteriores son el estado previo al parche, no una evaluación de explotación. La [revisión posterior](hito5-dependency-remediation.md) deja cero altos de producción en ambos backends y uno en el frontend.
 
 ## Decisión de avance
 
 **No congelar todavía `v2.0.0-rc.N`.** La CI preliminar es verde, pero TD-OPS-001/002 siguen P1 de entrega/activación, los avisos altos requieren tratamiento, y la candidata completa necesita revisión de artefacto y aceptación propia. Las desviaciones editoriales aceptadas provisionalmente se mantienen como deuda visible, sin convertirlas en un pase de calidad factual.
 
 Orden inmediato: precisar y probar el control operativo de gasto y la retención; cerrar la revisión de dependencias con mitigación o decisión explícita; preparar notas/artefacto de candidata y repetir comprobaciones sobre su SHA. El presupuesto productivo necesita la decisión de importe y periodo de David; hasta entonces la IA compartida de pago permanece bloqueada.
+## Seguimiento tras las correcciones de seguridad
+
+El [lote de dependencias](hito5-dependency-remediation.md) y la [CI de be43968](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46469727160) corrigen los avisos altos de Effect/Prisma y Zod con 11/11 jobs verdes. El verificador RAG exige ambas diferencias exactas y no abre el replay. TD-DEP-001 (gRPC frontend), TD-OPS-001/002 y la aceptación de candidata siguen pendientes. No se congela aún `rc.N`.

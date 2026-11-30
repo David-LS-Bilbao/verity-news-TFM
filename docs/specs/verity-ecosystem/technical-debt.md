@@ -59,7 +59,11 @@ David autoriza hasta4EUR **acumulados** para pruebas de esta campaña y mantener
 
 O1 cuenta con pruebas de preview, límites exactos y aplicación idempotente en bases nuevas de ambos módulos. Esa evidencia prepara el mantenimiento; no activa borrado real ni cierra programación/alertas de producción. R1 dispone de un diagnóstico nuevo con contadores saneados y protocolo v3 de contabilidad reconciliada, preservando los ensayos rechazados. Resultados y puertas aún pendientes se recogen en el [informe local](v2-local-validation.md). TD-RAG-002 no se cierra por validar el transporte: modelo/espacio, evaluación y migración paralela siguen siendo requisitos independientes.
 
-## Dependencias residuales detectadas en QA-05
+
+## Seguimiento de dependencias V2-05 — 2026-11-30
+
+La [corrección comprobada](hito5-dependency-remediation.md) actualiza Zod a 4.6.7 en MBA y sustituye solo Effect 3.20.0 por 3.22.1 en el árbol Prisma del backend Verity. Se preserva el contrato HTTP de errores de validación; Prisma genera cliente y valida esquema con el override. La CI del commit be43968 pasa 11/11 jobs y `npm audit --omit=dev` reporta cero críticos y cero altos en ambos backends. TD-DEP-002/003 quedan técnicamente remediadas en el código candidato, sujetas a la comprobación del artefacto final y al resto de QA-05. TD-DEP-001 continúa abierta: gRPC transitivo del frontend conserva un aviso alto. La nota histórica inferior describe el estado antes de estas correcciones.
+## Dependencias residuales detectadas en QA-05 (antecedente)
 
 El [lote de seguridad](v2-dependency-security.md) elimina todos los críticos reportados por npm en los cuatro módulos. En la auditoría original persistían dos avisos altos condicionados; la nueva consulta del 30 de noviembre añade la cadena Prisma/Effect en Verity backend. Ninguno se acepta silenciosamente ni se declara QA-05 cerrado.
 

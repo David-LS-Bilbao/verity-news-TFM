@@ -43,3 +43,7 @@ Refresh exclusivo de brace-expansion1.1.12→1.1.22: un único nodo cambió de v
 
 
 [Resumen vigente de los cuatro audits](../../../tests/harness/results/v2-dependency-security.summary.json). Los árboles completos y logs permanecen en tmp/v2-fixes/dependencies. Que no haya críticos reportados no equivale a ausencia de toda vulnerabilidad ni a un análisis de explotación.
+
+## Corrección posterior de dependencias — 2026-11-30
+
+El parche de Effect en backend y la migración de Zod en MBA se verificaron en copias aisladas y en la [CI remota del commit be43968](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46469727160), 11/11 jobs. La [evidencia y auditoría actualizada](hito5-dependency-remediation.md) deja cero avisos altos de producción en ambos backends. Sigue pendiente el aviso gRPC del frontend, así como los avisos de menor severidad. El guard RAG conserva la procedencia exacta del lock cambiado; no se repitió la cualificación ni el replay.
