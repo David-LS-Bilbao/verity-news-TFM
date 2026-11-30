@@ -11,6 +11,7 @@ const { requireIntegrationDatabase } = require('../../tests/harness/database-gua
 const ROOT = path.resolve(__dirname, '../..');
 const COMPOSE = path.join(ROOT, 'tests/harness/compose.integration.yml');
 const CLI = path.join(__dirname, 'retention-maintenance.cjs');
+const MONITOR = path.join(__dirname, 'retention-monitor.cjs');
 const REFERENCE = '2026-11-30T12:00:00.000Z';
 const DAY = 86400000;
 
@@ -57,6 +58,7 @@ async function run(module, env = process.env) {
     throw Error('Owned disposable project required');
   }
   const archive = '/tmp/retention-disposable-' + module + '.dump';
+  const statusFile = path.join(ROOT, 'tmp', 'retention-smoke-' + module + '-' + env.RETENTION_DISPOSABLE_TOKEN + '.json');
   const compose = ['compose', '-p', project, '-f', COMPOSE, 'exec', '-T', target.service];
   const base = [module, '--target', label, '--endpoint', endpoint, '--database', database, '--reference', REFERENCE];
   const cliEnv = { ...env, RETENTION_DATABASE_URL: target.url };
@@ -104,8 +106,21 @@ async function run(module, env = process.env) {
       throw Error('Disposable PostgreSQL restore did not reproduce the fixture');
     }
     process.stdout.write('retention-smoke: restore verified\n');
+    const monitorEnv = { ...cliEnv, RETENTION_STATUS_FILE: statusFile, RETENTION_MAX_AGE_HOURS: '24',
+      RETENTION_EXPECTED_MODULE: module, RETENTION_EXPECTED_TARGET: label };
+    const monitored = JSON.parse(subprocess(process.execPath, [MONITOR, 'preview', ...base], monitorEnv).stdout);
+    if (monitored.status !== 'ok' ||
+        JSON.parse(subprocess(process.execPath, [MONITOR, 'check'], monitorEnv).stdout).status !== 'ok') {
+      throw Error('Disposable monitor did not record a healthy preview');
+    }
+    fs.writeFileSync(statusFile, JSON.stringify({ module, target: label, lastStatus: 'passed',
+      lastSuccessAt: '2020-01-01T00:00:00.000Z' }));
+    const overdue = JSON.parse(subprocess(process.execPath, [MONITOR, 'check'], monitorEnv, false).stdout);
+    if (overdue.alert !== 'retention_preview_overdue') throw Error('Missed schedule did not alert');
+    process.stdout.write('retention-smoke: monitor signals verified\n');
     return { module, preview: 'passed', application: 'passed', backupRestore: 'passed', failureSignals: 'passed' };
   } finally {
+    if (fs.existsSync(statusFile)) fs.unlinkSync(statusFile);
     try { await prisma.aiOperationRun.deleteMany({ where: { id: { in: [...ids, extraId] } } }); }
     finally { await prisma.$disconnect(); }
   }
