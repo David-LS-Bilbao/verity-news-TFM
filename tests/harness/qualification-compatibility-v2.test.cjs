@@ -10,11 +10,11 @@ const replay = require('../../tools/ci/qualification-replay-v2.cjs');
 const root = path.resolve(__dirname, '../..');
 const source = file => fs.readFileSync(path.join(root, file));
 
-test('attests only the additive analysis error while leaving the old replay gate closed', () => {
+test('attests reviewed editorial and dependency changes while leaving the old replay gate closed', () => {
   const result = compatibility.assess();
-  assert.equal(result.status, 'compatible_addition_only');
+  assert.equal(result.status, 'compatible_reviewed_deltas');
   assert.equal(result.manifestFiles, 22);
-  assert.equal(result.unchangedFiles, 21);
+  assert.equal(result.unchangedFiles, 20);
   assert.equal(result.newProviderCalls, 0);
   assert.equal(result.sqlReplay, false);
   assert.throws(() => replay.approved(result.approvedPlanHash), /Qualification source changed/u);
@@ -34,6 +34,14 @@ test('rejects any other changed qualified source', () => {
   } }), /Source changed during compatibility check/u);
 });
 
+test('rejects an unreviewed backend package override', () => {
+  assert.throws(() => compatibility.assess({ read(file) {
+    const bytes = source(file);
+    return file === 'backend/package.json'
+      ? Buffer.from(bytes.toString('utf8').replace('"effect": "3.22.1"', '"effect": "3.22.2"'))
+      : bytes;
+  } }), /Unexpected backend package change/u);
+});
 test('rejects a modified archived qualification summary', () => {
   assert.throws(() => compatibility.assess({ read(file) {
     const bytes = source(file);
