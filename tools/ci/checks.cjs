@@ -63,7 +63,9 @@ function commands(moduleName, checkName) {
  if (cwd !== ROOT && !cwd.startsWith(ROOT + path.sep)) throw Error('Invalid CI directory');
  return selected.checks[checkName].map((step) => {
   if (step.harness) return { executable: process.execPath, cwd,
-   args: ['--test', ...fs.readdirSync(path.join(ROOT, 'tests/harness')).filter(name => name.endsWith('.test.cjs')).sort().map(name => path.join(ROOT, 'tests/harness', name))] };
+   args: ['--test', ...['tests/harness', 'tools/ops'].flatMap(directory =>
+    fs.readdirSync(path.join(ROOT, directory)).filter(name => name.endsWith('.test.cjs')).sort()
+     .map(name => path.join(ROOT, directory, name)))] };
   if (step.dependency === 'rimraf' && (step.args.length !== 1 || path.resolve(cwd, step.args[0]) !== path.join(cwd, 'dist'))) throw Error('Unsafe build output target');
   if (checkName === 'coverage') {
    // Never allow Vitest to offer an implicit plugin installation, including on a developer machine.

@@ -39,6 +39,8 @@ Abierta, P1 antes de certificar la retención operativa en producción. Responsa
 
 Cierre: procedimiento de mantenimiento con identidad y destino explícitos, preview, respaldo/retorno aplicable, programación y alerta de fallos; validación con datos aislados y autorización antes de activar una purga real. Los métodos de limpieza existentes no se invocan implícitamente. [ADR-005](../../adrs/ADR-005-operational-controls.md).
 
+Preparación V2-05: [ejecutor de mantenimiento](hito5-retention-maintenance.md) con destino explícito, preview y barreras de aplicación probado sin DB. Falta ensayo completo en bases desechables, backup/retorno, programación, alerta e identidad de servicio. Permanece abierta.
+
 ## TD-OPS-002 — presupuesto global de IA operativa
 
 Abierta, P1 antes de certificar un techo monetario de operaciones IA en producción. Las cuotas de usuario y límites de peticiones/concurrencia ya existen; no garantizan un presupuesto global entre módulos, reinicios o réplicas. No se ha elegido un importe de producción ni se inventa como decisión técnica.

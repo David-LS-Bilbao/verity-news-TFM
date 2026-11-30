@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test:harness": "node --test tests/harness/*.test.cjs",
+    "test:harness": "node --test tests/harness/*.test.cjs tools/ops/*.test.cjs",
     "eval:embeddings:plan": "node tools/embedding-eval/run.cjs plan",
     "eval:embeddings:lexical": "node tools/embedding-eval/run.cjs lexical",
     "eval:embeddings:score": "node tools/embedding-eval/run.cjs score",
