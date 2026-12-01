@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
-import { withSentryConfig } from "@sentry/nextjs"; // Sprint 15: Sentry integration
+import { withSentryConfig } from "@sentry/nextjs/config"; // Sprint 15: Sentry integration
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
 
 // 🔍 Sprint 15: Wrap config with Sentry for error tracking and performance monitoring
 export default withSentryConfig(nextConfig, {
+  telemetry: false,
   // Sentry org (set in .env or leave empty for auto-detection)
   org: process.env.SENTRY_ORG || undefined,
 

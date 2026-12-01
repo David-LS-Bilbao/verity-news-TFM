@@ -1,0 +1,10 @@
+**
+!media-bias-atlas/
+!media-bias-atlas/frontend/
+!media-bias-atlas/frontend/**
+media-bias-atlas/frontend/.env*
+media-bias-atlas/frontend/**/.env*
+media-bias-atlas/frontend/node_modules/**
+media-bias-atlas/frontend/.next/**
+media-bias-atlas/frontend/coverage/**
+media-bias-atlas/frontend/**/*.log

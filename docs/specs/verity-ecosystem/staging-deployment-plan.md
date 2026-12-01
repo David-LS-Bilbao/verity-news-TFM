@@ -31,7 +31,7 @@ Usar un proyecto/stack de staging independiente del compose de desarrollo. Las r
 
 Mantener Node 24.11.0 y npm 11.6.1, versiones utilizadas en [CI](../../../tools/ci/README.md). Instalar cada paquete desde su lockfile y generar cada cliente Prisma con su versión local: Verity Prisma7 y MBA Prisma5. La raíz no es un workspace npm; cualquier dependencia compartida necesaria debe quedar explícita en la receta de build.
 
-El Dockerfile actual de Verity usa Node20, instala y migra al arrancar y define healthcheck3001, mientras el servidor usa3000 por defecto. El compose principal solo contiene infraestructura de desarrollo con puertos/credenciales fixture. No reutilizarlos como despliegue profesional sin adaptación. No hay Dockerfiles de los otros tres módulos; tampoco salida Next standalone configurada. Deben prepararse y probarse recetas concretas antes de afirmar que el paquete está listo.
+El Dockerfile antiguo de Verity usa Node20, instala y migra al arrancar y define healthcheck3001, mientras el servidor usa3000 por defecto. El compose principal solo contiene infraestructura de desarrollo con puertos/credenciales fixture. No reutilizarlos como despliegue profesional sin adaptación. Las cuatro recetas locales de `deploy/v2/` fijan Node 24.11.0, separan la compilación del arranque y no ejecutan migraciones automáticamente. Las dos interfaces usan `next start`, sin salida standalone; sus imágenes de ensayo se compilaron y respondieron en local con direcciones ficticias. Estas recetas aún no constituyen un paquete de staging: faltan el Compose de entrega, secretos, migraciones y prueba de la cadena completa.
 
 Next incorpora las variables NEXT_PUBLIC al compilar: su cambio necesita nuevo build. No tratar `.env.staging.local` como archivo cargado automáticamente por Next. Las variables privadas se inyectarán en runtime mediante el mecanismo de secretos elegido para el VPS; nunca como argumentos públicos de build o archivos versionados.
 
@@ -101,7 +101,7 @@ Rollback de aplicación: conservar la imagen anterior y la configuración compat
 | Acceso real | Login visual desde el dominio desplegado, persistencia/logout y denegación de administración para lectores; permisos/revocación ya probados se volverán a comprobar en la cadena desplegada. |
 | Aprobación final | Revisión del paquete/destino concreto antes de publicar o desplegar. |
 
-Actualmente bloquean el despliegue el acceso y la inspección autorizada del VPS, dominio/DNS, paquete de imágenes todavía no construido y control explícito del bootstrap/jobs. No se ha ejecutado ningún paso de infraestructura, migración, seed, publicación o despliegue como consecuencia de este documento. El recorrido visual local ya está comprobado. El siguiente trabajo es preparar las recetas revisables y concretar dominio/acceso sin inventar datos del servidor.
+Actualmente bloquean el despliegue el acceso y la inspección autorizada del VPS, dominio/DNS, configuración y orquestación de staging, y control explícito del bootstrap/jobs. Las imágenes locales de prueba no acreditan todavía migraciones, bases, proxy, Firebase desde el dominio ni recuperación en staging. No se ha ejecutado ningún paso de infraestructura, migración, seed, publicación o despliegue como consecuencia de este documento. El recorrido visual local ya está comprobado. El siguiente trabajo es completar y revisar el paquete de entrega antes de concretar dominio/acceso sin inventar datos del servidor.
 
 ## Dependencias de la revisión2 del roadmap
 

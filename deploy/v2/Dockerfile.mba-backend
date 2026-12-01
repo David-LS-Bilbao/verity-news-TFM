@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS build
+FROM node:24.11.0-bookworm-slim@sha256:76d0ed0ed93bed4f4376211e9d8fddac4d8b3fbdb54cc45955696001a3c91152 AS build
 WORKDIR /workspace/media-bias-atlas/backend
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY media-bias-atlas/backend/package.json media-bias-atlas/backend/package-lock.json ./
@@ -8,7 +8,7 @@ COPY media-bias-atlas/backend/tsconfig.json ./
 COPY media-bias-atlas/backend/src ./src
 RUN npm run build
 
-FROM node:24-bookworm-slim
+FROM node:24.11.0-bookworm-slim@sha256:76d0ed0ed93bed4f4376211e9d8fddac4d8b3fbdb54cc45955696001a3c91152
 WORKDIR /workspace/media-bias-atlas/backend
 ENV NODE_ENV=production
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*

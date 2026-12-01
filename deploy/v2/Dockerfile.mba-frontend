@@ -1,0 +1,21 @@
+FROM node:24.11.0-bookworm-slim@sha256:76d0ed0ed93bed4f4376211e9d8fddac4d8b3fbdb54cc45955696001a3c91152 AS build
+WORKDIR /workspace/media-bias-atlas/frontend
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY media-bias-atlas/frontend/package.json media-bias-atlas/frontend/package-lock.json ./
+RUN npm ci
+COPY media-bias-atlas/frontend/ ./
+ARG NEXT_PUBLIC_API_BASE_URL
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+RUN test -n "$NEXT_PUBLIC_API_BASE_URL" && npm run build
+
+FROM node:24.11.0-bookworm-slim@sha256:76d0ed0ed93bed4f4376211e9d8fddac4d8b3fbdb54cc45955696001a3c91152
+WORKDIR /workspace/media-bias-atlas/frontend
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3004 HOSTNAME=0.0.0.0
+COPY media-bias-atlas/frontend/package.json media-bias-atlas/frontend/package-lock.json ./
+RUN npm ci --omit=dev
+COPY --from=build /workspace/media-bias-atlas/frontend/.next ./.next
+COPY --from=build /workspace/media-bias-atlas/frontend/public ./public
+COPY --from=build /workspace/media-bias-atlas/frontend/next.config.ts ./next.config.ts
+COPY --from=build /workspace/media-bias-atlas/frontend/tsconfig.json ./tsconfig.json
+EXPOSE 3004
+CMD ["./node_modules/.bin/next", "start", "-p", "3004", "-H", "0.0.0.0"]
