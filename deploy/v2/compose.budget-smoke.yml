@@ -4,6 +4,7 @@
 services:
   verity-budget-probe:
     profiles: [budget-smoke]
+    image: verity-v2-budget-probe:local
     build:
       context: ../..
       dockerfile: deploy/v2/Dockerfile.verity-backend
@@ -21,6 +22,7 @@ services:
       - "const s=require('/workspace/tools/ops/lifetime-ai-budget.cjs').verifiedBudget().inspect();console.log(JSON.stringify({module:'verity',capMicrosEUR:s.capMicrosEUR,reservedMicrosEUR:s.reservedMicrosEUR,remainingMicrosEUR:s.remainingMicrosEUR}));"
   mba-budget-probe:
     profiles: [budget-smoke]
+    image: mba-v2-budget-probe:local
     build:
       context: ../..
       dockerfile: deploy/v2/Dockerfile.mba-backend

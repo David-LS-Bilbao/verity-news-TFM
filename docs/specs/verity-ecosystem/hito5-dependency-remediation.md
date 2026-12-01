@@ -30,3 +30,18 @@ El manejador HTTP de MBA leía `err.errors`; con Zod 4 debe leer `err.issues`. U
 El único alto restante en producción es `@grpc/grpc-js` 1.9.15 transitivo de Firestore en Firebase frontend. El código actual importa `firebase/app` y `firebase/auth`, no Firestore. Firebase 12.8.0 lo arrastra mediante `@firebase/firestore` 4.10.0. La metadata consultada de Firebase 13.4.0 apunta a Firestore 4.20.0, que aún declara gRPC `~1.9.0`; cambiar Firebase no demuestra resolver el aviso. No se fuerza un override fuera del rango del padre ni se activa una capacidad nueva sin revisión. TD-DEP-001 conserva su puerta de aceptación o exclusión comprobada del artefacto final.
 
 La corrección técnica de TD-DEP-002/003 queda verificada sobre código y CI. Los avisos moderados/bajos y la comprobación sobre el artefacto final siguen en QA-05; cero avisos altos de estos dos módulos no significa ausencia total de vulnerabilidades ni equivale a aceptación productiva de la candidata.
+
+## Aviso nuevo durante el build de contenedores — 2026-12-01
+
+La construcción local de Verity detectó [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m): `cross-spawn` 7.0.6, transitivo de `prisma` → `@prisma/dev` → `foreground-child`, vulnerable en Windows al enviar argumentos no confiables a ciertos archivos por lotes. La versión corregida es 7.1.0. Aunque el contenedor objetivo es Linux, la dependencia también se instala en el desarrollo local de Windows; no se dejó el aviso crítico en el lock.
+
+Se añadió un override exacto a 7.1.0 en los cuatro módulos. Cada lock cambia **solo versión, URL e integridad del nodo `node_modules/cross-spawn`**. `npm ci --dry-run --ignore-scripts --no-audit` aceptó los cuatro pares manifiesto/lock y resolvió 7.1.0. La consulta posterior a npm quedó así:
+
+| Módulo | Auditoría completa (críticos / altos / moderados / bajos) | Producción (críticos / altos / moderados / bajos) |
+| --- | --- | --- |
+| Verity backend | 0 / 0 / 10 / 2 | 0 / 0 / 8 / 2 |
+| Verity frontend | 0 / 1 / 13 / 1 | 0 / 1 / 5 / 1 |
+| MBA backend | 0 / 0 / 12 / 1 | 0 / 0 / 8 / 0 |
+| MBA frontend | 0 / 0 / 8 / 0 | 0 / 0 / 0 / 0 |
+
+El alto de Verity frontend es el gRPC ya registrado en TD-DEP-001; este parche no lo resuelve. Ambas imágenes backend se reconstruyeron con los locks nuevos y `npm ci --omit=dev` mostró cero críticos y cero altos. El verificador RAG exige revertir exactamente los parches Effect y cross-spawn para recuperar el SHA histórico; las otras veinte fuentes del manifiesto siguen idénticas. La CI del nuevo commit debe confirmarse por separado antes de tomar este parche como puerta superada.

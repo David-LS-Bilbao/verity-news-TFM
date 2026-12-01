@@ -42,6 +42,14 @@ test('rejects an unreviewed backend package override', () => {
       : bytes;
   } }), /Unexpected backend package change/u);
 });
+test('rejects an unreviewed cross-spawn lock change', () => {
+  assert.throws(() => compatibility.assess({ read(file) {
+    const bytes = source(file);
+    return file === 'backend/package-lock.json'
+      ? Buffer.from(bytes.toString('utf8').replace(/("node_modules\/cross-spawn": \{\r?\n      "version": )"7\.1\.0"/u, '$1"7.1.1"'))
+      : bytes;
+  } }), /Source changed during compatibility check/u);
+});
 test('rejects a modified archived qualification summary', () => {
   assert.throws(() => compatibility.assess({ read(file) {
     const bytes = source(file);

@@ -8,6 +8,7 @@
 !media-bias-atlas/backend/prisma/**
 !media-bias-atlas/backend/src/
 !media-bias-atlas/backend/src/**
+media-bias-atlas/backend/src/generated/**
 !tools/
 !tools/test-budget/
 !tools/test-budget/guard.cjs
