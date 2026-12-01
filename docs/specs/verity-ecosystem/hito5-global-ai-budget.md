@@ -34,6 +34,8 @@ Google distingue los [presupuestos de aviso](https://docs.cloud.google.com/billi
 
 Para mantener la condición estricta, la IA de pago de V2 seguirá desactivada en el VPS. Antes de considerar su activación, comprobar el proyecto y plan de facturación que usan **todas** las claves, conciliar el gasto histórico real con las reservas, decidir un control externo apropiado y documentar explícitamente el riesgo residual de desfase y reinicio mensual. Si el usuario exige garantía absoluta de factura ≤4 EUR, estos topes del proveedor no la ofrecen; se requiere mantener las rutas de pago cerradas o emplear un mecanismo de consumo sin cargos adicionales demostrado. El saldo del guard es una reserva, no una confirmación de factura.
 
+La [ficha de conciliación](hito5-ai-billing-reconciliation.md) identifica la evidencia disponible, el proyecto comunicado por David y los datos de cuenta aún necesarios. Incluye la configuración temporal de V2 sin peticiones pagadas.
+
 ## Evidencia requerida para cerrar TD-OPS-002
 
 - Pruebas sin red del mismo registro para ambos módulos: concurrencia entre procesos, igualdad del límite, reinicio, fallo/timeout, retry y saldo insuficiente, con estado inicial equivalente al saldo histórico.
