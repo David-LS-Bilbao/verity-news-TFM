@@ -10,6 +10,7 @@ function fake(options={}){
  return {events,users,env:valid(),readPublic:()=>raw(),acquireLock:()=>{events.push('lock');return()=>events.push('unlock');},
   assertFreePort:async()=>{events.push('port');if(options.busy)throw Error('busy');},assertPortReleased:async()=>events.push('port-released'),
   execute:async(exe,args,config)=>{events.push('build');if(options.buildFail)throw Error('build');assert.equal(config.env.FIREBASE_PRIVATE_KEY,undefined);assert.equal(config.env.NEXT_PUBLIC_API_URL,'http://127.0.0.1:1');},
+  prepareAssets:()=>{events.push('assets');if(options.assetsFail)throw Error('asset-copy');},
   startNext:()=>{events.push('next');return{stop:async()=>events.push('next-stop')};},ready:async()=>events.push('ready'),
   adapter:async()=>{events.push('admin');return{
    create:async account=>{events.push('create');users.set(account.uid,{...account});if(options.uncertainCreate)throw Error('private-error');return account;},
@@ -47,12 +48,12 @@ test('browser network allowlist limits staging Firebase and local UI precisely',
 });
 test('valid sequence creates identity only after build, port check and server readiness, then deletes it',async()=>{
  const deps=fake();const result=await b.run(valid(),deps);assert.equal(result.status,'passed');assert.equal(result.evidence,'simulated_protocol_only');assert.deepEqual(result.cases,cases);assert.equal(deps.users.size,0);
- assert.deepEqual(deps.events,['lock','port','build','next','ready','admin','create','visual','delete','admin-close','next-stop','port-released','unlock']);
+ assert.deepEqual(deps.events,['lock','port','build','assets','next','ready','admin','create','visual','delete','admin-close','next-stop','port-released','unlock']);
  assert.equal(result.backendApiValidated,false);assert.equal(result.databaseValidated,false);assert.equal(result.temporaryUserDeleted,true);
  assert.equal(JSON.stringify(result).includes('@example.invalid'),false);assert.equal(JSON.stringify(result).includes('private-not-actual-key'),false);
 });
-test('occupied port and failed build create no cloud identity',async()=>{
- for(const options of [{busy:true},{buildFail:true}]){const deps=fake(options);const result=await b.run(valid(),deps);assert.equal(result.status,'failed');assert.equal(deps.events.includes('create'),false);assert.equal(deps.events.at(-1),'unlock');}
+test('occupied port, failed build or missing standalone assets create no cloud identity',async()=>{
+ for(const options of [{busy:true},{buildFail:true},{assetsFail:true}]){const deps=fake(options);const result=await b.run(valid(),deps);assert.equal(result.status,'failed');assert.equal(deps.events.includes('create'),false);assert.equal(deps.events.at(-1),'unlock');}
 });
 test('uncertain creation and failed browser checks still remove matching owned identity',async()=>{
  for(const options of [{uncertainCreate:true},{visualFail:true},{incomplete:true}]){const deps=fake(options);const result=await b.run(valid(),deps);assert.equal(result.status,'failed');assert.equal(deps.users.size,0);assert.equal(deps.events.includes('delete'),true);assert.equal(JSON.stringify(result).includes('private-error'),false);}

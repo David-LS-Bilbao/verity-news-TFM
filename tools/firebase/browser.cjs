@@ -37,8 +37,8 @@ async function adapter(config){
  return{create:properties=>auth.createUser(properties),get:uid=>auth.getUser(uid),delete:uid=>auth.deleteUser(uid),close:()=>sdk.deleteApp(app)};
 }
 function startNext(env){
- const child=spawn(process.execPath,[path.join(ROOT,'frontend/node_modules/next/dist/bin/next'),'start','-p',String(PORT),'--hostname','127.0.0.1'],
- {cwd:path.join(ROOT,'frontend'),env,shell:false,stdio:'ignore'});
+ const child=spawn(process.execPath,[path.join(ROOT,'frontend/.next/standalone/server.js')],
+ {cwd:path.join(ROOT,'frontend'),env:{...env,PORT:String(PORT),HOSTNAME:'127.0.0.1'},shell:false,stdio:'ignore'});
  let closed=false,failed=false;
  const completion=new Promise((resolve,reject)=>{child.once('error',()=>{failed=true;});child.once('close',(code,signal)=>{closed=true;if(failed||code!==0||signal)reject(Error('Next process did not stop normally'));else resolve();});});completion.catch(()=>{});
  return{exited:()=>closed,async stop(){
@@ -46,6 +46,11 @@ function startNext(env){
   const force=setTimeout(()=>{if(!closed)child.kill('SIGKILL');},10000);force.unref();
   try{await completion.catch(()=>{});}finally{clearTimeout(force);}
  }};
+}
+function prepareStandaloneAssets(){
+ const frontend=path.join(ROOT,'frontend'),standalone=path.join(frontend,'.next/standalone');
+ fs.cpSync(path.join(frontend,'public'),path.join(standalone,'public'),{recursive:true});
+ fs.cpSync(path.join(frontend,'.next/static'),path.join(standalone,'.next/static'),{recursive:true});
 }
 async function ready(server,signal){
  const deadline=Date.now()+45000;
@@ -94,6 +99,7 @@ async function run(inherited=process.env,dependencies={}){
   active();await(dependencies.assertFreePort||assertFreePort)(PORT);
   stage='production-build';
   for(const entry of commands('verity-frontend','build'))await(dependencies.execute||execute)(entry.executable,entry.args,{cwd:entry.cwd,env,capture:true,timeout:600000,signal:dependencies.signal});
+  active();stage='standalone-assets';(dependencies.prepareAssets||prepareStandaloneAssets)();
   active();stage='next-start';server=(dependencies.startNext||startNext)(env);await(dependencies.ready||ready)(server,dependencies.signal);
   active();stage='create-temporary-user';admin=await(dependencies.adapter||adapter)(config);
   identity={uid:'verity-validation-'+randomUUID(),displayName:'verity-validation:'+randomUUID(),email:'verity-validation-'+randomUUID()+'@example.invalid',password:'Vn!'+randomBytes(32).toString('base64url')};
