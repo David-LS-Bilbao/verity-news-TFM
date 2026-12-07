@@ -36,22 +36,9 @@ describe('health.routes', () => {
     expect(healthController.readiness).toHaveBeenCalledWith(req, res);
   });
 
-  it('ejecuta handler de test-sentry-breadcrumbs y propaga error', async () => {
+  it('no publica el endpoint temporal de diagnóstico de Sentry', async () => {
     const mod = await import('../../../../src/infrastructure/http/routes/health.routes');
-    const { logger } = await import('../../../../src/infrastructure/logger/logger');
-
-    const infoSpy = vi.spyOn(logger, 'info').mockImplementation(() => {});
-    const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-
     const router = mod.createHealthRoutes({} as any);
-    const handler = getRouteHandler(router, '/test-sentry-breadcrumbs');
-
-    const next = vi.fn();
-
-    handler({}, {}, next);
-
-    expect(infoSpy).toHaveBeenCalledTimes(2);
-    expect(warnSpy).toHaveBeenCalledTimes(1);
-    expect(next).toHaveBeenCalledWith(expect.any(Error));
+    expect(getRouteHandler(router, '/test-sentry-breadcrumbs')).toBeUndefined();
   });
 });

@@ -1,0 +1,171 @@
+# Staging only. No build, migration, seed, paid AI or public database port is implicit.
+name: verity-v2-staging
+
+services:
+  verity-db:
+    image: ${VERITY_V2_PGVECTOR_IMAGE:?Set an immutable pgvector image reference}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: verity_v2
+      POSTGRES_DB: verity_v2
+      POSTGRES_PASSWORD_FILE: /run/secrets/verity_db_password
+    secrets: [verity_db_password]
+    volumes: [verity_db_data:/var/lib/postgresql/data]
+    networks: [verity_data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, verity_v2, -d, verity_v2]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mba-db:
+    image: ${VERITY_V2_POSTGRES_IMAGE:?Set an immutable PostgreSQL image reference}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mba_v2
+      POSTGRES_DB: mba_v2
+      POSTGRES_PASSWORD_FILE: /run/secrets/mba_db_password
+    secrets: [mba_db_password]
+    volumes: [mba_db_data:/var/lib/postgresql/data]
+    networks: [mba_data]
+    healthcheck:
+      test: [CMD, pg_isready, -U, mba_v2, -d, mba_v2]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  verity-migrate:
+    image: ${VERITY_V2_VERITY_API_IMAGE:?Set an immutable Verity API image reference}
+    profiles: [migrate]
+    restart: "no"
+    command: [verity-migrate]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_FILE: /run/secrets/verity_db_url
+    secrets: [verity_db_url]
+    networks: [verity_data]
+    depends_on:
+      verity-db: { condition: service_healthy }
+
+  mba-migrate:
+    image: ${VERITY_V2_MBA_API_IMAGE:?Set an immutable MBA API image reference}
+    profiles: [migrate]
+    restart: "no"
+    command: [mba-migrate]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_FILE: /run/secrets/mba_db_url
+    secrets: [mba_db_url]
+    networks: [mba_data]
+    depends_on:
+      mba-db: { condition: service_healthy }
+
+  verity-api:
+    image: ${VERITY_V2_VERITY_API_IMAGE:?Set an immutable Verity API image reference}
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      FIREBASE_PROJECT_ID: verity-news-staging-768c7
+      FIREBASE_CLIENT_EMAIL: ${VERITY_V2_FIREBASE_CLIENT_EMAIL:?Set the staging service account email}
+      FIREBASE_PRIVATE_KEY_FILE: /run/secrets/firebase_private_key
+      ADMIN_API_SECRET_FILE: /run/secrets/admin_api_secret
+      DATABASE_URL_FILE: /run/secrets/verity_db_url
+      CORS_ORIGIN: ${VERITY_V2_PUBLIC_ORIGIN:?Set the staging HTTPS origin}
+      VERITY_BACKGROUND_JOBS_ENABLED: "false"
+      VERITY_VECTOR_BOOTSTRAP_ENABLED: "false"
+      VERITY_PRICING_BOOTSTRAP_ENABLED: "false"
+      VERITY_AI_ENABLED: "false"
+    secrets: [firebase_private_key, admin_api_secret, verity_db_url]
+    networks: [app, verity_data]
+    ports:
+      - "127.0.0.1:${VERITY_V2_API_PORT:?Set a free host loopback port}:3000"
+    depends_on:
+      verity-db: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/health/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  mba-api:
+    image: ${VERITY_V2_MBA_API_IMAGE:?Set an immutable MBA API image reference}
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      PORT: "3002"
+      FIREBASE_PROJECT_ID: verity-news-staging-768c7
+      FIREBASE_CLIENT_EMAIL: ${VERITY_V2_FIREBASE_CLIENT_EMAIL:?Set the staging service account email}
+      FIREBASE_PRIVATE_KEY_FILE: /run/secrets/firebase_private_key
+      ADMIN_API_SECRET_FILE: /run/secrets/admin_api_secret
+      DATABASE_URL_FILE: /run/secrets/mba_db_url
+      MBA_PRICING_BOOTSTRAP_ENABLED: "false"
+      BIAS_AI_PROVIDER: disabled
+    secrets: [firebase_private_key, admin_api_secret, mba_db_url]
+    networks: [app, mba_data]
+    depends_on:
+      mba-db: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3002/health/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  verity-web:
+    image: ${VERITY_V2_VERITY_WEB_IMAGE:?Set an immutable Verity web image reference}
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      HOSTNAME: 0.0.0.0
+      ADMIN_API_SECRET_FILE: /run/secrets/admin_api_secret
+      MBA_API_BASE_URL: http://mba-api:3002/api
+      AI_USAGE_VERITY_API_URL: http://verity-api:3000
+      AI_USAGE_MBA_API_URL: http://mba-api:3002
+      NEXT_PUBLIC_API_URL: ${VERITY_V2_PUBLIC_API_URL:?Set the API URL baked into the web image}
+    secrets: [admin_api_secret]
+    networks: [app]
+    ports:
+      - "127.0.0.1:${VERITY_V2_UI_PORT:?Set a free host loopback port}:3001"
+    depends_on:
+      verity-api: { condition: service_healthy }
+      mba-api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+secrets:
+  verity_db_password:
+    file: ${VERITY_V2_DB_PASSWORD_FILE:?Set a private Verity DB password file}
+  mba_db_password:
+    file: ${VERITY_V2_MBA_DB_PASSWORD_FILE:?Set a private MBA DB password file}
+  verity_db_url:
+    file: ${VERITY_V2_DB_URL_FILE:?Set a private Verity DB URL file}
+  mba_db_url:
+    file: ${VERITY_V2_MBA_DB_URL_FILE:?Set a private MBA DB URL file}
+  firebase_private_key:
+    file: ${VERITY_V2_FIREBASE_PRIVATE_KEY_FILE:?Set a staging Firebase key file}
+  admin_api_secret:
+    file: ${VERITY_V2_ADMIN_API_SECRET_FILE:?Set a private admin secret file}
+
+volumes:
+  verity_db_data:
+  mba_db_data:
+
+networks:
+  app:
+  verity_data:
+    internal: true
+  mba_data:
+    internal: true

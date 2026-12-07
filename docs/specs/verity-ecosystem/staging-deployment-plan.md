@@ -1,6 +1,6 @@
 # Plan de despliegue de staging en VPS
 
-Fecha: 2026-11-13. Estado: preparación documental basada en el repositorio observado. El usuario confirma VPS IONOS con Ubuntu 24.04, 6 CPU, 8 GB de RAM, 240 GB y n8n existente. Dominio y mecanismo de acceso todavía pendientes; estos datos proceden del usuario, sin inspección remota. Este documento no constituye un paquete Docker terminado, una autorización de acceso remoto ni evidencia de despliegue.
+Fecha: 2026-11-13; actualizado el 7 de diciembre de 2026. Estado: paquete local de staging preparado y probado estructuralmente, sin despliegue. El usuario confirma VPS IONOS con Ubuntu 24.04, 6 CPU, 8 GB de RAM, 240 GB y n8n existente. Dominio de staging y mecanismo de acceso todavía pendientes; estos datos proceden del usuario, sin inspección remota.
 
 ## Dependencia del cierre local y versión actual
 
@@ -31,7 +31,7 @@ Usar un proyecto/stack de staging independiente del compose de desarrollo. Las r
 
 Mantener Node 24.11.0 y npm 11.6.1, versiones utilizadas en [CI](../../../tools/ci/README.md). Instalar cada paquete desde su lockfile y generar cada cliente Prisma con su versión local: Verity Prisma7 y MBA Prisma5. La raíz no es un workspace npm; cualquier dependencia compartida necesaria debe quedar explícita en la receta de build.
 
-El Dockerfile antiguo de Verity usa Node20, instala y migra al arrancar y define healthcheck3001, mientras el servidor usa3000 por defecto. El compose principal solo contiene infraestructura de desarrollo con puertos/credenciales fixture. No reutilizarlos como despliegue profesional sin adaptación. Las cuatro recetas locales de `deploy/v2/` fijan Node 24.11.0, separan la compilación del arranque y no ejecutan migraciones automáticamente. Verity frontend usa salida `standalone` desde el 7 de diciembre; MBA frontend conserva `next start`. Las imágenes de ensayo se compilaron y respondieron en local con direcciones ficticias. Estas recetas aún no constituyen un paquete de staging: faltan el Compose de entrega, secretos, migraciones y prueba de la cadena completa.
+El Dockerfile antiguo de Verity usa Node20, instala y migra al arrancar y define healthcheck3001, mientras el servidor usa3000 por defecto. El compose principal solo contiene infraestructura de desarrollo con puertos/credenciales fixture. No reutilizarlos como despliegue profesional sin adaptación. Las cuatro recetas locales de `deploy/v2/` fijan Node 24.11.0 y separan compilación/arranque. Verity frontend usa salida `standalone` desde el 7 de diciembre; MBA frontend conserva `next start`. Las tres imágenes usadas por `compose.staging.yml` se construyeron en local. El [expediente del paquete](../../../deploy/v2/README.md) describe sus secretos, preflight, perfiles de migración, controles y límites. Faltan imágenes publicadas con digest, configuración real, prueba de migraciones y cadena completa en staging.
 
 Next incorpora las variables NEXT_PUBLIC al compilar: su cambio necesita nuevo build. No tratar `.env.staging.local` como archivo cargado automáticamente por Next. Las variables privadas se inyectarán en runtime mediante el mecanismo de secretos elegido para el VPS; nunca como argumentos públicos de build o archivos versionados.
 
@@ -69,7 +69,7 @@ La configuración existente de Firebase del ensayo local no es todavía un manif
 1. Confirmar destino/propietario de ambas bases nuevas y registrar versiones y backup inicial cuando corresponda.
 2. Ejecutar cada `migrate deploy` como paso explícito y separado, con el binario Prisma local y esquema del módulo; no usar migrate dev, reset o seeds como parte del arranque normal.
 3. Arrancar procesos solamente después de confirmar migraciones y configuración. Las recetas nuevas no deben ejecutar migraciones implícitas por cada reinicio o réplica.
-4. Revisar los efectos actuales del bootstrap: Verity arranca automáticamente jobs de reseteo de cuotas y limpieza de noticias; MBA asegura catálogo de precios mediante un import que puede escribir. Separar/condicionar esos efectos antes de prometer un arranque sin mutaciones.
+4. Mantener los efectos de arranque bajo control: el paquete fija `VERITY_BACKGROUND_JOBS_ENABLED`, `VERITY_VECTOR_BOOTSTRAP_ENABLED`, `VERITY_PRICING_BOOTSTRAP_ENABLED` y `MBA_PRICING_BOOTSTRAP_ENABLED` a `false`; la envoltura rechaza arrancar si se alteran. No activar jobs o bootstrap por defecto durante el ensayo.
 5. Definir activación, propietario y zona horaria de cada job. Los comentarios que dicen UTC no sustituyen timezone explícita. No habilitar limpieza sobre datos reales por disponer del método.
 
 Los jobs de noticias/cuotas existentes son diferentes de la retención de observabilidad de D5. [TD-OPS-001/002](technical-debt.md) siguen pendientes; no se presenta rate limiting como presupuesto monetario global ni se activan procesos de ingesta/IA por el hecho de desplegar. Los fixtures de [integración](../../../tests/harness/README.md) pertenecen a bases desechables y no son seeds autorizados de staging.
@@ -77,7 +77,7 @@ Los jobs de noticias/cuotas existentes son diferentes de la retención de observ
 ## Salud, red y acceso
 
 - Alinear los puertos configurados con proceso y proxy; no usar el healthcheck3001 del Dockerfile actual sin corregir su contrato.
-- Verity tiene `/health` y `/health/readiness`; la segunda consulta DB. MBA `/health` acredita proceso, pero necesita comprobación de DB separada antes de declarar ready.
+- Verity y MBA tienen `/health` y `/health/readiness`; las sondas readiness consultan sus respectivas DB. No prueban historial de migraciones, contenido ni recorrido de usuario.
 - Comprobar HTTPS, CORS y cadena Next/proxy/API desde el dominio real. MBA mantiene cors() global; el proxy y política de exposición deben concretarse, sin considerar CORS una frontera de autorización.
 - Mantener AI Observer privado y exigir Firebase más secreto servidor en cada fuente. Una identidad lectora no puede operar por disponer de sesión o plan comercial.
 - Arrancar inicialmente una instancia por backend mientras los límites sean por proceso. Escalar exige coordinación compartida y revisión operativa.
@@ -101,7 +101,7 @@ Rollback de aplicación: conservar la imagen anterior y la configuración compat
 | Acceso real | Login visual desde el dominio desplegado, persistencia/logout y denegación de administración para lectores; permisos/revocación ya probados se volverán a comprobar en la cadena desplegada. |
 | Aprobación final | Revisión del paquete/destino concreto antes de publicar o desplegar. |
 
-Actualmente bloquean el despliegue el acceso y la inspección autorizada del VPS, dominio/DNS, configuración y orquestación de staging, y control explícito del bootstrap/jobs. Las imágenes locales de prueba no acreditan todavía migraciones, bases, proxy, Firebase desde el dominio ni recuperación en staging. No se ha ejecutado ningún paso de infraestructura, migración, seed, publicación o despliegue como consecuencia de este documento. El recorrido visual local ya está comprobado. El siguiente trabajo es completar y revisar el paquete de entrega antes de concretar dominio/acceso sin inventar datos del servidor.
+Actualmente bloquean el despliegue el acceso e inventario del VPS, dominio/DNS, proxy/TLS, configuración privada, imágenes finales publicadas por digest y ensayo de backup/restauración. El Compose y las comprobaciones locales no acreditan migraciones, bases, Firebase desde el dominio ni recuperación en staging. No se ha ejecutado ningún paso de infraestructura, migración, seed o despliegue como consecuencia de este documento. El recorrido visual local ya está comprobado. El siguiente trabajo es revisar el destino real y preparar la configuración privada sin alterar V1 ni n8n.
 
 ## Dependencias de la revisión2 del roadmap
 

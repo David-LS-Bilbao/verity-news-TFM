@@ -38,7 +38,9 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3001 HOSTNAME=0.0.0.0
 COPY --from=build /workspace/frontend/.next/standalone ./
 COPY --from=build /workspace/frontend/.next/static ./.next/static
 COPY --from=build /workspace/frontend/public ./public
+COPY deploy/v2/run-with-secrets.cjs /workspace/deploy/v2/run-with-secrets.cjs
 RUN chown -R node:node /workspace/frontend
 USER node
 EXPOSE 3001
-CMD ["node", "server.js"]
+ENTRYPOINT ["node", "/workspace/deploy/v2/run-with-secrets.cjs"]
+CMD ["verity-web"]

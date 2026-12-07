@@ -19,4 +19,6 @@ RUN DATABASE_URL=postgresql://fixture:fixture@localhost:5432/fixture ./node_modu
 COPY --from=build /workspace/media-bias-atlas/backend/dist ./dist
 COPY tools/test-budget/guard.cjs /workspace/tools/test-budget/guard.cjs
 COPY tools/ops/lifetime-ai-budget.cjs /workspace/tools/ops/lifetime-ai-budget.cjs
-CMD ["node", "dist/index.js"]
+COPY deploy/v2/run-with-secrets.cjs /workspace/deploy/v2/run-with-secrets.cjs
+ENTRYPOINT ["node", "/workspace/deploy/v2/run-with-secrets.cjs"]
+CMD ["mba-api"]

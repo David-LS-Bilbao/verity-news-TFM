@@ -18,5 +18,7 @@ RUN npm ci --omit=dev
 COPY --from=build /workspace/backend/dist ./dist
 COPY tools/test-budget/guard.cjs /workspace/tools/test-budget/guard.cjs
 COPY tools/ops/lifetime-ai-budget.cjs /workspace/tools/ops/lifetime-ai-budget.cjs
+COPY deploy/v2/run-with-secrets.cjs /workspace/deploy/v2/run-with-secrets.cjs
 # No automatic migration or budget initialization. A separate release step owns migrations.
-CMD ["node", "dist/index.js"]
+ENTRYPOINT ["node", "/workspace/deploy/v2/run-with-secrets.cjs"]
+CMD ["verity-api"]

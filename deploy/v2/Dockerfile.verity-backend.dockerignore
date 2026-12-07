@@ -13,6 +13,9 @@
 !tools/test-budget/guard.cjs
 !tools/ops/
 !tools/ops/lifetime-ai-budget.cjs
+!deploy/
+!deploy/v2/
+!deploy/v2/run-with-secrets.cjs
 **/.env*
 **/node_modules/**
 **/dist/**

@@ -2,8 +2,9 @@ import { UnsafeFeedUrlError } from '../network/safe-feed-reader';
 import express from 'express';
 import cors from 'cors';
 import { setupRoutes } from './routes';
+import { prisma } from '../database/prismaClient';
 
-export function createServer(): express.Application {
+export function createServer(checkDatabase: () => Promise<unknown> = () => prisma.$queryRaw`SELECT 1`): express.Application {
   const app = express();
 
   // Middleware básicos
@@ -13,6 +14,14 @@ export function createServer(): express.Application {
   // Healthcheck endpoint
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'media-bias-atlas' });
+  });
+  app.get('/health/readiness', async (_req, res) => {
+    try {
+      await checkDatabase();
+      res.json({ status: 'ready', service: 'media-bias-atlas', database: 'connected' });
+    } catch {
+      res.status(503).json({ status: 'not_ready', service: 'media-bias-atlas', database: 'disconnected' });
+    }
   });
 
   // Configuración de rutas de dominio

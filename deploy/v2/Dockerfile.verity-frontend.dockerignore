@@ -1,6 +1,9 @@
 **
 !frontend/
 !frontend/**
+!deploy/
+!deploy/v2/
+!deploy/v2/run-with-secrets.cjs
 frontend/.env*
 frontend/**/.env*
 frontend/node_modules/**
