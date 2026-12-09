@@ -1,5 +1,7 @@
 # Runbook: Reproducir Entorno en Otro Equipo
 
+> **Runbook histórico (2026-03-24). No usar para arrancar V2.** Sus rama, puertos, credenciales, contenedores, migraciones y seeds corresponden a `feat/media-bias-atlas-bootstrap` y no describen el entorno integrado actual. Para V2, consultar [AGENTS.md](../AGENTS.md), el [plan vigente](specs/verity-ecosystem/roadmap-v2.0.md) y el [paquete local](../deploy/v2/README.md). Toda operación sobre bases requiere un destino desechable y comprobado; este texto no autoriza ejecutarla.
+
 Objetivo:
 
 - dejar `PROYECTO-MASTER-IA` operativo en otro equipo;

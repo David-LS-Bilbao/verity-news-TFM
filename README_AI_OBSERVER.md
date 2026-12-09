@@ -1,5 +1,7 @@
 # README · AI Observer
 
+> **Nota de vigencia (2026-12-07):** este README describe el concepto inicial. En la rama V2, el panel administrativo y la agregación de Verity/MBA ya están implementados y probados en local. El alcance, permisos y límites vigentes están en [la especificación del ecosistema](docs/specs/verity-ecosystem/spec.md), [las pruebas de uso](docs/specs/verity-ecosystem/hito4-ui-validation.md) y [el estado de candidata](docs/specs/verity-ecosystem/hito5-release-readiness.md). Las mejoras enumeradas al final de este README son antecedentes, no una lista actual de funciones ausentes. El coste estimado de Observer no acredita la factura ni sustituye el presupuesto acumulado.
+
 ## Descripción
 AI Observer es la capa de observabilidad de inteligencia artificial del proyecto. Su objetivo es registrar, medir y auditar el comportamiento de las operaciones de IA que ejecuta la aplicación, de forma que se pueda analizar qué modelo se usó, qué prompt se ejecutó, cuánto costó, cuántos tokens consumió y cuál fue el resultado operativo.
 
