@@ -1,6 +1,6 @@
 # Plan de validación local de Verity News V2
 
-Versión documental: 9 de diciembre de 2026. Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David y fase 1 cerrada técnicamente con cadena integrada aislada; fase 2 pendiente. La cadena usó fixtures, no RSS reales. Véanse [cierre de fase 0](phase0-closeout.md) y [cierre de fase 1](phase1-closeout.md).
+Versión documental: 9 de diciembre de 2026. Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David, fase 1 cerrada técnicamente con cadena integrada aislada y fase 2 en curso. La fase 1 usó fixtures; la [fase 2](phase2-progress.md) ya dispone de RSS y bases reales aisladas, pero mantiene pendientes de cierre. Véanse [cierre de fase 0](phase0-closeout.md) y [cierre de fase 1](phase1-closeout.md).
 
 ## Reglas transversales
 

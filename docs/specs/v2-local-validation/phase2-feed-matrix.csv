@@ -1,0 +1,169 @@
+"checkedAtUtc","module","category","outlet","label","feedUrl","safeStatus","safeReason","safeItems","safeValidItems","newestPublishedAt","freshness","applicationStatus","applicationReason","applicationItems","applicationValidLinks","applicationValidDates","dbStatus","dbFetched","dbInserted","dbSkipped"
+"2026-12-09T17:28:31.3710000Z","verity","general","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada","parsed",,"143","143","2026-12-09T17:16:44.0000000Z","current_7d","parsed",,"143","143","143",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","El País","Portada","https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada","parsed",,"143","143","2026-12-09T17:16:44.0000000Z","current_7d",,,,,,"success","143","143","0"
+"2026-12-09T17:28:31.3710000Z","verity","general","El Mundo",,"https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml","parsed",,"25","25","2026-12-09T15:27:24.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","El Mundo","Portada","https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml","parsed",,"25","25","2026-12-09T15:27:24.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","verity","general","20 Minutos",,"https://www.20minutos.es/rss/","parsed",,"199","199","2026-12-09T17:20:19.0000000Z","current_7d","parsed",,"199","199","199",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","20 Minutos","Lo último","https://www.20minutos.es/rss/","parsed",,"199","199","2026-12-09T17:20:19.0000000Z","current_7d",,,,,,"success","200","200","0"
+"2026-12-09T17:28:31.3710000Z","verity","general","ABC",,"https://www.abc.es/rss/2.0/portada","parsed",,"25","25","2026-12-09T17:19:48.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","general","La Vanguardia",,"https://www.lavanguardia.com/rss/home.xml","parsed",,"141","141","2026-12-09T16:31:29.0000000Z","current_7d","parsed",,"141","141","141",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","La Vanguardia","Portada","https://www.lavanguardia.com/rss/home.xml","parsed",,"141","141","2026-12-09T16:31:29.0000000Z","current_7d",,,,,,"success","141","141","0"
+"2026-12-09T17:28:31.3710000Z","verity","general","elDiario.es",,"https://www.eldiario.es/rss/","parsed",,"112","112","2026-12-09T17:00:49.0000000Z","current_7d","parsed",,"112","112","112",,,,
+"2026-12-09T17:28:31.3710000Z","verity","espana","elDiario.es",,"https://www.eldiario.es/rss/","parsed",,"112","112","2026-12-09T17:00:49.0000000Z","current_7d","parsed",,"112","112","112",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","elDiario.es","Portada","https://www.eldiario.es/rss/","parsed",,"112","112","2026-12-09T17:00:49.0000000Z","current_7d",,,,,,"success","113","113","0"
+"2026-12-09T17:28:31.3710000Z","verity","economia","El Economista",,"https://www.eleconomista.es/rss/rss-portada.php","failed","http-rejected",,,"","","failed","http-403",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Cinco Días",,"https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada","parsed",,"88","88","2026-12-09T17:22:41.0000000Z","current_7d","parsed",,"88","88","88",,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Expansión",,"https://e00-expansion.uecdn.es/rss/portada.xml","parsed",,"72","72","2026-11-05T03:51:47.0000000Z","stale_gt_7d","parsed",,"72","72","72",,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Invertia",,"https://www.elespanol.com/rss/invertia","parsed",,"30","30","2026-12-09T16:33:55.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Bolsamanía",,"https://www.bolsamania.com/rss/rss_bolsamania.xml","failed","other-error",,,"","","failed","other",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Capital Radio",,"https://www.capitalradio.es/rss","failed","other-error",,,"","","failed","invalid-feed",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","La Información",,"https://www.lainformacion.com/rss/","failed","http-rejected",,,"","","failed","http-410",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Merca2",,"https://www.merca2.es/feed/","failed","body-limit",,,"","","parsed",,"200","200","200",,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Emprendedores",,"https://www.emprendedores.es/feed/","failed","http-rejected",,,"","","failed","http-403",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","economia","Business Insider ES",,"https://www.businessinsider.es/rss","parsed",,"164","164","2026-12-09T16:14:00.0000000Z","current_7d","parsed",,"164","164","164",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","Marca",,"https://e00-marca.uecdn.es/rss/portada.xml","parsed",,"77","77","2026-12-04T11:22:46.0000000Z","current_7d","parsed",,"77","77","77",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","Mundo Deportivo",,"https://www.mundodeportivo.com/rss/home","failed","http-rejected",,,"","","parsed",,"136","136","136",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","Sport",,"https://www.sport.es/es/rss/last-news/news.xml","failed","http-rejected",,,"","","failed","http-406",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","ABC",,"https://www.abc.es/rss/2.0/deportes/","parsed",,"25","25","2026-12-09T17:13:06.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","La Vanguardia",,"https://www.lavanguardia.com/rss/deportes.xml","parsed",,"100","100","2026-12-09T17:05:08.0000000Z","current_7d","parsed",,"100","100","100",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","El Español",,"https://www.elespanol.com/rss/deportes","parsed",,"30","30","2026-12-09T17:15:00.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/deportes/portada","parsed",,"30","30","2026-12-09T16:58:53.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","deportes","20 Minutos",,"https://www.20minutos.es/rss/deportes/","parsed",,"29","29","2026-12-09T16:53:53.0000000Z","current_7d","parsed",,"29","29","29",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Xataka",,"https://feeds.weblogssl.com/xataka2","parsed",,"30","30","2026-12-09T17:16:50.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Genbeta",,"https://feeds.weblogssl.com/genbeta","parsed",,"16","16","2026-12-09T16:01:01.0000000Z","current_7d","parsed",,"16","16","16",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Applesfera",,"https://feeds.weblogssl.com/applesfera","parsed",,"20","20","2026-12-09T17:00:56.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Computer Hoy",,"https://computerhoy.com/feed","failed","other-error",,,"","","failed","invalid-feed",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Gizmodo ES",,"https://es.gizmodo.com/rss","failed","http-rejected",,,"","","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Microsiervos",,"https://www.microsiervos.com/index.xml","parsed",,"15","15","2026-12-09T17:00:00.0000000Z","current_7d","parsed",,"15","15","15",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Hipertextual",,"https://hipertextual.com/feed","parsed",,"15","15","2026-12-09T16:53:44.0000000Z","current_7d","parsed",,"15","15","15",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","El Chapuzas Informático",,"https://elchapuzasinformatico.com/feed/","parsed",,"20","20","2026-12-09T17:05:19.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","Softonic News",,"https://www.softonic.com/es/articulos/feed","failed","http-rejected",,,"","","failed","http-412",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","tecnologia","MuyComputer",,"https://www.muycomputer.com/feed/","parsed",,"20","20","2026-12-09T17:23:49.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","Agencia SINC",,"https://www.agenciasinc.es/feed/Ciencia","failed","body-limit",,,"","","parsed",,"150","150","150",,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","Muy Interesante",,"https://www.muyinteresante.es/rss","parsed",,"20","20","2026-12-09T13:00:00.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","National Geographic ES",,"https://www.nationalgeographic.com.es/feeds/rss/","failed","http-rejected",,,"","","failed","http-403",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","Investigación y Ciencia",,"https://www.investigacionyciencia.es/rss/noticias.xml","failed","parse-error",,,"","","failed","invalid-feed",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","EFE Verde",,"https://www.efeverde.com/feed/","parsed",,"20","20","2026-12-09T16:56:49.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","Naukas",,"https://naukas.com/feed/","failed","http-rejected",,,"","","parsed",,"10","10","10",,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","The Conversation ES",,"https://theconversation.com/es/articles.atom","parsed",,"50","50","2026-12-09T16:49:28.0000000Z","current_7d","parsed",,"50","50","50",,,,
+"2026-12-09T17:28:31.3710000Z","verity","ciencia","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/ciencia/portada","parsed",,"27","27","2026-12-09T16:00:40.0000000Z","current_7d","parsed",,"27","27","27",,,,
+"2026-12-09T17:28:31.3710000Z","verity","politica","Europa Press",,"https://www.europapress.es/rss/rss.aspx?ch=00066","parsed",,"10","10","2026-12-09T16:57:50.0000000Z","current_7d","parsed",,"10","10","10",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","Europa Press","Nacional","https://www.europapress.es/rss/rss.aspx?ch=00066","parsed",,"10","10","2026-12-09T16:57:50.0000000Z","current_7d",,,,,,"success","10","4","6"
+"2026-12-09T17:28:31.3710000Z","verity","politica","EFE",,"https://www.efe.com/efe/espana/politica/10002.xml","failed","timeout",,,"","","failed","invalid-feed",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","politica","elDiario.es",,"https://www.eldiario.es/rss/politica/","parsed",,"20","20","2026-12-09T15:48:14.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","elDiario.es","Política","https://www.eldiario.es/rss/politica/","parsed",,"20","20","2026-12-09T15:48:14.0000000Z","current_7d",,,,,,"success","20","10","10"
+"2026-12-09T17:28:31.3710000Z","verity","politica","InfoLibre",,"https://www.infolibre.es/rss/","parsed",,"52","52","2026-12-09T16:11:53.0000000Z","current_7d","parsed",,"52","52","52",,,,
+"2026-12-09T17:28:31.3710000Z","verity","politica","VozPópuli",,"https://www.vozpopuli.com/rss","failed","http-rejected",,,"","","failed","http-404",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","politica","The Objective",,"https://theobjective.com/feed/","parsed",,"20","20","2026-12-09T17:27:09.0000000Z","current_7d","parsed",,"20","20","20",,,,
+"2026-12-09T17:28:31.3710000Z","verity","politica","Moncloa.com",,"https://www.moncloa.com/feed/","failed","body-limit",,,"","","parsed",,"200","200","200",,,,
+"2026-12-09T17:28:31.3710000Z","verity","politica","El Plural",,"https://www.elplural.com/rss.xml","parsed",,"15","15","2026-12-09T17:21:53.0000000Z","current_7d","parsed",,"15","15","15",,,,
+"2026-12-09T17:28:31.3710000Z","verity","internacional","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada","parsed",,"22","22","2026-12-09T17:11:01.0000000Z","current_7d","parsed",,"22","22","22",,,,
+"2026-12-09T17:28:31.3710000Z","verity","internacional","El Mundo",,"https://e00-elmundo.uecdn.es/elmundo/rss/internacional.xml","parsed",,"54","54","2026-12-09T14:39:20.0000000Z","current_7d","parsed",,"54","54","54",,,,
+"2026-12-09T17:28:31.3710000Z","verity","internacional","ABC",,"https://www.abc.es/rss/2.0/internacional/","parsed",,"25","25","2026-12-09T17:13:17.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","internacional","La Vanguardia",,"https://www.lavanguardia.com/rss/internacional.xml","parsed",,"100","100","2026-12-09T16:00:01.0000000Z","current_7d","parsed",,"100","100","100",,,,
+"2026-12-09T17:28:31.3710000Z","verity","internacional","El Confidencial",,"https://rss.elconfidencial.com/mundo/","failed","http-rejected",,,"","","parsed",,"15","15","15",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","El Confidencial","Mundo","https://rss.elconfidencial.com/mundo/","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","verity","internacional","El Español",,"https://www.elespanol.com/rss/mundo","parsed",,"30","30","2026-12-09T16:55:50.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","cultura","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada","parsed",,"40","40","2026-12-09T14:04:27.0000000Z","current_7d","parsed",,"40","40","40",,,,
+"2026-12-09T17:28:31.3710000Z","verity","cultura","20 Minutos",,"https://www.20minutos.es/rss/cultura","parsed",,"26","26","2026-12-09T16:30:46.0000000Z","current_7d","parsed",,"26","26","26",,,,
+"2026-12-09T17:28:31.3710000Z","verity","cultura","ABC",,"https://www.abc.es/rss/2.0/cultura/","parsed",,"25","25","2026-12-09T17:11:19.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","cultura","El Mundo",,"https://e00-elmundo.uecdn.es/elmundo/rss/cultura.xml","parsed",,"55","55","2026-12-08T23:05:29.0000000Z","current_7d","parsed",,"55","55","55",,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/salud-y-bienestar/portada","parsed",,"32","32","2026-12-09T15:11:11.0000000Z","current_7d","parsed",,"32","32","32",,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","20 Minutos",,"https://www.20minutos.es/rss/salud/","parsed",,"61","61","2026-12-09T16:05:21.0000000Z","current_7d","parsed",,"61","61","61",,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","ABC",,"https://www.abc.es/rss/2.0/salud/","parsed",,"25","25","2026-12-09T16:00:01.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","La Vanguardia",,"https://www.lavanguardia.com/rss/salud.xml","parsed",,"56","56","2025-12-10T12:44:00.0000000Z","stale_gt_7d","parsed",,"56","56","56",,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","El Español",,"https://www.elespanol.com/rss/ciencia/salud","parsed",,"29","29","2026-12-04T08:44:06.0000000Z","current_7d","parsed",,"29","29","29",,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","El Mundo",,"https://www.elmundo.es/ciencia-y-salud/salud.html?formato=RSS","failed","other-error",,,"","","failed","invalid-feed",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","Consumer",,"https://www.consumer.es/rss.xml","failed","http-rejected",,,"","","failed","http-404",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","salud","WebConsultas",,"https://www.webconsultas.com/rss.xml","failed","parse-error",,,"","","failed","other",,,,,,,
+"2026-12-09T17:28:31.3710000Z","verity","espana","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada","parsed",,"19","19","2026-12-09T12:31:47.0000000Z","current_7d","parsed",,"19","19","19",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","El País","España","https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada","parsed",,"19","19","2026-12-09T12:31:47.0000000Z","current_7d",,,,,,"success","19","13","6"
+"2026-12-09T17:28:31.3710000Z","verity","espana","El Mundo",,"https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml","parsed",,"53","53","2026-12-09T17:24:21.0000000Z","current_7d","parsed",,"53","53","53",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","El Mundo","España","https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml","parsed",,"53","53","2026-12-09T17:24:21.0000000Z","current_7d",,,,,,"success","53","46","7"
+"2026-12-09T17:28:31.3710000Z","verity","espana","ABC",,"https://www.abc.es/rss/2.0/espana/","parsed",,"25","25","2026-12-09T17:22:20.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","espana","La Vanguardia",,"https://www.lavanguardia.com/rss/politica.xml","parsed",,"100","100","2026-12-09T16:11:16.0000000Z","current_7d","parsed",,"100","100","100",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","La Vanguardia","Política","https://www.lavanguardia.com/rss/politica.xml","parsed",,"100","100","2026-12-09T16:11:16.0000000Z","current_7d",,,,,,"success","100","87","13"
+"2026-12-09T17:28:31.3710000Z","verity","espana","El Confidencial",,"https://rss.elconfidencial.com/espana/","failed","http-rejected",,,"","","parsed",,"15","15","15",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","El Confidencial","España","https://rss.elconfidencial.com/espana/","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","verity","espana","20 Minutos",,"https://www.20minutos.es/rss/nacional/","parsed",,"34","34","2026-12-09T17:10:12.0000000Z","current_7d","parsed",,"34","34","34",,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","20 Minutos","Nacional","https://www.20minutos.es/rss/nacional/","parsed",,"34","34","2026-12-09T17:10:12.0000000Z","current_7d",,,,,,"success","34","17","17"
+"2026-12-09T17:28:31.3710000Z","verity","espana","Europa Press",,"https://www.europapress.es/rss/rss.aspx?ch=00069","parsed",,"10","10","2026-12-09T15:30:37.0000000Z","current_7d","parsed",,"10","10","10",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","El País",,"https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/television/portada","parsed",,"18","18","2026-12-09T16:43:35.0000000Z","current_7d","parsed",,"18","18","18",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","20 Minutos",,"https://www.20minutos.es/rss/television/","parsed",,"26","26","2026-12-09T15:27:29.0000000Z","current_7d","parsed",,"26","26","26",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","ABC",,"https://www.abc.es/rss/2.0/play/","parsed",,"25","25","2026-12-09T17:00:11.0000000Z","current_7d","parsed",,"25","25","25",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","El Mundo",,"https://e00-elmundo.uecdn.es/elmundo/rss/television.xml","parsed",,"55","55","2026-12-09T17:25:00.0000000Z","current_7d","parsed",,"55","55","55",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","El Español",,"https://www.elespanol.com/rss/corazon","parsed",,"30","30","2026-12-09T17:26:07.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","FormulaTV",,"https://www.formulatv.com/xml/formulatv.xml","parsed",,"30","30","2026-12-09T17:07:00.0000000Z","current_7d","parsed",,"30","30","30",,,,
+"2026-12-09T17:28:31.3710000Z","verity","entretenimiento","Vanitatis",,"https://www.vanitatis.elconfidencial.com/rss/","failed","http-rejected",,,"","","failed","invalid-feed",,,,,,,
+"2026-12-09T17:28:31.3710000Z","mba","ES","ABC","Últimas","https://www.abc.es/rss/feeds/abc_ultima.xml","parsed",,"20","20","2026-12-09T17:15:58.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","ES","ABC","España","https://www.abc.es/rss/feeds/abc_EspanaEspana.xml","parsed",,"20","20","2026-12-09T17:19:01.0000000Z","current_7d",,,,,,"success","20","13","7"
+"2026-12-09T17:28:31.3710000Z","mba","ES","Europa Press","Portada","https://www.europapress.es/rss/rss.aspx","parsed",,"10","10","2026-12-09T14:19:56.0000000Z","current_7d",,,,,,"success","10","10","0"
+"2026-12-09T17:28:31.3710000Z","mba","ES","Cinco Días","Últimas","https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/section/ultimas-noticias/portada","parsed",,"84","84","2026-12-09T17:22:41.0000000Z","current_7d",,,,,,"success","84","75","9"
+"2026-12-09T17:28:31.3710000Z","mba","ES","Cinco Días","Economía","https://feeds.elpais.com/mrss-s/list/ep/site/cincodias.elpais.com/section/economia","parsed",,"25","25","2026-12-09T13:59:48.0000000Z","current_7d",,,,,,"success","25","3","22"
+"2026-12-09T17:28:31.3710000Z","mba","GB","BBC News","Politics","https://feeds.bbci.co.uk/news/politics/rss.xml","parsed",,"61","61","2026-12-09T17:18:29.0000000Z","current_7d",,,,,,"success","61","61","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","BBC News","UK","https://feeds.bbci.co.uk/news/uk/rss.xml","parsed",,"29","29","2026-12-09T17:20:29.0000000Z","current_7d",,,,,,"success","29","25","4"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The Guardian","Politics","https://www.theguardian.com/politics/rss","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The Guardian","World","https://www.theguardian.com/world/rss","parsed",,"45","45","2026-12-09T17:10:54.0000000Z","current_7d",,,,,,"success","45","45","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Sky News","Politics","https://feeds.skynews.com/feeds/rss/politics.xml","parsed",,"6","6","2026-12-09T01:48:00.0000000Z","current_7d",,,,,,"success","6","6","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Sky News","UK","https://feeds.skynews.com/feeds/rss/uk.xml","parsed",,"10","10","2026-12-09T15:45:00.0000000Z","current_7d",,,,,,"success","10","9","1"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The Independent","UK Politics","https://www.independent.co.uk/news/uk/politics/rss","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The Independent","UK","https://www.independent.co.uk/news/uk/rss","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Financial Times","UK","https://www.ft.com/uk?format=rss","parsed",,"10","10","2026-12-09T15:43:09.0000000Z","current_7d",,,,,,"success","10","10","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Financial Times","World","https://www.ft.com/world?format=rss","parsed",,"25","25","2026-12-09T17:22:42.0000000Z","current_7d",,,,,,"success","25","19","6"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Metro","Politics","https://metro.co.uk/news/politics/feed/","parsed",,"24","24","2026-11-26T15:32:34.0000000Z","stale_gt_7d",,,,,,"success","24","24","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Metro","UK","https://metro.co.uk/news/uk/feed/","parsed",,"30","30","2026-12-09T15:24:49.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Daily Mirror","Politics","https://www.mirror.co.uk/news/politics/rss.xml","parsed",,"25","25","2026-12-09T15:49:34.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","Daily Mirror","UK News","https://www.mirror.co.uk/news/uk-news/rss.xml","parsed",,"25","25","2026-12-09T17:19:29.0000000Z","current_7d",,,,,,"success","25","24","1"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The Standard","Politics","https://www.standard.co.uk/news/politics/rss","parsed",,"16","16","2026-12-09T16:45:28.0000000Z","current_7d",,,,,,"success","16","16","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The Standard","News","https://www.standard.co.uk/news/rss","parsed",,"98","98","2026-12-09T17:18:33.0000000Z","current_7d",,,,,,"success","96","80","16"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The i Paper","Politics","https://inews.co.uk/category/news/politics/feed","parsed",,"10","10","2026-12-09T14:41:50.0000000Z","current_7d",,,,,,"success","10","10","0"
+"2026-12-09T17:28:31.3710000Z","mba","GB","The i Paper","News","https://inews.co.uk/category/news/feed","parsed",,"10","10","2026-12-09T14:41:50.0000000Z","current_7d",,,,,,"success","10","8","2"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Le Monde","Politique","https://www.lemonde.fr/politique/rss_full.xml","parsed",,"20","20","2026-12-09T16:32:37.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Le Monde","International","https://www.lemonde.fr/international/rss_full.xml","parsed",,"20","20","2026-12-09T17:11:39.0000000Z","current_7d",,,,,,"success","20","18","2"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Le Figaro","Politique","https://www.lefigaro.fr/rss/figaro_politique.xml","parsed",,"20","20","2026-12-09T15:09:29.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Le Figaro","International","https://www.lefigaro.fr/rss/figaro_international.xml","parsed",,"20","20","2026-12-09T17:15:00.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","France 24","France","https://www.france24.com/fr/france/rss","parsed",,"30","30","2026-12-09T17:05:41.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","France 24","Europe","https://www.france24.com/fr/europe/rss","parsed",,"30","30","2026-12-09T16:41:20.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","20 Minutes France","Politique","https://www.20minutes.fr/feeds/rss-politique.xml","parsed",,"20","20","2026-12-09T16:47:36.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","20 Minutes France","Une","https://www.20minutes.fr/feeds/rss-une.xml","parsed",,"30","30","2026-12-09T17:14:22.0000000Z","current_7d",,,,,,"success","30","26","4"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Le Parisien","Politique","https://feeds.leparisien.fr/leparisien/rss/politique","parsed",,"100","100","","undated",,,,,,"success","100","0","100"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Le Parisien","International","https://feeds.leparisien.fr/leparisien/rss/international","parsed",,"100","100","","undated",,,,,,"success","100","0","100"
+"2026-12-09T17:28:31.3710000Z","mba","FR","franceinfo","Politique","https://www.francetvinfo.fr/politique.rss","parsed",,"20","20","2026-12-09T17:05:42.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","franceinfo","Monde","https://www.francetvinfo.fr/monde.rss","parsed",,"19","19","2026-12-09T17:11:08.0000000Z","current_7d",,,,,,"success","19","19","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","RFI","France","https://www.rfi.fr/fr/france/rss","parsed",,"30","30","2026-12-09T16:55:23.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","RFI","Monde","https://www.rfi.fr/fr/monde/rss","parsed",,"30","30","2026-12-09T17:00:13.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Libération","Politique","https://www.liberation.fr/arc/outboundfeeds/rss/category/politique/?outputType=xml","parsed",,"50","50","2026-12-09T15:39:54.0000000Z","current_7d",,,,,,"success","50","50","0"
+"2026-12-09T17:28:31.3710000Z","mba","FR","Libération","International","https://www.liberation.fr/arc/outboundfeeds/rss/category/international/?outputType=xml","parsed",,"50","50","2026-12-09T17:09:10.0000000Z","current_7d",,,,,,"success","50","47","3"
+"2026-12-09T17:28:31.3710000Z","mba","DE","DER SPIEGEL","Politik","https://www.spiegel.de/politik/index.rss","parsed",,"20","20","2026-12-09T17:21:00.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","DER SPIEGEL","Ausland","https://www.spiegel.de/ausland/index.rss","parsed",,"20","20","2026-12-09T16:21:00.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","FAZ","Politik","https://www.faz.net/rss/aktuell/politik/","parsed",,"44","44","2026-12-09T15:12:35.0000000Z","current_7d",,,,,,"success","44","44","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","FAZ","Ausland","https://www.faz.net/rss/aktuell/politik/ausland/","parsed",,"42","42","2026-12-09T15:12:35.0000000Z","current_7d",,,,,,"success","42","30","12"
+"2026-12-09T17:28:31.3710000Z","mba","DE","WELT","Politik","https://www.welt.de/politik/?service=Rss","parsed",,"30","30","2026-12-09T17:01:31.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","WELT","Ausland","https://www.welt.de/politik/ausland/?service=Rss","parsed",,"30","30","2026-12-09T14:28:30.0000000Z","current_7d",,,,,,"success","30","26","4"
+"2026-12-09T17:28:31.3710000Z","mba","DE","Sueddeutsche Zeitung","Politik","https://rss.sueddeutsche.de/rss/Politik","parsed",,"15","15","2026-12-09T16:05:37.0000000Z","current_7d",,,,,,"success","15","15","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","Sueddeutsche Zeitung","Topthemen","https://rss.sueddeutsche.de/rss/Topthemen","parsed",,"15","15","2026-12-09T16:35:26.0000000Z","current_7d",,,,,,"success","15","11","4"
+"2026-12-09T17:28:31.3710000Z","mba","DE","tagesschau","Inland","https://www.tagesschau.de/xml/rss2","parsed",,"40","40","2026-12-09T17:14:11.0000000Z","current_7d",,,,,,"success","40","40","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","tagesschau","Ausland","https://www.tagesschau.de/ausland/index~rss2.xml","parsed",,"70","70","2026-12-09T15:59:01.0000000Z","current_7d",,,,,,"success","70","60","10"
+"2026-12-09T17:28:31.3710000Z","mba","DE","ZEIT ONLINE","Politik","https://newsfeed.zeit.de/politik/index","parsed",,"15","15","2026-12-09T17:07:06.0000000Z","current_7d",,,,,,"success","15","13","2"
+"2026-12-09T17:28:31.3710000Z","mba","DE","ZEIT ONLINE","Deutschland","https://newsfeed.zeit.de/index","parsed",,"15","15","2026-12-09T17:13:27.0000000Z","current_7d",,,,,,"success","15","13","2"
+"2026-12-09T17:28:31.3710000Z","mba","DE","Deutsche Welle","Top","https://rss.dw.com/rdf/rss-de-top","parsed",,"15","15","2026-12-09T16:38:00.0000000Z","current_7d",,,,,,"success","15","15","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","Deutsche Welle","Deutschland","https://rss.dw.com/rdf/rss-de-deutschland","parsed",,"20","20","2026-12-09T16:38:00.0000000Z","current_7d",,,,,,"success","20","20","0"
+"2026-12-09T17:28:31.3710000Z","mba","DE","n-tv","Politik","https://www.n-tv.de/politik/rss","parsed",,"30","30","2026-12-09T17:14:39.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","The New York Times","Politics","https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml","parsed",,"33","33","2026-12-09T17:25:09.0000000Z","current_7d",,,,,,"success","32","32","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","The New York Times","U.S.","https://rss.nytimes.com/services/xml/rss/nyt/US.xml","parsed",,"41","41","2026-12-09T17:23:04.0000000Z","current_7d",,,,,,"success","39","9","30"
+"2026-12-09T17:28:31.3710000Z","mba","US","The Washington Post","Politics","https://feeds.washingtonpost.com/rss/politics","failed","timeout",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","The Washington Post","National","https://feeds.washingtonpost.com/rss/national","failed","timeout",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","NPR","Politics","https://feeds.npr.org/1014/rss.xml","parsed",,"10","10","2026-12-09T13:00:00.0000000Z","current_7d",,,,,,"success","10","10","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","NPR","National","https://feeds.npr.org/1003/rss.xml","parsed",,"10","10","2026-12-09T13:00:00.0000000Z","current_7d",,,,,,"success","10","8","2"
+"2026-12-09T17:28:31.3710000Z","mba","US","Fox News","Politics","https://moxie.foxnews.com/google-publisher/politics.xml","parsed",,"25","25","2026-12-09T17:12:19.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","Fox News","U.S.","https://moxie.foxnews.com/google-publisher/us.xml","parsed",,"25","25","2026-12-09T16:23:13.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","CNN","All Politics","http://rss.cnn.com/rss/cnn_allpolitics.rss","parsed",,"30","18","2024-06-14T04:13:26.0000000Z","stale_gt_7d",,,,,,"success","30","6","24"
+"2026-12-09T17:28:31.3710000Z","mba","US","CNN","U.S.","http://rss.cnn.com/rss/cnn_us.rss","parsed",,"29","29","2023-04-18T22:03:13.0000000Z","stale_gt_7d",,,,,,"success","29","12","17"
+"2026-12-09T17:28:31.3710000Z","mba","US","ABC News","Politics Headlines","https://feeds.abcnews.com/abcnews/politicsheadlines","parsed",,"25","25","2026-12-09T14:30:50.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","ABC News","U.S. Headlines","https://feeds.abcnews.com/abcnews/usheadlines","parsed",,"25","25","2026-12-09T15:52:30.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","CBS News","Politics","https://www.cbsnews.com/latest/rss/politics","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","CBS News","U.S.","https://www.cbsnews.com/latest/rss/us","failed","http-rejected",,,"","",,,,,,"failed","0","0","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","Politico","Politics","https://rss.politico.com/politics-news.xml","parsed",,"30","30","2026-12-09T10:45:00.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","Politico","Congress","https://rss.politico.com/congress.xml","parsed",,"30","30","2026-12-09T16:51:59.0000000Z","current_7d",,,,,,"success","30","30","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","NBC News","Politics","https://feeds.nbcnews.com/nbcnews/public/politics","parsed",,"25","25","2026-12-09T12:27:17.0000000Z","current_7d",,,,,,"success","25","25","0"
+"2026-12-09T17:28:31.3710000Z","mba","US","NBC News","U.S.","https://feeds.nbcnews.com/nbcnews/public/us-news","parsed",,"25","25","2026-12-09T17:05:00.0000000Z","current_7d",,,,,,"success","25","25","0"
