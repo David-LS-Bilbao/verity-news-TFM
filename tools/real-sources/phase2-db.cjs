@@ -22,6 +22,15 @@ function plan() {
     excludes: ['V1', 'production', 'Firebase', 'Jina', 'AI analysis', 'full article body extraction'],
   };
 }
+function planLive() {
+  return { ...plan(), version: 'verity-v2-real-rss-db-live/v1',
+    source: 'Verity production RSS adapter, one live pass of all 83 configured feeds; MBA replays the bounded catalog report',
+    steps: ['validate report and local Docker', 'acquire both DB locks', 'generate Prisma clients',
+      'create two disposable DBs', 'guard database identity and migrate',
+      'ingest the 11 Verity categories through the actual RSS adapter once',
+      'replay MBA sampled RSS metadata twice', 'remove owned DB resources'],
+    externalRssCalls: '83 feed attempts, redirects may add HTTP requests' };
+}
 
 function reportFile(raw) {
   if (typeof raw !== 'string' || !raw) throw Error('A catalog report path is required');
@@ -41,7 +50,8 @@ function parseResult(output, module) {
   return result;
 }
 
-async function run(raw, signal) {
+async function run(raw, signal, mode = 'replay') {
+  if (!['replay','live'].includes(mode)) throw Error('Phase 2 mode refused');
   const file = reportFile(raw);
   const env = { verity: ci.integrationEnvironment('verity'), mba: ci.integrationEnvironment('mba') };
   const exec = (command, args, options = {}) => ci.execute(command, args, { cwd: ROOT, env: env.verity, capture: true, timeout: 180000, signal, ...options });
@@ -74,8 +84,9 @@ async function run(raw, signal) {
     for (const module of ['verity', 'mba']) {
       await exec(process.execPath, [path.join(ROOT, 'tests/harness/prepare-databases.cjs'), module], { env: env[module], timeout: 120000 });
     }
-    stage = 'verity-replay';
-    verity = parseResult(await exec(process.execPath, ['-r', 'ts-node/register', 'scripts/phase2-verity-db.ts', file], { cwd: path.join(ROOT, 'backend'), env: env.verity, timeout: 180000 }), 'verity');
+    stage = mode === 'live' ? 'verity-live' : 'verity-replay';
+    const verityScript = mode === 'live' ? 'scripts/phase2-verity-live-db.ts' : 'scripts/phase2-verity-db.ts';
+    verity = parseResult(await exec(process.execPath, ['-r', 'ts-node/register', verityScript, ...(mode === 'live' ? [] : [file])], { cwd: path.join(ROOT, 'backend'), env: env.verity, timeout: 180000 }), 'verity');
     stage = 'mba-replay';
     mba = parseResult(await exec(process.execPath, [path.join(ROOT, 'media-bias-atlas/backend/node_modules/tsx/dist/cli.mjs'), 'scripts/phase2-mba-db.ts', file], { cwd: path.join(ROOT, 'media-bias-atlas/backend'), env: env.mba, timeout: 180000 }), 'mba');
   } catch {
@@ -87,9 +98,10 @@ async function run(raw, signal) {
     }
     for (const unlock of release.reverse()) try { unlock(); } catch { cleanupFailed = true; }
   }
-  const result = { version: plan().version, status: cleanupFailed || failedStage ? 'failed' : 'passed', failedStage,
+  const result = { version: mode === 'live' ? planLive().version : plan().version, status: cleanupFailed || failedStage ? 'failed' : 'passed', failedStage,
     cleanup: cleanupFailed ? 'failed' : 'completed', sourceReport: path.relative(ROOT, file),
-    verity, mba, paidAiCalls: 0, externalRssCalls: 0 };
+    verity, mba, paidAiCalls: 0, externalRssCalls: mode === 'live' ? null : 0,
+    externalRssFeedAttempts: mode === 'live' ? 83 : 0 };
   const out = path.join(ROOT, 'tmp/real-sources/phase2-db-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json');
   fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   return { ...result, report: path.relative(ROOT, out) };
@@ -97,14 +109,15 @@ async function run(raw, signal) {
 
 async function main(args) {
   if (args.length === 0 || args.length === 1 && args[0] === 'plan') { console.log(JSON.stringify(plan(), null, 2)); return 0; }
-  if (args.length !== 2 || args[0] !== 'run') throw Error('Use plan or run <catalog-report>');
+  if (args.length === 1 && args[0] === 'plan-live') { console.log(JSON.stringify(planLive(), null, 2)); return 0; }
+  if (args.length !== 2 || !['run','run-live'].includes(args[0])) throw Error('Use plan, plan-live, run <catalog-report> or run-live <catalog-report>');
   const controller = new AbortController();
   for (const event of ['SIGINT', 'SIGTERM']) process.once(event, () => controller.abort());
-  const result = await run(args[1], controller.signal);
+  const result = await run(args[1], controller.signal, args[0] === 'run-live' ? 'live' : 'replay');
   console.log(JSON.stringify(result));
   return result.status === 'passed' ? 0 : 1;
 }
 if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code; }).catch(() => {
   console.error('Phase 2 DB replay refused; no private data logged.'); process.exitCode = 1;
 });
-module.exports = { plan, reportFile, parseResult, run, main };
+module.exports = { plan, planLive, reportFile, parseResult, run, main };
