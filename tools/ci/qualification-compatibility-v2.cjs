@@ -1,6 +1,6 @@
 'use strict';
 
-// Read-only attestation for the reviewed editorial addition and two dependency patches.
+// Read-only attestation for the reviewed editorial addition and dependency patches.
 // This does not alter the original qualification or authorize a replay or provider call.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,24 +15,56 @@ const ADDED_FILE = 'backend/src/domain/errors/domain.error.ts';
 const LOCK_FILE = 'backend/package-lock.json';
 const PACKAGE_FILE = 'backend/package.json';
 const HISTORIC_PACKAGE_SHA = '52876d7585c364acf8a154c26f087af0f46929b47b1eb271940e3eab74e7c264';
-const EFFECT_PATCH = /("node_modules\/effect": \{\r?\n      "version": )"3\.22\.1"(,\r?\n      "resolved": )"https:\/\/registry\.npmjs\.org\/effect\/-\/effect-3\.22\.1\.tgz"(,\r?\n      "integrity": )"sha512-TNoXushmPOBAjJlthF5d2QwnX2xBPEtcNJr5XKNKbRLbDvBcOYkXlYDfvGfSA0zriwLFuCll5MDtNMAdZL17PQ=="/u;
-const CROSS_SPAWN_PATCH = /("node_modules\/cross-spawn": \{\r?\n      "version": )"7\.1\.0"(,\r?\n      "resolved": )"https:\/\/registry\.npmjs\.org\/cross-spawn\/-\/cross-spawn-7\.1\.0\.tgz"(,\r?\n      "integrity": )"sha512-\/PHUIV1x\/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL\/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw=="/u;
+const NODE_RESTORATIONS = Object.freeze([
+  ['effect', [
+    ['"version": "3.22.1"', '"version": "3.20.0"'],
+    ['effect-3.22.1.tgz', 'effect-3.20.0.tgz'],
+    ['sha512-TNoXushmPOBAjJlthF5d2QwnX2xBPEtcNJr5XKNKbRLbDvBcOYkXlYDfvGfSA0zriwLFuCll5MDtNMAdZL17PQ==', 'sha512-qMLfDJscrNG8p/aw+IkT9W7fgj50Z4wG5bLBy0Txsxz8iUHjDIkOgO3SV0WZfnQbNG2VJYb0b+rDLMrhM4+Krw=='],
+  ]],
+  ['cross-spawn', [
+    ['"version": "7.1.1"', '"version": "7.0.6"'],
+    ['cross-spawn-7.1.1.tgz', 'cross-spawn-7.0.6.tgz'],
+    ['sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==', 'sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA=='],
+  ]],
+  ['websocket-driver', [
+    ['"version": "0.8.3"', '"version": "0.7.5"'],
+    ['websocket-driver-0.8.3.tgz', 'websocket-driver-0.7.5.tgz'],
+    ['sha512-p8+UX0d2H+gKfbaHOhr201sNQ/+vmkCULSGqRJp5pOxzOG8KKGnbuzqDuhoPqnKNC/vgM1c0COdMKSTjasDNpA==', 'sha512-ZL2+3c7kMBdIRCMz6l8jQMHyGVxj+UL+xVk74Ombiciboca8rHa15L86B19E5oh1pL9Ii/uj54gtsIrZGMo6zA=='],
+    ['"websocket-extensions": ">=0.2.0"', '"websocket-extensions": ">=0.1.1"'],
+    ['"node": ">=0.10.0"', '"node": ">=0.8.0"'],
+  ]],
+  ['websocket-extensions', [
+    ['"version": "0.3.0"', '"version": "0.1.4"'],
+    ['websocket-extensions-0.3.0.tgz', 'websocket-extensions-0.1.4.tgz'],
+    ['sha512-BPYQfFy0QTIibncavBZWTnHn1SpJzq1f+2u6qPN6SnoaTwKNV5U/PKhgddcmGdPZuPnXXw41AYi0u8BqOkbEbA==', 'sha512-OqedPIGOfsDlo31UNwYbCFMSaO9m9G/0faIHj5/dZFDMFqPTcx6UwqyOy3COEaEOg/9VsGIpdqn62W5KhoKSpg=='],
+    ['"node": ">=0.10.0"', '"node": ">=0.8.0"'],
+  ]],
+]);
+function restoreReviewedNode(lock, name, substitutions) {
+  const marker = `    "node_modules/${name}": {`;
+  const start = lock.indexOf(marker);
+  if (start < 0 || lock.indexOf(marker, start + marker.length) >= 0) throw Error('Unexpected dependency lock change');
+  const endMatch = /\r?\n    \},/u.exec(lock.slice(start));
+  if (!endMatch) throw Error('Unexpected dependency lock change');
+  const end = start + endMatch.index + endMatch[0].length;
+  let node = lock.slice(start, end);
+  for (const [current, archived] of substitutions) {
+    if (node.split(current).length !== 2) throw Error('Unexpected dependency lock change');
+    node = node.replace(current, archived);
+  }
+  return lock.slice(0, start) + node + lock.slice(end);
+}
 function assertReviewedDependencyPatches(read, archivedLockSha) {
   const manifest = read(PACKAGE_FILE).toString('utf8');
-  const withoutOverride = manifest.replace(/,\r?\n  "overrides": \{\r?\n    "effect": "3\.22\.1",\r?\n    "cross-spawn": "7\.1\.0"\r?\n  \}/u, '');
+  const withoutOverride = manifest.replace(/,\r?\n  "overrides": \{\r?\n    "effect": "3\.22\.1",\r?\n    "cross-spawn": "7\.1\.1",\r?\n    "websocket-driver": "0\.8\.3"\r?\n  \}/u, '');
   if (withoutOverride === manifest || digest(Buffer.from(withoutOverride, 'utf8')) !== HISTORIC_PACKAGE_SHA) {
     throw Error('Unexpected backend package change');
   }
-  const lock = read(LOCK_FILE).toString('utf8');
-  const matches = lock.match(new RegExp(EFFECT_PATCH.source, 'gu'));
-  if (matches?.length !== 1) throw Error('Unexpected Effect lock change');
-  const crossSpawnMatches = lock.match(new RegExp(CROSS_SPAWN_PATCH.source, 'gu'));
-  if (crossSpawnMatches?.length !== 1) throw Error('Unexpected cross-spawn lock change');
-  const withoutCrossSpawnPatch = lock.replace(CROSS_SPAWN_PATCH,
-    '$1"7.0.6"$2"https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz"$3"sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA=="');
-  const restored = withoutCrossSpawnPatch.replace(EFFECT_PATCH,
-    '$1"3.20.0"$2"https://registry.npmjs.org/effect/-/effect-3.20.0.tgz"$3"sha512-qMLfDJscrNG8p/aw+IkT9W7fgj50Z4wG5bLBy0Txsxz8iUHjDIkOgO3SV0WZfnQbNG2VJYb0b+rDLMrhM4+Krw=="');
-  if (digest(Buffer.from(restored, 'utf8')) !== archivedLockSha) throw Error('Unexpected Effect lock change');
+  let restored = read(LOCK_FILE).toString('utf8');
+  for (const [name, substitutions] of NODE_RESTORATIONS) {
+    restored = restoreReviewedNode(restored, name, substitutions);
+  }
+  if (digest(Buffer.from(restored, 'utf8')) !== archivedLockSha) throw Error('Unexpected dependency lock change');
 }
 const ADDITION = /export class AnalysisInProgressError extends DomainError \{\r?\n  constructor\(\) \{\r?\n    super\('Ya hay una actualización en curso para esta noticia\. Vuelve a intentarlo en unos segundos\.',\r?\n      409, 'ANALYSIS_IN_PROGRESS'\);\r?\n  \}\r?\n\}\r?\n\r?\n/u;
 const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -91,7 +123,7 @@ function assess({ root = ROOT, read = file => fs.readFileSync(path.join(root, fi
     unchangedFiles: unchanged,
     additiveFile: ADDED_FILE,
     addedClass: 'AnalysisInProgressError',
-    dependencyPatch: 'effect 3.20.0 -> 3.22.1 and cross-spawn 7.0.6 -> 7.1.0 in backend package and lock',
+    dependencyPatch: 'effect 3.20.0 -> 3.22.1, cross-spawn 7.0.6 -> 7.1.1, websocket-driver 0.7.5 -> 0.8.3 and websocket-extensions 0.1.4 -> 0.3.0',
     namespace: materialized.namespace,
     qualificationRerun: false,
     sqlReplay: false,

@@ -1,5 +1,7 @@
 # V2-05 · Compatibilidad de la evidencia RAG de Hito 3
 
+**Estado local del 9 de diciembre de 2026:** los parches adicionales de `cross-spawn` y `websocket-driver` se han incluido en la atestación estricta, según la [revisión de candidata](hito5-candidate-local-review-2026-12-09.md). Las secciones fechadas siguientes conservan el estado histórico de cada revisión.
+
 Fecha: 30 de noviembre de 2026. Base publicada examinada: `67d55ba` de `integration/verity-ecosystem`. Esta auditoría es local, de solo lectura respecto a los resultados de Hito 3 y sin llamadas a proveedores. [Resultado original de Hito 3](hito3-closure.md) · [Resumen saneado de la cualificación](../../../tools/embedding-eval/results/qualification-v2.summary.json).
 
 ## Discrepancia y causa
@@ -32,3 +34,9 @@ La [CI del commit be43968](https://github.com/David-LS-Bilbao/verity-news-TFM/ac
 ## Parche delimitado de cross-spawn — 2026-12-01
 
 La [nueva alerta crítica de Windows](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) llevó `cross-spawn` 7.0.6 → 7.1.0 por override en Verity backend. El lock cambia solo tres campos de ese nodo; el manifiesto añade solo esa línea al override de Effect. La atestación estricta revierte ambos parches y la adición editorial para exigir los SHA históricos, conserva 20/22 fuentes sin cambios y rechaza variantes no revisadas. El plan actual tiene hash `0f965118d1894272c18f63f03273d0084e9f9648ead627397e1f0629cdc382d3`; **no es una nueva cualificación ni reabre el replay antiguo**. No se generaron vectores ni se llamó a IA por este parche.
+
+## Parches de dependencias de la revisión local — 2026-12-09
+
+El override de `cross-spawn` del backend Verity pasa de 7.1.0 a 7.1.1. Se añade `websocket-driver` 0.8.3, con `websocket-extensions` 0.3.0 como resolución transitiva. El manifiesto de paquete y su lock son los únicos archivos adicionales del manifiesto RAG que cambian. `tools/ci/qualification-compatibility-v2.cjs` exige la forma exacta de los overrides y restaura los nodos Effect, cross-spawn, websocket-driver y websocket-extensions a sus bytes archivados antes de verificar el SHA original del lock. La adición editorial se restaura por separado. Los otros **20/22** archivos permanecen idénticos. Las siete pruebas dirigidas, incluidas alteraciones rechazadas de los nuevos nodos, pasan.
+
+El plan del árbol local tiene hash `59a137881589ea84a72fbb10e35582ba04f73ad00851ebd65ec8d4e36c774655`. El resultado es `compatible_reviewed_deltas`, con `qualificationRerun: false`, `sqlReplay: false` y `newProviderCalls: 0`. El guard histórico sigue denegando el replay sobre un hash diferente. Esta comprobación conserva la atribución de la evidencia anterior; **no acredita una cualificación, replay SQL ni corte de índice nuevos**. La CI sobre el SHA final continúa pendiente.

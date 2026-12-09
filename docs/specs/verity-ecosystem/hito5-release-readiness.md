@@ -1,5 +1,7 @@
 # V2-05 · Revisión de alcance y puertas de la candidata
 
+**Revisión local del 9 de diciembre de 2026:** la [revisión de la candidata](hito5-candidate-local-review-2026-12-09.md) corrigió nuevos avisos crítico/alto de dependencias, ejecutó 687/687 pruebas del arnés y revisó las imágenes locales. En ese momento faltaba CI sobre el nuevo árbol; su resultado debe comprobarse por SHA. La candidata no está congelada ni aceptada. Las secciones fechadas siguientes son el expediente histórico y deben leerse con este seguimiento.
+
 Fecha: 30 de noviembre de 2026. Rama: `integration/verity-ecosystem`. Base examinada: `75da5d9`, limpia y publicada; [CI de esa base](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46463228040) correcta en 11/11 jobs. Esta revisión no crea etiqueta `v2.0.0-rc.N`, no cambia datos ni activa IA o despliegue.
 
 ## Alcance conservado

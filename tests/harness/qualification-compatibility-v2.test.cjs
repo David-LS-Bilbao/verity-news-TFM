@@ -46,9 +46,23 @@ test('rejects an unreviewed cross-spawn lock change', () => {
   assert.throws(() => compatibility.assess({ read(file) {
     const bytes = source(file);
     return file === 'backend/package-lock.json'
-      ? Buffer.from(bytes.toString('utf8').replace(/("node_modules\/cross-spawn": \{\r?\n      "version": )"7\.1\.0"/u, '$1"7.1.1"'))
+      ? Buffer.from(bytes.toString('utf8').replace(/("node_modules\/cross-spawn": \{\r?\n      "version": )"7\.1\.1"/u, '$1"7.1.2"'))
       : bytes;
   } }), /Source changed during compatibility check/u);
+});
+test('rejects unreviewed websocket-driver or websocket-extensions lock changes', () => {
+  for (const [name, version, replacement] of [
+    ['websocket-driver', '0.8.3', '0.8.2'],
+    ['websocket-extensions', '0.3.0', '0.2.0'],
+  ]) {
+    const marker = `"node_modules/${name}": {`;
+    assert.throws(() => compatibility.assess({ read(file) {
+      const bytes = source(file);
+      return file === 'backend/package-lock.json'
+        ? Buffer.from(bytes.toString('utf8').replace(`${marker}\r\n      "version": "${version}"`, `${marker}\r\n      "version": "${replacement}"`).replace(`${marker}\n      "version": "${version}"`, `${marker}\n      "version": "${replacement}"`))
+        : bytes;
+    } }), /Source changed during compatibility check/u);
+  }
 });
 test('rejects a modified archived qualification summary', () => {
   assert.throws(() => compatibility.assess({ read(file) {
