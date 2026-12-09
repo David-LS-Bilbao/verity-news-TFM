@@ -7,6 +7,7 @@ const SOURCES=Object.freeze([
  Object.freeze({id:'bbc',name:'BBC News',feed:'https://feeds.bbci.co.uk/news/world/rss.xml',hosts:Object.freeze(['feeds.bbci.co.uk','www.bbc.co.uk','www.bbc.com','bbc.co.uk','bbc.com']),documentation:'https://operations.bbc.co.uk/platform/feeds/UkNews.htm'}),
  Object.freeze({id:'guardian',name:'The Guardian',feed:'https://www.theguardian.com/world/rss',hosts:Object.freeze(['www.theguardian.com','theguardian.com']),documentation:'https://www.theguardian.com/help/feeds'}),
  Object.freeze({id:'eldiario',name:'elDiario.es',feed:'https://www.eldiario.es/rss/',hosts:Object.freeze(['www.eldiario.es','eldiario.es']),documentation:'https://www.eldiario.es/Feeds.html'}),
+ Object.freeze({id:'elpais',name:'EL PAÍS',feed:'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada',hosts:Object.freeze(['elpais.com','www.elpais.com']),documentation:'https://elpais.com/info/rss/'}),
 ]);
 const DEFAULT_IDS=Object.freeze(['rtve','bbc','guardian']);
 const LIMITS=Object.freeze({requests:12,articlesPerFeed:2,maxBytes:2000000,timeoutMs:15000,maxRedirects:2});

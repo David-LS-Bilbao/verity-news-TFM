@@ -24,12 +24,12 @@ function plan() {
 }
 function planLive() {
   return { ...plan(), version: 'verity-v2-real-rss-db-live/v1',
-    source: 'Verity production RSS adapter, one live pass of all 83 configured feeds; MBA replays the bounded catalog report',
+    source: 'Verity production RSS adapter and MBA SafeFeedReader, one live pass of all 168 configured feed references',
     steps: ['validate report and local Docker', 'acquire both DB locks', 'generate Prisma clients',
       'create two disposable DBs', 'guard database identity and migrate',
       'ingest the 11 Verity categories through the actual RSS adapter once',
-      'replay MBA sampled RSS metadata twice', 'remove owned DB resources'],
-    externalRssCalls: '83 feed attempts, redirects may add HTTP requests' };
+      'sync 85 MBA feeds through the actual safe reader once', 'remove owned DB resources'],
+    externalRssCalls: '168 feed attempts, redirects may add HTTP requests' };
 }
 
 function reportFile(raw) {
@@ -87,8 +87,8 @@ async function run(raw, signal, mode = 'replay') {
     stage = mode === 'live' ? 'verity-live' : 'verity-replay';
     const verityScript = mode === 'live' ? 'scripts/phase2-verity-live-db.ts' : 'scripts/phase2-verity-db.ts';
     verity = parseResult(await exec(process.execPath, ['-r', 'ts-node/register', verityScript, ...(mode === 'live' ? [] : [file])], { cwd: path.join(ROOT, 'backend'), env: env.verity, timeout: 180000 }), 'verity');
-    stage = 'mba-replay';
-    mba = parseResult(await exec(process.execPath, [path.join(ROOT, 'media-bias-atlas/backend/node_modules/tsx/dist/cli.mjs'), 'scripts/phase2-mba-db.ts', file], { cwd: path.join(ROOT, 'media-bias-atlas/backend'), env: env.mba, timeout: 180000 }), 'mba');
+    stage = mode === 'live' ? 'mba-live' : 'mba-replay';
+    mba = parseResult(await exec(process.execPath, [path.join(ROOT, 'media-bias-atlas/backend/node_modules/tsx/dist/cli.mjs'), 'scripts/phase2-mba-db.ts', file, ...(mode === 'live' ? ['live'] : [])], { cwd: path.join(ROOT, 'media-bias-atlas/backend'), env: env.mba, timeout: 180000 }), 'mba');
   } catch {
     failedStage = stage;
   } finally {
@@ -101,7 +101,7 @@ async function run(raw, signal, mode = 'replay') {
   const result = { version: mode === 'live' ? planLive().version : plan().version, status: cleanupFailed || failedStage ? 'failed' : 'passed', failedStage,
     cleanup: cleanupFailed ? 'failed' : 'completed', sourceReport: path.relative(ROOT, file),
     verity, mba, paidAiCalls: 0, externalRssCalls: mode === 'live' ? null : 0,
-    externalRssFeedAttempts: mode === 'live' ? 83 : 0 };
+    externalRssFeedAttempts: mode === 'live' ? 168 : 0 };
   const out = path.join(ROOT, 'tmp/real-sources/phase2-db-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json');
   fs.writeFileSync(out, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
   return { ...result, report: path.relative(ROOT, out) };
