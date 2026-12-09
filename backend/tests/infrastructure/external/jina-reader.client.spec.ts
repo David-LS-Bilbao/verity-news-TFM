@@ -80,6 +80,13 @@ describe('JinaReaderClient', () => {
     expect(result.metadataFlags?.isSubscriberContent).toBe(true);
   });
 
+  it('preserves a publisher declaration that the article is not freely accessible', async () => {
+    const client = new JinaReaderClient('key');
+    global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200, { data: { content: 'Extracto', isAccessibleForFree: false } }));
+    const result = await client.scrapeUrl('https://www.theguardian.com/world/example');
+    expect(result.metadataFlags?.isAccessibleForFree).toBe(false);
+  });
+
   it('availability remains a HEAD check with no article extraction selector', async () => {
     const client = new JinaReaderClient('key');
     global.fetch = vi.fn().mockResolvedValue(makeResponse(true, 200));

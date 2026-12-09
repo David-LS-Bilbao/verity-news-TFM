@@ -1,0 +1,64 @@
+/** Replay metadata sampled from real RSS through the MBA feed sync use case into a disposable DB. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { PrismaClient } from '@prisma/client';
+import { manualOutletSeedCatalog } from './data/manualOutletSeedCatalog';
+import { SyncFeedArticlesUseCase } from '../src/application/use-cases/feeds/SyncFeedArticlesUseCase';
+import { PrismaRssFeedRepository } from '../src/infrastructure/database/PrismaRssFeedRepository';
+import { PrismaArticleRepository } from '../src/infrastructure/database/PrismaArticleRepository';
+import { IExternalFeedReader } from '../src/application/contracts/IExternalFeedReader';
+
+const ROOT = path.resolve(__dirname, '../../..');
+const guard = require(path.join(ROOT, 'tests/harness/database-guard.cjs'));
+const db = guard.requireIntegrationDatabase({ module: 'mba', env: process.env });
+if (process.env.BIAS_AI_PROVIDER !== 'disabled') throw new Error('MBA AI must be disabled');
+const file = path.resolve(process.argv[2] || '');
+if (!file.startsWith(path.join(ROOT, 'tmp/real-sources') + path.sep) || fs.statSync(file).size > 2_000_000) {
+  throw new Error('Only a bounded local RSS catalog report is accepted');
+}
+const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+if (report.version !== 'verity-v2-rss-catalog-probe/v1' || report.counts?.mbaEntries !== 85 || report.results?.length !== 154 || report.paidAiCalls !== 0) {
+  throw new Error('RSS report does not match the reviewed catalog');
+}
+const rowByUrl = new Map(report.results.map((row: any) => [row.url, row]));
+
+async function main() {
+  const prisma = new PrismaClient({ datasources: { db: { url: db } } });
+  try {
+    const identity = await prisma.$queryRawUnsafe<Array<{ database: string; owner: string }>>('select current_database() as database, current_user as owner');
+    if (identity[0]?.database !== 'media_bias_atlas_integration_test' || identity[0]?.owner !== 'mba_integration') throw new Error('Unexpected database identity');
+    if (await prisma.rssFeed.count() !== 0 || await prisma.article.count() !== 0) throw new Error('Database is not empty');
+    const reader: IExternalFeedReader = {
+      async read(url) {
+        const row: any = rowByUrl.get(new URL(url).href);
+        if (!row || row.status !== 'parsed') throw new Error('Feed was unavailable during the live probe');
+        return { items: row.sample.map((item: any) => ({ title: item.title, link: item.url, pubDate: item.publishedAt || undefined })) };
+      },
+    };
+    const useCase = new SyncFeedArticlesUseCase(new PrismaRssFeedRepository(prisma), new PrismaArticleRepository(prisma), reader);
+    const outcomes: Array<{ country: string; outlet: string; status: string; fetched: number; inserted: number; secondInserted: number }> = [];
+    for (const [countryCode, seed] of Object.entries(manualOutletSeedCatalog)) {
+      const country = await prisma.country.create({ data: seed.country });
+      for (const outletSeed of seed.outlets) {
+        const outlet = await prisma.outlet.create({ data: { countryId: country.id, name: outletSeed.name, description: outletSeed.description, websiteUrl: outletSeed.websiteUrl } });
+        for (const feedSeed of outletSeed.feeds) {
+          const feed = await prisma.rssFeed.create({ data: { outletId: outlet.id, url: feedSeed.url, category: feedSeed.category, isActive: true } });
+          const first = await useCase.execute(feed.id);
+          const second = await useCase.execute(feed.id);
+          outcomes.push({ country: countryCode, outlet: outletSeed.name, status: first.status, fetched: first.fetched, inserted: first.inserted, secondInserted: second.inserted });
+          if (first.status !== second.status || second.inserted !== 0) throw new Error('Feed sync idempotence failed');
+        }
+      }
+    }
+    const counts = { countries: await prisma.country.count(), outlets: await prisma.outlet.count(), feeds: await prisma.rssFeed.count(), articles: await prisma.article.count(), checked: await prisma.rssFeed.count({ where: { lastCheckedAt: { not: null } } }) };
+    if (counts.countries !== 5 || counts.feeds !== 85 || counts.checked !== 85 || counts.articles < 1) throw new Error('Catalog persistence incomplete');
+    console.log(JSON.stringify({ module: 'mba', status: 'passed', counts,
+      successFeeds: outcomes.filter(x => x.status === 'success').length,
+      failedFeeds: outcomes.filter(x => x.status === 'failed').length,
+      firstInserted: outcomes.reduce((sum, x) => sum + x.inserted, 0),
+      secondInserted: outcomes.reduce((sum, x) => sum + x.secondInserted, 0),
+      paidAiCalls: 0,
+    }));
+  } finally { await prisma.$disconnect(); }
+}
+main().catch(() => { console.error('MBA RSS DB replay failed; no private data logged.'); process.exitCode = 1; });

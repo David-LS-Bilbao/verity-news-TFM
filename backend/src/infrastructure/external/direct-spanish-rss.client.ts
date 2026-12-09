@@ -34,9 +34,9 @@ const RSS_SOURCES: Record<string, string[]> = {
   // 2. ECONOMÍA (TOP 10)
   economia: [
     'https://www.eleconomista.es/rss/rss-portada.php',
-    'https://cincodias.elpais.com/seccion/rss/portada/',
+    'https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada',
     'https://e00-expansion.uecdn.es/rss/portada.xml',
-    'https://www.elespanol.com/invertia/rss/',
+    'https://www.elespanol.com/rss/invertia',
     'https://www.bolsamania.com/rss/rss_bolsamania.xml',
     'https://www.capitalradio.es/rss',
     'https://www.lainformacion.com/rss/',
@@ -59,9 +59,9 @@ const RSS_SOURCES: Record<string, string[]> = {
 
   // 4. TECNOLOGÍA (TOP 10)
   tecnologia: [
-    'https://www.xataka.com/feed/index.xml',
-    'https://www.genbeta.com/feed/index.xml',
-    'https://www.applesfera.com/feed/index.xml',
+    'https://feeds.weblogssl.com/xataka2',
+    'https://feeds.weblogssl.com/genbeta',
+    'https://feeds.weblogssl.com/applesfera',
     'https://computerhoy.com/feed',
     'https://es.gizmodo.com/rss',
     'https://www.microsiervos.com/index.xml',
@@ -73,7 +73,7 @@ const RSS_SOURCES: Record<string, string[]> = {
 
   // 5. CIENCIA (TOP 8)
   ciencia: [
-    'https://www.agenciasinc.es/var/ezflow_site/storage/rss/rss_portada.xml',
+    'https://www.agenciasinc.es/feed/Ciencia',
     'https://www.muyinteresante.es/rss',
     'https://www.nationalgeographic.com.es/feeds/rss/',
     'https://www.investigacionyciencia.es/rss/noticias.xml',
@@ -92,13 +92,13 @@ const RSS_SOURCES: Record<string, string[]> = {
     'https://www.vozpopuli.com/rss',
     'https://theobjective.com/feed/',
     'https://www.moncloa.com/feed/',
-    'https://www.elplural.com/rss',
+    'https://www.elplural.com/rss.xml',
   ],
 
   // 7. INTERNACIONAL - SECCIÓN ESPECÍFICA (AMPLIADO FEB 2026)
   // ✅ Fuentes movidas desde 'general' para evitar contaminación
   internacional: [
-    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional',
+    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada',
     'https://e00-elmundo.uecdn.es/elmundo/rss/internacional.xml',
     'https://www.abc.es/rss/2.0/internacional/',
     'https://www.lavanguardia.com/rss/internacional.xml',
@@ -108,7 +108,7 @@ const RSS_SOURCES: Record<string, string[]> = {
 
   // 8. CULTURA (Heredado)
   cultura: [
-    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura',
+    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada',
     'https://www.20minutos.es/rss/cultura',
     'https://www.abc.es/rss/2.0/cultura/',
     'https://e00-elmundo.uecdn.es/elmundo/rss/cultura.xml',
@@ -116,7 +116,7 @@ const RSS_SOURCES: Record<string, string[]> = {
 
   // 9. SALUD (Sprint 37 - feeds dedicados)
   salud: [
-    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/salud',
+    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/salud-y-bienestar/portada',
     'https://www.20minutos.es/rss/salud/',
     'https://www.abc.es/rss/2.0/salud/',
     'https://www.lavanguardia.com/rss/salud.xml',
@@ -140,12 +140,12 @@ const RSS_SOURCES: Record<string, string[]> = {
 
   // 11. ENTRETENIMIENTO (Sprint 37 - feeds dedicados, más allá de cultura)
   entretenimiento: [
-    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/television',
+    'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/television/portada',
     'https://www.20minutos.es/rss/television/',
     'https://www.abc.es/rss/2.0/play/',
     'https://e00-elmundo.uecdn.es/elmundo/rss/television.xml',
     'https://www.elespanol.com/rss/corazon',
-    'https://www.formulatv.com/rss/',
+    'https://www.formulatv.com/xml/formulatv.xml',
     'https://www.vanitatis.elconfidencial.com/rss/',
   ],
 };
@@ -160,6 +160,20 @@ const CATEGORIES = Object.keys(RSS_SOURCES) as Array<keyof typeof RSS_SOURCES>;
  * Extended with 60+ Spanish media outlets (Sprint 9)
  */
 function getSourceFromUrl(url: string): { name: string; id: string } {
+  const host = new URL(url).hostname;
+  if (host === 'feeds.weblogssl.com') {
+    const outlet = new URL(url).pathname.replace(/^\//, '');
+    if (outlet === 'xataka2') return { name: 'Xataka', id: 'xataka' };
+    if (outlet === 'genbeta') return { name: 'Genbeta', id: 'genbeta' };
+    if (outlet === 'applesfera') return { name: 'Applesfera', id: 'applesfera' };
+  }
+  if (host === 'www.elespanol.com' && new URL(url).pathname === '/rss/invertia') {
+    return { name: 'Invertia', id: 'invertia' };
+  }
+  // Vanitatis shares a domain with El Confidencial but is a distinct outlet.
+  if (host === 'vanitatis.elconfidencial.com' || host.endsWith('.vanitatis.elconfidencial.com')) {
+    return { name: 'Vanitatis', id: 'vanitatis' };
+  }
   // General
   if (url.includes('cincodias.elpais.com')) return { name: 'Cinco Días', id: 'cincodias' };
   if (url.includes('elpais.com')) return { name: 'El País', id: 'elpais' };
@@ -185,7 +199,7 @@ function getSourceFromUrl(url: string): { name: string; id: string } {
   if (url.includes('businessinsider.es')) return { name: 'Business Insider ES', id: 'businessinsider' };
 
   // Deportes
-  if (url.includes('as.com')) return { name: 'AS', id: 'as' };
+  if (host === 'as.com' || host.endsWith('.as.com')) return { name: 'AS', id: 'as' };
   if (url.includes('marca.')) return { name: 'Marca', id: 'marca' };
   if (url.includes('mundodeportivo.com')) return { name: 'Mundo Deportivo', id: 'mundodeportivo' };
   if (url.includes('sport.es')) return { name: 'Sport', id: 'sport' };
@@ -232,7 +246,6 @@ function getSourceFromUrl(url: string): { name: string; id: string } {
 
   // Entretenimiento
   if (url.includes('formulatv.com')) return { name: 'FormulaTV', id: 'formulatv' };
-  if (url.includes('vanitatis')) return { name: 'Vanitatis', id: 'vanitatis' };
 
   return { name: 'Unknown', id: 'unknown' };
 }
@@ -432,9 +445,18 @@ export class DirectSpanishRssClient implements INewsAPIClient {
     try {
       const feed = await this.parser.parseURL(url);
 
-      return (feed.items || []).map((item) =>
-        this.transformRssItemToArticle(item, sourceName, sourceId)
-      );
+      // Feed metadata is untrusted. Never turn a missing date into "published now"
+      // or persist an empty/relative article link as an original source URL.
+      return (feed.items || [])
+        .filter((item) => {
+          if (!item.title?.trim() || !item.link) return false;
+          try {
+            if (!['http:', 'https:'].includes(new URL(item.link).protocol)) return false;
+          } catch { return false; }
+          const date = item.isoDate || item.pubDate;
+          return Boolean(date && Number.isFinite(Date.parse(date)));
+        })
+        .map((item) => this.transformRssItemToArticle(item, sourceName, sourceId));
     } catch (error) {
       throw new InfrastructureError(
         `Failed to fetch ${sourceName}`,
@@ -494,7 +516,7 @@ export class DirectSpanishRssClient implements INewsAPIClient {
         name: sourceName,
       },
       author: item['dc:creator'] || item.creator || null,
-      publishedAt: item.isoDate || item.pubDate || new Date().toISOString(),
+      publishedAt: item.isoDate || item.pubDate || '',
     };
   }
 

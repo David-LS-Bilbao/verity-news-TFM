@@ -93,6 +93,39 @@ describe('DirectSpanishRssClient', () => {
     expect(articleMediaThumb.urlToImage).toBe('https://img.com/3.jpg');
   });
 
+  it('no atribuye Naukas o WebConsultas a AS ni Vanitatis a El Confidencial', async () => {
+    const fetchSingleFeed = vi.spyOn(client as any, 'fetchSingleFeed').mockResolvedValue([]);
+    await expect(client.fetchTopHeadlines({ category: 'ciencia' })).rejects.toThrow();
+    await expect(client.fetchTopHeadlines({ category: 'salud' })).rejects.toThrow();
+    await expect(client.fetchTopHeadlines({ category: 'entretenimiento' })).rejects.toThrow();
+    await expect(client.fetchTopHeadlines({ category: 'tecnologia' })).rejects.toThrow();
+    await expect(client.fetchTopHeadlines({ category: 'economia' })).rejects.toThrow();
+    const calls = fetchSingleFeed.mock.calls;
+    expect(calls.find(([url]) => url.includes('naukas.com'))?.slice(1)).toEqual(['Naukas', 'naukas']);
+    expect(calls.find(([url]) => url.includes('webconsultas.com'))?.slice(1)).toEqual(['WebConsultas', 'webconsultas']);
+    expect(calls.find(([url]) => url.includes('vanitatis.'))?.slice(1)).toEqual(['Vanitatis', 'vanitatis']);
+    expect(calls.find(([url]) => url.includes('/xataka2'))?.slice(1)).toEqual(['Xataka', 'xataka']);
+    expect(calls.find(([url]) => url.includes('/genbeta'))?.slice(1)).toEqual(['Genbeta', 'genbeta']);
+    expect(calls.find(([url]) => url.includes('/applesfera'))?.slice(1)).toEqual(['Applesfera', 'applesfera']);
+    expect(calls.find(([url]) => url.includes('/rss/invertia'))?.slice(1)).toEqual(['Invertia', 'invertia']);
+  });
+
+  it('descarta items sin título, URL HTTP original o fecha válida', async () => {
+    vi.spyOn((client as any).parser, 'parseURL').mockResolvedValue({ items: [
+      { title: 'Válida', link: 'https://medio.example/1', isoDate: '2026-12-09T12:00:00Z' },
+      { title: 'Sin fecha', link: 'https://medio.example/2' },
+      { title: 'Sin enlace', isoDate: '2026-12-09T12:00:00Z' },
+      { title: 'Relativa', link: '/noticia', isoDate: '2026-12-09T12:00:00Z' },
+      { title: 'Archivo', link: 'file:///etc/passwd', isoDate: '2026-12-09T12:00:00Z' },
+      { title: 'Fecha rota', link: 'https://medio.example/3', pubDate: 'ayer' },
+      { title: '  ', link: 'https://medio.example/4', isoDate: '2026-12-09T12:00:00Z' },
+    ] });
+    const articles = await (client as any).fetchSingleFeed('https://medio.example/rss', 'Medio', 'medio');
+    expect(articles).toHaveLength(1);
+    expect(articles[0].url).toBe('https://medio.example/1');
+    expect(articles[0].publishedAt).toBe('2026-12-09T12:00:00Z');
+  });
+
   it('fetchTopHeadlines agrega y balancea articulos por fuente', async () => {
     const fetchSingleFeed = vi
       .spyOn(client as any, 'fetchSingleFeed')

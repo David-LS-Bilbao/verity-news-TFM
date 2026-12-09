@@ -304,6 +304,25 @@ describe('AnalyzeArticleUseCase - mode-aware cache', () => {
     expect(mockArticleRepository.save).not.toHaveBeenCalled();
   });
 
+  it('no persiste texto extraído cuando Jina declara que no es de acceso gratuito', async () => {
+    const article = createArticle({ content: null, urlToImage: 'https://example.com/image.jpg' });
+    mockArticleRepository.findById.mockResolvedValue(article);
+    mockJinaReaderClient.scrapeUrl.mockResolvedValue({
+      content: 'Texto de prueba restringido. '.repeat(30), imageUrl: null,
+      metadataFlags: { isAccessibleForFree: false },
+    });
+
+    await expect(useCase.execute({ articleId: article.id, mode: 'standard' })).rejects.toMatchObject({
+      errorCode: 'PAYWALL_BLOCKED', httpStatusCode: 422,
+    });
+    expect(mockJinaReaderClient.scrapeUrl).toHaveBeenCalledTimes(1);
+    expect(mockGeminiClient.analyzeArticle).not.toHaveBeenCalled();
+    expect(mockArticleRepository.save).toHaveBeenCalled();
+    for (const [saved] of mockArticleRepository.save.mock.calls) {
+      expect((saved as NewsArticle).content).toBeNull();
+    }
+  });
+
   it('si el articulo esta marcado PAYWALLED y tiene cache legacy, devuelve PAYWALL_BLOCKED', async () => {
     const cachedAnalysis = createAnalysis({
       summary: 'Resumen legacy cacheado',

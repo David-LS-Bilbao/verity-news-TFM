@@ -282,7 +282,7 @@ export class JinaReaderClient implements IJinaReaderClient {
     ...containers: Array<Record<string, unknown>>
   ): Record<string, unknown> | undefined {
     const flags: Record<string, unknown> = {};
-    const keyVariants = ['isSubscriberContent', 'isSuscriberContent'];
+    const keyVariants = ['isSubscriberContent', 'isSuscriberContent', 'isAccessibleForFree'];
 
     const assignFlag = (key: string, value: unknown): void => {
       if (value === undefined || value === null) {

@@ -158,6 +158,11 @@ describe('AnalyzeArticleUseCase content cleaning', () => {
     expect(Object.keys(flags).some((key) => /issubscribercontent|issuscribercontent/i.test(key))).toBe(true);
   });
 
+  it('extractMetadataFlagsFromRawContent conserva isAccessibleForFree=false', () => {
+    const raw = JSON.stringify({ data: { flags: { isAccessibleForFree: false } } });
+    expect((useCase as any).extractMetadataFlagsFromRawContent(raw)).toMatchObject({ isAccessibleForFree: false });
+  });
+
   it('extractMetadataFlagsFromRawContent devuelve undefined cuando no hay flags', () => {
     const raw = JSON.stringify({ data: { title: 'sin flags', value: 1 } });
     expect((useCase as any).extractMetadataFlagsFromRawContent(raw)).toBeUndefined();

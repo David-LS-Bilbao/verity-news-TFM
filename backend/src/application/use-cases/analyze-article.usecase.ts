@@ -309,6 +309,8 @@ export class AnalyzeArticleUseCase {
     let textSource = contentToAnalyze ? 'db_content' : 'unknown';
     let scrapeAttempted = false;
     let scrapedMetadataFlags: Record<string, unknown> | undefined;
+    let scrapedContentToPersist: string | null = null;
+    let imageChanged = false;
 
     // COST OPTIMIZATION: Verificar si el contenido justifica una llamada a Gemini
     // Contenido muy corto (<MIN_CONTENT_LENGTH chars) no vale la pena analizar
@@ -337,17 +339,15 @@ export class AnalyzeArticleUseCase {
           textSource = 'extracted_jina';
           console.log(`   âœ… Scraping OK (${scrapedContentLength} caracteres).`);
 
-          // Update article with scraped content
-          let articleWithContent = article.withFullContent(scrapedData.content);
+          // Keep the extracted body in memory until the access policy has run.
+          scrapedContentToPersist = scrapedData.content;
           
           // Enrich with image URL if article doesn't have one
           if (!article.urlToImage && scrapedData.imageUrl) {
             console.log(`   ðŸ–¼ï¸  Imagen detectada: ${scrapedData.imageUrl}`);
-            articleWithContent = articleWithContent.withImage(scrapedData.imageUrl);
+            article = article.withImage(scrapedData.imageUrl);
+            imageChanged = true;
           }
-          
-          await this.articleRepository.save(articleWithContent);
-          article = articleWithContent;
         } else {
           throw new Error('Contenido scrapeado vacÃ­o o muy corto');
         }
@@ -377,7 +377,7 @@ export class AnalyzeArticleUseCase {
           console.log(`   âœ… Imagen encontrada: ${imageUrl.substring(0, 60)}...`);
           // Update article with image URL
           const articleWithImage = article.withImage(imageUrl);
-          await this.articleRepository.save(articleWithImage);
+          imageChanged = true;
           // Update local reference for next steps
           article = articleWithImage;
         } else {
@@ -426,6 +426,8 @@ export class AnalyzeArticleUseCase {
         textSource,
       });
     }
+    if (scrapedContentToPersist !== null) article = article.withFullContent(scrapedContentToPersist);
+    if (scrapedContentToPersist !== null || imageChanged) await this.articleRepository.save(article);
     const inputQuality = this.resolveInputQuality({
       usedFallback,
       rssSnippetDetected,
@@ -1388,7 +1390,7 @@ export class AnalyzeArticleUseCase {
     }
 
     for (const [key, nestedValue] of Object.entries(value as Record<string, unknown>)) {
-      if (/^is(?:subscriber|suscriber)content$/i.test(key)) {
+      if (/^is(?:subscriber|suscriber)content$/i.test(key) || /^isaccessibleforfree$/i.test(key)) {
         result[key] = nestedValue;
       }
       if (nestedValue && typeof nestedValue === 'object') {

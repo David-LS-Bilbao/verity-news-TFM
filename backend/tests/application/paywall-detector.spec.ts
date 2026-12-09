@@ -15,6 +15,15 @@ describe('detectPaywall', () => {
     expect(result.accessReason).toContain('metadata_subscriber_flag');
   });
 
+  it('bloquea contenido declarado no accesible gratuitamente en metadatos', () => {
+    expect(detectPaywall({ sourceDomain: 'elpais.com', metadataFlags: { isAccessibleForFree: false }, extractedText: 'Texto '.repeat(300) }))
+      .toMatchObject({ accessStatus: 'PAYWALLED', analysisBlocked: true, accessReason: 'metadata_not_accessible_for_free' });
+    expect(detectPaywall({ metadataFlags: { isAccessibleForFree: 'false' } }))
+      .toMatchObject({ accessStatus: 'PAYWALLED', analysisBlocked: true });
+    expect(detectPaywall({ metadataFlags: { isAccessibleForFree: true }, extractedText: 'Texto '.repeat(300) }))
+      .toMatchObject({ accessStatus: 'PUBLIC', analysisBlocked: false });
+  });
+
   it('detecta metadata nested con string truthy y recorre objetos internos', () => {
     const result = detectPaywall({
       sourceDomain: 'elpais.com',

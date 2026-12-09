@@ -46,9 +46,9 @@ describe('SyncFeedArticlesUseCase', () => {
     
     reader.read.mockResolvedValue({
       items: [
-        { title: 'Noticia Válida', link: 'https://valida.com' },
-        { title: 'Sin Link', link: '' },
-        { title: 'Protocolo Loco', link: 'ftp://fake.com' },
+        { title: 'Noticia Válida', link: 'https://valida.com', pubDate: '2026-12-09T12:00:00Z' },
+        { title: 'Sin Link', link: '', pubDate: '2026-12-09T12:00:00Z' },
+        { title: 'Protocolo Loco', link: 'ftp://fake.com', pubDate: '2026-12-09T12:00:00Z' },
       ],
     });
 
@@ -65,6 +65,23 @@ describe('SyncFeedArticlesUseCase', () => {
     const passedArticles = (mockArticleRepo.saveManySkipDuplicates as any).mock.calls[0][0];
     expect(passedArticles).toHaveLength(1);
     expect(passedArticles[0].url).toBe('https://valida.com');
+  });
+
+  it('no inventa fechas ni guarda enlaces no HTTP aunque empiecen por http', async () => {
+    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', url: 'https://medio.example/rss' });
+    reader.read.mockResolvedValue({ items: [
+      { title: 'Válida', link: 'https://medio.example/1', isoDate: '2026-12-09T12:00:00Z' },
+      { title: 'Sin fecha', link: 'https://medio.example/2' },
+      { title: 'Fecha rota', link: 'https://medio.example/3', pubDate: 'ayer' },
+      { title: 'URL rota', link: 'http-invalid', pubDate: '2026-12-09T12:00:00Z' },
+      { title: '  ', link: 'https://medio.example/4', pubDate: '2026-12-09T12:00:00Z' },
+    ] });
+    (mockArticleRepo.saveManySkipDuplicates as any).mockResolvedValue({ count: 1 });
+    const result = await useCase.execute('f1');
+    expect(result).toMatchObject({ status: 'success', fetched: 5, inserted: 1, skipped: 4 });
+    const articles = (mockArticleRepo.saveManySkipDuplicates as any).mock.calls[0][0];
+    expect(articles).toHaveLength(1);
+    expect(articles[0].publishedAt.toISOString()).toBe('2026-12-09T12:00:00.000Z');
   });
 
 });

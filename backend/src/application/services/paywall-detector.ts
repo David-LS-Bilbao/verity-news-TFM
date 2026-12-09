@@ -54,11 +54,11 @@ export function detectPaywall(input: DetectPaywallInput): DetectPaywallResult {
   const normalizedRaw = normalizeText(input.rawContent);
   const normalizedSnippet = normalizeText(input.snippet);
 
-  const metadataPaywall = hasSubscriberMetadataFlag(input.metadataFlags);
+  const metadataPaywall = metadataAccessRestriction(input.metadataFlags);
   if (metadataPaywall) {
     return {
       accessStatus: 'PAYWALLED',
-      accessReason: 'metadata_subscriber_flag',
+      accessReason: metadataPaywall,
       analysisBlocked: true,
       confidence: 'strong',
     };
@@ -107,9 +107,9 @@ export function detectPaywall(input: DetectPaywallInput): DetectPaywallResult {
   };
 }
 
-function hasSubscriberMetadataFlag(metadataFlags?: Record<string, unknown> | null): boolean {
+function metadataAccessRestriction(metadataFlags?: Record<string, unknown> | null): string | null {
   if (!metadataFlags || typeof metadataFlags !== 'object') {
-    return false;
+    return null;
   }
 
   const targetKeys = new Set(['issubscribercontent', 'issuscribercontent']);
@@ -136,7 +136,10 @@ function hasSubscriberMetadataFlag(metadataFlags?: Record<string, unknown> | nul
     for (const [rawKey, value] of entries) {
       const key = normalizeKey(rawKey);
       if (targetKeys.has(key) && toTruthyBoolean(value)) {
-        return true;
+        return 'metadata_subscriber_flag';
+      }
+      if (key === 'isaccessibleforfree' && toFalseBoolean(value)) {
+        return 'metadata_not_accessible_for_free';
       }
 
       if (value && typeof value === 'object') {
@@ -145,7 +148,12 @@ function hasSubscriberMetadataFlag(metadataFlags?: Record<string, unknown> | nul
     }
   }
 
-  return false;
+  return null;
+}
+
+function toFalseBoolean(value: unknown): boolean {
+  if (value === false || value === 0) return true;
+  return typeof value === 'string' && ['false', '0', 'no'].includes(value.trim().toLowerCase());
 }
 
 function toTruthyBoolean(value: unknown): boolean {

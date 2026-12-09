@@ -44,27 +44,23 @@ export class SyncFeedArticlesUseCase {
       result.fetched = items.length;
 
       for (const item of items) {
-        if (!item.title || !item.link) {
+        if (!item.title?.trim() || !item.link?.trim()) {
           result.skipped++;
           continue;
         }
 
         const normalizedUrl = item.link.trim();
-        // Validacion super basica de URL
-        if (!normalizedUrl.startsWith('http://') && !normalizedUrl.startsWith('https://')) {
+        let articleUrl: URL;
+        try { articleUrl = new URL(normalizedUrl); } catch { result.skipped++; continue; }
+        if (!['http:', 'https:'].includes(articleUrl.protocol)) {
           result.skipped++;
           continue;
         }
 
-        let pubDate = now;
-        if (item.pubDate) {
-          const parsedDate = new Date(item.pubDate);
-          if (!isNaN(parsedDate.getTime())) {
-            pubDate = parsedDate;
-          }
-        } else if (item.isoDate) {
-          pubDate = new Date(item.isoDate);
-        }
+        // A missing/invalid publication date must not be presented as "now".
+        const dateText = item.isoDate || item.pubDate;
+        const pubDate = dateText ? new Date(dateText) : null;
+        if (!pubDate || !Number.isFinite(pubDate.getTime())) { result.skipped++; continue; }
 
         articlesToInsert.push({
           feedId: feed.id,
