@@ -40,7 +40,7 @@ async function main() {
     };
     const reader: IExternalFeedReader = live ? new SafeFeedReader() : replayReader;
     const useCase = new SyncFeedArticlesUseCase(new PrismaRssFeedRepository(prisma), new PrismaArticleRepository(prisma), reader);
-    const outcomes: Array<{ country: string; outlet: string; status: string; fetched: number; inserted: number; secondInserted: number | null }> = [];
+    const outcomes: Array<{ country: string; outlet: string; feedUrl: string; status: string; fetched: number; inserted: number; skipped: number; secondInserted: number | null }> = [];
     for (const [countryCode, seed] of Object.entries(manualOutletSeedCatalog)) {
       const country = await prisma.country.create({ data: seed.country });
       for (const outletSeed of seed.outlets) {
@@ -49,7 +49,8 @@ async function main() {
           const feed = await prisma.rssFeed.create({ data: { outletId: outlet.id, url: feedSeed.url, category: feedSeed.category, isActive: true } });
           const first = await useCase.execute(feed.id);
           const second = live ? null : await useCase.execute(feed.id);
-          outcomes.push({ country: countryCode, outlet: outletSeed.name, status: first.status, fetched: first.fetched, inserted: first.inserted, secondInserted: second?.inserted ?? null });
+          outcomes.push({ country: countryCode, outlet: outletSeed.name, feedUrl: feedSeed.url, status: first.status,
+            fetched: first.fetched, inserted: first.inserted, skipped: first.skipped, secondInserted: second?.inserted ?? null });
           if (second && (first.status !== second.status || second.inserted !== 0)) throw new Error('Feed sync idempotence failed');
         }
       }
@@ -64,6 +65,8 @@ async function main() {
       mode: live ? 'live-reader' : 'sample-replay', invalidLinks, invalidDates,
       successFeeds: outcomes.filter(x => x.status === 'success').length,
       failedFeeds: outcomes.filter(x => x.status === 'failed').length,
+      zeroInsertFeeds: outcomes.filter(x => x.status === 'success' && x.inserted === 0).length,
+      outcomes,
       firstInserted: outcomes.reduce((sum, x) => sum + x.inserted, 0),
       secondInserted: live ? null : outcomes.reduce((sum, x) => sum + (x.secondInserted ?? 0), 0),
       secondPassPerformed: !live,
