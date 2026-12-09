@@ -7,6 +7,14 @@
 - Las instrucciones explícitas del usuario delimitan el trabajo. Para esta versión, estas instrucciones contextualizan `docs/AI_RULES.md`, `.github/instructions/COPILOT_INSTRUCTIONS.instructions.md` y `agentesIA/`: se conserva separación de dominio/datos de MBA, pero no se exige producto o frontend separado. El código describe el presente, no invalida los cambios solicitados.
 - Los manifiestos describen Next.js, no Vite como aplicación; el contenedor de dependencias Verity usa pgvector. Revisa utilidades Chroma legacy antes de reutilizarlas. Los runbooks históricos no fijan puertos, ramas, resultados de tests ni permisos actuales. No ejecutes sus pasos fuera del encargo.
 
+## Campaña V2 de validación local
+
+- La rama `v2/local-validation` parte de `integration/verity-ecosystem` en `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Lee [el README de la campaña](docs/specs/v2-local-validation/README.md), [el plan](docs/specs/v2-local-validation/plan.md), [los criterios de aceptación](docs/specs/v2-local-validation/acceptance.md) y [el protocolo de pruebas](docs/specs/v2-local-validation/test-protocol.md) antes de ejecutar una fase. Los documentos históricos conservan su propio SHA y alcance.
+- Esta campaña termina en una candidata verificada **en local** con RSS y medios reales, Verity/MBA/Observer integrados, IA y RAG evaluados, seguridad y móvil revisados. No ejecutar staging remoto, acceder al VPS, sustituir V1, migrar producción ni etiquetar una release por inferencia de este plan.
+- Inventariar y recorrer el catálogo RSS completo en bases V2 aisladas; registrar por feed cobertura, errores y datos efectivamente disponibles. Considerar toda noticia, URL y metadato externo como entrada no confiable. No usar credenciales, contenedores o bases de V1 como atajo.
+- El máximo único de IA sigue siendo 4 EUR acumulados para todo el proyecto, incluida V2. Conservar el registro canónico y sus reservas históricas; antes de cada lote real, verificar proveedor/modelo/tarifa/perfil, coste máximo y parada. Si la comparación multimodelo no cabe en el saldo prudente, mantenerla pendiente en lugar de reiniciar o ampliar el presupuesto.
+- Cada agente o lote devuelve archivos modificados, SHA, destinos, pruebas realmente ejecutadas, resultados, coste y limitaciones. Corregir y repetir pruebas afectadas. La revisión visual previa conforme no cierra calidad editorial ni UAT con noticias reales.
+
 ## Protección del trabajo y de los datos
 
 - Comprueba estado, rama y diff antes y después. Conserva cambios ajenos; no uses reset, clean, stash, cambios de rama, commits, merges o publicación sin autorización aplicable. No hagas force push.
