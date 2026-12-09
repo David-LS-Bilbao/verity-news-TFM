@@ -1,6 +1,6 @@
 # Verity News V2: validación integral en local
 
-Estado: preparación documental. Rama de trabajo: `v2/local-validation`, creada desde `integration/verity-ecosystem` en `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39` el 9 de diciembre de 2026. La revisión visual anterior fue declarada conforme por David, pero se realizó con datos de prueba y no acredita la nueva campaña con RSS y modelos reales.
+Estado: fase 0 cerrada; fase 1 en preparación. Rama de trabajo: `v2/local-validation`, creada desde `integration/verity-ecosystem` en `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39` el 9 de diciembre de 2026. La revisión visual anterior fue declarada conforme por David, pero se realizó con datos de prueba y no acredita la nueva campaña con RSS y modelos reales.
 
 ## Objetivo
 
@@ -13,7 +13,8 @@ Este expediente no incluye staging remoto, acceso al VPS, sustitución de V1, mi
 1. [plan.md](plan.md): fases 0-10, orden, puertas y evidencias.
 2. [acceptance.md](acceptance.md): criterios de cierre, roles, fuentes, IA y dispositivos.
 3. [test-protocol.md](test-protocol.md): diseño de pruebas reales, seguridad, coste y registro de resultados.
-4. [AGENTS.md](../../../AGENTS.md): reglas generales y guía de esta rama para agentes.
+4. [Cierre de fase 0](phase0-closeout.md): aprobación del plan, rama y revisión documental.
+5. [AGENTS.md](../../../AGENTS.md): reglas generales y guía de esta rama para agentes.
 
 Fuentes anteriores que conservan valor y límites propios: [especificación del ecosistema](../verity-ecosystem/spec.md), [matriz AC01-AC14](../verity-ecosystem/v2-acceptance-matrix.md), [metodología de análisis](../../architecture/METODOLOGIA_ANALISIS_IA.md), [presupuesto acumulado](../verity-ecosystem/hito5-global-ai-budget.md), [UAT del 9 de diciembre](../verity-ecosystem/hito5-candidate-uat-2026-12-09.md) y [deuda técnica](../verity-ecosystem/technical-debt.md).
 

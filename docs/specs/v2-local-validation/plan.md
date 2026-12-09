@@ -1,6 +1,6 @@
 # Plan de validación local de Verity News V2
 
-Versión documental: 9 de diciembre de 2026. Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado inicial: solo fase 0 en preparación. No declarar ninguna otra fase superada por escribir este archivo.
+Versión documental: 9 de diciembre de 2026. Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David; fase 1 en preparación. Ninguna fase posterior está acreditada por escribir este archivo. Véase [cierre de fase 0](phase0-closeout.md).
 
 ## Reglas transversales
 
