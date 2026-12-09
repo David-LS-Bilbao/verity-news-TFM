@@ -1,5 +1,7 @@
 # V2-05 · Revisión de alcance y puertas de la candidata
 
+**Pruebas locales del 9 de diciembre:** la [cadena aislada y los recorridos Chromium](hito5-candidate-uat-2026-12-09.md) pasaron sobre el código `6a8694d`, con Firebase staging, IA de pago apagada y bases desechables. David finalizó la revisión visual y la sesión se cerró con limpieza completa; aún no consta una aceptación explícita ni una lista de hallazgos. V2-UAT-01, un intento de metadata con IA desactivada, quedó corregida y repetida: lectura de caché conservada, rechazo 503 previo a salidas externas, 4/4 comprobaciones reales y 1.802/1.802 pruebas backend. La CI de la corrección se comprueba sobre su nuevo SHA. La aceptación humana y las puertas de entrega siguen abiertas.
+
 **Revisión local del 9 de diciembre de 2026:** la [revisión de la candidata](hito5-candidate-local-review-2026-12-09.md) corrigió nuevos avisos crítico/alto de dependencias, ejecutó 687/687 pruebas del arnés y revisó las imágenes locales. En ese momento faltaba CI sobre el nuevo árbol; su resultado debe comprobarse por SHA. La candidata no está congelada ni aceptada. Las secciones fechadas siguientes son el expediente histórico y deben leerse con este seguimiento.
 
 Fecha: 30 de noviembre de 2026. Rama: `integration/verity-ecosystem`. Base examinada: `75da5d9`, limpia y publicada; [CI de esa base](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46463228040) correcta en 11/11 jobs. Esta revisión no crea etiqueta `v2.0.0-rc.N`, no cambia datos ni activa IA o despliegue.

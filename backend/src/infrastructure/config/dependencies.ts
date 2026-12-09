@@ -150,7 +150,8 @@ export class DependencyContainer {
       jinaReaderClient,
       metadataExtractor,
       this.vectorClient,
-      quotaService
+      quotaService,
+      startupPolicy.aiEnabled
     );
 
     const chatArticleUseCase = new ChatArticleUseCase(

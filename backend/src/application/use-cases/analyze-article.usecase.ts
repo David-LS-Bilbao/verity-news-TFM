@@ -33,6 +33,7 @@ import {
   ValidationError,
 } from '../../domain/errors/domain.error';
 import { QuotaService } from '../../domain/services/quota.service';
+import { AiDisabledError } from '../../domain/errors/infrastructure.error';
 import { MetadataExtractor } from '../../infrastructure/external/metadata-extractor';
 import { GeminiErrorMapper } from '../../infrastructure/external/gemini-error-mapper';
 import { detectPaywall, type DetectPaywallResult } from '../services/paywall-detector';
@@ -131,7 +132,8 @@ export class AnalyzeArticleUseCase {
     private readonly jinaReaderClient: IJinaReaderClient,
     private readonly metadataExtractor: MetadataExtractor,
     private readonly vectorClient: IVectorClient,
-    private readonly quotaService?: QuotaService
+    private readonly quotaService?: QuotaService,
+    private readonly generationEnabled: boolean = true
   ) {}
 
   /**
@@ -293,6 +295,10 @@ export class AnalyzeArticleUseCase {
         }
       }
     }
+
+    // Cached analyses remain readable while AI is off. Any regeneration must stop
+    // before scraping the article or fetching its image metadata.
+    if (!this.generationEnabled) throw new AiDisabledError('Gemini');
 
     if (!hasAnalysisLock) return this.lockAndAnalyze(input);
 

@@ -154,6 +154,52 @@ describe('AnalyzeArticleUseCase - mode-aware cache', () => {
     expect(mockGeminiClient.generateEmbedding).not.toHaveBeenCalled();
   });
 
+  it('serves stored analysis with AI off but refuses refresh before scraping or metadata', async () => {
+    let stored = createArticle({ content: null, urlToImage: null })
+      .withAnalysis(createAnalysis({ promptVersion: '1.0.0' }));
+    const previous = stored.getStoredAnalysis();
+    mockArticleRepository.findById.mockImplementation(async () => stored);
+    mockArticleRepository.save.mockImplementation(async (article: NewsArticle) => { stored = article; });
+    const offline = new AnalyzeArticleUseCase(
+      mockArticleRepository as any,
+      mockGeminiClient as any,
+      mockJinaReaderClient as any,
+      mockMetadataExtractor as any,
+      mockVectorClient as any,
+      undefined,
+      false
+    );
+
+    const cached = await offline.execute({ articleId: stored.id, mode: 'standard' });
+    expect(cached.analysis.promptVersion).toBe('1.0.0');
+    await expect(offline.execute({ articleId: stored.id, mode: 'standard', refresh: true }))
+      .rejects.toMatchObject({ code: 'AI_DISABLED', statusCode: 503 });
+    expect(stored.getStoredAnalysis()).toEqual(previous);
+    expect(mockJinaReaderClient.scrapeUrl).not.toHaveBeenCalled();
+    expect(mockMetadataExtractor.extractMetadata).not.toHaveBeenCalled();
+    expect(mockGeminiClient.analyzeArticle).not.toHaveBeenCalled();
+  });
+
+  it('refuses a new analysis with AI off before requesting source content or metadata', async () => {
+    const article = createArticle({ urlToImage: null });
+    mockArticleRepository.findById.mockResolvedValue(article);
+    const offline = new AnalyzeArticleUseCase(
+      mockArticleRepository as any,
+      mockGeminiClient as any,
+      mockJinaReaderClient as any,
+      mockMetadataExtractor as any,
+      mockVectorClient as any,
+      undefined,
+      false
+    );
+
+    await expect(offline.execute({ articleId: article.id, mode: 'standard' }))
+      .rejects.toMatchObject({ code: 'AI_DISABLED', statusCode: 503 });
+    expect(mockJinaReaderClient.scrapeUrl).not.toHaveBeenCalled();
+    expect(mockMetadataExtractor.extractMetadata).not.toHaveBeenCalled();
+    expect(mockGeminiClient.analyzeArticle).not.toHaveBeenCalled();
+  });
+
   it('keeps the previous payload and date when refresh returns a format failure', async () => {
     let stored = createArticle().withAnalysis(createAnalysis({ promptVersion: '1.0.0' }));
     const previous = stored.getStoredAnalysis();
