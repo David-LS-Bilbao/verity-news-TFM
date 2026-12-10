@@ -9,6 +9,7 @@ La rama `v2/local-validation` verifica Verity News, MBA y AI Observer en local, 
 | Documento | Uso |
 | --- | --- |
 | [README de la campaña](specs/v2-local-validation/README.md) | Punto de entrada y estado actual. |
+| [Dashboard administrativo](specs/v2-admin-dashboard/README.md) | Feature ADM aprobada; preparación, permisos, contratos y aceptación; sin implementación. |
 | [Plan](specs/v2-local-validation/plan.md) | Fases 0–10, orden y puertas de salida. |
 | [Criterios de aceptación](specs/v2-local-validation/acceptance.md) y [protocolo](specs/v2-local-validation/test-protocol.md) | Calidad, seguridad, coste, roles y evidencia. |
 | [Persistencia y mantenimiento local](specs/v2-local-validation/local-persistence.md) | Arranque, conservación de datos, copias, preview de retención y control de espacio. |

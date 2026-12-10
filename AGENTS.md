@@ -64,3 +64,8 @@
 
 - La cadena local real está en tools/ci/ecosystem.cjs (plan inerte; run solo staging acordado, bases nuevas e identidades efímeras propias). No ejecutar a la vez con reader/integration/root harness ni otro build frontend; comparten locks/build. IA desactivada; Firebase real no acredita RAG ni aceptación humana.
 - Toda IA de pago de esta campaña y de V2.0 comparte el único máximo acumulado de 4 EUR en tools/test-budget/guard.cjs, incluyendo las reservas históricas. No reinicializar, borrar, copiar a dos destinos ni devolver reservas para repetir. Los presupuestos históricos cerrados no se reutilizan. La decisión de techo está en docs/specs/verity-ecosystem/hito5-global-ai-budget.md; TD-OPS-002 sigue abierta hasta probar traslado, empaquetado y corte efectivo de facturación. No activar IA de pago en el VPS por disponer del guard local.
+
+## Feature administrativa V2
+
+- Rama `feature/v2-admin-dashboard`, desde base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`. Antes de implementar, leer `docs/specs/v2-admin-dashboard/README.md`, su AGENTS, spec, permissions, contracts, plan y acceptance. La preparación A es documental: las capacidades/claims/rutas objetivo aún no existen por aprobar el expediente.
+- Trabajar B-F en orden y por lotes revisables. Mantener autorización Firebase por petición, separación de dominios, corpus persistente, techo único de 4 EUR y retención preview. No asignar owner, delegaciones o bloquear/revocar a David por inferencia de los documentos. Al cierre revisado regresar a fase 2 local; sin despliegue.

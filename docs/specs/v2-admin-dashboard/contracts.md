@@ -1,0 +1,75 @@
+# Contratos propuestos del dashboard
+
+**Diseño, no API disponible.** Fecha: 10 de diciembre de 2026. Las rutas siguientes son nombres objetivo por implementar, no endpoints ya ejecutables. Las cuatro lecturas Observer existentes se reutilizan.
+
+## Sobre común
+
+Dominio propio por backend; proxy Next agrega lecturas autorizadas con Bearer y secreto interno solo donde exige contrato existente. Cada servidor verifica [permissions.md](permissions.md) antes de leer/escribir. No joins directos de Verity con tablas MBA.
+
+```json
+{
+  "success": true,
+  "data": {},
+  "meta": {
+    "schemaVersion": "verity-admin/v1",
+    "observedAt": "2026-12-10T00:00:00.000Z",
+    "period": { "from": null, "to": null, "timezone": "UTC" },
+    "sources": [{ "key": "verity", "state": "available", "asOf": "2026-12-10T00:00:00.000Z" }],
+    "partial": false
+  }
+}
+```
+
+Fuente: available/unavailable/stale/not_instrumented. Métrica: value, unit, state, source, asOf; valor desconocido null. Serie: instrumentedSince, sin puntos inventados anteriores. Cero solo conocido. No sumar poblaciones incompatibles.
+
+Fechas ISO8601 UTC; UI puede mostrar Europe/Madrid indicando zona. Importes microEUR enteros serializados como string decimal; distinguir estimated/reserved/reported_billing. Techo de 4 EUR del ledger canónico, nunca política editable.
+
+Cursor opaco, limit 20 por defecto/máximo100 y orden estable. Usuarios Firebase por páginas acotadas, no barrido completo al abrir. Validar filtros/rangos antes de consultar. Caché por identidad/ámbito, sin omitir autorización actual. Respuestas administrativas privadas no-store; la caché agregada de medición server-side no autoriza.
+
+## Lecturas previstas
+
+| Backend/ruta objetivo | Paquete | Datos/permiso |
+| --- | --- | --- |
+| Verity `GET /api/admin/overview` | B | Resumen propio/procedencia; admin.read. |
+| Verity `GET /api/admin/users` y `/:uid` | B/C | Identidad mínima/perfil nullable, users.read; no crear perfiles. |
+| Verity `GET /api/admin/access-policies` | B/E | Políticas efectivas/versiones. |
+| Verity `GET /api/admin/sources` y `/ingestions` | B/D | Catálogo/historial reales; no placeholder como éxito. |
+| MBA `GET /api/admin/overview` y `/operations` | B/D | Cobertura y trabajos propios, parcial explícito. |
+| Ambos `/api/admin/ai-usage/{overview,runs,prompts,compare}` | B | Lecturas existentes; conservar auth/secreto/DTO saneado. |
+| Verity `GET /api/admin/system` y `/storage` | B/E | Adaptador autorizado; sin claves/rutas editables/portal 3166. |
+| Cada dominio `GET /api/admin/audit` | C | Eventos saneados, paginación y ámbito. |
+| Verity `GET /api/admin/configuration` y `/operations/:id` | B/E | Parámetros permitidos y estado del trabajo. |
+
+Congelar DTO finales antes de cada paquete. Una carcasa que devuelve fixtures como datos reales no cumple el contrato.
+
+## Mutaciones previstas
+
+| Caso | Ruta orientativa | Condición |
+| --- | --- | --- |
+| Plan/concesión | `PATCH /api/admin/users/:uid/access` | users.plan.write; campos permitidos, motivo, vigencia, versión. Sin roles/consumo. |
+| Bloquear/reactivar | `POST /api/admin/users/:uid/status` | users.status.write; reautenticación/protección autoridad. |
+| Revocar sesiones | `POST /api/admin/users/:uid/revoke-sessions` | users.sessions.revoke; separada de bloqueo. |
+| Administración/delegación | `POST /api/admin/users/:uid/administration` | Owner, coordinación, auditoría; sin campo owner en UI inicial. |
+| Catálogo Verity | `PATCH /api/admin/sources/:id` | sources.write, versión y URL segura; worker usa catálogo. |
+| Sincronización sin IA | `POST /api/admin/sources/:id/sync` | sources.sync; lote enumerado, exclusión y límites. |
+| Catálogo/sync MBA | Rutas existentes ajustadas | Capacidad específica, igual control en acceso directo. |
+| Clasificar/analizar MBA | Rutas existentes ajustadas | mba.ai.request más guard/perfil/presupuesto; bloqueado offline. |
+| Ajuste permitido | `PATCH /api/admin/configuration/:key` | Owner, esquema/rango/expectedVersion/auditoría; sin claves libres. |
+| Pausa IA | `POST /api/admin/ai/pause` | Owner; no devuelve reservas/cancela gasto enviado. |
+| Solicitar copia | `POST /api/admin/operations/backup` | operations.backup.request; adaptador habilitado, destino fijo, lock completo. |
+
+Propuestas; sin SQL/shell/purge/restauración sobre activo/eliminación de usuarios o editor de prompts/modelos. El guard monetario manda antes del proveedor.
+
+## Operación durable
+
+Mutación con reason de 10-500 caracteres, expectedVersion si aplica e Idempotency-Key UUID. Actor UID del token. Registrar clave por actor+capacidad+objetivo+hash canónico del payload; mismo intento devuelve operación existente, distinto payload con misma clave 409. Reintento no vuelve a gastar/duplicar.
+
+Trabajo asíncrono acepta 202 con operationId, estado y URL de consulta, nunca completado anticipado. Estados: pending/running/completed/failed/partial/reconciliation_required. Mutación sin tarea confirma 200 tras lectura posterior. Fallo incierto exige parcial/reconciliación; no inventar rollback entre Firebase y PostgreSQL.
+
+Intención durable antes de escritura sensible o rechazar. Evento final: identificador, actor, objetivo, acción, motivo, versión previa/nueva, antes/después permitido, fechas, resultado, request/correlationId. Sin tokens/claves/contraseñas/cuerpos privados/headers arbitrarios. No editar auditoría desde UI.
+
+## Errores
+
+Sobre success:false y error:{code,message,requestId}, mensaje saneado. AUTH_REQUIRED 401, IDENTITY_INVALID 401, CAPABILITY_REQUIRED 403, REAUTH_REQUIRED 403, MFA_REQUIRED 403, VALIDATION_ERROR 400, NOT_FOUND 404 con permiso, VERSION_CONFLICT 409, IDEMPOTENCY_CONFLICT 409, OWNER_PROTECTED 409, RATE_LIMITED 429, IDENTITY_UNAVAILABLE 503, AUDIT_UNAVAILABLE 503, COORDINATION_UNAVAILABLE 503. Conservar códigos ya contratados del guard/presupuesto donde existan.
+
+Fuente caída puede dejar parcial después de autorizar. Una denegación401/403 de una fuente no se convierte en agregado parcial para mostrar sus datos. Ningún error muestra configuración privada.

@@ -8,7 +8,7 @@
 
 ## Estado vigente de Verity News V2 — 10 de diciembre de 2026
 
-Trabajo en `v2/local-validation`, HEAD base `71d41aa` más cambios locales. Fases 0/1 cerradas y fase 2 abierta. Verity, MBA y AI Observer siguen integrados en local; V1/VPS y main no se modifican. No hay despliegue. El [expediente de validación](specs/v2-local-validation/README.md) es la fuente de estado y pendientes actual.
+Base local consolidada en `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`; trabajo preparatorio actual en `feature/v2-admin-dashboard`. [Expediente ADM](specs/v2-admin-dashboard/README.md), aprobado por David: preparación A cerrada, funcionalidades B-F pendientes. Fases 0/1 cerradas y fase 2 abierta. Verity, MBA y AI Observer siguen integrados en local; V1/VPS y main no se modifican. No hay despliegue. El [expediente de validación](specs/v2-local-validation/README.md) es la fuente de estado y pendientes actual.
 
 El [perfil persistente](specs/v2-local-validation/local-persistence.md) conserva noticias, usuarios y favoritos en volúmenes dedicados, con migración/restauración/reinicio verificados. Copias locales D: 7 diarias/4 semanales verificadas; retención de 30 días en preview sin borrar y presupuesto lógico conjunto de 40 GiB con aviso al 70 %, revisión al 85 %, bloqueo al 95 % y mínimo de 5 GiB libres. Falta copia externa al PC y certificación de volumen; no es una cuota física.
 

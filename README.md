@@ -15,6 +15,8 @@
 ---
 
 
+La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. Su expediente está preparado; la funcionalidad sigue pendiente.
+
 La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 
 ## 📋 Tabla de Contenidos

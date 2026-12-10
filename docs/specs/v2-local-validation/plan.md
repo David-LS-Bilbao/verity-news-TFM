@@ -15,6 +15,10 @@ Versión documental: 10 de diciembre de 2026 (actualización operativa local y a
 
 Antes de ampliar las pruebas por usuarios de fases 3/4, completar [Firebase local](firebase-local-auth.md): login Google real, registro/verificación/recuperación, cuenta admin personal con claim verificado y denegaciones. Se conserva la numeración y el alcance local. Las automatizaciones de roles siguen creando y retirando exclusivamente identidades efímeras propias; no revocan ni eliminan la cuenta de David.
 
+## Trabajo transversal ADM
+
+La propuesta de [dashboard administrativo](../v2-admin-dashboard/README.md) está aprobada. Rama `feature/v2-admin-dashboard` desde la base local consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`. Preparación A completada según su evidencia; B-F pendientes de implementación y aceptación. Al cierre revisado se reintegra y retoma fase 2; las fases originales no se renumeran ni se cierran por esta preparación.
+
 ## Fases y puertas
 
 | ID | Trabajo | Puerta de salida | Evidencia mínima |
