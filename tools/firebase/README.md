@@ -1,4 +1,8 @@
-# Validación Firebase de staging
+# Firebase en Verity News
+
+La preparación vigente de usuarios, Google y administración personal de la V2 local está en [Firebase local](../../docs/specs/v2-local-validation/firebase-local-auth.md). Usa las herramientas `local-readiness.cjs` y `local-admin.cjs`, con plan inerte por defecto y staging fijado. El perfil habitual de aplicación es [persistente](../../docs/specs/v2-local-validation/local-persistence.md). Los ensayos de roles descritos después conservan su propio alcance y limpian solo identidades efímeras. El protocolo visual histórico de correo no acredita Google; la comprobación Google real del 10 de diciembre está registrada en la guía actual. No sobrescribir `.env.local` ya preparado.
+
+## Validación Firebase de staging (protocolo aislado)
 
 Esta comprobación se prepara aparte de CI pública: no incorpora credenciales a GitHub y no despliega servicios. No utiliza el proyecto actual de Verity ni modifica sus cuentas. Usa un proyecto Firebase separado y dos identidades efímeras creadas y eliminadas por el ensayo. No necesita Firestore, Analytics, Functions, Hosting, teléfonos o modelos IA.
 
@@ -29,7 +33,7 @@ Fuentes oficiales: [custom tokens](https://firebase.google.com/docs/auth/admin/c
 
 ## Inicio de sesión visual con Firebase real
 
-El protocolo visual está separado del ensayo de roles. Requiere correo/contraseña habilitado en Authentication del proyecto de staging. Ese método se habilitó únicamente en verity-news-staging-768c7 para este lote; no se activa Google, teléfonos, Analytics o facturación.
+El protocolo visual está separado del ensayo de roles. Requiere correo/contraseña habilitado en Authentication del proyecto de staging. En el lote visual histórico se habilitó únicamente correo/contraseña. Google se habilitó después para la campaña V2 local, según la guía vigente; teléfonos, Analytics y facturación quedan fuera.
 
 Desde raíz:
 
@@ -45,3 +49,6 @@ browser compila Next en production con la configuración pública, copia `public
 La contraseña y tokens no se registran ni se almacenan, no se generan trazas o capturas con datos de sesión, y Next no recibe secretos Firebase Admin. La identidad propia se comprueba por UID, marca y email antes de borrar; se retiran navegador, Next y bloqueo local. El resultado debe acreditar cleanup y puerto cerrado. No compartir el build frontend con otra ejecución. Las pruebas con dobles se etiquetan como simuladas.
 
 El alcance es login email/contraseña en navegador local y Firebase real. No acredita Google popup, registro visual, API/DB de aplicación, bootstrap de credenciales backend o un dominio desplegado. [Plan de staging](../../docs/specs/verity-ecosystem/staging-deployment-plan.md).
+
+
+El protocolo visual v2 sigue la pantalla de verificación de sus cuentas ficticias no verificadas y pulsa «Seguir leyendo noticias»; no marca sus correos como verificados ni envía correos para el ensayo. La prueba de una sesión verificada conserva su alcance en las unitarias de login y en la comprobación Google humana registrada. Los resultados v1 anteriores son históricos.

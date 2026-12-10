@@ -15,6 +15,12 @@
 - El máximo único de IA sigue siendo 4 EUR acumulados para todo el proyecto, incluida V2. Conservar el registro canónico y sus reservas históricas; antes de cada lote real, verificar proveedor/modelo/tarifa/perfil, coste máximo y parada. Si la comparación multimodelo no cabe en el saldo prudente, mantenerla pendiente en lugar de reiniciar o ampliar el presupuesto.
 - Cada agente o lote devuelve archivos modificados, SHA, destinos, pruebas realmente ejecutadas, resultados, coste y limitaciones. Corregir y repetir pruebas afectadas. La revisión visual previa conforme no cierra calidad editorial ni UAT con noticias reales.
 
+## Perfil local persistente
+
+- La sesión habitual se administra con `tools/local/local.cjs`; consulta [el runbook](docs/specs/v2-local-validation/local-persistence.md). Proyecto Docker `verity-v2-local`, bases dedicadas en 55434/55435 y volúmenes permanentes. Nunca dirigir seeds, resets, migraciones de bases desechables, limpieza del harness o `down -v` hacia estos datos.
+- El estado privado está fuera del repositorio y las copias en D:, con ACL y DPAPI del usuario. Cargar credenciales solo mediante los módulos del perfil; no imprimirlas ni inspeccionar su texto. Stop y restart conservan datos e identidades.
+- Retención de noticias en preview, sin borrado automático: se conserva el corpus solicitado. Los umbrales de espacio bloquean ingesta; no eliminan datos. Una purga requiere instrucción explícita y evidencia concreta de preview/copia verificada. No inferir autorización de borrado por disponer del código legacy de limpieza.
+
 ## Protección del trabajo y de los datos
 
 - Comprueba estado, rama y diff antes y después. Conserva cambios ajenos; no uses reset, clean, stash, cambios de rama, commits, merges o publicación sin autorización aplicable. No hagas force push.
@@ -51,6 +57,8 @@
 - El plan de CI está en tools/ci/checks.cjs: por defecto solo imprime; ejecutar únicamente checks enumerados. No confundir código del workflow con ejecución remota, ni unitarias/cobertura con integración o E2E. Conservar umbrales y ejecutar las pruebas aisladas requeridas antes de merge.
 
 - La integración DB automatizada usa tools/ci/integration.cjs, solo bases nuevas del compose de pruebas. Sin argumentos muestra el plan; run verity|mba incluye migraciones guardadas y limpieza. No usarlo para datos existentes ni confundirlo con Firebase real o E2E lector.
+
+- La preparación de login/Google/admin personal V2 se documenta en `docs/specs/v2-local-validation/firebase-local-auth.md`. `tools/firebase/local-readiness.cjs` es inerte por defecto y limita las mutaciones explícitas al staging V2; `local-admin.cjs` exige cuenta personal existente, habilitada, correo verificado e indicación explícita de David. Nunca usarla en automatizaciones para promover cuentas nuevas, marcar correo verificado o retirar su identidad personal. No inferir aceptación pública de la verificación técnica local.
 
 - Firebase staging se valida mediante tools/firebase/validate.cjs y su guía, separado de CI. Plan/check sin conexión; run solo con configuración privada y proyecto de staging explícito. Nunca inspeccionar backend/.env.local ni registrar tokens; operar exclusivamente sobre identidades efímeras propias. Offline no acredita Firebase real.
 

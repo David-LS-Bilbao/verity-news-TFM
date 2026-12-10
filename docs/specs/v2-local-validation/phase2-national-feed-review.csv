@@ -1,0 +1,4 @@
+module,topic,previousUrl,currentUrl,observedTitle,parsedItems,explicitInternationalItems,action
+verity,espana,https://www.europapress.es/rss/rss.aspx?ch=00069,https://www.europapress.es/rss/rss.aspx?ch=00066,Europa Press - Nacional,10,0,Replace International channel with verified National channel
+verity,espana,https://www.eldiario.es/rss/,https://www.eldiario.es/rss/politica/,elDiario.es - Política,20,0,Replace mixed front page with politics section; 19 politica and 1 catalunya URLs observed
+verity,espana,https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada,https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada,España en EL PAÍS,19,0,Preserve feed; extract nested media thumbnail from video entry

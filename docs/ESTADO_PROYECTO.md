@@ -1,12 +1,20 @@
 # Estado del Proyecto - Verity News
 
-> **Última actualización del estado vigente** — 2026-11-30 · Verity News 2.0, V2-05 iniciado.
+> **Última actualización del estado vigente** — 2026-12-10 · Campaña V2 local, fase 2 en curso.
 > Las secciones de sprints que siguen al resumen vigente son antecedentes de V1; sus etiquetas de producción, versiones y recuentos no certifican la candidata V2.
 > **Stack**: Next.js + Express + PostgreSQL + Prisma + Gemini AI + pgvector
 > **Arquitectura**: Clean Architecture (Hexagonal) + DDD
 
 
-## Estado vigente de Verity News 2.0 — 30 de noviembre de 2026
+## Estado vigente de Verity News V2 — 10 de diciembre de 2026
+
+Trabajo en `v2/local-validation`, HEAD base `71d41aa` más cambios locales. Fases 0/1 cerradas y fase 2 abierta. Verity, MBA y AI Observer siguen integrados en local; V1/VPS y main no se modifican. No hay despliegue. El [expediente de validación](specs/v2-local-validation/README.md) es la fuente de estado y pendientes actual.
+
+El [perfil persistente](specs/v2-local-validation/local-persistence.md) conserva noticias, usuarios y favoritos en volúmenes dedicados, con migración/restauración/reinicio verificados. Copias locales D: 7 diarias/4 semanales verificadas; retención de 30 días en preview sin borrar y presupuesto lógico conjunto de 40 GiB con aviso al 70 %, revisión al 85 %, bloqueo al 95 % y mínimo de 5 GiB libres. Falta copia externa al PC y certificación de volumen; no es una cuota física.
+
+[Firebase local](specs/v2-local-validation/firebase-local-auth.md): Google y correo/contraseña habilitados en staging separado; dominios locales autorizados, nuevas claves mínimo de 12 caracteres sin forzar a cuentas existentes y privacidad de correo activa. David confirmó login Google y los dos accesos administrativos de su cuenta personal tras conceder el claim y renovar sesión. Se retiró el fallback implícito al Firebase V1. Registro/verificación/recuperación preparados, pruebas de roles y alta real acotada correctas. Entrega de correo y endurecimiento final para público permanecen pendientes. IA desactivada, sin gasto nuevo.
+
+## Antecedente — 30 de noviembre de 2026
 
 V2 continúa en revisión local, en `integration/verity-ecosystem`. Hito 3 dispone de cierre técnico documentado y Hito 4 queda cerrado en su alcance de uso local y versionado de análisis. V2-05 acredita compatibilidad de la evidencia RAG, [dos correcciones de dependencias](specs/verity-ecosystem/hito5-dependency-remediation.md) y [validación técnica de retención](specs/verity-ecosystem/hito5-retention-maintenance.md) en bases desechables; la [CI de `daf891b`](https://github.com/David-LS-Bilbao/verity-news-TFM/actions/runs/46485973250) pasó 11/11 trabajos. V1 sigue siendo la versión desplegada en el VPS IONOS según David. No se ha sustituido producción ni cerrado una candidata 2.0. La [revisión de puertas V2-05](specs/verity-ecosystem/hito5-release-readiness.md) conserva el alcance; la candidata sigue sin congelar por operación, seguridad residual y aceptación.
 
@@ -150,7 +158,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🔒 Despliegue estable sin errores de runtime en Render/Vercel.
 - 📱 Experiencia móvil limpia y sin elementos aplastados.
 
-**Docs**: [`docs/sprints/Sprint-27.3-Production-Responsive-Hotfixes.md`](docs/sprints/Sprint-27.3-Production-Responsive-Hotfixes.md)
+**Docs**: [`docs/sprints/Sprint-27.3-Production-Responsive-Hotfixes.md`](sprints/Sprint-27.3-Production-Responsive-Hotfixes.md)
 
 ---
 
@@ -170,7 +178,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🎯 Contenido de entretenimiento consistente en todas las fuentes.
 - 🧪 Menos falsos positivos de política/actualidad en esta categoría.
 
-**Docs**: [`docs/sprints/Sprint-27.2-Fix-Entretenimiento.md`](docs/sprints/Sprint-27.2-Fix-Entretenimiento.md)
+**Docs**: [`docs/sprints/Sprint-27.2-Fix-Entretenimiento.md`](sprints/Sprint-27.2-Fix-Entretenimiento.md)
 
 ---
 ### Sprint 27.1
@@ -190,7 +198,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🔐 Ingesta protegida y no expuesta públicamente.
 - Validación de entrada consistente en endpoints críticos.
 
-**Docs**: [`docs/sprints/Sprint-27.1-Security-Remediation.md`](docs/sprints/Sprint-27.1-Security-Remediation.md)
+**Docs**: [`docs/sprints/Sprint-27.1-Security-Remediation.md`](sprints/Sprint-27.1-Security-Remediation.md)
 
 ---
 ### Sprint 27
@@ -210,7 +218,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🔐 Upgrade a PREMIUM sin pasarela de pago (MVP con codigos).
 - 🧩 Consistencia de plan en frontend y backend, lista para integraciones futuras.
 
-**Docs**: [`Sprint-27-ENTREGABLES.md`](Sprint-27-ENTREGABLES.md)
+**Docs**: [`Sprint-27-ENTREGABLES.md`](sprints/Sprint-27-ENTREGABLES.md)
 
 ---
 ### Sprint 25
@@ -230,7 +238,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🛡️ El chat RAG admite incertidumbre cuando no hay datos y documenta cada afirmación con citas del contexto recuperado.
 - 📊 Nueva base para monitorear distribución de reliabilityScore y tasa de “No hay información suficiente”.
 
-**Docs**: [`docs/sprints/Sprint-25-AI-Prompt-Improvements.md`](docs/sprints/Sprint-25-AI-Prompt-Improvements.md)
+**Docs**: [`docs/sprints/Sprint-25-AI-Prompt-Improvements.md`](sprints/Sprint-25-AI-Prompt-Improvements.md)
 
 ---
 
@@ -252,7 +260,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 📰 Ingesta local siempre retorna contenido: si los RSS fallan se activa Google News sin cortar la experiencia.
 - 📈 Preparado para panel de fuentes y health-checks futuros (reliability, isActive).
 
-**Docs**: [`Sprint-24-ENTREGABLES.md`](Sprint-24-ENTREGABLES.md)
+**Docs**: [`Sprint-24-ENTREGABLES.md`](sprints/Sprint-24-ENTREGABLES.md)
 
 ---
 
@@ -272,7 +280,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ⚙️ Backend arranca sin warnings y queda alineado con el API moderno de ChromaDB.
 - 🛡️ Se evita spoofing/inyección al parsear URLs y se mejora la DX con IntelliSense (tipo `URL`).
 
-**Docs**: [`docs/sprints/Sprint-23.2-ChromaClient-Refactor.md`](docs/sprints/Sprint-23.2-ChromaClient-Refactor.md)
+**Docs**: [`docs/sprints/Sprint-23.2-ChromaClient-Refactor.md`](sprints/Sprint-23.2-ChromaClient-Refactor.md)
 
 ---
 
@@ -294,7 +302,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🚀 Hasta 5× más artículos por topic gracias a keywords OR.
 - 🧭 Navegación coherente y sin duplicidades (solo sidebar).
 
-**Docs**: [`docs/sprints/Sprint-22-UI-Cleanup-Smart-Search.md`](docs/sprints/Sprint-22-UI-Cleanup-Smart-Search.md)
+**Docs**: [`docs/sprints/Sprint-22-UI-Cleanup-Smart-Search.md`](sprints/Sprint-22-UI-Cleanup-Smart-Search.md)
 
 ---
 
@@ -316,7 +324,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - 🔄 Backend API: TopicRepository, GetAllTopics, TopicController
 - 🔄 Frontend: TopicSelector, LocationPicker, routing con slugs
 
-**Docs**: [`Sprint-20-Geolocalizacion-Topics.md`](docs/sprints/Sprint-20-Geolocalizacion-Topics.md)
+**Docs**: [`Sprint-20-Geolocalizacion-Topics.md`](sprints/Sprint-20-Geolocalizacion-Topics.md)
 
 ---
 
@@ -340,7 +348,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ UNE-EN 301549: Requisitos 9.x cumplidos
 - ✅ RD 1112/2018: Declaración + procedimiento
 
-**Docs**: [`Sprint-19.8-Accesibilidad.md`](docs/sprints/Sprint-19.8-Accesibilidad.md)
+**Docs**: [`Sprint-19.8-Accesibilidad.md`](sprints/Sprint-19.8-Accesibilidad.md)
 
 ---
 
@@ -356,7 +364,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Limpieza visual de componentes
 - ✅ Mejor accesibilidad a funciones principales
 
-**Docs**: [`Sprint-19.6.md`](docs/sprints/Sprint-19.6.md)
+**Docs**: [`Sprint-19.6.md`](sprints/Sprint-19.6.md)
 
 ---
 
@@ -371,7 +379,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Script de limpieza de artículos antiguos
 - ✅ Mantenimiento automático de BD
 
-**Docs**: [`Sprint-19.5.md`](docs/sprints/Sprint-19.5.md)
+**Docs**: [`Sprint-19.5.md`](sprints/Sprint-19.5.md)
 
 ---
 
@@ -393,7 +401,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Paginación dinámica (offset-based)
 - ✅ Compatible con autenticación per-user
 
-**Docs**: [`Sprint-19.3-20.md`](docs/sprints/Sprint-19.3-20.md)
+**Docs**: [`Sprint-19.3-20.md`](sprints/Sprint-19.3-20.md)
 
 ---
 
@@ -420,7 +428,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - Tasa de éxito: 100% (siempre ofrece alternativa)
 - Reducción llamadas API: 80%+ (debounce)
 
-**Docs**: [`SPRINT_19.md`](docs/sprints/SPRINT_19.md)
+**Docs**: [`SPRINT_19.md`](sprints/SPRINT_19.md)
 
 ---
 
@@ -435,7 +443,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ **Round Robin**: Backend interleaves fuentes para evitar "clumping"
 - ✅ **Cards Hide Analysis**: Dashboard no muestra preview de análisis
 
-**Docs**: [`SPRINT_18.3_UX_ENHANCEMENTS.md`](docs/sprints/SPRINT_18.3_UX_ENHANCEMENTS.md)
+**Docs**: [`SPRINT_18.3_UX_ENHANCEMENTS.md`](sprints/SPRINT_18.3_UX_ENHANCEMENTS.md)
 
 ---
 
@@ -452,7 +460,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Repository: `getUserUnlockedArticleIds()` para filtrado
 - ✅ Privacy estricta: Solo ven análisis los que lo solicitaron explícitamente
 
-**Docs**: [`SPRINT_18.2_FAVORITE_UNLOCK_FIX.md`](docs/sprints/SPRINT_18.2_FAVORITE_UNLOCK_FIX.md)
+**Docs**: [`SPRINT_18.2_FAVORITE_UNLOCK_FIX.md`](sprints/SPRINT_18.2_FAVORITE_UNLOCK_FIX.md)
 
 ---
 
@@ -469,7 +477,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Frontend: Todos los endpoints pasan token para enrichment
 - ✅ Auto-favorite al analizar artículo
 
-**Docs**: [`SPRINT_18_PRIVACY_MULTIUSER.md`](docs/sprints/SPRINT_18_PRIVACY_MULTIUSER.md)
+**Docs**: [`SPRINT_18_PRIVACY_MULTIUSER.md`](sprints/SPRINT_18_PRIVACY_MULTIUSER.md)
 
 ---
 
@@ -485,7 +493,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Frontend fake delay: 2s mínimo para UX (aunque caché sea instantáneo)
 - ✅ Reducción estimada: 60-70% en llamadas API
 
-**Docs**: [`SPRINT_17_COST_OPTIMIZATION.md`](docs/sprints/SPRINT_17_COST_OPTIMIZATION.md)
+**Docs**: [`SPRINT_17_COST_OPTIMIZATION.md`](sprints/SPRINT_17_COST_OPTIMIZATION.md)
 
 ---
 
@@ -508,8 +516,8 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Fix fetch error (Sprint 16.3)
 
 **Docs**:
-- [`SPRINT_16_UX_POLISH_FRESHNESS.md`](docs/sprints/SPRINT_16_UX_POLISH_FRESHNESS.md)
-- [`SPRINT_16_FIX_DUPLICADOS_RESUMEN.md`](docs/sprints/SPRINT_16_FIX_DUPLICADOS_RESUMEN.md)
+- [`SPRINT_16_UX_POLISH_FRESHNESS.md`](sprints/SPRINT_16_UX_POLISH_FRESHNESS.md)
+- [`SPRINT_16_FIX_DUPLICADOS_RESUMEN.md`](sprints/SPRINT_16_FIX_DUPLICADOS_RESUMEN.md)
 
 ---
 
@@ -527,8 +535,8 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Source maps para debugging
 
 **Docs**:
-- [`SPRINT_15_SENTRY_SETUP.md`](docs/sprints/SPRINT_15_SENTRY_SETUP.md)
-- [`SPRINT_15_PASO_3_DISTRIBUTED_TRACING.md`](docs/sprints/SPRINT_15_PASO_3_DISTRIBUTED_TRACING.md)
+- [`SPRINT_15_SENTRY_SETUP.md`](sprints/SPRINT_15_SENTRY_SETUP.md)
+- [`SPRINT_15_PASO_3_DISTRIBUTED_TRACING.md`](sprints/SPRINT_15_PASO_3_DISTRIBUTED_TRACING.md)
 
 ---
 
@@ -545,7 +553,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Toast notifications (sonner)
 - ✅ Retry logic en mutaciones
 
-**Docs**: [`SPRINT_14_5_FRONTEND_POLISH.md`](docs/sprints/SPRINT_14_5_FRONTEND_POLISH.md)
+**Docs**: [`SPRINT_14_5_FRONTEND_POLISH.md`](refactors/SPRINT_14_5_FRONTEND_POLISH.md)
 
 ---
 
@@ -569,7 +577,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - Sprint 14.3: Security CSRF
 - Sprint 14.4: RAG format fix
 
-**Docs**: [`SPRINT_14_CONSOLIDADO.md`](docs/sprints/SPRINT_14_CONSOLIDADO.md)
+**Docs**: [`SPRINT_14_CONSOLIDADO.md`](refactors/SPRINT_14_CONSOLIDADO.md)
 
 ---
 
@@ -626,7 +634,7 @@ El [roadmap vigente](specs/verity-ecosystem/roadmap-v2.0.md), la [matriz de acep
 - ✅ Mocks de Prisma y Gemini
 - ✅ CI/CD ready
 
-**Docs**: [`TESTS_SPRINT_11_QA.md`](docs/refactors/TESTS_SPRINT_11_QA.md)
+**Docs**: [`TESTS_SPRINT_11_QA.md`](refactors/TESTS_SPRINT_11_QA.md)
 
 ---
 
@@ -841,9 +849,9 @@ PostgreSQL 17
 ## 📚 Documentación Adicional
 
 ### Diagramas
-- [Arquitectura Hexagonal](docs/diagrams/architecture_hexagonal.md)
-- [Secuencia de Análisis](docs/diagrams/sequence_analysis.md)
-- [ER Base de Datos](docs/diagrams/database_er.md)
+- Arquitectura Hexagonal (referencia histórica no incluida)
+- Secuencia de Análisis (referencia histórica no incluida)
+- ER Base de Datos (referencia histórica no incluida)
 
 ### Guías Técnicas
 - [Estructura del Proyecto](./ESTRUCTURA_PROYECTO.md)

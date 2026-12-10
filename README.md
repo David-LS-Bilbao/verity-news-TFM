@@ -5,12 +5,17 @@
 > **Institución**: BIG School
 > **Fecha**: Febrero 2026
 
+> **V2 en validación local · 10 de diciembre de 2026.** La guía vigente para esta rama es [la campaña V2](docs/specs/v2-local-validation/README.md) y su [perfil persistente](docs/specs/v2-local-validation/local-persistence.md). Los badges, cifras de tests, puertos y procedimientos de las secciones históricas siguientes describen sus entregas originales; no acreditan el estado de V2. Esta campaña no incluye despliegue ni cambios en V1.
+
 [![Status](https://img.shields.io/badge/status-en%20producci%C3%B3n-success)](https://verity-news.vercel.app)
 [![Tests](https://img.shields.io/badge/tests-328%20passing-brightgreen)](#testing)
 [![Coverage](https://img.shields.io/badge/coverage-95%25-brightgreen)](#testing)
 [![Architecture](https://img.shields.io/badge/architecture-clean%20hexagonal-blue)](#arquitectura-del-proyecto)
 
 ---
+
+
+La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 
 ## 📋 Tabla de Contenidos
 
@@ -28,6 +33,44 @@
 12. [Documentación Técnica](#documentación-técnica)
 
 ---
+
+## V2: sesión local persistente (vigente)
+
+La rama `v2/local-validation` mantiene las fases 0 y 1 cerradas y la fase 2 en curso, con RSS reales. Verity incluye la lectura de medios de MBA y el acceso administrativo a AI Observer; sus comprobaciones con datos reales siguen el [plan de la campaña](docs/specs/v2-local-validation/plan.md). La IA permanece desactivada en este perfil y no se ha desplegado V2.
+
+Con Docker Desktop en modo Linux, las dependencias ya preparadas y la configuración privada de Firebase staging existente, ejecutar desde la raíz en PowerShell de Windows:
+
+```powershell
+node --env-file=backend/.env.local tools/local/local.cjs start
+```
+
+Mantener abierta esa consola. Desde otra consola se puede consultar el estado o cerrar la sesión:
+
+```powershell
+node tools/local/local.cjs status
+node tools/local/local.cjs space-check
+node tools/local/local.cjs retention-preview
+node tools/local/local.cjs backup
+node tools/local/local.cjs stop
+```
+
+`stop` y el siguiente `start` conservan noticias, usuarios, favoritos y cuentas de staging. No se recrean como datos desechables. No copiar contraseñas ni claves a Git o a los documentos.
+
+| Componente | Dirección local |
+| --- | --- |
+| Verity API | `http://127.0.0.1:3160` |
+| MBA API | `http://127.0.0.1:3162` |
+| Aplicación Verity | `http://127.0.0.1:3164` |
+| Accesos de prueba y estado local | `http://127.0.0.1:3166` |
+| PostgreSQL persistentes Verity / MBA | `127.0.0.1:55434` / `127.0.0.1:55435` |
+
+El proyecto Docker `verity-v2-local` usa volúmenes permanentes propios. Las bases de integración desechables siguen separadas en 55432/55433; no ejecutar sus seeds, resets, limpieza o `down -v` contra el perfil persistente.
+
+- **Conservación:** migración comprobada mediante restauración y reinicio, conservando las noticias y cuentas existentes. La retención de noticias anteriores a 30 días solo genera una vista previa por fecha, excluye favoritos y no borra datos.
+- **Copias:** destino `D:\VerityNewsV2-Local\backups`, siete diarias y cuatro semanales, con restauración en bases separadas antes de marcarlas verificadas. El mantenimiento funciona mientras el lanzador está abierto y recupera las tareas vencidas al siguiente arranque. Falta un destino externo al PC.
+- **Espacio:** presupuesto lógico conjunto de 40 GiB para ambas bases; aviso al 70 % (28 GiB), revisión de retención al 85 % (34 GiB) y bloqueo de ingesta al 95 % (38 GiB), también si quedan menos de 5 GiB libres en los almacenamientos medidos. No es una cuota física de Docker; WAL y copias necesitan margen adicional. El bloqueo conserva las lecturas y los datos.
+
+El [runbook de persistencia](docs/specs/v2-local-validation/local-persistence.md) detalla aislamiento, estado privado protegido con DPAPI, pruebas de recuperación, límites y precauciones. El [avance de fase 2](docs/specs/v2-local-validation/phase2-progress.md) recoge la evidencia; no debe confundirse con un cierre integral de la campaña.
 
 ## Actualizacion Pre-Merge (2026-02-17)
 
@@ -1399,9 +1442,9 @@ Documentación asociada:
 
 ### Diagramas Arquitecturales
 
-- [Arquitectura Hexagonal](docs/diagrams/architecture_hexagonal.md)
-- [Diagrama ER](docs/diagrams/database_er.md)
-- [Secuencia de Análisis](docs/diagrams/sequence_analysis.md)
+- Arquitectura Hexagonal (referencia histórica no incluida)
+- Diagrama ER (referencia histórica no incluida)
+- Secuencia de Análisis (referencia histórica no incluida)
 
 ### Documentación de Sprints
 

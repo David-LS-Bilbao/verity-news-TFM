@@ -14,6 +14,9 @@ Registro actualizado: 2026-11-30. Hito 3 permanece cerrado técnicamente según 
 | TD-RAG-002 | Cierre técnico local acreditado; migración/corte productivos pendientes, P1 de entrega | Declarar búsqueda/RAG listos para producción. | Desarrollo Verity, sin asignación individual; antes de la entrega final de RAG. |
 | TD-OPS-001 | Abierta, P1 | Certificar o activar retención efectiva de observabilidad. | Desarrollo/operación; antes de su activación productiva. |
 | TD-OPS-002 | Abierta, P1 | Habilitar IA compartida de pago con techo monetario global. | Desarrollo/operación y presupuesto de David; antes de habilitar ese consumo. |
+| TD-OPS-003 | Abierta, P2; destino actual preparado | Automatizar/verificar ACL NTFS en destinos alternativos de copias antes de admitirlos. | Operación; antes de habilitar cambio de destino desde UI o usar otra ruta. |
+| TD-RSS-001 | Cierre técnico local con corpus estable, 9 de diciembre | Repetir regresión sobre la candidata final. | Desarrollo Verity; evidencia en fase 2. |
+| TD-RSS-002 | Pendiente, validación de concurrencia | Acreditar continuidad si cambia el catálogo entre páginas. | Desarrollo Verity; diseño y ensayo en fase 8. |
 
 ## TD-RAG-001 — contadores del proveedor
 
@@ -30,6 +33,16 @@ La composición local utiliza001/768/L2 con índice paralelo y frases verificada
 Mitigación: no mezclar espacios, reindexar ni declarar RAG listo para producción. La indisponibilidad debe seguir siendo explícita.
 
 Cierre: modelo soportado elegido con evaluación y referencia revisada; espacio y recetas identificados; índice paralelo y backfill reanudable probados en datos aislados; compatibilidad, corte y retorno comprobados; activación y validación integrada autorizadas. AC01/AC12 y D3 siguen abiertos.
+
+## TD-RSS-001 — consistencia de paginación general
+
+Detectada por revisión de código el 9 de diciembre de 2026 durante la corrección de pertenencias múltiples. `findAll` intercala fuentes solo en `offset=0` y utiliza orden cronológico normal en páginas posteriores. Ese cambio de secuencia puede repetir noticias y omitir otras aunque el frontend descarte IDs duplicados. La nueva unión Ciencia/Tecnología utiliza un orden estable y tiene evidencia de páginas sin intersección; las vistas generales conservan la estrategia previa y necesitan su propia reproducción y corrección.
+
+Cierre técnico local acreditado: secuencia SQL única antes de paginar; 146 noticias de cuatro medios con empates, tamaños 7/20/37/100 y cobertura completa; Local y favoritos A/B comprobados en PostgreSQL/controlador. La sesión de 117 noticias pasó de diez repeticiones/omisiones a cero, confirmadas por API y desplazamiento infinito en escritorio y móvil. 1.816 pruebas unitarias, tipos y regresión de categorías superados. Datos y cuentas preservados. La evidencia y sus límites están en el [avance de fase 2](../v2-local-validation/phase2-progress.md). Pendiente repetir sobre el SHA final de la candidata.
+
+## TD-RSS-002 — continuidad durante cambios del catálogo
+
+La secuencia determinista con OFFSET garantiza el recorrido del corpus estable evaluado. Una inserción o borrado entre páginas puede desplazar posiciones y cambiar la prioridad de medios. El ensayo de TD-RSS-001 no cubre esa situación. Antes de certificar concurrencia en fase 8, acordar un snapshot/cursor o un comportamiento explícito de actualización de lista y ensayarlo con ingestas/borrados entre peticiones, sin mezclar datos de usuarios ni duplicar noticias. Los jobs de la sesión UAT actual siguen apagados; esta limitación permanece visible hasta su resolución o decisión de producto.
 
 ## Continuación acordada
 
@@ -165,3 +178,27 @@ El ensayo produjo 7/7 análisis y 6/7 conformes con el protocolo. La revisión e
 Se comprobó desde Chromium que el análisis guardado persiste y se proyecta según los permisos de invitado, FREE y PREMIUM. La decisión de reutilización distingue modo y contenido. Este diagnóstico del 24 de noviembre motivó la política de versión resuelta después. Las nuevas calibraciones quedan aplazadas hasta disponer de un historial mayor. [Informe de interfaz](hito4-ui-validation.md).
 
 **Resolución técnica verificada el 26 de noviembre.** Verity identifica la versión de origen, mantiene estándar y profundo, y solo actualiza un resultado de otra versión ante una solicitud explícita. La prueba de persistencia y concurrencia en PostgreSQL aislado y 8/8 recorridos de la compilación integrada en Chromium quedan en el [informe de uso](hito4-ui-validation.md#cierre-de-la-carga-integrada--26-de-noviembre-de-2026). La generación real de una versión nueva permanece pendiente del próximo ensayo autorizado.
+
+
+### Seguimiento lector de RSS (10 de diciembre de 2026)
+
+La comprobación limitada por categoría al abrir/navegar/actualizar/recargar está implementada y probada; no cierra TD-RSS-002. La acción manual vuelve al inicio, pero la inserción por otros lectores o por la ronda periódica mientras se pagina sigue requiriendo la prueba concurrente de fase 8. Revisar también el recuento único de `newArticles` entre fuentes superpuestas: el agregado actual es por aportación de categoría y no debe presentarse como número único global. La interfaz lectora usa un mensaje genérico, no ese agregado.
+
+El bloqueo de la primera lectura por la espera RSS quedó corregido el 10 de diciembre: GET guardado primero, comprobación en segundo plano y aplicación voluntaria de novedades; una categoría vacía se rellena automáticamente. En la nueva sesión se observaron 699 ms hasta el listado y 6.660 ms hasta terminar RSS, con prueba adicional de petición retenida. Los tiempos anteriores de 11,6/10,2 segundos pertenecen al flujo bloqueante anterior. Esta corrección no cierra los criterios de rendimiento, móvil ni concurrencia: quedan las mediciones ampliadas, carga inicial sin datos y continuidad de OFFSET durante cambios externos del catálogo.
+
+
+### Preparación operativa persistente local (10 de diciembre de 2026)
+
+Se añadió el [perfil persistente local](../v2-local-validation/local-persistence.md), separado de integración, con migración por restauración verificada, volúmenes permanentes, cuentas conservadas, copias programadas mientras el lanzador está abierto, rotación, verificación de recuperación, control de espacio y corte preventivo de RSS. La retención de noticias está en preview, sin borrar el corpus solicitado. Se ensayaron cierre/arranque y bloqueo real por cuota sin perder artículos.
+
+Esto reduce la deuda local y no cierra TD-OPS-001: faltan el destino externo de copias, entrega de alertas, operación/identidad en el entorno definitivo, decisiones de aplicación de retención y ensayo de volumen. No hubo despliegue. Los 40 GiB son presupuesto conjunto de datos, no cuota física de Docker; backups, WAL y verificación requieren margen aparte. La recuperación de credenciales DPAPI en otro Windows/usuario requiere preparación específica; los dumps no contienen claves de servicio Firebase.
+
+
+### Autenticación para usuarios de V2 local (10 de diciembre de 2026)
+
+[Configuración y resultados](../v2-local-validation/firebase-local-auth.md): login Google y administración personal confirmados por David; política y dominios de staging verificados, fallback V1 retirado y recorridos de registro/verificación/recuperación preparados. Roles reales y denegaciones comprobados sin IA. Quedan entrega/uso de correos en buzón controlado, decisión de acciones que exijan verificación, protección adicional de administración/abuso y dispositivos del entorno final. No activar MFA de pago/SMS, facturación o producción por inferencia. Las cuentas sintéticas del harness conservan su alcance propio y no justifican tocar la identidad personal.
+
+
+## TD-OPS-003 — privacidad de nuevos destinos de copias
+
+El destino D: actual del perfil persistente tiene ACL privada preparada. La creación con mode 0700 no impone por sí sola ACL NTFS en Windows. Antes de admitir un destino alternativo, preparar y verificar explícitamente permisos privados; no exponer una ruta libre en el dashboard. Añadir automatización/ensayo de ACL antes de ampliar ese contrato. No se ha observado exposición en el destino actual.

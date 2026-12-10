@@ -60,6 +60,14 @@ Preservar funcionalidad válida no exige conservar accesos inseguros. Los cierre
 - Se preservan enlaces de detalle y el contexto de filtros/selección al navegar. Las rutas y la solución técnica exactas quedan pendientes en D1.
 - La experiencia lectora no ofrece controles de mantenimiento o análisis de MBA a personas sin permisos.
 
+### Pertenencia a temas (validación local del 9 de diciembre de 2026)
+
+Una URL original identifica una sola noticia, que puede pertenecer a varios temas observados en RSS. Una nueva ingesta añade la pertenencia sin borrar las anteriores ni sustituir el ID, análisis o favoritos. Un feed sin foto no borra una imagen recuperada. La vista unificada de Ciencia y Tecnología consulta y cuenta artículos distintos, con paginación estable. Los campos singulares `category` y `topicId` se conservan por compatibilidad y no enumeran todas las pertenencias. La migración conserva la categoría existente; la recuperación de pertenencias previas requiere evidencia de RSS y un destino aislado autorizado.
+
+El tema de slug `espana` se presenta como «Nacional». Sus fuentes deben corresponder a esa sección; las rutas explícitas internacionales del medio no reciben pertenencia nacional. Se usan secciones del editor, conservando las noticias nacionales que mencionen otros países. Los nombres de medio se identifican por dominio y sub-marca, sin confundir el servidor RSS con el editor. La carga de imágenes contempla miniaturas anidadas en RSS y un fallback acotado a metadatos públicos, con validación de destinos y sin almacenar cuerpos HTML ni activar IA.
+
+Los listados generales y locales paginan una misma secuencia de medios y noticias en todas sus páginas, con desempates estables por ID; Local devuelve el total del ámbito elegido. Favoritos conserva el filtro de usuario y un desempate por artículo. La validación local corresponde a un corpus estable; la continuidad con inserciones/borrados entre peticiones queda pendiente del diseño y ensayo de concurrencia de fase 8.
+
 ### Acceso invitado aprobado durante Hito4 (2026-11-14)
 
 Invitado es un visitante sin sesión ni identidad anónima de Firebase; FREE sigue siendo una cuenta gratuita autenticada. La portada, los temas públicos, el detalle público (título, descripción, fuente, fecha y enlace original) y las vistas lectoras de MBA admiten invitados. No se expone el cuerpo completo ni el análisis privado del artículo a visitantes; se respetan los bloqueos de la fuente.
@@ -69,6 +77,12 @@ Favoritos, ubicación y preferencias personales, generación/análisis/chat y b�
 El invitado recibe un aviso claro y acceso al formulario existente de inicio/registro al solicitar funciones personales o IA. Un logout vuelve a permitir la lectura pública y elimina datos privados de la sesión anterior. La invitación al registro no sustituye las denegaciones de las APIs. Esta ampliación no activa IA ni cambia límites de consumo.
 
 Ajuste de navegación aprobado tras la revisión del invitado: título, imagen y «Leer en el medio» abren la URL original válida en otra pestaña con un solo clic, manteniendo Verity y su aviso de inicio de sesión disponibles. «Analizar con IA» es una acción separada que requiere sesión. El mensaje permanece en Verity; no se inserta en webs de terceros. Los enlaces profundos /news/:id conservan el detalle público y las URLs originales inseguras no se usan como destino. El recorrido autenticado conserva su detalle interno.
+
+### Actualización lectora de noticias (revisión del 10 de diciembre de 2026)
+
+Invitados, FREE y PREMIUM comprueban la frescura de los RSS al abrir la aplicación, seleccionar una categoría pública, pulsar «Actualizar noticias» y recargar la página. El frontend muestra primero la caché/base de datos mediante GET. Después de disponer de la primera respuesta real, comprueba POST /api/news/refresh en segundo plano, sin bloquear la lectura. Si llegan novedades a una lista poblada, ofrece «Ver novedades» y conserva el orden hasta que el lector las solicite; si la categoría está vacía, vuelve a leerla una vez al finalizar la comprobación satisfactoria. Las siguientes páginas, favoritos, búsquedas y consultas de Local no generan esa solicitud. La actualización comparte una comprobación por categoría durante cinco minutos, agrupa solicitudes simultáneas y permite hasta dos cargas concurrentes. Si falla, espera treinta segundos antes de otra descarga; los datos guardados siguen disponibles. La acción manual vuelve al inicio del listado, respeta la identidad actual y no presenta éxito si solo pudo recuperar datos anteriores. El botón también está disponible para invitados.
+
+«Sincronizar fuentes» queda en «Mi Perfil», dentro de «Administración de fuentes» y únicamente para administradores verificados. Usa el endpoint administrativo existente con token Firebase vigente y conserva sus controles de autorización y frecuencia. Es la sincronización global del catálogo; el endpoint lector solo acepta categorías fijas, sin URL, parámetros force, claves ni opciones de modelos. Usa RSS directo de metadatos, sin descubrimiento Local, IA, indexación o Jina. GET sigue siendo lectura y no inicia trabajos: la comprobación es una solicitud POST explícita y limitada a treinta peticiones por minuto/IP. En el arnés offline se desactiva; UAT requiere activar RSS expresamente.
 
 ### AI Observer
 

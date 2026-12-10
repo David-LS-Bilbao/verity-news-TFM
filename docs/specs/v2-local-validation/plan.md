@@ -1,15 +1,19 @@
 # Plan de validación local de Verity News V2
 
-Versión documental: 9 de diciembre de 2026. Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David, fase 1 cerrada técnicamente con cadena integrada aislada y fase 2 en curso. La fase 1 usó fixtures; la [fase 2](phase2-progress.md) ya dispone de RSS y bases reales aisladas, pero mantiene pendientes de cierre. Véanse [cierre de fase 0](phase0-closeout.md) y [cierre de fase 1](phase1-closeout.md).
+Versión documental: 10 de diciembre de 2026 (actualización operativa local y autenticación). Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David, fase 1 cerrada técnicamente con cadena integrada aislada y fase 2 en curso. La fase 1 usó fixtures; la [fase 2](phase2-progress.md) ya dispone de RSS y bases reales aisladas, pero mantiene pendientes de cierre. Véanse [cierre de fase 0](phase0-closeout.md) y [cierre de fase 1](phase1-closeout.md).
 
 ## Reglas transversales
 
 - Fuentes: recorrer todos los feeds RSS configurados. La unidad de cobertura es cada feed, con su medio, fecha, resultado y causa si falla. Los medios inaccesibles no se simulan como disponibles.
-- Datos: noticias reales nuevas en bases V2 aisladas; Firebase staging para identidades efímeras propias; ningún seed, migración o purga en V1 o producción.
-- Coste: máximo único de 4,00 EUR acumulados para todo el proyecto, incluida V2. El registro prudente reserva 3,196341 EUR y deja 0,803659 EUR; no es factura conciliada. No crear un segundo saldo ni usar llamadas de pago sin preflight de tarifa, perfil, reserva, tamaño y parada.
+- Datos: noticias reales nuevas en bases V2 aisladas; perfil persistente local de [bases/copias/retención](local-persistence.md), separado de integración desechable; Firebase staging para identidades de prueba propias y la cuenta personal indicada explícitamente por David; ningún seed, migración o purga en V1 o producción.
+- Coste: máximo único de 4,00 EUR acumulados para todo el proyecto, incluida V2. Consultar el registro canónico de `tools/test-budget` para las reservas y el remanente vigente; las cifras históricas del arranque del plan no son un segundo saldo ni factura conciliada. No crear un segundo saldo ni usar llamadas de pago sin preflight de tarifa, perfil, reserva, tamaño y parada.
 - Calidad: hechos, citas y alcance de las fuentes requieren evaluación humana. Una salida técnicamente válida no es una salida editorialmente aceptable.
 - Seguridad: RSS, noticias, metadatos y URLs son entradas no confiables. La defensa de prompt injection, los permisos de servidor y la privacidad se prueban por separado.
 - Cada cambio registra SHA, entorno, datos, comando, resultado, incidencia y repetición afectada. Ninguna evidencia de otro SHA o de un mock sustituye la prueba real requerida.
+
+## Comprobación prioritaria de autenticación
+
+Antes de ampliar las pruebas por usuarios de fases 3/4, completar [Firebase local](firebase-local-auth.md): login Google real, registro/verificación/recuperación, cuenta admin personal con claim verificado y denegaciones. Se conserva la numeración y el alcance local. Las automatizaciones de roles siguen creando y retirando exclusivamente identidades efímeras propias; no revocan ni eliminan la cuenta de David.
 
 ## Fases y puertas
 

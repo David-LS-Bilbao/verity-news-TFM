@@ -4,13 +4,17 @@ Este archivo guía la preparación de lotes; no autoriza por sí solo ingesta, m
 
 ## Registro por ejecución
 
-Identificador; fase; fecha; rama/SHA; componente; entorno; identificador de base desechable; feed/medio o corpus; modelo/versión/prompt cuando aplique; comando; límites y presupuesto reservados; resultado esperado/observado; incidencias; evidencia saneada; recursos propios eliminados. No incluir claves, tokens, datos de pago ni cuerpos íntegros protegidos.
+Identificador; fase; fecha; rama/SHA; componente; entorno; identificador y perfil de base (persistente o desechable, sin confundir sus destinos); feed/medio o corpus; modelo/versión/prompt cuando aplique; comando; límites y presupuesto reservados; resultado esperado/observado; incidencias; evidencia saneada; recursos propios eliminados. No incluir claves, tokens, datos de pago ni cuerpos íntegros protegidos.
 
 ## RSS, extracción y persistencia
 
 - Inventariar los feeds configurados en Verity y MBA antes de arrancar la ingesta. Registrar para cada uno medio, URL canónica identificada, disponibilidad, última fecha observada y número de elementos válidos/inválidos. No hacer peticiones ilimitadas ni eludir paywalls.
 - Contrastar una muestra de noticias con el origen: título, fecha, medio, enlace y texto efectivamente disponible. Distinguir metadatos, extracto y cuerpo; comprobar errores de red, formato y Jina sin atribuirles contenido inexistente.
 - Repetir una ingesta acotada para detectar duplicados, cambios y reintentos. Verificar DB Verity y MBA por separado y que las vistas lectoras no disparan mutaciones.
+
+## Persistencia y autenticación local
+
+Usar [el perfil persistente](local-persistence.md) para conservar el corpus lector y [la guía Firebase](firebase-local-auth.md) antes de UAT con cuentas reales. Las pruebas destructivas, seeds, resets, revocaciones y limpieza del harness siguen en recursos desechables o identidades efímeras propias; nunca aplicarlas al corpus persistente o a la cuenta personal administradora. Retención en preview, sin borrar. Una identidad Google real no acredita permisos de administración; comprobar token renovado, rol actual y denegaciones por separado.
 
 ## IA y modelos
 

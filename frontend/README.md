@@ -1,3 +1,11 @@
+# Frontend de Verity V2 local
+
+Para el entorno integrado habitual usa [el perfil persistente](../docs/specs/v2-local-validation/local-persistence.md) desde la raíz; sirve la aplicación en `http://127.0.0.1:3164` con Firebase de staging, APIs y datos conservados. No lanzar otro Next ni compartir su build mientras el perfil esté activo.
+
+Firebase requiere siempre las seis variables públicas `NEXT_PUBLIC_FIREBASE_*` de [la guía](../docs/specs/v2-local-validation/firebase-local-auth.md); no hay respaldo al proyecto de V1. El lanzador integrado inyecta la configuración pública contrastada del mismo staging. Para desarrollo independiente preparar esos valores explícitamente y reconstruir al cambiar el entorno; nunca incluir claves privadas Admin en el frontend. Google necesita proveedor activo y dominio autorizado. Verificación, recuperación y permisos tienen evidencias y límites en esa guía.
+
+## Referencia Next.js
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
