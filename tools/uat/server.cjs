@@ -9,7 +9,7 @@ const MODEL_PATHS=new Set(['/v1beta/models/gemini-embedding-001:embedContent','/
 function plan(){return{version:'verity-local-uat-server/v1',defaultConnects:false,host:'127.0.0.1',ports:{verity:3160,mba:3162},legacyAI:false,ragModels:['gemini-embedding-001','gemini-2.5-flash-lite'],budget:AUTHORIZATION,production:false};}
 function configuration(kind,env=process.env){
  if(!['verity','mba'].includes(kind))throw Error('Unknown UAT server');
- const url=requireIntegrationDatabase({module:kind,env});
+ const url=env.VERITY_LOCAL_PERSISTENT==='true'?require('../local/settings.cjs').requireLocalDatabase(kind,env):requireIntegrationDatabase({module:kind,env});
  for(const key of ['VERITY_AI_ENABLED','VERITY_BACKGROUND_JOBS_ENABLED','VERITY_VECTOR_BOOTSTRAP_ENABLED','VERITY_PRICING_BOOTSTRAP_ENABLED','MBA_PRICING_BOOTSTRAP_ENABLED'])if(env[key]!=='false')throw Error('Explicit disabled legacy capabilities required');
  if(env.FIREBASE_PROJECT_ID!=='verity-news-staging-768c7'||env.BIAS_AI_PROVIDER!=='disabled')throw Error('Explicit staging and disabled MBA AI required');
  if(env.DATABASE_URL!==undefined&&env.DATABASE_URL!==url)throw Error('Conflicting disposable database');
@@ -22,6 +22,7 @@ function configuration(kind,env=process.env){
    throw Error('Explicit guarded local RAG required');
   }
  }
+ if(env.VERITY_UAT_LIVE_RSS==='true'&&(kind!=='verity'||!offlineAi||!/^[a-f0-9-]{36}$/.test(env.VERITY_UAT_SESSION||'')))throw Error('Live RSS requires an explicit offline UAT session');
  return{kind,url,port:kind==='verity'?3160:3162,rag:kind==='verity'&&!offlineAi};
 }
 function category(input,options,{rag=false}={}){
@@ -52,16 +53,21 @@ function loadApplication(kind,env){
  const root=path.resolve(__dirname,'../..'),base=path.join(root,kind==='verity'?'backend':'media-bias-atlas/backend'),req=createRequire(path.join(base,'package.json'));
  req('ts-node').register({project:path.join(base,'tsconfig.json')});
  const {createServer}=req(path.join(base,'src/infrastructure/http/server.ts'));
- let app;
+ let app,rss;
  if(kind==='verity'){
   const {DependencyContainer}=req(path.join(base,'src/infrastructure/config/dependencies.ts')),container=DependencyContainer.getInstance();
   const {createSemanticRuntime}=req(path.join(base,'src/infrastructure/rag/semantic-runtime.factory.ts'));
   const {SearchNewsUseCase}=req(path.join(base,'src/application/use-cases/search-news.usecase.ts')),{ChatArticleUseCase}=req(path.join(base,'src/application/use-cases/chat-article.usecase.ts')),{ChatGeneralUseCase}=req(path.join(base,'src/application/use-cases/chat-general.usecase.ts'));
   const {SearchController}=req(path.join(base,'src/infrastructure/http/controllers/search.controller.ts')),{ChatController}=req(path.join(base,'src/infrastructure/http/controllers/chat.controller.ts')),{QuotaService}=req(path.join(base,'src/domain/services/quota.service.ts'));
   const semantic=createSemanticRuntime(container.prisma,true,env);
-  app=createServer({searchController:new SearchController(new SearchNewsUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),container.newsRepository),chatController:new ChatController(new ChatArticleUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),new ChatGeneralUseCase(container.geminiClient),new QuotaService())});
+  const {EnsureNewsFreshnessUseCase}=req(path.join(base,'src/application/use-cases/ensure-news-freshness.usecase.ts'));
+  const {NewsRefreshController}=req(path.join(base,'src/infrastructure/http/controllers/news-refresh.controller.ts'));
+  const ingestOverride={};
+  if(env.VERITY_UAT_LIVE_RSS==='true'){rss=require('./rss.cjs').createService(env);const {IngestController}=req(path.join(base,'src/infrastructure/http/controllers/ingest.controller.ts'));ingestOverride.ingestController=new IngestController(rss);}
+  ingestOverride.newsRefreshController=new NewsRefreshController(new EnsureNewsFreshnessUseCase(rss?category=>rss.execute({category}):null));
+  app=createServer({...ingestOverride,searchController:new SearchController(new SearchNewsUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),container.newsRepository),chatController:new ChatController(new ChatArticleUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),new ChatGeneralUseCase(container.geminiClient),new QuotaService())});
  }else app=createServer();
- return{app,async disconnect(){const singleton=req(path.join(base,kind==='verity'?'src/infrastructure/persistence/prisma.client.ts':'src/infrastructure/database/prismaClient.ts'));if(singleton.closePrismaClient)await singleton.closePrismaClient();else{const prisma=singleton.prisma||singleton.default;if(prisma?.$disconnect)await prisma.$disconnect();}}};
+ return{app,startBackground(){rss?.start();},stopBackground(){return rss?.close();},async disconnect(){await rss?.close();const singleton=req(path.join(base,kind==='verity'?'src/infrastructure/persistence/prisma.client.ts':'src/infrastructure/database/prismaClient.ts'));if(singleton.closePrismaClient)await singleton.closePrismaClient();else{const prisma=singleton.prisma||singleton.default;if(prisma?.$disconnect)await prisma.$disconnect();}}};
 }
 async function start(kind,env=process.env,dependencies={}){
  let phase='guard',network,runtime,server;
@@ -69,10 +75,10 @@ async function start(kind,env=process.env,dependencies={}){
   const config=configuration(kind,env);env.DATABASE_URL=config.url;env.DIRECT_URL=config.url;env.NODE_ENV='production';
   phase='network-policy';network=networkGuard({rag:config.rag});
   phase='dependency-container';runtime=(dependencies.loadApplication||loadApplication)(kind,env);
-  server=(dependencies.createHttpServer||http.createServer)((request,response)=>{if(request.url==='/__harness/network'){response.setHeader('Content-Type','application/json');response.setHeader('Cache-Control','no-store');response.end(JSON.stringify(network.state));return;}runtime.app(request,response);});
-  phase='listen';await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,'127.0.0.1',resolve);});
+  server=(dependencies.createHttpServer||http.createServer)((request,response)=>{if(env.VERITY_LOCAL_PERSISTENT==='true'&&request.url!=='/health'&&request.url!=='/__harness/network'&&require('../local/runtime.cjs').maintenanceActive(env)){response.statusCode=503;response.setHeader('Retry-After','5');response.setHeader('Content-Type','application/json');response.end(JSON.stringify({success:false,error:'Local database maintenance in progress'}));return;}if(request.url==='/__harness/network'){response.setHeader('Content-Type','application/json');response.setHeader('Cache-Control','no-store');response.end(JSON.stringify(network.state));return;}runtime.app(request,response);});
+  phase='listen';await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(config.port,'127.0.0.1',resolve);});runtime.startBackground?.();
   let closing;const stop=()=>void close().then(()=>process.exit(0),()=>process.exit(1));const input=chunk=>{if(chunk.trim()==='stop')stop();};
-  const close=()=>closing||(closing=new Promise(resolve=>server.close(resolve)).then(async()=>{try{await runtime.disconnect();}finally{network.restore();if(dependencies.manageSignals!==false){process.removeListener('SIGTERM',stop);process.removeListener('SIGINT',stop);process.stdin.removeListener('data',input);process.stdin.pause();}}}));
+  const close=()=>closing||(closing=Promise.resolve().then(()=>runtime.stopBackground?.()).then(()=>new Promise(resolve=>server.close(resolve))).then(async()=>{try{await runtime.disconnect();}finally{network.restore();if(dependencies.manageSignals!==false){process.removeListener('SIGTERM',stop);process.removeListener('SIGINT',stop);process.stdin.removeListener('data',input);process.stdin.pause();}}}));
   if(dependencies.manageSignals!==false){process.once('SIGTERM',stop);process.once('SIGINT',stop);process.stdin.setEncoding('utf8');process.stdin.on('data',input);process.stdin.resume();}
   return{close,network:network.state};
  }catch(error){try{await runtime?.disconnect();}finally{network?.restore();}if(error&&typeof error==='object')error.startupPhase=phase;throw error;}

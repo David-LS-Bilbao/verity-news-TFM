@@ -11,3 +11,12 @@ test('offline access page describes the cached analysis and disabled provider',(
  assert.match(html,/generación de IA y las ingestas están desactivadas/u);
  assert.doesNotMatch(html,/usan IA real/u);
 });
+
+
+test('live RSS page separates real feeds and disabled AI and documents administrator sync',()=>{
+ const html=local.page([],'00000000-0000-4000-8000-000000000000',{offlineAi:true,liveRss:true});
+ assert.match(html,/RSS reales activos/u);assert.match(html,/cada 30 minutos/u);assert.match(html,/perfil administrador/u);assert.match(html,/IA permanece desactivada/u);
+ assert.doesNotMatch(html,/ingestas están desactivadas/u);assert.doesNotMatch(html,/Hito 4/u);
+});
+
+test('live RSS launch requires offline AI before reading private configuration',async()=>{await assert.rejects(local.start({}, {liveRss:true}),/Live RSS requires --offline-ai/);});

@@ -41,3 +41,13 @@ test('listen failure restores network wrappers and disconnects the actual inject
  const original=globalThis.fetch;let disconnected=0;const httpServer=new EventEmitter();httpServer.listen=()=>httpServer.emit('error',Object.assign(Error('fixture failure'),{code:'EADDRINUSE'}));
  await assert.rejects(server.start('verity',environment(),{manageSignals:false,loadApplication:()=>({app:()=>{},disconnect:async()=>{disconnected++;}}),createHttpServer:()=>httpServer}),error=>error.code==='EADDRINUSE'&&error.startupPhase==='listen');assert.equal(disconnected,1);assert.equal(globalThis.fetch,original);
 });
+
+
+test('live RSS requires a session UUID and offline providers, keeping HTTP network guards unchanged',()=>{
+ const offline={...environment(),VERITY_UAT_OFFLINE_AI:'true',VERITY_SEMANTIC_MODE:'off',VERITY_LOCAL_AI_TEST_BUDGET:undefined,GEMINI_API_KEY:'',VERITY_UAT_LIVE_RSS:'true',VERITY_UAT_SESSION:'00000000-0000-4000-8000-000000000001'};
+ const settings=server.configuration('verity',offline);assert.equal(settings.rag,false);
+ assert.equal(server.allowedOutbound('https://feeds.elpais.com/rss',{},settings),false);
+ assert.throws(()=>server.configuration('verity',{...offline,VERITY_UAT_SESSION:undefined}));
+ assert.throws(()=>server.configuration('verity',{...environment(),VERITY_UAT_LIVE_RSS:'true',VERITY_UAT_SESSION:offline.VERITY_UAT_SESSION}));
+ assert.throws(()=>server.configuration('mba',{...offline,MBA_TEST_DATABASE_URL:environment('mba').MBA_TEST_DATABASE_URL}));
+});
