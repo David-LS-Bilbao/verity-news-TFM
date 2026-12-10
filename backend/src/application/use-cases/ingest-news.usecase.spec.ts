@@ -170,6 +170,32 @@ describe('IngestNewsUseCase', () => {
   });
 
   describe('Successful ingestion scenarios', () => {
+    it('mantiene Nacional sin noticias de rutas internacionales y usa el nombre real del medio', async () => {
+      const payload = await mockNewsAPIClient.fetchTopHeadlines();
+      payload.articles[0].url = 'https://www.europapress.es/internacional/noticia-israel.html';
+      payload.articles[1].url = 'https://elpais.com/espana/noticia.html';
+      payload.articles[1].source.name = 'feeds.elpais.com';
+      vi.spyOn(mockNewsAPIClient, 'fetchTopHeadlines').mockResolvedValue(payload);
+      const result = await useCase.execute({ category: 'espana' });
+      expect(result.totalFetched).toBe(1);
+      expect(await mockArticleRepository.findByUrl(payload.articles[0].url)).toBeNull();
+      expect((await mockArticleRepository.findByUrl(payload.articles[1].url))?.source).toBe('El País');
+    });
+
+    it('guarda el enriquecimiento de imagen sin reemplazar el contenido RSS', async () => {
+      const enrich = vi.fn(async (articles) => articles.map((article: any) => ({ ...article, urlToImage: 'https://images.example/editorial.jpg' })));
+      const instance = new IngestNewsUseCase(mockNewsAPIClient, mockArticleRepository, mockPrisma as unknown as PrismaClient, undefined, undefined, { enrich });
+      const result = await instance.execute({ category: 'tecnologia' });
+      expect(result.success).toBe(true);
+      const saved = await mockArticleRepository.findByUrl('https://example.com/article1');
+      expect(saved?.urlToImage).toBe('https://images.example/editorial.jpg');
+      expect(saved?.content).toBe('Content 1');
+    });
+
+    it('mantiene las noticias si el enriquecimiento de imágenes falla', async () => {
+      const instance = new IngestNewsUseCase(mockNewsAPIClient, mockArticleRepository, mockPrisma as unknown as PrismaClient, undefined, undefined, { enrich: vi.fn().mockRejectedValue(new Error('metadata unavailable')) });
+      expect((await instance.execute({ category: 'tecnologia' })).newArticles).toBe(2);
+    });
     it('should ingest new articles successfully', async () => {
       const request = {
         category: 'tecnologia', // Spanish category

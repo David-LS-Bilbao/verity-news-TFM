@@ -21,7 +21,8 @@ import { ScrollToTop } from '@/components/ui/scroll-to-top';
 import { WarmUpBanner } from '@/components/ui/warm-up-banner';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNewsInfinite } from '@/hooks/useNewsInfinite';
-import { useInvalidateNews } from '@/hooks/useNews';
+import { useInvalidateNews, useNewsRefresh } from '@/hooks/useNews';
+import { canRefreshNews } from '@/lib/news-freshness';
 import { useBackendStatus } from '@/hooks/useBackendStatus';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { groupArticlesByDate } from '@/lib/date-utils';
@@ -97,7 +98,7 @@ function InfiniteScrollSentinel({ hasNextPage, isFetchingNextPage, fetchNextPage
 function getTopicTitle(topic: string | null): string {
   const titleMap: Record<string, string> = {
     'general': 'Últimas Noticias',
-    'espana': 'Noticias de España',
+    'espana': 'Noticias nacionales',
     'internacional': 'Noticias Internacionales',
     'local': 'Actualidad Local',
     'economia': 'Economía',
@@ -170,10 +171,29 @@ function HomeContent() {
     error: queryError,
     fetchNextPage,
     hasNextPage,
+    isCheckingFreshness = false,
+    hasFreshNews = false,
+    freshnessUnavailable = false,
   } = useNewsInfinite({
     category: topic, // El hook todavía espera 'category', pero le pasamos 'topic'
     limit: INFINITE_PAGE_SIZE, // Páginas de 20 artículos
   });
+
+  const readerRefresh = useNewsRefresh();
+  const freshnessScope = `${user?.uid ?? 'anon'}:${topic}`;
+  const [freshnessAction, setFreshnessAction] = useState({ scope: '', busy: false, error: '' });
+  const freshnessActionCurrent = freshnessAction.scope === freshnessScope;
+  async function showFreshNews() {
+    if (freshnessActionCurrent && freshnessAction.busy) return;
+    const scope = freshnessScope;
+    setFreshnessAction({ scope, busy: true, error: '' });
+    try {
+      await readerRefresh.refresh(topic);
+      setFreshnessAction(previous => previous.scope === scope ? { scope, busy: false, error: '' } : previous);
+    } catch {
+      setFreshnessAction(previous => previous.scope === scope ? { scope, busy: false, error: 'No se pudieron comprobar las novedades. Puedes seguir leyendo las noticias guardadas.' } : previous);
+    }
+  }
 
   // Flatten pages into single array + remove duplicates (Sprint 20 FIX)
   const newsData = data ? {
@@ -220,7 +240,7 @@ function HomeContent() {
 
   // =========================================================================
   // Invalidar caché de React Query al cambiar de topic
-  // El backend auto-fill se encarga de ingestar si la categoría está vacía
+  // RSS freshness is checked independently after the saved list becomes available
   // =========================================================================
   const isFirstMount = useRef(true);
   useEffect(() => {
@@ -295,6 +315,7 @@ function HomeContent() {
     <div className="flex h-screen bg-zinc-50 dark:bg-zinc-950">
       {/* Sidebar */}
       <Sidebar
+        currentCategory={topic}
         onOpenSources={() => setIsSourcesOpen(true)}
         onOpenChat={() => user ? setIsChatOpen(true) : router.push('/login')}
         isMobileOpen={isMobileSidebarOpen}
@@ -393,6 +414,29 @@ function HomeContent() {
               <GuestAccessPrompt reason={topic === 'favorites' ? 'Inicia sesión para guardar y consultar tus favoritos.' : 'Inicia sesión para personalizar las noticias de tu ubicación.'} />
             ) : <>
 
+            {canRefreshNews(topic) && (
+              <div className="mx-auto mb-4 min-h-16 max-w-7xl sm:min-h-12" aria-live="polite">
+                {hasFreshNews ? (
+                  <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm dark:border-blue-800 dark:bg-blue-950">
+                    <span className="min-w-0 flex-1">Hay noticias nuevas disponibles.</span>
+                    <Button size="sm" onClick={() => void showFreshNews()} disabled={freshnessActionCurrent && freshnessAction.busy}>
+                      {freshnessActionCurrent && freshnessAction.busy ? 'Actualizando…' : 'Ver novedades'}
+                    </Button>
+                  </div>
+                ) : isCheckingFreshness ? (
+                  <p role="status" className="py-3 text-sm text-muted-foreground">
+                    {newsData && newsData.data.length === 0 ? 'Buscando las primeras noticias…' : 'Comprobando noticias recientes…'}
+                  </p>
+                ) : freshnessUnavailable ? (
+                  <div role="status" className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+                    <span>No se pudieron comprobar las novedades. Se muestran las noticias guardadas.</span>
+                    <Button size="sm" variant="outline" onClick={() => void showFreshNews()} disabled={freshnessActionCurrent && freshnessAction.busy}>Reintentar</Button>
+                  </div>
+                ) : null}
+                {freshnessActionCurrent && freshnessAction.error && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{freshnessAction.error}</p>}
+              </div>
+            )}
+
             {/* Error State - solo mostrar si backend está ready (errores reales, no cold start) */}
             {error && backendStatus === 'ready' && (
               <div className="max-w-2xl mx-auto p-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
@@ -410,7 +454,7 @@ function HomeContent() {
             )}
 
             {/* Empty State */}
-            {!error && newsData && newsData.data.length === 0 && !isFetching && backendStatus === 'ready' && (
+            {!error && newsData && newsData.data.length === 0 && !isFetching && !isCheckingFreshness && backendStatus === 'ready' && (
               <div className="max-w-2xl mx-auto text-center py-16">
                 <div className="text-6xl mb-4">
                   {topic === 'favorites' ? '❤️' : '📰'}
@@ -418,7 +462,9 @@ function HomeContent() {
                 <h2 className="text-2xl font-bold text-zinc-900 dark:text-white mb-2">
                   {topic === 'favorites'
                     ? 'No tienes favoritos todavía'
-                    : `No hay noticias de ${getTopicTitle(topic)}`}
+                    : topic === 'espana'
+                      ? 'No hay noticias nacionales'
+                      : `No hay noticias de ${getTopicTitle(topic)}`}
                 </h2>
                 <p className="text-muted-foreground mb-6">
                   {topic === 'favorites'

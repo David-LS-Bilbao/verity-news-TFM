@@ -38,7 +38,9 @@ function reportFile(raw) {
   if (!file.startsWith(path.join(ROOT, 'tmp/real-sources') + path.sep) || !path.basename(file).startsWith('catalog-phase2-')) throw Error('Invalid catalog report location');
   if (fs.statSync(file).size > 2_000_000) throw Error('Catalog report exceeds 2 MB');
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (data.version !== 'verity-v2-rss-catalog-probe/v1' || data.counts?.verityEntries !== 83 || data.counts?.mbaEntries !== 85 || data.results?.length !== 154 || data.paidAiCalls !== 0 || data.databaseWrites !== 0) throw Error('Catalog report does not match the reviewed phase 2 inventory');
+  const uniqueUrls = data.counts?.uniqueUrls ?? 154;
+  // 154 is the archived inventory; 153 shares Europa Press Nacional across two topics.
+  if (data.version !== 'verity-v2-rss-catalog-probe/v1' || data.counts?.verityEntries !== 83 || data.counts?.mbaEntries !== 85 || ![153, 154].includes(uniqueUrls) || data.results?.length !== uniqueUrls || data.paidAiCalls !== 0 || data.databaseWrites !== 0) throw Error('Catalog report does not match the reviewed phase 2 inventory');
   return file;
 }
 

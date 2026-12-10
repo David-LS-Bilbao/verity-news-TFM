@@ -98,6 +98,7 @@ model Article {
 
   // Relations
   favorites Favorite[]
+  categoryMemberships ArticleCategory[]
   ragEmbeddingJobs RagEmbeddingJob[]
 
   @@index([publishedAt])
@@ -108,6 +109,16 @@ model Article {
   @@index([accessStatus])
   @@index([analysisBlocked])
   @@map("articles")
+}
+
+model ArticleCategory {
+  articleId String
+  category  String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, category])
+  @@index([category, articleId])
+  @@map("article_categories")
 }
 
 // ==========================================

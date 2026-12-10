@@ -9,7 +9,7 @@
  * SPRINT 22: Actualizado para aceptar cualquier topic (string) en lugar de CategoryId
  */
 
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import {
   fetchNews,
   fetchNewsByCategory,
@@ -18,6 +18,8 @@ import {
 } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useBackendStatus } from '@/hooks/useBackendStatus';
+import { canRefreshNews } from '@/lib/news-freshness';
+import { preserveAppliedFreshness, useReaderFreshness } from '@/hooks/useReaderFreshness';
 
 export interface UseNewsInfiniteParams {
   category?: string; // Sprint 22: Cambiado de CategoryId a string para soportar topics dinámicos
@@ -29,11 +31,13 @@ export function useNewsInfinite(params: UseNewsInfiniteParams = {}) {
   const { getToken, user, loading: authLoading } = useAuth();
   const { isReady: backendReady } = useBackendStatus();
   const requiresAuth = category === 'local' || category === 'favorites';
+  const queryClient = useQueryClient();
+  const queryKey = ['news-infinite', category, limit, user?.uid ?? 'anon'];
 
-  const staleTime = (category as string) === 'favorites' ? 2 * 60 * 1000 : undefined;
+  const staleTime = canRefreshNews(category) ? 0 : (category as string) === 'favorites' ? 2 * 60 * 1000 : undefined;
 
-  return useInfiniteQuery<NewsResponse>({
-    queryKey: ['news-infinite', category, limit, user?.uid ?? 'anon'],
+  const query = useInfiniteQuery<NewsResponse>({
+    queryKey,
 
     queryFn: async ({ pageParam = 0 }) => {
       const offset = pageParam as number;
@@ -54,7 +58,8 @@ export function useNewsInfinite(params: UseNewsInfiniteParams = {}) {
         result = await fetchNewsByCategory(category, limit, offset, token);
       }
 
-      return result;
+      const previous = offset === 0 ? queryClient.getQueryData<InfiniteData<NewsResponse>>(queryKey)?.pages[0] : undefined;
+      return preserveAppliedFreshness(result, previous);
     },
 
     initialPageParam: 0,
@@ -67,6 +72,11 @@ export function useNewsInfinite(params: UseNewsInfiniteParams = {}) {
     },
 
     staleTime,
+    refetchOnMount: canRefreshNews(category) ? 'always' : true,
+    refetchOnWindowFocus: canRefreshNews(category) ? false : undefined,
     enabled: backendReady && !authLoading && !!category && (!requiresAuth || !!user),
   });
+  const freshness = useReaderFreshness({ category, identity: user?.uid ?? 'anon',
+    enabled: backendReady && !authLoading, firstPage: query.data?.pages[0], refetch: query.refetch });
+  return { ...query, ...freshness };
 }

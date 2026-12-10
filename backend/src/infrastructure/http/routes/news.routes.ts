@@ -7,6 +7,8 @@
  */
 
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { NewsRefreshController } from '../controllers/news-refresh.controller';
 import { NewsController } from '../controllers/news.controller';
 import { authenticate, optionalAuthenticate } from '../middleware/auth.middleware';
 
@@ -16,8 +18,15 @@ export class NewsRoutes {
     return router;
   }
 
-  static createRoutes(newsController: NewsController): Router {
+  static createRoutes(newsController: NewsController, freshness?: NewsRefreshController): Router {
     const router = Router();
+
+    // Bounded per-IP checks share a process-wide per-category freshness cache.
+    router.post('/refresh', rateLimit({ windowMs: 60_000, max: 30, standardHeaders: true, legacyHeaders: false,
+      message: { success: false, error: 'Too many news freshness checks' } }), (req, res) => {
+      if (!freshness) { res.status(503).json({ success: false, error: 'News refresh unavailable' }); return; }
+      return freshness.refresh(req, res);
+    });
 
     // PATCH /api/news/:id/favorite - Toggle favorite (REQUIRES AUTH for per-user isolation)
     router.patch('/:id/favorite', authenticate, newsController.toggleFavorite.bind(newsController));
@@ -37,6 +46,6 @@ export class NewsRoutes {
 }
 
 // Legacy export for backward compatibility
-export function createNewsRoutes(newsController: NewsController): Router {
-  return NewsRoutes.createRoutes(newsController);
+export function createNewsRoutes(newsController: NewsController, freshness?: NewsRefreshController): Router {
+  return NewsRoutes.createRoutes(newsController, freshness);
 }

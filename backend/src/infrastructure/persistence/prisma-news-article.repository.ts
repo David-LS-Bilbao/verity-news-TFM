@@ -12,6 +12,7 @@ import {
 import { NewsArticle } from '../../domain/entities/news-article.entity';
 import { DatabaseError } from '../../domain/errors/infrastructure.error';
 import { ArticleMapper } from './article-mapper';
+import { articleCategoryWhere, articleCategorySql } from './article-category-filter';
 
 export class PrismaNewsArticleRepository implements INewsArticleRepository {
   private readonly mapper = new ArticleMapper();
@@ -20,7 +21,7 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
 
   async save(article: NewsArticle): Promise<void> {
     try {
-      await this.prisma.article.upsert(this.mapper.toUpsertData(article));
+      await this.upsertArticle(this.mapper.toUpsertData(article));
     } catch (error) {
       throw new DatabaseError(
         `Failed to save article: ${(error as Error).message}`,
@@ -101,7 +102,17 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
           delete update.analyzedAt;
           delete update.internalReasoning;
         }
-        await this.prisma.article.upsert({ where, update, create });
+        // Ingestion is not authoritative for extracted bodies, paywall decisions or favorites.
+        // Metadata-only refreshes must not undo those independently persisted decisions.
+        delete update.content;
+        delete update.accessStatus;
+        delete update.accessReason;
+        delete update.analysisBlocked;
+        delete update.isFavorite;
+        if (article.description === null) delete update.description;
+        // A feed without a photo must not erase one recovered from another feed.
+        if (article.urlToImage === null) delete update.urlToImage;
+        await this.upsertArticle({ where, update, create });
       }
 
       console.log(`[Repository] UPSERT completado exitosamente para ${articles.length} articulos`);
@@ -304,95 +315,8 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
         return this.findFavoritesByUser(userId, limit, offset);
       }
 
-      const where = this.buildWhereClause({ category });
-
-      console.log(`[Repository.findAll] Query params:`, { limit, offset, category, onlyFavorites, userId: userId ? '***' : undefined });
-
-      // =========================================================================
-      // SPRINT 18.3: SOURCE INTERLEAVING (Round Robin) - UX Improvement
-      // Sprint 34 FIX: Only apply round robin on first page (offset=0)
-      // =========================================================================
-      // PROBLEMA: Articles from the same source appear clustered together,
-      // creating a "clumping" effect that reduces perceived variety.
-      //
-      // SOLUCIÓN: Fetch more articles than requested, group by source,
-      // and interleave them using Round Robin algorithm.
-      //
-      // BENEFICIO: Users see a diverse mix of sources, improving UX and
-      // perceived content variety while maintaining chronological relevance.
-      //
-      // BUG FIX (Sprint 34): Round robin + buffer causes duplicates in pagination.
-      // SOLUTION: Only apply round robin on first page (offset=0).
-      // Subsequent pages use normal pagination to avoid overlap.
-      // =========================================================================
-
-      // Sprint 34: Skip round robin for pagination (offset > 0)
-      const useRoundRobin = offset === 0;
-
-      // 1. BUFFER: Fetch 3x more articles (minimum 60) for diversity (only on first page)
-      const bufferSize = useRoundRobin ? Math.max(limit * 3, 60) : limit;
-
-      const articles = await this.prisma.article.findMany({
-        where,
-        orderBy: {
-          publishedAt: 'desc',
-        },
-        take: bufferSize,
-        skip: offset,
-      });
-
-      console.log(`[Repository.findAll] Fetched ${articles.length} articles (buffer=${bufferSize}, roundRobin=${useRoundRobin})`);
-
-      if (articles.length === 0) {
-        return [];
-      }
-
-      let finalArticles: typeof articles;
-
-      if (useRoundRobin) {
-        // FIRST PAGE: Apply round robin interleaving for source diversity
-        // 2. GROUP BY SOURCE: Maintain chronological order within each group
-        const sourceGroups = new Map<string, typeof articles>();
-
-        for (const article of articles) {
-          const source = article.source;
-          if (!sourceGroups.has(source)) {
-            sourceGroups.set(source, []);
-          }
-          sourceGroups.get(source)!.push(article);
-        }
-
-        console.log(`[Repository.findAll] Grouped into ${sourceGroups.size} sources:`,
-          Array.from(sourceGroups.entries()).map(([src, arts]) => `${src}:${arts.length}`).join(', ')
-        );
-
-        // 3. ROUND ROBIN INTERLEAVING: Mix sources evenly
-        const interleavedArticles: typeof articles = [];
-        const sourceIterators = Array.from(sourceGroups.values());
-        let round = 0;
-
-        while (interleavedArticles.length < limit && sourceIterators.some(group => group.length > 0)) {
-          for (const group of sourceIterators) {
-            if (interleavedArticles.length >= limit) break;
-
-            if (group.length > 0) {
-              const article = group.shift()!; // Take first (most recent in this source)
-              interleavedArticles.push(article);
-            }
-          }
-          round++;
-        }
-
-        console.log(`[Repository.findAll] Interleaved ${interleavedArticles.length} articles in ${round} rounds`);
-        finalArticles = interleavedArticles;
-      } else {
-        // SUBSEQUENT PAGES: Normal pagination (no round robin to avoid duplicates)
-        finalArticles = articles.slice(0, limit);
-        console.log(`[Repository.findAll] Using normal pagination (no round robin)`);
-      }
-
-      // 4. CONVERT TO DOMAIN ENTITIES
-      let domainArticles = finalArticles.map((article) => this.mapper.toDomain(article));
+      const articles = await this.findRankedPage(articleCategorySql(category), limit, offset);
+      let domainArticles = articles.map(article => this.mapper.toDomain(article));
 
       // Enrich with per-user favorite status
       if (userId && domainArticles.length > 0) {
@@ -562,7 +486,7 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
       const favorites = await this.prisma.favorite.findMany({
         where: { userId },
         include: { article: true },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { articleId: 'asc' }],
         take: limit,
         skip: offset,
       });
@@ -619,64 +543,45 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
   private buildWhereClause(params: {
     category?: string;
   }): Prisma.ArticleWhereInput {
-    const where: Prisma.ArticleWhereInput = {};
-
-    if (params.category) {
-      where.OR = [
-        {
-          category: {
-            equals: params.category,
-            mode: 'insensitive',
-          },
-        },
-        {
-          category: {
-            contains: params.category,
-            mode: 'insensitive',
-          },
-        },
-      ];
-    }
-
-    return where;
+    return articleCategoryWhere(params.category);
   }
 
-  /**
-   * Interleave articles by source using round-robin and then apply pagination.
-   * This keeps source variety while preserving chronological order per source.
-   */
-  private interleaveBySource<T extends { source: string }>(
-    articles: T[],
-    limit: number,
-    offset: number
-  ): T[] {
-    if (articles.length === 0 || limit <= 0) {
-      return [];
+  /** One source sequence for every page, including sources outside the old first-page buffer. */
+  private async findRankedPage(predicate: Prisma.Sql, limit: number, offset: number): Promise<Prisma.ArticleGetPayload<{}>[]> {
+    const page = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      WITH ranked AS (
+        SELECT a.id,
+          ROW_NUMBER() OVER source_order AS source_rank,
+          FIRST_VALUE(a."publishedAt") OVER source_order AS source_newest,
+          FIRST_VALUE(a.id) OVER source_order AS source_first_id
+        FROM articles a
+        WHERE ${predicate}
+        WINDOW source_order AS (PARTITION BY a.source ORDER BY a."publishedAt" DESC, a.id ASC)
+      )
+      SELECT id FROM ranked
+      ORDER BY source_rank ASC, source_newest DESC, source_first_id ASC, id ASC
+      LIMIT ${limit} OFFSET ${offset}
+    `);
+    if (!page.length) return [];
+    const rows = await this.prisma.article.findMany({ where: { id: { in: page.map(row => row.id) } } });
+    const byId = new Map(rows.map(row => [row.id, row]));
+    return page.flatMap(row => {
+      const article = byId.get(row.id);
+      return article ? [article] : [];
+    });
+  }
+
+  private async upsertArticle(data: ReturnType<ArticleMapper['toUpsertData']>): Promise<void> {
+    try {
+      await this.prisma.article.upsert(data);
+    } catch (error) {
+      const conflict = error as { code?: string; meta?: { target?: unknown } };
+      const target = conflict?.meta?.target;
+      // Nested writes can race when two feeds first create the same URL.
+      // Retry the database upsert once; membership inserts remain idempotent.
+      if (conflict?.code !== 'P2002' || !(Array.isArray(target) ? target.includes('url') : target === 'articles_url_key')) throw error;
+      await this.prisma.article.upsert(data);
     }
-
-    const targetSize = offset + limit;
-    const sourceGroups = new Map<string, T[]>();
-
-    for (const article of articles) {
-      if (!sourceGroups.has(article.source)) {
-        sourceGroups.set(article.source, []);
-      }
-      sourceGroups.get(article.source)!.push(article);
-    }
-
-    const interleaved: T[] = [];
-    const sourceIterators = Array.from(sourceGroups.values());
-
-    while (interleaved.length < targetSize && sourceIterators.some(group => group.length > 0)) {
-      for (const group of sourceIterators) {
-        if (interleaved.length >= targetSize) break;
-        if (group.length > 0) {
-          interleaved.push(group.shift()!);
-        }
-      }
-    }
-
-    return interleaved.slice(offset, targetSize);
   }
 
   // =========================================================================
@@ -854,204 +759,56 @@ export class PrismaNewsArticleRepository implements INewsArticleRepository {
   // SPRINT 28 & 32: LOCAL NEWS SEARCH (Category-filtered + Progressive fallback)
   // =========================================================================
 
-  /**
-   * Helper: Query local articles by city name
-   */
-  private async queryCityArticles(city: string, limit: number): Promise<Prisma.ArticleGetPayload<{}>[]> {
-    if (!city || city.trim().length === 0) {
-      return [];
-    }
-
-    const normalized = this.normalizeText(city);
-    const variants = this.generateAccentVariants(normalized);
-
-    const searchFields = ['title', 'description', 'summary', 'content'] as const;
-    const cityConditions = searchFields.flatMap(field =>
-      variants.map(variant => ({
-        [field]: { contains: variant, mode: 'insensitive' as const }
-      }))
-    );
-
-    return this.prisma.article.findMany({
-      where: {
-        AND: [
-          { category: { equals: 'local', mode: 'insensitive' } },
-          { OR: cityConditions }
-        ]
-      },
-      orderBy: { publishedAt: 'desc' },
-      take: limit
-    });
+  private localFilters(term?: string): { where: Prisma.ArticleWhereInput; sql: Prisma.Sql } {
+    if (!term?.trim()) return { where: articleCategoryWhere('local'), sql: articleCategorySql('local') };
+    const variants = this.generateAccentVariants(this.normalizeText(term));
+    const fields = ['title', 'description', 'summary', 'content'] as const;
+    return {
+      where: { AND: [articleCategoryWhere('local'), { OR: fields.flatMap(field => variants.map(value => ({
+        [field]: { contains: value, mode: 'insensitive' as const },
+      }))) }] },
+      sql: Prisma.sql`${articleCategorySql('local')} AND (${Prisma.join(variants.map(value => {
+        const pattern = '%' + value + '%';
+        return Prisma.sql`(a.title ILIKE ${pattern} OR a.description ILIKE ${pattern} OR a.summary ILIKE ${pattern} OR a.content ILIKE ${pattern})`;
+      }), ' OR ')})`,
+    };
   }
 
-  /**
-   * Helper: Query local articles by province name
-   */
-  private async queryProvinceArticles(province: string, limit: number): Promise<Prisma.ArticleGetPayload<{}>[]> {
-    if (!province || province.trim().length === 0) {
-      return [];
+  private async localScope(location: ParsedLocation) {
+    for (const [scopeUsed, term] of [['city', location.city], ['province', location.province]] as const) {
+      if (!term?.trim()) continue;
+      const filters = this.localFilters(term);
+      const total = await this.prisma.article.count({ where: filters.where });
+      if (total >= 5) return { ...filters, scopeUsed, total };
     }
-
-    const normalized = this.normalizeText(province);
-    const variants = this.generateAccentVariants(normalized);
-
-    const searchFields = ['title', 'description', 'summary', 'content'] as const;
-    const provinceConditions = searchFields.flatMap(field =>
-      variants.map(variant => ({
-        [field]: { contains: variant, mode: 'insensitive' as const }
-      }))
-    );
-
-    return this.prisma.article.findMany({
-      where: {
-        AND: [
-          { category: { equals: 'local', mode: 'insensitive' } },
-          { OR: provinceConditions }
-        ]
-      },
-      orderBy: { publishedAt: 'desc' },
-      take: limit
-    });
+    const filters = this.localFilters();
+    return { ...filters, scopeUsed: 'general' as const, total: await this.prisma.article.count({ where: filters.where }) };
   }
 
-  /**
-   * Search articles in the 'local' category with progressive fallback.
-   *
-   * SPRINT 32 vNext: Progressive fallback strategy
-   * - LEVEL 1: Try city search (if >= MIN_RESULTS, return with scopeUsed: 'city')
-   * - LEVEL 2: Try province search (if >= MIN_RESULTS, return with scopeUsed: 'province')
-   * - LEVEL 3: Fallback to all local articles (scopeUsed: 'general')
-   */
   async searchLocalArticles(
     location: ParsedLocation,
     limit: number,
     offset: number,
     userId?: string
-  ): Promise<{ articles: NewsArticle[]; scopeUsed: 'city' | 'province' | 'region' | 'general' }> {
+  ): Promise<{ articles: NewsArticle[]; scopeUsed: 'city' | 'province' | 'region' | 'general'; total: number }> {
     try {
-      // Sprint 37: lowered from 8 → 5 to be more permissive with smaller cities
-      const MIN_RESULTS = 5;
-      const bufferSize = Math.max((offset + limit) * 3, 60);
-
-      console.log(`[Repository.searchLocalArticles] 📍 Location:`, location);
-
-      // LEVEL 1: Try city search
-      let candidates = await this.queryCityArticles(location.city, bufferSize);
-      console.log(`[Repository.searchLocalArticles]    🏙️  City "${location.city}": ${candidates.length} results`);
-
-      if (candidates.length >= MIN_RESULTS) {
-        const articles = this.interleaveBySource(candidates, limit, offset);
-        let domainArticles = articles.map(a => this.mapper.toDomain(a));
-
-        if (userId && domainArticles.length > 0) {
-          domainArticles = await this.enrichWithUserFavorites(domainArticles, userId);
-        } else {
-          domainArticles = domainArticles.map(a =>
-            NewsArticle.reconstitute({ ...a.toJSON(), isFavorite: false })
-          );
-        }
-
-        return { articles: domainArticles, scopeUsed: 'city' };
-      }
-
-      // LEVEL 2: Try province search
-      if (location.province) {
-        candidates = await this.queryProvinceArticles(location.province, bufferSize);
-        console.log(`[Repository.searchLocalArticles]    🗺️  Province "${location.province}": ${candidates.length} results`);
-
-        if (candidates.length >= MIN_RESULTS) {
-          const articles = this.interleaveBySource(candidates, limit, offset);
-          let domainArticles = articles.map(a => this.mapper.toDomain(a));
-
-          if (userId && domainArticles.length > 0) {
-            domainArticles = await this.enrichWithUserFavorites(domainArticles, userId);
-          } else {
-            domainArticles = domainArticles.map(a =>
-              NewsArticle.reconstitute({ ...a.toJSON(), isFavorite: false })
-            );
-          }
-
-          return { articles: domainArticles, scopeUsed: 'province' };
-        }
-      }
-
-      // LEVEL 3: Fallback to all local articles
-      console.log(`[Repository.searchLocalArticles]    🌍 Fallback: returning all local articles`);
-      candidates = await this.prisma.article.findMany({
-        where: { category: { equals: 'local', mode: 'insensitive' } },
-        orderBy: { publishedAt: 'desc' },
-        take: bufferSize
-      });
-
-      const articles = this.interleaveBySource(candidates, limit, offset);
-      let domainArticles = articles.map(a => this.mapper.toDomain(a));
-
-      if (userId && domainArticles.length > 0) {
-        domainArticles = await this.enrichWithUserFavorites(domainArticles, userId);
-      } else {
-        domainArticles = domainArticles.map(a =>
-          NewsArticle.reconstitute({ ...a.toJSON(), isFavorite: false })
-        );
-      }
-
-      return { articles: domainArticles, scopeUsed: 'general' };
+      const scope = await this.localScope(location);
+      const rows = await this.findRankedPage(scope.sql, limit, offset);
+      let articles = rows.map(row => this.mapper.toDomain(row));
+      if (userId && articles.length) articles = await this.enrichWithUserFavorites(articles, userId);
+      else articles = articles.map(article => NewsArticle.reconstitute({ ...article.toJSON(), isFavorite: false }));
+      return { articles, scopeUsed: scope.scopeUsed, total: scope.total };
     } catch (error) {
-      throw new DatabaseError(
-        `Failed to search local articles: ${(error as Error).message}`,
-        error as Error
-      );
+      throw new DatabaseError(`Failed to search local articles: ${(error as Error).message}`, error as Error);
     }
   }
 
   async countLocalArticles(city: string): Promise<number> {
     try {
-      if (!city || city.trim().length === 0) {
-        return 0;
-      }
-
-      const trimmedCity = city.trim();
-      const normalizedCity = this.normalizeText(trimmedCity);
-      const cityVariants = this.generateAccentVariants(normalizedCity);
-      const searchFields = ['title', 'description', 'summary', 'content'] as const;
-      const cityConditions = searchFields.flatMap(field =>
-        cityVariants.map(variant => ({
-          [field]: { contains: variant, mode: 'insensitive' as const }
-        }))
-      );
-
-      const filteredCount = await this.prisma.article.count({
-        where: {
-          AND: [
-            {
-              category: {
-                equals: 'local',
-                mode: 'insensitive',
-              },
-            },
-            { OR: cityConditions },
-          ],
-        },
-      });
-
-      if (filteredCount > 0) {
-        return filteredCount;
-      }
-
-      // Fallback count aligned with searchLocalArticles fallback behavior
-      return await this.prisma.article.count({
-        where: {
-          category: {
-            equals: 'local',
-            mode: 'insensitive',
-          },
-        },
-      });
+      if (!city?.trim()) return 0;
+      return (await this.localScope({ city })).total;
     } catch (error) {
-      throw new DatabaseError(
-        `Failed to count local articles: ${(error as Error).message}`,
-        error as Error
-      );
+      throw new DatabaseError(`Failed to count local articles: ${(error as Error).message}`, error as Error);
     }
   }
-
 }

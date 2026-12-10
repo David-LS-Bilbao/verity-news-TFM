@@ -93,6 +93,78 @@ describe('DirectSpanishRssClient', () => {
     expect(articleMediaThumb.urlToImage).toBe('https://img.com/3.jpg');
   });
 
+  it('extrae la miniatura anidada del vídeo de EL PAÍS como imagen editorial', () => {
+    const article = (client as any).transformRssItemToArticle({
+      title: 'Noticia nacional', link: 'https://elpais.com/espana/noticia.html',
+      mediaContent: { $: { url: 'https://vdmedia.elpais.com/video.mp4', type: 'video/mp4' },
+        'media:thumbnail': [{ $: { url: 'https://imagenes.elpais.com/foto.jpg?auth=public-signature' } }],
+      },
+    }, 'El País', 'elpais');
+    expect(article.urlToImage).toBe('https://imagenes.elpais.com/foto.jpg?auth=public-signature');
+  });
+
+  it('usa feeds nacionales y descarta rutas internacionales sin filtrar palabras del titular', async () => {
+    const base = { description: null, content: null, urlToImage: null, source: { id: 'europapress', name: 'Europa Press' }, author: null, publishedAt: '2026-12-09T12:00:00Z' };
+    const spy = vi.spyOn(client as any, 'fetchSingleFeed').mockResolvedValue([
+      { ...base, title: 'El Parlamento de Israel', url: 'https://www.europapress.es/internacional/noticia-israel.html' },
+      { ...base, title: 'El Congreso español debate sobre Israel', url: 'https://www.europapress.es/nacional/noticia-congreso.html' },
+    ]);
+    const result = await client.fetchTopHeadlines({ category: 'espana', pageSize: 10 });
+    expect(spy.mock.calls.some(([url]) => url.includes('ch=00069'))).toBe(false);
+    expect(spy.mock.calls.some(([url]) => url.includes('ch=00066'))).toBe(true);
+    expect(result.articles.every(article => new URL(article.url).pathname.startsWith('/nacional/'))).toBe(true);
+    expect(result.articles[0].title).toContain('Israel');
+  });
+
+  it('extrae la imagen HTML del RSS y descarta píxeles, vídeos y URLs inseguras', () => {
+    const transform = (client as any).transformRssItemToArticle.bind(client);
+    const article = transform({
+      title: 'Noticia con fotografía',
+      link: 'https://medio.example/noticia',
+      isoDate: '2026-12-09T12:00:00Z',
+      mediaContent: { $: { url: 'http://medio.example/video.mp4' } },
+      content: '<img width="1" height="1" src="https://tracker.example/pixel.gif">' +
+        '<img src="javascript:alert(1)" data-src="/images/noticia.jpg">',
+    }, 'Medio', 'medio');
+
+    expect(article.urlToImage).toBe('https://medio.example/images/noticia.jpg');
+    const unsafe = transform({
+      title: 'Sin fotografía segura', link: 'https://medio.example/otra',
+      content: '<img src="data:image/png;base64,abc">',
+    }, 'Medio', 'medio');
+    expect(unsafe.urlToImage).toBeNull();
+    const video = transform({
+      title: 'Vídeo en media:content', link: 'https://medio.example/video',
+      mediaContent: { $: { url: 'https://www.youtube.com/watch?v=abc' } },
+      content: '<img src="https://medio.example/fotograma.jpg">',
+    }, 'Medio', 'medio');
+    expect(video.urlToImage).toBe('https://medio.example/fotograma.jpg');
+    const privateImage = transform({
+      title: 'Imagen interna', link: 'https://medio.example/segura',
+      content: '<img src="https://127.0.0.1/private.png">',
+    }, 'Medio', 'medio');
+    expect(privateImage.urlToImage).toBeNull();
+  });
+
+  it('lee la fotografía de content:encoded cuando el resumen RSS no tiene imagen', async () => {
+    const parser = (client as any).parser;
+    vi.spyOn(parser, 'parseURL').mockImplementation(async () => parser.parseString(`
+      <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+        <channel><title>Medio</title><link>https://medio.example/</link><description>RSS</description>
+          <item><title>Noticia con fotografía editorial</title><link>https://medio.example/noticia</link>
+            <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+            <description>Resumen sin fotografía.</description>
+            <content:encoded><![CDATA[<p><img src="https://medio.example/foto.jpg" /></p>]]></content:encoded>
+          </item>
+        </channel>
+      </rss>`));
+
+    const articles = await (client as any).fetchSingleFeed('https://medio.example/feed/', 'Medio', 'medio');
+
+    expect(articles).toHaveLength(1);
+    expect(articles[0].urlToImage).toBe('https://medio.example/foto.jpg');
+  });
+
   it('no atribuye Naukas o WebConsultas a AS ni Vanitatis a El Confidencial', async () => {
     const fetchSingleFeed = vi.spyOn(client as any, 'fetchSingleFeed').mockResolvedValue([]);
     await expect(client.fetchTopHeadlines({ category: 'ciencia' })).rejects.toThrow();

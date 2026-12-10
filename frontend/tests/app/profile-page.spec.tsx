@@ -89,6 +89,10 @@ vi.mock('@/components/subscription/pricing-modal', () => ({
   PricingModal: () => null,
 }));
 
+vi.mock('@/components/profile/source-sync-card', () => ({
+  SourceSyncCard: () => <div>Administración de fuentes</div>,
+}));
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -108,6 +112,12 @@ describe('ProfilePage', () => {
     render(<ProfilePage />);
     fireEvent.click(screen.getByText('Abrir AI Observer'));
     expect(mockPush).not.toHaveBeenCalled();
+    expect(screen.queryByText('Administración de fuentes')).not.toBeInTheDocument();
+  });
+
+  it('offers source administration in the profile only to administrators', () => {
+    render(<ProfilePage />);
+    expect(screen.getByText('Administración de fuentes')).toBeInTheDocument();
   });
 
   it('ya no renderiza la tarjeta reducida de uso de tokens en perfil', () => {

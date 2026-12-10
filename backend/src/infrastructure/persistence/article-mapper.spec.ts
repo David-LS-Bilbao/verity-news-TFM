@@ -156,6 +156,18 @@ describe('ArticleMapper', () => {
   });
 
   describe('toUpsertData', () => {
+    it('no persiste una ruta internacional bajo Nacional aunque otro escritor proponga espana', () => {
+      const { create, update } = mapper.toUpsertData(createDomainArticle({ category: 'espana', url: 'https://www.europapress.es/internacional/noticia.html' }));
+      expect(create.category).toBe('internacional');
+      expect(update.categoryMemberships).toEqual({ createMany: { data: [{ category: 'internacional' }], skipDuplicates: true } });
+    });
+    it('añade una pertenencia normalizada sin sustituir la colección existente', () => {
+      const { create, update } = mapper.toUpsertData(createDomainArticle({ category: ' Ciencia ' }));
+      const expected = { createMany: { data: [{ category: 'ciencia' }], skipDuplicates: true } };
+      expect(create.categoryMemberships).toEqual(expected);
+      expect(update.categoryMemberships).toEqual(expected);
+      expect(mapper.toUpsertData(createDomainArticle({ category: null })).update).not.toHaveProperty('categoryMemberships');
+    });
     it('retorna where clause con url', () => {
       const article = createDomainArticle();
       const result = mapper.toUpsertData(article);
@@ -186,7 +198,7 @@ describe('ArticleMapper', () => {
       // Campos inmutables que NO deben estar en update
       expect(update).not.toHaveProperty('id');
       expect(update).not.toHaveProperty('url');
-      expect(update).not.toHaveProperty('source');
+      expect(update.source).toBe(article.source);
       expect(update).not.toHaveProperty('publishedAt');
       expect(update).not.toHaveProperty('language');
       expect(update).not.toHaveProperty('fetchedAt');

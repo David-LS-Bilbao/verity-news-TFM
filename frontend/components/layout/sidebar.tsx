@@ -2,8 +2,7 @@
 
 import { useState, type RefObject } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import {
   ChevronRight,
   ChevronLeft,
@@ -31,12 +30,12 @@ import { LocationButton } from '@/components/ui/location-button';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { useAdminAccess } from '@/hooks/useAdminAccess';
-import { useGlobalRefresh } from '@/hooks/useNews';
-import { refreshLocalNews } from '@/lib/api';
+import { useNewsRefresh } from '@/hooks/useNews';
 import { toast } from 'sonner';
 import { updateUserProfile } from '@/lib/profile.api';
 
 interface SidebarProps {
+  currentCategory?: string;
   onOpenSources?: () => void;
   onOpenChat?: () => void;
   isMobileOpen?: boolean;
@@ -87,6 +86,7 @@ function GuestSignIn({ expanded, onNavigate }: { expanded: boolean; onNavigate?:
 }
 
 export function Sidebar({
+  currentCategory = 'general',
   onOpenSources,
   onOpenChat,
   isMobileOpen: isMobileOpenProp,
@@ -98,16 +98,10 @@ export function Sidebar({
   const isMobileOpen = typeof isMobileOpenProp === 'boolean' ? isMobileOpenProp : isMobileOpenInternal;
   const setIsMobileOpen = onMobileOpenChange ?? setIsMobileOpenInternal;
   const [isRefreshing, setIsRefreshing] = useState(false); // Global refresh loading state
-  const { user, logout, getToken } = useAuth();
+  const { user, loading: authLoading, logout, getToken } = useAuth();
   const { isAdmin } = useAdminAccess();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentTopic = searchParams.get('topic') || 'general';
-  const globalRefresh = useGlobalRefresh();
-  const queryClient = useQueryClient();
-  // Sprint 35: Public endpoint, no CRON_SECRET needed
-  const canGlobalRefresh = isAdmin; // Rate-limited in backend (1 req/5min)
-  const canRefreshCurrentTopic = currentTopic === 'local' ? !!user : canGlobalRefresh;
+  const newsRefresh = useNewsRefresh();
 
   // Sprint 28: Save detected location to backend and navigate to local news
   const handleLocationDetected = async (location: string) => {
@@ -124,106 +118,18 @@ export function Sidebar({
     }
   };
 
-  // Handler para actualización global de TODAS las categorías
-  const handleGlobalRefresh = async () => {
-    if (isRefreshing) return; // Prevenir múltiples clicks
-
+  const handleRefreshNews = async () => {
+    if (isRefreshing || newsRefresh.isRefreshing || authLoading) return;
     setIsRefreshing(true);
-
-    // Toast de inicio
-    toast.info(
-      currentTopic === 'local'
-        ? 'Recargando noticias locales...'
-        : 'Iniciando actualización global de fuentes...',
-      {
-        description: 'Esto puede tardar unos segundos',
-        duration: 3000,
-      }
-    );
-
     try {
-      // Local refresh path: force refresh local feed (bypasses backend local TTL).
-      if (currentTopic === 'local') {
-        const token = await getToken();
-        if (!token) {
-          throw new Error('Debes iniciar sesión para recargar noticias locales');
-        }
-
-        const refreshResult = await refreshLocalNews(token, 20, 0);
-        const localQueryUserKey = user?.uid ?? 'anon';
-
-        // Update visible caches directly with the refresh response to avoid an extra immediate fetch.
-        queryClient.setQueryData(
-          ['news-infinite', 'local', 20, localQueryUserKey],
-          { pages: [refreshResult], pageParams: [0] }
-        );
-        queryClient.setQueryData(
-          ['news', 'local', 20, 0, localQueryUserKey],
-          refreshResult
-        );
-
-        const refresh = refreshResult.meta?.refresh;
-        if (refresh?.status === 'timeout') {
-          toast.info('Ingesta local en curso', {
-            description: `Timeout a los ${Math.round(refresh.timeoutMs / 1000)}s. Se mostraran nuevos articulos al terminar.`,
-            duration: 6000,
-          });
-
-          // Trigger a delayed refetch because ingestion may still be running in background.
-          setTimeout(() => {
-            queryClient.invalidateQueries({
-              queryKey: ['news-infinite', 'local', 20, localQueryUserKey],
-              refetchType: 'active',
-            });
-          }, Math.max(refresh.timeoutMs, 7000));
-
-          return;
-        }
-
-        if (refresh?.ingest) {
-          if (refresh.ingest.newArticles > 0) {
-            toast.success('Noticias locales actualizadas', {
-              description: `${refresh.ingest.newArticles} noticias nuevas encontradas en RSS.`,
-              duration: 5000,
-            });
-          } else {
-            // Sprint 37.3: When city has 0 new articles, province ingestion may still be
-            // running in background. Schedule a delayed refetch (20s) to pick up results.
-            toast.info('Buscando noticias en la provincia...', {
-              description: 'No hay noticias nuevas sobre tu ciudad. Ampliando búsqueda a la provincia.',
-              duration: 8000,
-            });
-            setTimeout(() => {
-              queryClient.invalidateQueries({
-                queryKey: ['news-infinite', 'local', 20, localQueryUserKey],
-                refetchType: 'active',
-              });
-            }, 20000);
-          }
-        } else {
-          toast.success('Noticias locales actualizadas', {
-            description: 'Recarga completada.',
-            duration: 5000,
-          });
-        }
-        return;
-      }
-
-      const result = await globalRefresh();
-
-      // Toast de éxito con estadísticas
-      toast.success('¡Todo actualizado!', {
-        description: `Noticias frescas en todas las categorías. ${result.data.totalNewArticles} artículos nuevos.`,
-        duration: 5000,
+      await newsRefresh.refresh(currentCategory);
+      toast.success('Noticias actualizadas', {
+        description: 'Ya ves las últimas noticias disponibles.',
       });
-    } catch (error) {
-      // Toast de error
-      toast.error('Error al actualizar', {
-        description: 'No se pudo completar la actualización. Intenta de nuevo.',
-        duration: 5000,
+    } catch {
+      toast.error('No se pudieron actualizar las noticias', {
+        description: 'Puedes volver a intentarlo en unos instantes.',
       });
-
-      console.error('❌ [GlobalRefresh] Error:', error);
     } finally {
       setIsRefreshing(false);
     }
@@ -232,7 +138,7 @@ export function Sidebar({
   // Sprint 20: Categorías unificadas con geolocalización
   const topicItems = [
     {
-      label: 'España',
+      label: 'Nacional',
       icon: Flag,
       href: '/?topic=espana',
     },
@@ -275,10 +181,10 @@ export function Sidebar({
 
   const navItems = [
     {
-      label: 'Actualizar Todo',
+      label: 'Actualizar noticias',
       icon: RefreshCw,
-      onClick: handleGlobalRefresh,
-      disabled: !canRefreshCurrentTopic,
+      onClick: handleRefreshNews,
+      disabled: Boolean(authLoading) || newsRefresh.isRefreshing,
     },
     {
       label: 'Favoritos',
@@ -300,7 +206,7 @@ export function Sidebar({
         onOpenSources?.();
       },
     },
-  ].filter(item => Boolean(user) || !['Actualizar Todo', 'Fuentes RSS'].includes(item.label));
+  ].filter(item => Boolean(user) || item.label !== 'Fuentes RSS');
 
   return (
     <>
@@ -369,7 +275,7 @@ export function Sidebar({
             <div className="space-y-1">
               {navItems.map((item, index) => {
                 const Icon = item.icon;
-                const isRefreshButton = item.label === 'Actualizar Todo';
+                const isRefreshButton = item.label === 'Actualizar noticias';
                 const showSpinner = isRefreshButton && isRefreshing;
                 const isDisabled = Boolean((item as { disabled?: boolean }).disabled) || showSpinner;
 
@@ -587,7 +493,7 @@ export function Sidebar({
           <div className="space-y-1">
             {navItems.map((item, index) => {
               const Icon = item.icon;
-              const isRefreshButton = item.label === 'Actualizar Todo';
+              const isRefreshButton = item.label === 'Actualizar noticias';
               const showSpinner = isRefreshButton && isRefreshing;
               const isDisabled = Boolean((item as { disabled?: boolean }).disabled) || showSpinner;
 

@@ -217,8 +217,7 @@ export class NewsController {
         }
 
         // Get user's location from database
-        const prisma = getPrismaClient();
-        const user = await prisma.user.findUnique({
+        const user = location ? null : await getPrismaClient().user.findUnique({
           where: { id: userId },
           select: { location: true },
         });
@@ -257,13 +256,13 @@ export class NewsController {
         };
 
         // Sprint 28 BUG #1 FIX + vNext: searchLocalArticles con fallback progresivo
-        const { articles: localNews, scopeUsed } = await this.repository.searchLocalArticles(
+        const { articles: localNews, scopeUsed, total } = await this.repository.searchLocalArticles(
           parsed,
           resolvedLimit,
           resolvedOffset,
           userId
         );
-        const localTotal = localNews.length; // Total basado en scopeUsed real
+        const localTotal = total ?? localNews.length;
 
         // If no results, suggest fallback
         if (localNews.length === 0) {
@@ -329,78 +328,6 @@ export class NewsController {
               fetchedAt: new Date().toISOString(),
             },
             refresh: refreshMeta,
-          },
-        });
-        return;
-      }
-
-      // SPECIAL CASE 2: 'ciencia-tecnologia' topic (unified category)
-      // Search for both 'ciencia' AND 'tecnologia' articles with stable interleaving.
-      // We build the merged sequence from offset 0 and then slice the requested window
-      // so pagination stays consistent across pages without duplicates.
-      if (resolvedCategory === 'ciencia-tecnologia') {
-        const targetSize = resolvedOffset + resolvedLimit;
-        const fetchPerCategory = Math.max(targetSize, Math.ceil(resolvedLimit / 2));
-
-        let cienciaNews: NewsArticle[] = [];
-        let tecnologiaNews: NewsArticle[] = [];
-
-        cienciaNews = await this.repository.findAll({
-          limit: fetchPerCategory,
-          offset: 0,
-          category: 'ciencia',
-          onlyFavorites,
-          userId,
-        });
-
-        tecnologiaNews = await this.repository.findAll({
-          limit: fetchPerCategory,
-          offset: 0,
-          category: 'tecnologia',
-          onlyFavorites,
-          userId,
-        });
-
-        const mergedSequence: NewsArticle[] = [];
-        const maxLength = Math.max(cienciaNews.length, tecnologiaNews.length);
-        for (let i = 0; i < maxLength && mergedSequence.length < targetSize; i++) {
-          if (i < cienciaNews.length) {
-            mergedSequence.push(cienciaNews[i]);
-          }
-          if (i < tecnologiaNews.length && mergedSequence.length < targetSize) {
-            mergedSequence.push(tecnologiaNews[i]);
-          }
-        }
-        const news = mergedSequence.slice(resolvedOffset, targetSize);
-
-        // Get total count (sum of both categories)
-        const cienciaCount = await this.repository.countFiltered({ category: 'ciencia', onlyFavorites, userId });
-        const tecnologiaCount = await this.repository.countFiltered({ category: 'tecnologia', onlyFavorites, userId });
-        const total = cienciaCount + tecnologiaCount;
-
-        // Mask analysis for articles user hasn't unlocked
-        let unlockedIds = new Set<string>();
-        if (userId) {
-          const articleIds = news.map(a => a.id);
-          unlockedIds = await this.repository.getUserUnlockedArticleIds(userId, articleIds);
-        }
-
-        const data = news.map(article => {
-          const shouldMask = !unlockedIds.has(article.id);
-          return toHttpResponse(article, shouldMask, !userId, req.user);
-        });
-
-        res.json({
-          success: true,
-          data,
-          pagination: {
-            total,
-            limit: resolvedLimit,
-            offset: resolvedOffset,
-            hasMore: resolvedOffset + news.length < total,
-          },
-          meta: {
-            message: 'Noticias de Ciencia y Tecnología',
           },
         });
         return;

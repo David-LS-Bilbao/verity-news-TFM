@@ -5,16 +5,17 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Sidebar } from '@/components/layout/sidebar';
+import { toast } from 'sonner';
 
 const mockUseAuth = vi.fn();
-const mockUseGlobalRefresh = vi.fn();
+const mockRefreshNews = vi.fn();
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
 vi.mock('@/hooks/useNews', () => ({
-  useGlobalRefresh: () => mockUseGlobalRefresh,
+  useNewsRefresh: () => ({ refresh: mockRefreshNews, isRefreshing: false }),
 }));
 
 vi.mock('@/lib/api', () => ({
@@ -28,7 +29,7 @@ vi.mock('@/lib/profile.api', () => ({
 describe('Sidebar ecosystem launcher', () => {
   const originalMbaUrl = process.env.NEXT_PUBLIC_MEDIA_BIAS_ATLAS_URL;
 
-  const renderSidebar = (mobile = true) => {
+  const renderSidebar = (mobile = true, currentCategory = 'general') => {
     const queryClient = new QueryClient({
       defaultOptions: {
         queries: { retry: false },
@@ -38,7 +39,7 @@ describe('Sidebar ecosystem launcher', () => {
 
     return render(
       <QueryClientProvider client={queryClient}>
-        <Sidebar isMobileOpen={mobile} onMobileOpenChange={vi.fn()} />
+        <Sidebar currentCategory={currentCategory} isMobileOpen={mobile} onMobileOpenChange={vi.fn()} />
       </QueryClientProvider>
     );
   };
@@ -50,7 +51,7 @@ describe('Sidebar ecosystem launcher', () => {
       logout: vi.fn(),
       getToken: vi.fn(),
     });
-    mockUseGlobalRefresh.mockResolvedValue({ data: { totalNewArticles: 0 } });
+    mockRefreshNews.mockResolvedValue(undefined);
     delete process.env.NEXT_PUBLIC_MEDIA_BIAS_ATLAS_URL;
   });
 
@@ -86,10 +87,21 @@ describe('Sidebar ecosystem launcher', () => {
     expect(launcher).not.toHaveAttribute('target', '_blank');
   });
 
-  it('hides the Observer link and global ingestion for ordinary users', () => {
+  it('offers manual news reload to readers without global ingestion controls', async () => {
     renderSidebar();
     expect(screen.queryByRole('link', { name: 'Administración IA' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Actualizar Todo/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Actualizar Todo|Sincronizar fuentes/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar noticias' }));
+    await waitFor(() => expect(mockRefreshNews).toHaveBeenCalledOnce());
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Noticias actualizadas', expect.anything()));
+  });
+
+  it('reports a news reload failure and enables retry', async () => {
+    mockRefreshNews.mockRejectedValueOnce(new Error('offline'));
+    renderSidebar();
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar noticias' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('No se pudieron actualizar las noticias', expect.anything()));
+    expect(screen.getByRole('button', { name: 'Actualizar noticias' })).toBeEnabled();
   });
 
   it('shows the Observer link only after server permission is confirmed', () => {
@@ -108,7 +120,8 @@ describe('Sidebar ecosystem launcher', () => {
     renderSidebar(false);
     const media = screen.getByRole('link', { name: 'Explorador de medios' });
     const observer = screen.getByRole('link', { name: 'Administración IA' });
-    const firstTopic = screen.getByRole('link', { name: 'España' });
+    const firstTopic = screen.getByRole('link', { name: 'Nacional' });
+    expect(firstTopic).toHaveAttribute('href', '/?topic=espana');
     expect(media).toHaveTextContent('Explorador de medios');
     expect(observer).toHaveTextContent('Administración IA');
     expect(media.compareDocumentPosition(firstTopic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -136,8 +149,16 @@ describe('Sidebar ecosystem launcher', () => {
     expect(within(screen.getByRole(mobile ? 'dialog' : 'complementary')).getByText('Modo invitado')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Salir/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Fuentes RSS|Actualizar Todo/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actualizar noticias' })).toBeEnabled();
     expect(screen.queryByRole('link', { name: 'Administración IA' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/login');
+  });
+
+  it('lets a guest check RSS freshness for the selected category', async () => {
+    mockUseAuth.mockReturnValue({ user: null, loading: false, logout: vi.fn(), getToken: vi.fn() });
+    renderSidebar(false, 'espana');
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar noticias' }));
+    await waitFor(() => expect(mockRefreshNews).toHaveBeenCalledWith('espana'));
   });
 
   it('does not offer administration on desktop for a reader', () => {

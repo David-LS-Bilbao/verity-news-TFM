@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Home from '@/app/page';
 import type { NewsArticle } from '@/lib/api';
@@ -41,9 +41,11 @@ vi.mock('@/hooks/useNewsInfinite', () => ({
 }));
 
 const mockUseInvalidateNews = vi.fn();
+const mockReaderRefresh = vi.fn();
 
 vi.mock('@/hooks/useNews', () => ({
   useInvalidateNews: () => mockUseInvalidateNews,
+  useNewsRefresh: () => ({ refresh: mockReaderRefresh, isRefreshing: false }),
 }));
 
 const mockUseDashboardStats = vi.fn();
@@ -177,6 +179,7 @@ describe('Home Page - Infinite Scroll', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockReaderRefresh.mockResolvedValue(undefined);
     mockSearchParams.delete('topic');
 
     global.fetch = vi.fn().mockResolvedValue(
@@ -268,6 +271,40 @@ describe('Home Page - Infinite Scroll', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
+  it('keeps saved headlines visible while RSS remains pending', () => {
+    mockUseNewsInfinite.mockReturnValue({ ...mockUseNewsInfinite(), isCheckingFreshness: true });
+    renderWithProviders();
+    expect(screen.getByTestId('news-grid')).toBeInTheDocument();
+    expect(screen.getByText('Comprobando noticias recientes…')).toBeInTheDocument();
+    expect(screen.queryByText(/No hay noticias/)).not.toBeInTheDocument();
+  });
+
+  it('offers new headlines without replacing the current reading list', async () => {
+    mockSearchParams.set('topic', 'espana');
+    mockUseNewsInfinite.mockReturnValue({ ...mockUseNewsInfinite(), hasFreshNews: true });
+    renderWithProviders();
+    expect(screen.getByTestId('news-grid')).toBeInTheDocument();
+    expect(screen.getByText('Hay noticias nuevas disponibles.')).toBeInTheDocument();
+    expect(mockReaderRefresh).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver novedades' }));
+    await waitFor(() => expect(mockReaderRefresh).toHaveBeenCalledWith('espana'));
+  });
+
+  it('shows progress for an empty category while RSS is pending', () => {
+    mockUseNewsInfinite.mockReturnValue({ ...mockUseNewsInfinite(), data: buildInfiniteData([]), isCheckingFreshness: true });
+    renderWithProviders();
+    expect(screen.getByText('Buscando las primeras noticias…')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /No hay noticias/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps saved headlines and reports a background RSS failure', () => {
+    mockUseNewsInfinite.mockReturnValue({ ...mockUseNewsInfinite(), freshnessUnavailable: true });
+    renderWithProviders();
+    expect(screen.getByTestId('news-grid')).toBeInTheDocument();
+    expect(screen.getByText(/No se pudieron comprobar las novedades/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeEnabled();
+  });
+
   it('muestra estado de error cuando falla la carga', async () => {
     mockUseNewsInfinite.mockReturnValue({
       data: undefined,
@@ -287,7 +324,11 @@ describe('Home Page - Infinite Scroll', () => {
     expect(await screen.findByText(/http:\/\/localhost:3000/i)).toBeInTheDocument();
   });
 
-  it('muestra empty state para topic general', async () => {
+  it.each([
+    { topic: 'general', message: /No hay noticias de/i },
+    { topic: 'espana', message: 'No hay noticias nacionales' },
+  ])('muestra empty state para topic $topic', async ({ topic, message }) => {
+    mockSearchParams.set('topic', topic);
     mockUseNewsInfinite.mockReturnValue({
       data: buildInfiniteData([], 0),
       isLoading: false,
@@ -301,7 +342,7 @@ describe('Home Page - Infinite Scroll', () => {
 
     renderWithProviders();
 
-    expect(await screen.findByText(/No hay noticias de/i)).toBeInTheDocument();
+    expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
   it('muestra empty state para favoritos', async () => {
@@ -361,17 +402,21 @@ describe('Home Page - Infinite Scroll', () => {
     expect(grids[0]).toHaveAttribute('data-count', '2');
   });
 
-  it('usa el topic de la URL en useNewsInfinite', () => {
-    mockSearchParams.set('topic', 'economia');
+  it.each([
+    { topic: 'economia', title: 'Economía' },
+    { topic: 'espana', title: 'Noticias nacionales' },
+  ])('usa el topic $topic de la URL sin cambiar su slug', ({ topic, title }) => {
+    mockSearchParams.set('topic', topic);
 
     renderWithProviders();
 
     expect(mockUseNewsInfinite).toHaveBeenCalledWith(
       expect.objectContaining({
-        category: 'economia',
+        category: topic,
         limit: 20,
       })
     );
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
   });
   it('changes the data query with the URL without rendering the previous topic first', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });

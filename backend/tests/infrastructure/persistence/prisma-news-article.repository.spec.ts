@@ -96,6 +96,7 @@ describe('PrismaNewsArticleRepository', () => {
         count: vi.fn(),
       },
       $transaction: vi.fn(),
+      $queryRaw: vi.fn().mockResolvedValue([]),
     };
     repository = new PrismaNewsArticleRepository(prisma as any);
   });
@@ -109,6 +110,21 @@ describe('PrismaNewsArticleRepository', () => {
 
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(prisma.article.upsert).not.toHaveBeenCalled();
+  });
+
+  it('reintenta una sola vez el conflicto de URL entre dos ingestas y conserva la imagen anterior', async () => {
+    prisma.article.upsert.mockRejectedValueOnce({ code: 'P2002', meta: { target: ['url'] } }).mockResolvedValueOnce({});
+    await repository.saveMany([makeDomainArticle({ category: 'tecnologia', urlToImage: null })]);
+    expect(prisma.article.upsert).toHaveBeenCalledTimes(2);
+    const data = prisma.article.upsert.mock.calls[1][0];
+    expect(data.update).not.toHaveProperty('urlToImage');
+    expect(data.update.categoryMemberships.createMany).toEqual({ data: [{ category: 'tecnologia' }], skipDuplicates: true });
+  });
+
+  it('no oculta ni reintenta otros errores de integridad', async () => {
+    prisma.article.upsert.mockRejectedValue({ code: 'P2002', meta: { target: ['id'] } });
+    await expect(repository.save(makeDomainArticle())).rejects.toThrow('Failed to save article');
+    expect(prisma.article.upsert).toHaveBeenCalledOnce();
   });
 
   it('saveMany ejecuta upserts directos sin transaccion global', async () => {
@@ -135,6 +151,32 @@ describe('PrismaNewsArticleRepository', () => {
     }
     expect(analyzed.update).toHaveProperty('analysis', analysis);
     expect(analyzed.create).toHaveProperty('analysis', analysis);
+  });
+
+  it('RSS metadata preserves extracted body, paywall and favorites while refreshing reader metadata', async () => {
+    const stored = { content: 'Extracted body', description: 'Existing extract', accessStatus: 'PAYWALLED',
+      accessReason: 'Publisher paywall', analysisBlocked: true, isFavorite: true };
+    prisma.article.upsert.mockImplementation(async ({ update }: any) => Object.assign(stored, update));
+    await repository.saveMany([makeDomainArticle({ title: 'Updated title', source: 'Updated source',
+      content: null, description: null, category: 'tecnologia', urlToImage: 'https://example.com/image.jpg',
+      accessStatus: 'UNKNOWN', accessReason: null, analysisBlocked: false })]);
+    expect(stored).toMatchObject({ content: 'Extracted body', description: 'Existing extract',
+      accessStatus: 'PAYWALLED', accessReason: 'Publisher paywall', analysisBlocked: true, isFavorite: true,
+      title: 'Updated title', source: 'Updated source', category: 'tecnologia', urlToImage: 'https://example.com/image.jpg' });
+    const data = prisma.article.upsert.mock.calls[0][0];
+    expect(data.create.content).toBeNull();
+    expect(data.create.categoryMemberships.createMany.data).toEqual([{ category: 'tecnologia' }]);
+    // Even a feed supplying a body does not replace the independently extracted version.
+    await repository.saveMany([makeDomainArticle({ content: 'RSS excerpt', description: 'Fresh metadata' })]);
+    expect(stored.content).toBe('Extracted body');
+    expect(stored.description).toBe('Fresh metadata');
+  });
+
+  it('explicit analysis save can still update body and access decisions', async () => {
+    await repository.save(makeDomainArticle({ content: 'Confirmed body', accessStatus: 'PAYWALLED',
+      accessReason: 'Confirmed paywall', analysisBlocked: true }));
+    expect(prisma.article.upsert.mock.calls[0][0].update).toMatchObject({ content: 'Confirmed body',
+      accessStatus: 'PAYWALLED', accessReason: 'Confirmed paywall', analysisBlocked: true });
   });
 
   it('un análisis activo impide que otro proceso ejecute el mismo trabajo', async () => {
@@ -292,6 +334,7 @@ describe('PrismaNewsArticleRepository', () => {
   });
 
   it('findAll interleavea y marca favoritos false sin usuario', async () => {
+    prisma.$queryRaw.mockResolvedValueOnce([{ id: 'a1' }, { id: 'a3' }]);
     prisma.article.findMany.mockResolvedValueOnce([
       makePrismaArticle({ id: 'a1', source: 'S1' }),
       makePrismaArticle({ id: 'a2', source: 'S1' }),
@@ -304,10 +347,12 @@ describe('PrismaNewsArticleRepository', () => {
     });
 
     expect(result).toHaveLength(2);
+    expect(result.map(article => article.id)).toEqual(['a1', 'a3']);
     expect(result.every(article => article.isFavorite === false)).toBe(true);
   });
 
   it('findAll enriquece favoritos cuando hay usuario', async () => {
+    prisma.$queryRaw.mockResolvedValueOnce([{ id: 'a2' }, { id: 'a1' }]);
     prisma.article.findMany.mockResolvedValueOnce([
       makePrismaArticle({ id: 'a1', source: 'S1' }),
       makePrismaArticle({ id: 'a2', source: 'S2' }),
@@ -325,6 +370,17 @@ describe('PrismaNewsArticleRepository', () => {
 
     expect(fav?.isFavorite).toBe(true);
     expect(nonFav?.isFavorite).toBe(false);
+    expect(result.map(article => article.id)).toEqual(['a2', 'a1']);
+  });
+
+  it('parametriza categoría, límite y desplazamiento en la consulta de paginación', async () => {
+    const category = "tecnologia' OR TRUE --";
+    await repository.findAll({ category, limit: 7, offset: 13 });
+    const sql = prisma.$queryRaw.mock.calls[0][0];
+    expect(sql.strings.join('')).not.toContain(category);
+    expect(sql.values).toContain(category.toLowerCase());
+    expect(sql.values).toContain(7);
+    expect(sql.values).toContain(13);
   });
 
   it('findByIds retorna [] si ids vacios', async () => {
@@ -481,6 +537,8 @@ describe('PrismaNewsArticleRepository', () => {
   });
 
   it('searchLocalArticles interleavea fuentes y respeta offset', async () => {
+    prisma.article.count.mockResolvedValueOnce(8);
+    prisma.$queryRaw.mockResolvedValueOnce([{ id: 'b1' }, { id: 'a2' }]);
     prisma.article.findMany.mockResolvedValueOnce([
       makePrismaArticle({ id: 'a1', source: 'DEIA', category: 'local', url: 'https://example.com/a1' }),
       makePrismaArticle({ id: 'a2', source: 'DEIA', category: 'local', url: 'https://example.com/a2' }),
@@ -496,12 +554,14 @@ describe('PrismaNewsArticleRepository', () => {
 
     expect(result.articles.map(article => article.id)).toEqual(['b1', 'a2']);
     expect(result.scopeUsed).toBe('city');
+    expect(result.total).toBe(8);
     expect(prisma.article.findMany).toHaveBeenCalledTimes(1);
   });
 
   it('searchLocalArticles usa fallback local cuando no hay coincidencias de ciudad', async () => {
+    prisma.article.count.mockResolvedValueOnce(0).mockResolvedValueOnce(3);
+    prisma.$queryRaw.mockResolvedValueOnce([{ id: 'f1' }, { id: 'f3' }]);
     prisma.article.findMany
-      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([
         makePrismaArticle({ id: 'f1', source: 'DEIA', category: 'local', url: 'https://example.com/f1' }),
         makePrismaArticle({ id: 'f2', source: 'DEIA', category: 'local', url: 'https://example.com/f2' }),
@@ -512,10 +572,13 @@ describe('PrismaNewsArticleRepository', () => {
 
     expect(result.articles.map(article => article.id)).toEqual(['f1', 'f3']);
     expect(result.scopeUsed).toBe('general');
-    expect(prisma.article.findMany).toHaveBeenCalledTimes(2);
+    expect(prisma.article.findMany).toHaveBeenCalledTimes(1);
+    expect(result.total).toBe(3);
   });
 
   it('searchLocalArticles no rompe si city llega undefined y hace fallback general', async () => {
+    prisma.article.count.mockResolvedValueOnce(2);
+    prisma.$queryRaw.mockResolvedValueOnce([{ id: 'g1' }, { id: 'g2' }]);
     prisma.article.findMany.mockResolvedValueOnce([
       makePrismaArticle({ id: 'g1', source: 'DEIA', category: 'local', url: 'https://example.com/g1' }),
       makePrismaArticle({ id: 'g2', source: '20 minutos', category: 'local', url: 'https://example.com/g2' }),

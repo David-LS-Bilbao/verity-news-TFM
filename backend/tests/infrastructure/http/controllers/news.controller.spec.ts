@@ -117,6 +117,24 @@ describe('NewsController', () => {
   });
 
   describe('getNews', () => {
+    it('mantiene hasMore en Local cuando hay más noticias que las de la página', async () => {
+      repository.searchLocalArticles.mockResolvedValueOnce({ articles: [createArticle()], scopeUsed: 'city', total: 25 });
+      repository.getUserUnlockedArticleIds.mockResolvedValueOnce(new Set());
+      const { res, jsonMock } = createRes();
+      await controller.getNews({ query: { category: 'local', location: 'Madrid', limit: '1' }, user: { uid: 'user-1' } } as unknown as Request, res as Response);
+      expect(jsonMock).toHaveBeenCalledWith(expect.objectContaining({ pagination: { total: 25, limit: 1, offset: 0, hasMore: true } }));
+    });
+    it('consulta y cuenta la unión ciencia-tecnologia una sola vez', async () => {
+      const article = createArticle({ id: 'shared-news' });
+      repository.findAll.mockResolvedValueOnce([article]);
+      repository.countFiltered.mockResolvedValueOnce(3);
+      const { res, jsonMock } = createRes();
+      await controller.getNews({ query: { category: 'ciencia-tecnologia', limit: '1', offset: '1' } } as unknown as Request, res as Response);
+      expect(repository.findAll).toHaveBeenCalledOnce();
+      expect(repository.findAll).toHaveBeenCalledWith(expect.objectContaining({ category: 'ciencia-tecnologia', limit: 1, offset: 1 }));
+      expect(repository.countFiltered).toHaveBeenCalledOnce();
+      expect(jsonMock).toHaveBeenCalledWith(expect.objectContaining({ pagination: { total: 3, limit: 1, offset: 1, hasMore: true } }));
+    });
     it('401 si favoritos sin autenticacion', async () => {
       const { res, statusMock } = createRes();
       const req = { query: { favorite: 'true' } } as Request;

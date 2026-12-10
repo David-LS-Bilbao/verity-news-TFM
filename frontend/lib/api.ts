@@ -1,3 +1,5 @@
+import type { NewsFreshness } from './news-freshness';
+
 /**
  * API Client for Verity News Backend
  */
@@ -144,6 +146,10 @@ export interface NewsArticle {
 }
 
 export interface NewsResponse {
+  /** Local result of the reader freshness check; never article or user data. */
+  freshness?: NewsFreshness;
+  /** Client-only acknowledgement that a manual refresh has applied the stored list. */
+  freshnessAppliedAt?: number;
   success: boolean;
   data: NewsArticle[];
   pagination: {

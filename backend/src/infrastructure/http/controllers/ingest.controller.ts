@@ -15,7 +15,7 @@ import {
 import { ZodError } from 'zod';
 
 export class IngestController {
-  constructor(private readonly ingestNewsUseCase: IngestNewsUseCase) {}
+  constructor(private readonly ingestNewsUseCase: Pick<IngestNewsUseCase, 'execute' | 'ingestAll'>) {}
 
   /**
    * POST /api/ingest/news

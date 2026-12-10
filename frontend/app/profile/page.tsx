@@ -18,6 +18,7 @@ import {
   CategoryPreferences,
 } from '@/components/profile';
 import { PricingModal } from '@/components/subscription/pricing-modal';
+import { SourceSyncCard } from '@/components/profile/source-sync-card';
 
 const AVAILABLE_CATEGORIES = [
   'Política',
@@ -102,7 +103,6 @@ export default function ProfilePage() {
 
   return (
     <div className="flex h-screen bg-zinc-50 dark:bg-zinc-950">
-      {/* Sidebar oculto en perfil - los botones (Dashboard, Fuentes, Refresh) no funcionan aquí */}
       
       <main className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
@@ -182,6 +182,8 @@ export default function ProfilePage() {
                 onOpenAiObserver={isAdmin ? handleOpenAiObserver : undefined}
               />
             </div>
+
+            {isAdmin && <SourceSyncCard />}
 
             <CategoryPreferences
               availableCategories={AVAILABLE_CATEGORIES}

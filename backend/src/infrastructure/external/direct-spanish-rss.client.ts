@@ -1,3 +1,4 @@
+import { identifyPublisher } from '../../domain/services/publisher-identity';
 /**
  * Direct Spanish RSS Client (Infrastructure Layer)
  * Fetches news from direct RSS feeds of major Spanish media outlets
@@ -5,6 +6,9 @@
  */
 
 import Parser from 'rss-parser';
+import * as cheerio from 'cheerio';
+import { normalizeArticleImageUrl } from './article-image-url';
+import { isAllowedFeedCategory } from '../../domain/services/feed-category-policy';
 import {
   INewsAPIClient,
   NewsAPIArticle,
@@ -133,9 +137,9 @@ const RSS_SOURCES: Record<string, string[]> = {
     'https://www.abc.es/rss/2.0/espana/',
     'https://www.lavanguardia.com/rss/politica.xml',
     'https://rss.elconfidencial.com/espana/',
-    'https://www.eldiario.es/rss/',
+    'https://www.eldiario.es/rss/politica/',
     'https://www.20minutos.es/rss/nacional/',
-    'https://www.europapress.es/rss/rss.aspx?ch=00069',
+    'https://www.europapress.es/rss/rss.aspx?ch=00066',
   ],
 
   // 11. ENTRETENIMIENTO (Sprint 37 - feeds dedicados, más allá de cultura)
@@ -159,95 +163,21 @@ const CATEGORIES = Object.keys(RSS_SOURCES) as Array<keyof typeof RSS_SOURCES>;
  * Map URL to source metadata
  * Extended with 60+ Spanish media outlets (Sprint 9)
  */
-function getSourceFromUrl(url: string): { name: string; id: string } {
-  const host = new URL(url).hostname;
-  if (host === 'feeds.weblogssl.com') {
-    const outlet = new URL(url).pathname.replace(/^\//, '');
-    if (outlet === 'xataka2') return { name: 'Xataka', id: 'xataka' };
-    if (outlet === 'genbeta') return { name: 'Genbeta', id: 'genbeta' };
-    if (outlet === 'applesfera') return { name: 'Applesfera', id: 'applesfera' };
+export function getSourceFromUrl(url: string): { name: string; id: string } {
+  const parsed = new URL(url);
+  if (parsed.hostname === 'feeds.weblogssl.com') {
+    const brands: Record<string, { name: string; id: string }> = {
+      '/xataka2': { name: 'Xataka', id: 'xataka' },
+      '/genbeta': { name: 'Genbeta', id: 'genbeta' },
+      '/applesfera': { name: 'Applesfera', id: 'applesfera' },
+    };
+    if (brands[parsed.pathname]) return brands[parsed.pathname];
   }
-  if (host === 'www.elespanol.com' && new URL(url).pathname === '/rss/invertia') {
-    return { name: 'Invertia', id: 'invertia' };
+  if (parsed.hostname === 'feeds.elpais.com') {
+    return parsed.pathname.includes('/cincodias.elpais.com/')
+      ? { name: 'Cinco Días', id: 'cincodias' } : { name: 'El País', id: 'elpais' };
   }
-  // Vanitatis shares a domain with El Confidencial but is a distinct outlet.
-  if (host === 'vanitatis.elconfidencial.com' || host.endsWith('.vanitatis.elconfidencial.com')) {
-    return { name: 'Vanitatis', id: 'vanitatis' };
-  }
-  // General
-  if (url.includes('cincodias.elpais.com')) return { name: 'Cinco Días', id: 'cincodias' };
-  if (url.includes('elpais.com')) return { name: 'El País', id: 'elpais' };
-  if (url.includes('elmundo.')) return { name: 'El Mundo', id: 'elmundo' };
-  if (url.includes('abc.es')) return { name: 'ABC', id: 'abc' };
-  if (url.includes('lavanguardia.com')) return { name: 'La Vanguardia', id: 'lavanguardia' };
-  if (url.includes('20minutos.es')) return { name: '20 Minutos', id: '20minutos' };
-  if (url.includes('elconfidencial.com')) return { name: 'El Confidencial', id: 'elconfidencial' };
-  if (url.includes('eldiario.es')) return { name: 'elDiario.es', id: 'eldiario' };
-  if (url.includes('elespanol.com')) return { name: 'El Español', id: 'elespanol' };
-  if (url.includes('larazon.es')) return { name: 'La Razón', id: 'larazon' };
-  if (url.includes('publico.es')) return { name: 'Público', id: 'publico' };
-
-  // Economía
-  if (url.includes('eleconomista.es')) return { name: 'El Economista', id: 'eleconomista' };
-  if (url.includes('expansion.')) return { name: 'Expansión', id: 'expansion' };
-  if (url.includes('invertia')) return { name: 'Invertia', id: 'invertia' };
-  if (url.includes('bolsamania.com')) return { name: 'Bolsamanía', id: 'bolsamania' };
-  if (url.includes('capitalradio.es')) return { name: 'Capital Radio', id: 'capitalradio' };
-  if (url.includes('lainformacion.com')) return { name: 'La Información', id: 'lainformacion' };
-  if (url.includes('merca2.es')) return { name: 'Merca2', id: 'merca2' };
-  if (url.includes('emprendedores.es')) return { name: 'Emprendedores', id: 'emprendedores' };
-  if (url.includes('businessinsider.es')) return { name: 'Business Insider ES', id: 'businessinsider' };
-
-  // Deportes
-  if (host === 'as.com' || host.endsWith('.as.com')) return { name: 'AS', id: 'as' };
-  if (url.includes('marca.')) return { name: 'Marca', id: 'marca' };
-  if (url.includes('mundodeportivo.com')) return { name: 'Mundo Deportivo', id: 'mundodeportivo' };
-  if (url.includes('sport.es')) return { name: 'Sport', id: 'sport' };
-  if (url.includes('estadiodeportivo.com')) return { name: 'Estadio Deportivo', id: 'estadiodeportivo' };
-  if (url.includes('superdeporte.es')) return { name: 'Superdeporte', id: 'superdeporte' };
-  if (url.includes('defensacentral.com')) return { name: 'Defensa Central', id: 'defensacentral' };
-  if (url.includes('palco23.com')) return { name: 'Palco23', id: 'palco23' };
-  if (url.includes('eurosport.com')) return { name: 'Eurosport ES', id: 'eurosport' };
-  if (url.includes('besoccer.com')) return { name: 'BeSoccer', id: 'besoccer' };
-
-  // Tecnología
-  if (url.includes('xataka.com')) return { name: 'Xataka', id: 'xataka' };
-  if (url.includes('genbeta.com')) return { name: 'Genbeta', id: 'genbeta' };
-  if (url.includes('applesfera.com')) return { name: 'Applesfera', id: 'applesfera' };
-  if (url.includes('computerhoy.com')) return { name: 'Computer Hoy', id: 'computerhoy' };
-  if (url.includes('gizmodo.com')) return { name: 'Gizmodo ES', id: 'gizmodo' };
-  if (url.includes('microsiervos.com')) return { name: 'Microsiervos', id: 'microsiervos' };
-  if (url.includes('hipertextual.com')) return { name: 'Hipertextual', id: 'hipertextual' };
-  if (url.includes('elchapuzasinformatico.com')) return { name: 'El Chapuzas Informático', id: 'elchapuzas' };
-  if (url.includes('softonic.com')) return { name: 'Softonic News', id: 'softonic' };
-  if (url.includes('muycomputer.com')) return { name: 'MuyComputer', id: 'muycomputer' };
-
-  // Ciencia
-  if (url.includes('agenciasinc.es')) return { name: 'Agencia SINC', id: 'sinc' };
-  if (url.includes('muyinteresante.es')) return { name: 'Muy Interesante', id: 'muyinteresante' };
-  if (url.includes('nationalgeographic.com')) return { name: 'National Geographic ES', id: 'natgeo' };
-  if (url.includes('investigacionyciencia.es')) return { name: 'Investigación y Ciencia', id: 'investigacionyciencia' };
-  if (url.includes('efeverde.com')) return { name: 'EFE Verde', id: 'efeverde' };
-  if (url.includes('naukas.com')) return { name: 'Naukas', id: 'naukas' };
-  if (url.includes('theconversation.com')) return { name: 'The Conversation ES', id: 'theconversation' };
-
-  // Política
-  if (url.includes('europapress.es')) return { name: 'Europa Press', id: 'europapress' };
-  if (url.includes('efe.com')) return { name: 'EFE', id: 'efe' };
-  if (url.includes('infolibre.es')) return { name: 'InfoLibre', id: 'infolibre' };
-  if (url.includes('vozpopuli.com')) return { name: 'VozPópuli', id: 'vozpopuli' };
-  if (url.includes('theobjective.com')) return { name: 'The Objective', id: 'theobjective' };
-  if (url.includes('moncloa.com')) return { name: 'Moncloa.com', id: 'moncloa' };
-  if (url.includes('elplural.com')) return { name: 'El Plural', id: 'elplural' };
-
-  // Salud
-  if (url.includes('consumer.es')) return { name: 'Consumer', id: 'consumer' };
-  if (url.includes('webconsultas.com')) return { name: 'WebConsultas', id: 'webconsultas' };
-
-  // Entretenimiento
-  if (url.includes('formulatv.com')) return { name: 'FormulaTV', id: 'formulatv' };
-
-  return { name: 'Unknown', id: 'unknown' };
+  return identifyPublisher(url) || { name: 'Unknown', id: 'unknown' };
 }
 
 interface RssItem {
@@ -257,6 +187,7 @@ interface RssItem {
   pubDate?: string;
   isoDate?: string;
   content?: string;
+  'content:encoded'?: string;
   contentSnippet?: string;
   creator?: string;
   'dc:creator'?: string;
@@ -272,6 +203,7 @@ interface RssMediaEntry {
   $?: {
     url?: string;
   };
+  'media:thumbnail'?: RssMediaEntry[];
 }
 
 export class DirectSpanishRssClient implements INewsAPIClient {
@@ -360,7 +292,7 @@ export class DirectSpanishRssClient implements INewsAPIClient {
       });
 
       // Final limit to pageSize (may have slightly more due to rounding)
-      const articles = allArticles.slice(0, pageSize);
+      const articles = allArticles.filter(article => isAllowedFeedCategory(category, article.url)).slice(0, pageSize);
 
       console.log(
         `[DirectSpanishRssClient] 📊 Total: ${articles.length} articles from ${successfulFeeds}/${feedUrls.length} sources (${articlesPerSource} per source, ${category})`
@@ -477,32 +409,56 @@ export class DirectSpanishRssClient implements INewsAPIClient {
     sourceName: string,
     sourceId: string
   ): NewsAPIArticle {
-    // Extract image URL from enclosure or media:content
-    let imageUrl: string | null = null;
-
-    // Try enclosure (standard RSS 2.0)
+    // RSS feeds also embed their lead image in HTML instead of media fields.
+    const imageCandidates: string[] = [];
     if (item.enclosure?.url && item.enclosure.type?.startsWith('image/')) {
-      imageUrl = item.enclosure.url;
+      imageCandidates.push(item.enclosure.url);
     }
 
-    // Try media:content (common in news feeds)
     const mediaContent = item.mediaContent;
-    if (!imageUrl && mediaContent) {
+    if (mediaContent) {
+      const entries = Array.isArray(mediaContent) ? mediaContent : [mediaContent];
+      for (const entry of entries) {
+        for (const thumbnail of entry['media:thumbnail'] || []) {
+          if (thumbnail.$?.url) imageCandidates.push(thumbnail.$.url);
+        }
+      }
       if (Array.isArray(mediaContent)) {
-        imageUrl = mediaContent[0]?.$?.url ?? null;
+        imageCandidates.push(...mediaContent.map(entry => entry.$?.url).filter((url): url is string => Boolean(url)));
       } else {
-        imageUrl = mediaContent.$?.url ?? null;
+        if (mediaContent.$?.url) imageCandidates.push(mediaContent.$.url);
       }
     }
 
-    // Try media:thumbnail
     const mediaThumbnail = item.mediaThumbnail;
-    if (!imageUrl && mediaThumbnail) {
+    if (mediaThumbnail) {
       if (Array.isArray(mediaThumbnail)) {
-        imageUrl = mediaThumbnail[0]?.$?.url ?? null;
+        imageCandidates.push(...mediaThumbnail.map(entry => entry.$?.url).filter((url): url is string => Boolean(url)));
       } else {
-        imageUrl = mediaThumbnail.$?.url ?? null;
+        if (mediaThumbnail.$?.url) imageCandidates.push(mediaThumbnail.$.url);
       }
+    }
+
+    let imageUrl = imageCandidates
+      .map(value => normalizeArticleImageUrl(value, item.link || ''))
+      .find((value): value is string => value !== null) ?? null;
+
+    if (!imageUrl) for (const html of [item['content:encoded'], item.content, item.description]) {
+      if (!html) continue;
+      const $ = cheerio.load(html.slice(0, 100_000));
+      $('img').each((_index, image) => {
+        const width = Number($(image).attr('width'));
+        const height = Number($(image).attr('height'));
+        if ((width > 0 && width <= 2) || (height > 0 && height <= 2)) return;
+        for (const attribute of ['src', 'data-src']) {
+          const value = $(image).attr(attribute);
+          if (!value) continue;
+          imageUrl = normalizeArticleImageUrl(value, item.link || '');
+          if (imageUrl) return false;
+        }
+        return undefined;
+      });
+      if (imageUrl) break;
     }
 
     return {
@@ -510,7 +466,7 @@ export class DirectSpanishRssClient implements INewsAPIClient {
       description: this.cleanDescription(item.description || item.contentSnippet || null),
       content: item.content || null,
       url: item.link || '', // Clean direct URL (no Google News redirect)
-      urlToImage: imageUrl, // Will be null if not in RSS, MetadataExtractor will handle it
+      urlToImage: imageUrl, // Remains null when the feed has no usable image.
       source: {
         id: sourceId,
         name: sourceName,

@@ -1,3 +1,6 @@
+import type { IArticleImageEnricher } from '../../domain/services/article-image-enricher.interface';
+import { isAllowedFeedCategory } from '../../domain/services/feed-category-policy';
+import { identifyPublisher } from '../../domain/services/publisher-identity';
 /**
  * IngestNewsUseCase (Application Layer)
  * Core business logic for news ingestion
@@ -101,7 +104,8 @@ export class IngestNewsUseCase {
     private readonly articleRepository: INewsArticleRepository,
     private readonly prisma: PrismaClient,
     private readonly localNewsClient?: INewsAPIClient, // Google News RSS for local city-based ingestion
-    private readonly localSourceDiscoveryService?: LocalSourceDiscoveryService // Sprint 24: AI-powered local source discovery
+    private readonly localSourceDiscoveryService?: LocalSourceDiscoveryService, // Sprint 24: AI-powered local source discovery
+    private readonly imageEnricher?: IArticleImageEnricher
   ) {
     // Sprint 24: RSS parser for direct local source ingestion
     this.rssParser = new Parser({ timeout: 10000 });
@@ -233,7 +237,11 @@ export class IngestNewsUseCase {
       }
 
       // OPTIMIZATION: Limit to MAX_ITEMS_PER_SOURCE to reduce database load
-      const limitedArticles = allArticles.slice(0, MAX_ITEMS_PER_SOURCE);
+      let limitedArticles = allArticles.filter(article => isAllowedFeedCategory(normalizedCategory, article.url)).slice(0, MAX_ITEMS_PER_SOURCE);
+      if (this.imageEnricher) {
+        try { limitedArticles = await this.imageEnricher.enrich(limitedArticles); }
+        catch { console.warn('[IngestNewsUseCase] Image metadata unavailable; keeping RSS news.'); }
+      }
       totalFetched = limitedArticles.length;
 
       console.log(`📥 Ingesta: Recibidos ${allArticles.length} artículos, procesando ${totalFetched} (límite: ${MAX_ITEMS_PER_SOURCE})`);
@@ -280,10 +288,10 @@ export class IngestNewsUseCase {
             content: apiArticle.content,
             url: apiArticle.url,
             urlToImage: apiArticle.urlToImage,
-            source: apiArticle.source.name,
+            source: identifyPublisher(apiArticle.url)?.name || apiArticle.source.name,
             author: apiArticle.author,
             publishedAt: new Date(apiArticle.publishedAt),
-            category: normalizedCategory, // Se actualizará si la noticia existe con otra categoría
+            category: normalizedCategory, // Persistence adds this membership without losing previous feeds.
             topicId: topicId, // Sprint 23: Assign topic if topicSlug was provided
             language: request.language || 'es',
             embedding: null,

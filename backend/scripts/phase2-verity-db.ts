@@ -18,7 +18,7 @@ if (!file.startsWith(path.join(ROOT, 'tmp/real-sources') + path.sep) || fs.statS
   throw new Error('Only a bounded local RSS catalog report is accepted');
 }
 const report = JSON.parse(fs.readFileSync(file, 'utf8'));
-if (report.version !== 'verity-v2-rss-catalog-probe/v1' || report.counts?.verityEntries !== 83 || report.results?.length !== 154 || report.paidAiCalls !== 0) {
+if (report.version !== 'verity-v2-rss-catalog-probe/v1' || report.counts?.verityEntries !== 83 || ![153, 154].includes(report.counts?.uniqueUrls ?? 154) || report.results?.length !== (report.counts?.uniqueUrls ?? 154) || report.paidAiCalls !== 0) {
   throw new Error('RSS report does not match the reviewed catalog');
 }
 

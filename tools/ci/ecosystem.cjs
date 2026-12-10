@@ -16,7 +16,7 @@ function environments(inherited,config,publicValues,secret){
  const verity=ci.integrationEnvironment('verity',inherited),mba=ci.integrationEnvironment('mba',inherited);
  const both={VERITY_TEST_DATABASE_URL:ci.TARGETS.verity.url,MBA_TEST_DATABASE_URL:ci.TARGETS.mba.url,INTEGRATION_DATABASE_DISPOSABLE:'1'};
  const privateValues={FIREBASE_PROJECT_ID:config.projectId,FIREBASE_CLIENT_EMAIL:config.clientEmail,FIREBASE_PRIVATE_KEY:config.privateKey};
- const disabled={VERITY_AI_ENABLED:'false',BIAS_AI_PROVIDER:'disabled',VERITY_BACKGROUND_JOBS_ENABLED:'false',VERITY_VECTOR_BOOTSTRAP_ENABLED:'false',VERITY_PRICING_BOOTSTRAP_ENABLED:'false',MBA_PRICING_BOOTSTRAP_ENABLED:'false',GEMINI_API_KEY:'',GOOGLE_API_KEY:'',JINA_API_KEY:'',CORS_ORIGIN:browser.ORIGIN};
+ const disabled={VERITY_READER_RSS_ENABLED:'false',VERITY_AI_ENABLED:'false',BIAS_AI_PROVIDER:'disabled',VERITY_BACKGROUND_JOBS_ENABLED:'false',VERITY_VECTOR_BOOTSTRAP_ENABLED:'false',VERITY_PRICING_BOOTSTRAP_ENABLED:'false',MBA_PRICING_BOOTSTRAP_ENABLED:'false',GEMINI_API_KEY:'',GOOGLE_API_KEY:'',JINA_API_KEY:'',CORS_ORIGIN:browser.ORIGIN};
  return{verity:{...verity,...both,...privateValues,...disabled,ADMIN_API_SECRET:secret,NODE_ENV:'production'},mba:{...mba,...both,...privateValues,...disabled,ADMIN_API_SECRET:secret,NODE_ENV:'production'},front:{...browserEnvironment(publicValues,inherited),...disabled,NEXT_PUBLIC_API_URL:browser.VERITY,NEXT_PUBLIC_MBA_API_URL:browser.MBA,MBA_API_BASE_URL:browser.MBA+'/api',AI_USAGE_VERITY_API_URL:browser.VERITY,AI_USAGE_MBA_API_URL:browser.MBA,ADMIN_API_SECRET:secret}};
 }
 function parseStartupDiagnostic(line){

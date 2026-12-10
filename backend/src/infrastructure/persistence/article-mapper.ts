@@ -7,6 +7,7 @@
 
 import type { Article as PrismaArticle, Prisma } from '@prisma/client';
 import { NewsArticle, type NewsArticleProps } from '../../domain/entities/news-article.entity';
+import { isAllowedFeedCategory } from '../../domain/services/feed-category-policy';
 
 export class ArticleMapper {
   /**
@@ -62,16 +63,23 @@ export class ArticleMapper {
     update: Prisma.ArticleUpdateInput;
     create: Prisma.ArticleCreateInput;
   } {
+    const storedCategory = isAllowedFeedCategory(article.category, article.url) ? article.category : 'internacional';
+    const category = storedCategory?.trim().toLowerCase();
+    const membership = category ? {
+      categoryMemberships: { createMany: { data: [{ category }], skipDuplicates: true } },
+    } : {};
     return {
       where: { url: article.url },
       update: {
         // Actualizar metadata que puede cambiar con el tiempo
         title: article.title,
+        source: article.source,
         description: article.description,
         content: article.content,
         urlToImage: article.urlToImage,
         author: article.author,
-        category: article.category, // ✅ CRÍTICO: Actualizar categoría si la noticia aparece en otro feed
+        category: storedCategory, // Explicit international sections cannot acquire a national membership.
+        ...membership,
         // embedding: Managed separately via PgVectorClient raw SQL (Unsupported type)
         summary: article.summary,
         biasScore: article.biasScore,
@@ -98,7 +106,8 @@ export class ArticleMapper {
         source: article.source,
         author: article.author,
         publishedAt: article.publishedAt,
-        category: article.category,
+        category: storedCategory,
+        ...membership,
         language: article.language,
         // embedding: Managed separately via PgVectorClient raw SQL (Unsupported type)
         summary: article.summary,

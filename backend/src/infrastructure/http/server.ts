@@ -21,7 +21,7 @@ import { errorHandler } from './middleware/error.handler';
 import { requestLogger } from './middleware/request.logger';
 import { EntityNotFoundError } from '../../domain/errors/domain.error';
 
-export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController'>> = {}): Application {
+export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController' | 'ingestController' | 'newsRefreshController'>> = {}): Application {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -87,7 +87,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
   app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(container.adminAiUsageController));
   app.use('/api/analyze', createAnalyzeRoutes(container.analyzeController));
 
-  // Public reads must not trigger ingestion. Use the scoped cron or admin trigger.
+  // Reads remain side-effect free; readers check bounded RSS freshness through POST /api/news/refresh.
 
   // Health Routes - basic health check and readiness probe
   app.use('/health', createHealthRoutes(container.healthController));
@@ -104,7 +104,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
   // API Routes
   console.log('📚 Registrando rutas...');
 
-  app.use('/api/news', createNewsRoutes(container.newsController));
+  app.use('/api/news', createNewsRoutes(container.newsController, container.newsRefreshController));
   app.use('/api/ingest', createIngestRoutes(container.ingestController));
   app.use('/api/chat', createChatRoutes(container.chatController));
   app.use('/api/search', createSearchRoutes(container.searchController));

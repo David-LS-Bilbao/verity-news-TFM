@@ -186,12 +186,12 @@ export interface INewsArticleRepository {
     limit: number,
     offset: number,
     userId?: string
-  ): Promise<{ articles: NewsArticle[]; scopeUsed: 'city' | 'province' | 'region' | 'general' }>;
+  ): Promise<{ articles: NewsArticle[]; scopeUsed: 'city' | 'province' | 'region' | 'general'; total?: number }>;
 
   /**
    * Count LOCAL articles for a city filter.
    * Applies the same fallback behavior as searchLocalArticles:
-   * if no city-matching local articles are found, counts all local articles.
+   * if the city sample is below the listing threshold, counts all local articles.
    */
   countLocalArticles(city: string): Promise<number>;
 }
