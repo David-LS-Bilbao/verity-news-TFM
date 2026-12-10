@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-10",
+  "branch": "v2/local-validation",
+  "baseCommit": "71d41aa3361b68df1e4c5df48fb72b3ec50d4a35",
+  "uncommittedChanges": true,
+  "readiness": {
+    "version": "verity-firebase-local-readiness/v1",
+    "checkedAt": "2026-12-10T12:27:01.692Z",
+    "projectId": "verity-news-staging-768c7",
+    "emailPasswordEnabled": true,
+    "googleReadStatus": 200,
+    "googleEnabled": true,
+    "googleClientConfigured": true,
+    "authorizedDomains": [
+      "localhost",
+      "verity-news-staging-768c7.firebaseapp.com",
+      "verity-news-staging-768c7.web.app",
+      "127.0.0.1"
+    ],
+    "emailEnumerationProtection": true,
+    "passwordPolicy": {
+      "enforcement": "ENFORCE",
+      "minimumLength": 12,
+      "forceUpgradeOnSignin": false
+    },
+    "multiFactorState": "DISABLED",
+    "paidAiCalls": 0
+  },
+  "browser": {
+    "version": "verity-firebase-local-browser/v1",
+    "at": "2026-12-10T12:23:31.002Z",
+    "baseSha": "71d41aa",
+    "workingTree": true,
+    "status": "passed",
+    "checks": [
+      {
+        "role": "FREE",
+        "mobile": false,
+        "endpoint": "/api/admin/session",
+        "status": 403
+      },
+      {
+        "role": "FREE",
+        "mobile": false,
+        "endpoint": "/api/internal/ai-usage/session",
+        "status": 403
+      },
+      {
+        "role": "FREE",
+        "verificationPanel": true,
+        "profileReload": true,
+        "administrativeControls": false
+      },
+      {
+        "role": "PREMIUM",
+        "mobile": true,
+        "endpoint": "/api/admin/session",
+        "status": 403
+      },
+      {
+        "role": "PREMIUM",
+        "mobile": true,
+        "endpoint": "/api/internal/ai-usage/session",
+        "status": 403
+      },
+      {
+        "role": "PREMIUM",
+        "verificationPanel": true,
+        "profileReload": true,
+        "administrativeControls": false
+      },
+      {
+        "role": "ADMIN",
+        "mobile": false,
+        "endpoint": "/api/admin/session",
+        "status": 200
+      },
+      {
+        "role": "ADMIN",
+        "mobile": false,
+        "endpoint": "/api/internal/ai-usage/session",
+        "status": 200
+      },
+      {
+        "role": "ADMIN",
+        "verificationPanel": true,
+        "profileReload": true,
+        "administrativeControls": true
+      },
+      {
+        "case": "anonymous",
+        "status": 401
+      },
+      {
+        "case": "invalid",
+        "status": 401
+      }
+    ],
+    "network": {
+      "authRequests": 156,
+      "ragEmbeddingRequests": 0,
+      "ragGenerationRequests": 0,
+      "blockedRequests": 0
+    },
+    "personalGoogleLogin": "verified separately by user, not simulated here"
+  },
+  "registration": {
+    "version": "verity-firebase-local-registration/v1",
+    "at": "2026-12-10T12:24:39.481Z",
+    "projectId": "verity-news-staging-768c7",
+    "status": "passed",
+    "checks": [
+      {
+        "case": "short-password-provider-rejection",
+        "status": 400
+      },
+      {
+        "case": "strong-password-new-user",
+        "status": 200,
+        "emailVerified": false,
+        "admin": false
+      },
+      {
+        "case": "new-user-admin-denied",
+        "status": 403
+      }
+    ],
+    "cleanup": "completed",
+    "applicationDatabaseWrites": 0,
+    "emailDeliveryTested": false,
+    "aiCalls": 0
+  },
+  "realMiddlewareValidation": {
+    "command": "node --env-file=backend/.env.local tools/firebase/validate.cjs run",
+    "status": "passed",
+    "cases": 24,
+    "cleanup": "completed",
+    "scope": "real SDKs and middleware factories; separate from application browser"
+  },
+  "humanValidation": {
+    "googleLogin": "confirmed by David",
+    "personalAdmin": "verified email and current admin claim",
+    "adminNavigation": "both Observer and source administration confirmed after renewed login"
+  },
+  "checks": {
+    "nodeHarness": 47,
+    "backendMiddlewareUnit": 60,
+    "frontendUnit": 45,
+    "frontendTypecheck": "passed",
+    "affectedFrontendLint": "passed",
+    "productionLocalBuild": "passed"
+  },
+  "limits": [
+    "email delivery not tested",
+    "MFA and public abuse controls pending",
+    "mobile Google OAuth matrix pending",
+    "no production or deployment",
+    "paid AI disabled"
+  ]
+}

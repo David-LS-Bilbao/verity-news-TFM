@@ -4,7 +4,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const b=require('../../tools/firebase/browser.cjs');
 const valid=()=>({FIREBASE_VALIDATION_ENVIRONMENT:'staging',FIREBASE_PROJECT_ID:'verity-staging-example',FIREBASE_STAGING_EXPECTED_PROJECT_ID:'verity-staging-example',FIREBASE_CLIENT_EMAIL:'fixture@verity-staging-example.iam.gserviceaccount.com',FIREBASE_PRIVATE_KEY:'private-not-actual-key',FIREBASE_STAGING_WEB_API_KEY:'public-test-api'});
 const raw=()=>({apiKey:'public-test-api',authDomain:'verity-staging-example.firebaseapp.com',projectId:'verity-staging-example',storageBucket:'verity-staging-example.firebasestorage.app',messagingSenderId:'1234567890',appId:'1:1234567890:web:test'});
-const cases=['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_redirect','visual_logout'];
+const cases=['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_verification','visual_logout'];
 function fake(options={}){
  const events=[],users=new Map();
  return {events,users,env:valid(),readPublic:()=>raw(),acquireLock:()=>{events.push('lock');return()=>events.push('unlock');},

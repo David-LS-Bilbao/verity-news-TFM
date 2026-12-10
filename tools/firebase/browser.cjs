@@ -10,8 +10,8 @@ const {execute,assertFreePort}=require('../ci/integration.cjs');
 const ROOT=path.resolve(__dirname,'../..'),PORT=3156,ORIGIN='http://127.0.0.1:'+PORT;
 const PUBLIC_FILE=path.join(ROOT,'tmp/firebase-browser/web-config.json');
 const FIELDS=Object.freeze({apiKey:'NEXT_PUBLIC_FIREBASE_API_KEY',authDomain:'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',projectId:'NEXT_PUBLIC_FIREBASE_PROJECT_ID',storageBucket:'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET',messagingSenderId:'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID',appId:'NEXT_PUBLIC_FIREBASE_APP_ID'});
-function plan(){return{version:'verity-firebase-browser/v1',commands:['plan','run'],port:PORT,
- checks:['existing login form','wrong password rejected','valid login','reload persistence','login route redirects signed-in user','visual logout'],
+function plan(){return{version:'verity-firebase-browser/v2',commands:['plan','run'],port:PORT,
+ checks:['existing login form','wrong password rejected','valid login','reload persistence','unverified returning login shows verification prompt','visual logout'],
  creates:'one temporary email/password user in the guarded staging project',
  excludes:['backend API/database','Google popup','deployment','real user accounts','traces, screenshots and token logs']};}
 function publicConfiguration(config,raw){
@@ -73,18 +73,22 @@ async function visual(identity,projectId,signal){
   await expect(email).toBeVisible();await expect(password).toBeVisible();
   const submit=page.locator('form button[type="submit"]');
   phase='wrong_password';await email.fill(identity.email);await password.fill('Wrong!'+randomBytes(24).toString('base64url'));await submit.click();
-  await expect(page.getByText(/^(Credenciales inv\u00e1lidas|Contrase\u00f1a incorrecta)$/)).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('No se pudo iniciar sesión. Revisa tus credenciales o recupera el acceso.');
   await expect(page).toHaveURL(ORIGIN+'/login');active();
   phase='valid_login';await password.fill(identity.password);await submit.click();
+  await expect(page.getByRole('heading',{name:'Verifica tu correo',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Seguir leyendo noticias',exact:true}).click();
   await expect(page).toHaveURL(ORIGIN+'/');
   const profile=page.locator('aside:visible a[href="/profile"]');await expect(profile).toBeVisible();
   const reject=page.getByRole('button',{name:'Rechazar',exact:true});if(await reject.isVisible())await reject.click();
   phase='reload_persistence';active();await page.reload();await expect(profile).toBeVisible();
-  phase='signed_in_login_redirect';await page.goto(ORIGIN+'/login');await expect(page).toHaveURL(ORIGIN+'/');await expect(profile).toBeVisible();
+  phase='signed_in_login_verification';await page.goto(ORIGIN+'/login');
+  await expect(page.getByRole('heading',{name:'Verifica tu correo',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Seguir leyendo noticias',exact:true}).click();await expect(page).toHaveURL(ORIGIN+'/');await expect(profile).toBeVisible();
   phase='visual_logout';active();await page.getByRole('button',{name:/^(Salir|Cerrar sesi\u00f3n)$/}).last().click();
   await page.goto(ORIGIN+'/login');await expect(email).toBeVisible();await expect(password).toBeVisible();
   await expect(profile).toHaveCount(0);
-  return['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_redirect','visual_logout'];
+  return['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_verification','visual_logout'];
  }catch{throw Object.assign(Error('Visual Firebase check failed'),{visualStage:phase});}
  finally{await browser.close();}
 }
@@ -106,8 +110,8 @@ async function run(inherited=process.env,dependencies={}){
   attempted=true;const account=await admin.create(identity);
   if(account.uid!==identity.uid||account.displayName!==identity.displayName||account.email!==identity.email)throw Error('Unexpected created identity');
   active();stage='visual-login-protocol';cases=await(dependencies.visual||visual)(identity,config.projectId,dependencies.signal);
-  if(JSON.stringify(cases)!==JSON.stringify(['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_redirect','visual_logout']))throw Error('Visual evidence incomplete');
- }catch(error){failedStage=['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_redirect','visual_logout'].includes(error?.visualStage)?error.visualStage:stage;}
+  if(JSON.stringify(cases)!==JSON.stringify(['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_verification','visual_logout']))throw Error('Visual evidence incomplete');
+ }catch(error){failedStage=['login_form','wrong_password','valid_login','reload_persistence','signed_in_login_verification','visual_logout'].includes(error?.visualStage)?error.visualStage:stage;}
  finally{
   if(admin&&attempted){try{
    let account;try{account=await admin.get(identity.uid);}catch(error){if(error?.code!=='auth/user-not-found')throw error;}

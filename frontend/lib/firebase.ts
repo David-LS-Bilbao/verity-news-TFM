@@ -35,23 +35,6 @@ const FIREBASE_ENV_NAME_BY_FIELD: Record<keyof FirebaseClientConfig, string> = {
   appId: 'NEXT_PUBLIC_FIREBASE_APP_ID',
 };
 
-const LOCAL_FIREBASE_PUBLIC_CONFIG: Required<FirebaseClientConfig> = {
-  apiKey: 'AIzaSyAXMyAj_pScRoICzSqiz2AOj-73OE835zQ',
-  authDomain: 'verity-news-4a798.firebaseapp.com',
-  projectId: 'verity-news-4a798',
-  storageBucket: 'verity-news-4a798.firebasestorage.app',
-  messagingSenderId: '539828085308',
-  appId: '1:539828085308:web:f464fb3e2810a982d65939',
-};
-
-function canUseLocalFirebaseFallback(rawConfig: FirebaseClientConfig): boolean {
-  if (process.env.NODE_ENV === 'production') {
-    return false;
-  }
-
-  return !rawConfig.projectId || rawConfig.projectId === LOCAL_FIREBASE_PUBLIC_CONFIG.projectId;
-}
-
 /**
  * Configuración de Firebase desde variables de entorno
  *
@@ -66,25 +49,9 @@ const rawFirebaseConfig: FirebaseClientConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const firebaseConfig: FirebaseClientConfig = canUseLocalFirebaseFallback(rawFirebaseConfig)
-  ? {
-      apiKey: rawFirebaseConfig.apiKey || LOCAL_FIREBASE_PUBLIC_CONFIG.apiKey,
-      authDomain: rawFirebaseConfig.authDomain || LOCAL_FIREBASE_PUBLIC_CONFIG.authDomain,
-      projectId: rawFirebaseConfig.projectId || LOCAL_FIREBASE_PUBLIC_CONFIG.projectId,
-      storageBucket: rawFirebaseConfig.storageBucket || LOCAL_FIREBASE_PUBLIC_CONFIG.storageBucket,
-      messagingSenderId:
-        rawFirebaseConfig.messagingSenderId || LOCAL_FIREBASE_PUBLIC_CONFIG.messagingSenderId,
-      appId: rawFirebaseConfig.appId || LOCAL_FIREBASE_PUBLIC_CONFIG.appId,
-    }
-  : rawFirebaseConfig;
-
-const usesFirebaseDevelopmentFallback =
-  process.env.NODE_ENV !== 'production' &&
-  canUseLocalFirebaseFallback(rawFirebaseConfig) &&
-  Object.keys(FIREBASE_ENV_NAME_BY_FIELD).some((field) => {
-    const typedField = field as keyof FirebaseClientConfig;
-    return !rawFirebaseConfig[typedField] && Boolean(firebaseConfig[typedField]);
-  });
+// Every environment must identify its Firebase project explicitly.
+const firebaseConfig = rawFirebaseConfig;
+let initializationError = '';
 
 /**
  * Valida que todas las variables de configuración estén presentes
@@ -100,7 +67,7 @@ function getMissingConfigFields(): string[] {
   ];
 
   const missingFields = requiredFields.filter(
-    (field) => !firebaseConfig[field as keyof typeof firebaseConfig]
+    (field) => !firebaseConfig[field as keyof typeof firebaseConfig]?.trim()
   );
 
   return missingFields;
@@ -133,7 +100,7 @@ export function getFirebaseConfigErrorMessage(): string {
   const missingEnvVariableNames = getMissingEnvVariableNames();
 
   if (missingEnvVariableNames.length === 0) {
-    return '';
+    return initializationError;
   }
 
   return `Falta la configuración pública de Firebase: ${missingEnvVariableNames.join(', ')}`;
@@ -145,23 +112,20 @@ export function getFirebaseConfigErrorMessage(): string {
  * @returns Instancia de Firebase App
  */
 function initializeFirebase(): FirebaseApp | null {
-  // =========================================================================
-  // SINGLETON PATTERN: Solo inicializar si no hay apps existentes
-  // =========================================================================
-  if (getApps().length > 0) {
-    console.log('🔥 Firebase Client ya inicializado. Reutilizando instancia existente.');
-    return getApps()[0]!;
-  }
-
   if (!isFirebaseConfigured) {
-    console.warn('⚠️ Firebase Client no configurado. La autenticación quedará deshabilitada en este entorno.');
+    console.warn('Firebase Client sin configuración explícita; autenticación deshabilitada.');
     return null;
   }
 
-  if (usesFirebaseDevelopmentFallback) {
-    console.warn(
-      '⚠️ Firebase Client: usando fallback local de configuración pública. Añade NEXT_PUBLIC_FIREBASE_* en frontend/.env.local para evitar este aviso.'
-    );
+  const existing = getApps()[0];
+  if (existing) {
+    const fields = Object.keys(FIREBASE_ENV_NAME_BY_FIELD) as (keyof FirebaseClientConfig)[];
+    if (fields.some((field) => existing.options[field] !== firebaseConfig[field])) {
+      initializationError = 'La sesión de Firebase pertenece a otra configuración. Cierra la aplicación y vuelve a abrirla.';
+      console.error('Firebase Client: configuración de instancia incompatible; autenticación deshabilitada.');
+      return null;
+    }
+    return existing;
   }
 
   console.log('🔥 Inicializando Firebase Client SDK...');
@@ -269,5 +233,5 @@ export async function getCurrentUserToken(): Promise<string | null> {
  * @returns true si hay un usuario activo, false en caso contrario
  */
 export function isAuthenticated(): boolean {
-  return auth?.currentUser !== null;
+  return Boolean(auth?.currentUser);
 }

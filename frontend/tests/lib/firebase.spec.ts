@@ -1,106 +1,87 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const initializeAppMock = vi.fn((config: unknown) => ({ name: 'mock-app', options: config }));
-const getAppsMock = vi.fn(() => []);
-const getAuthMock = vi.fn(() => ({ currentUser: null }));
-const setPersistenceMock = vi.fn(() => Promise.resolve());
-
-vi.mock('firebase/app', () => ({
-  initializeApp: initializeAppMock,
-  getApps: () => getAppsMock(),
+const sdk = vi.hoisted(() => ({
+  initialize: vi.fn((config: unknown) => ({ name: '[DEFAULT]', options: config })),
+  apps: vi.fn<() => { name: string; options: Record<string, string> }[]>(() => []),
+  auth: vi.fn<() => { currentUser: null | { getIdToken: () => Promise<string> } }>(() => ({ currentUser: null })),
+  persistence: vi.fn(() => Promise.resolve()),
 }));
+vi.mock('firebase/app', () => ({ initializeApp: sdk.initialize, getApps: sdk.apps }));
+vi.mock('firebase/auth', () => ({ getAuth: sdk.auth, setPersistence: sdk.persistence, browserLocalPersistence: { type: 'LOCAL' } }));
+const config = {
+  apiKey: 'firebase-key-unit-test', authDomain: 'unit-test.example', projectId: 'unit-test-project',
+  storageBucket: 'unit-test-bucket', messagingSenderId: 'unit-test-sender', appId: 'unit-test-app',
+};
+const variableNames = {
+  apiKey: 'NEXT_PUBLIC_FIREBASE_API_KEY', authDomain: 'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',
+  projectId: 'NEXT_PUBLIC_FIREBASE_PROJECT_ID', storageBucket: 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET',
+  messagingSenderId: 'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', appId: 'NEXT_PUBLIC_FIREBASE_APP_ID',
+};
+function configure() {
+  for (const [field, variable] of Object.entries(variableNames)) vi.stubEnv(variable, config[field as keyof typeof config]);
+}
 
-vi.mock('firebase/auth', () => ({
-  getAuth: getAuthMock,
-  setPersistence: setPersistenceMock,
-  browserLocalPersistence: { type: 'LOCAL' },
-}));
-
-describe('frontend firebase config', () => {
+describe('Firebase client configuration (SDK doubles; no Firebase connection)', () => {
   const originalEnv = { ...process.env };
-
   beforeEach(() => {
-    vi.resetModules();
-    vi.clearAllMocks();
-    process.env = { ...originalEnv };
-    delete process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-    delete process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
-    delete process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-    delete process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-    delete process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID;
-    delete process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+    vi.resetModules(); vi.clearAllMocks(); process.env = { ...originalEnv };
+    for (const name of Object.values(variableNames)) delete process.env[name];
+    sdk.apps.mockReturnValue([]); sdk.auth.mockReturnValue({ currentUser: null }); sdk.persistence.mockResolvedValue(undefined);
   });
+  afterEach(() => { vi.unstubAllEnvs(); process.env = { ...originalEnv }; vi.resetModules(); });
 
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    process.env = { ...originalEnv };
-    vi.resetModules();
-  });
-
-  it('usa fallback local en desarrollo cuando faltan variables públicas', async () => {
-    vi.stubEnv('NODE_ENV', 'development');
-
+  it.each(['development', 'production', 'test'])('requires explicit configuration in %s without using V1', async (mode) => {
+    vi.stubEnv('NODE_ENV', mode);
     const mod = await import('@/lib/firebase');
-
-    expect(mod.isFirebaseConfigured).toBe(true);
-    expect(mod.getFirebaseConfigErrorMessage()).toBe('');
-    expect(initializeAppMock).toHaveBeenCalledWith({
-      apiKey: 'AIzaSyAXMyAj_pScRoICzSqiz2AOj-73OE835zQ',
-      authDomain: 'verity-news-4a798.firebaseapp.com',
-      projectId: 'verity-news-4a798',
-      storageBucket: 'verity-news-4a798.firebasestorage.app',
-      messagingSenderId: '539828085308',
-      appId: '1:539828085308:web:f464fb3e2810a982d65939',
-    });
+    expect(mod.isFirebaseConfigured).toBe(false); expect(mod.auth).toBeNull();
+    expect(mod.isAuthenticated()).toBe(false); expect(await mod.getCurrentUserToken()).toBeNull();
+    expect(mod.getFirebaseConfigErrorMessage()).toContain('NEXT_PUBLIC_FIREBASE_PROJECT_ID');
+    expect(sdk.initialize).not.toHaveBeenCalled(); expect(sdk.auth).not.toHaveBeenCalled();
+    expect(sdk.persistence).not.toHaveBeenCalled(); await expect(mod.authReady).resolves.toBeUndefined();
   });
 
-  it('usa la configuración explícita en producción y prepara la persistencia', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    const config = {
-      apiKey: 'firebase-key-unit-test',
-      authDomain: 'unit-test.example',
-      projectId: 'unit-test-project',
-      storageBucket: 'unit-test-bucket',
-      messagingSenderId: 'unit-test-sender',
-      appId: 'unit-test-app',
-    };
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', config.apiKey);
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', config.authDomain);
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', config.projectId);
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET', config.storageBucket);
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', config.messagingSenderId);
-    vi.stubEnv('NEXT_PUBLIC_FIREBASE_APP_ID', config.appId);
-
+  it.each(['development', 'production'])('uses complete explicit settings and local persistence in %s', async (mode) => {
+    vi.stubEnv('NODE_ENV', mode); configure();
     const mod = await import('@/lib/firebase');
-
-    expect(mod.isFirebaseConfigured).toBe(true);
-    expect(initializeAppMock).toHaveBeenCalledWith(config);
-    expect(getAuthMock).toHaveBeenCalledWith(mod.firebaseApp);
-    expect(setPersistenceMock).toHaveBeenCalledWith(mod.auth, { type: 'LOCAL' });
-    await expect(mod.authReady).resolves.toBeUndefined();
+    expect(mod.isFirebaseConfigured).toBe(true); expect(mod.getFirebaseConfigErrorMessage()).toBe('');
+    expect(sdk.initialize).toHaveBeenCalledWith(config); expect(sdk.auth).toHaveBeenCalledWith(mod.firebaseApp);
+    expect(sdk.persistence).toHaveBeenCalledWith(mod.auth, { type: 'LOCAL' }); await mod.authReady;
   });
 
-  it('muestra los nombres reales de variables cuando faltan en producción', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-
+  it('does not complete partially configured V2 settings from another project', async () => {
+    configure(); vi.stubEnv('NEXT_PUBLIC_FIREBASE_API_KEY', '');
     const mod = await import('@/lib/firebase');
+    expect(mod.auth).toBeNull(); expect(sdk.initialize).not.toHaveBeenCalled();
+    expect(mod.getFirebaseConfigErrorMessage()).toBe('Falta la configuración pública de Firebase: NEXT_PUBLIC_FIREBASE_API_KEY');
+  });
 
-    expect(mod.isFirebaseConfigured).toBe(false);
-    expect(mod.getFirebaseConfigErrorMessage()).toBe(
-      'Falta la configuración pública de Firebase: ' +
-        [
-          'NEXT_PUBLIC_FIREBASE_API_KEY',
-          'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN',
-          'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
-          'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET',
-          'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID',
-          'NEXT_PUBLIC_FIREBASE_APP_ID',
-        ].join(', ')
-    );
-    expect(initializeAppMock).not.toHaveBeenCalled();
-    expect(getAuthMock).not.toHaveBeenCalled();
-    expect(setPersistenceMock).not.toHaveBeenCalled();
-    expect(mod.auth).toBeNull();
-    await expect(mod.authReady).resolves.toBeUndefined();
+  it('reuses the existing singleton only with matching explicit configuration', async () => {
+    configure(); const existing = { name: '[DEFAULT]', options: config }; sdk.apps.mockReturnValue([existing]);
+    const mod = await import('@/lib/firebase');
+    expect(mod.firebaseApp).toBe(existing); expect(sdk.initialize).not.toHaveBeenCalled(); expect(sdk.auth).toHaveBeenCalledWith(existing);
+  });
+
+  it('fails closed if a singleton belongs to another configuration', async () => {
+    configure(); sdk.apps.mockReturnValue([{ name: '[DEFAULT]', options: { ...config, projectId: 'other-project' } }]);
+    const mod = await import('@/lib/firebase');
+    expect(mod.auth).toBeNull(); expect(mod.getFirebaseConfigErrorMessage()).toContain('otra configuración');
+    expect(sdk.auth).not.toHaveBeenCalled(); expect(sdk.initialize).not.toHaveBeenCalled();
+  });
+
+  it('never reuses an existing singleton when no environment is configured', async () => {
+    sdk.apps.mockReturnValue([{ name: '[DEFAULT]', options: config }]);
+    const mod = await import('@/lib/firebase');
+    expect(mod.auth).toBeNull(); expect(sdk.auth).not.toHaveBeenCalled();
+  });
+
+  it('exposes an authenticated session and obtains its token from the configured client', async () => {
+    configure(); sdk.auth.mockReturnValue({ currentUser: { getIdToken: async () => 'unit-token' } });
+    const mod = await import('@/lib/firebase');
+    expect(mod.isAuthenticated()).toBe(true); expect(await mod.getCurrentUserToken()).toBe('unit-token');
+  });
+
+  it('returns no token when session renewal fails', async () => {
+    configure(); sdk.auth.mockReturnValue({ currentUser: { getIdToken: async () => { throw Error('unit failure'); } } });
+    const mod = await import('@/lib/firebase'); expect(await mod.getCurrentUserToken()).toBeNull();
   });
 });

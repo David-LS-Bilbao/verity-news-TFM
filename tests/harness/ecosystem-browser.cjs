@@ -101,7 +101,7 @@ async function visual(identities,projectId,signal){
    await step(label+'_route',()=>page.goto(ORIGIN+'/login'));
    await step(label+'_form',async()=>{await expect(page.getByLabel('Email',{exact:true})).toBeEditable();await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Contrase\u00f1a',{exact:true}).fill(user.password);});
    await step(label+'_submit',()=>page.locator('form button[type="submit"]').click());
-   await step(label+'_landing',()=>expect(page).toHaveURL(ORIGIN+'/'));
+   await step(label+'_landing',async()=>{await expect(page.getByRole('heading',{name:'Verifica tu correo',exact:true})).toBeVisible();await page.getByRole('button',{name:'Seguir leyendo noticias',exact:true}).click();await expect(page).toHaveURL(ORIGIN+'/');});
   }
   async function logout(label){
    // The profile page is standalone. Return to the actual home navigation to sign out.
