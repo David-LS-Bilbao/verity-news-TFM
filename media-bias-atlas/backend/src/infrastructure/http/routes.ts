@@ -11,6 +11,7 @@ import { BiasAnalysisController } from './controllers/BiasAnalysisController';
 import { GetOutletByIdUseCase } from '../../application/useCases/GetOutletByIdUseCase';
 import { AdminAiUsageController } from './controllers/AdminAiUsageController';
 import { createAdminAiUsageRoutes } from './routes/admin-ai-usage.routes';
+import { createAdminDashboardRoutes } from './routes/admin-dashboard.routes';
 
 // Instanciar repositorios
 import { PrismaCountryRepository } from '../repositories/PrismaCountryRepository';
@@ -70,4 +71,5 @@ export function setupRoutes(app: Application) {
 
   app.use('/api', apiRouter);
   app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(adminAiUsageController));
+  app.use('/api/admin', createAdminDashboardRoutes());
 }

@@ -15,7 +15,7 @@
 ---
 
 
-La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. Su expediente está preparado; la funcionalidad sigue pendiente.
+La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. El paquete B ofrece navegación y consultas en `/admin`, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-b-results.md). La gestión de usuarios, auditoría y demás escrituras siguen pendientes en C-E.
 
 La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 

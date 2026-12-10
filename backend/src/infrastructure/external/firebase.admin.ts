@@ -214,6 +214,9 @@ export const firebaseAuth = isTestEnvironment
           ? auth.verifyIdToken(token)
           : auth.verifyIdToken(token, checkRevoked);
       },
+      listUsers: async (limit: number, pageToken?: string) => {
+        return getFirebaseApp().auth().listUsers(limit, pageToken);
+      },
       getUser: async (uid: string) => {
         return getFirebaseApp().auth().getUser(uid);
       },

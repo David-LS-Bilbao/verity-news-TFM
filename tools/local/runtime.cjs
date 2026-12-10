@@ -17,7 +17,7 @@ function environments(inherited,config,publicValues,secret,privateConfig,session
   for(const name of ['INTEGRATION_DATABASE_DISPOSABLE','VERITY_TEST_DATABASE_URL','MBA_TEST_DATABASE_URL'])delete env[kind][name];
   Object.assign(env[kind],{DATABASE_URL:urls[kind],DIRECT_URL:urls[kind],DATABASE_URL_UNPOOLED:urls[kind],VERITY_LOCAL_PERSISTENT:'true',VERITY_UAT_SESSION:sessionId,VERITY_UAT_OFFLINE_AI:'true',VERITY_SEMANTIC_MODE:'off',VERITY_LOCAL_BACKUP_DIR:settings.paths(inherited).backups});
  }
- Object.assign(env.verity,{VERITY_UAT_LIVE_RSS:'true'});return env;
+ Object.assign(env.verity,{VERITY_UAT_LIVE_RSS:'true'});Object.assign(env.front,{VERITY_LOCAL_PERSISTENT:'true'});return env;
 }
 function maintenanceActive(env=process.env){return fs.existsSync(path.join(settings.paths(env).root,'maintenance.json'));}
 module.exports={isPersistent,session,workerEnvironment,environments,maintenanceActive};

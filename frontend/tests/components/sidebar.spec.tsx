@@ -89,7 +89,7 @@ describe('Sidebar ecosystem launcher', () => {
 
   it('offers manual news reload to readers without global ingestion controls', async () => {
     renderSidebar();
-    expect(screen.queryByRole('link', { name: 'Administración IA' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Administración' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Actualizar Todo|Sincronizar fuentes/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Actualizar noticias' }));
     await waitFor(() => expect(mockRefreshNews).toHaveBeenCalledOnce());
@@ -107,7 +107,7 @@ describe('Sidebar ecosystem launcher', () => {
   it('shows the Observer link only after server permission is confirmed', () => {
     access.isAdmin = true;
     renderSidebar();
-    expect(screen.getByRole('link', { name: 'Administración IA' })).toHaveAttribute('href','/admin/ai-usage');
+    expect(screen.getByRole('link', { name: 'Administración' })).toHaveAttribute('href','/admin');
   });
 
   it('keeps media navigation internal without legacy environment configuration', () => {
@@ -119,11 +119,11 @@ describe('Sidebar ecosystem launcher', () => {
     access.isAdmin = true;
     renderSidebar(false);
     const media = screen.getByRole('link', { name: 'Explorador de medios' });
-    const observer = screen.getByRole('link', { name: 'Administración IA' });
+    const observer = screen.getByRole('link', { name: 'Administración' });
     const firstTopic = screen.getByRole('link', { name: 'Nacional' });
     expect(firstTopic).toHaveAttribute('href', '/?topic=espana');
     expect(media).toHaveTextContent('Explorador de medios');
-    expect(observer).toHaveTextContent('Administración IA');
+    expect(observer).toHaveTextContent('Administración');
     expect(media.compareDocumentPosition(firstTopic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(observer.compareDocumentPosition(firstTopic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Contraer menú' })).toHaveAttribute('aria-expanded', 'true');
@@ -136,7 +136,7 @@ describe('Sidebar ecosystem launcher', () => {
     const media = screen.getByRole('link', { name: 'Explorador de medios' });
     expect(media).toHaveAttribute('href', '/medios');
     expect(media).not.toHaveTextContent('Explorador de medios');
-    expect(screen.getByRole('link', { name: 'Administración IA' })).toHaveAttribute('href', '/admin/ai-usage');
+    expect(screen.getByRole('link', { name: 'Administración' })).toHaveAttribute('href', '/admin');
     fireEvent.click(screen.getByRole('button', { name: 'Expandir menú' }));
     expect(media).toHaveTextContent('Explorador de medios');
   });
@@ -150,7 +150,7 @@ describe('Sidebar ecosystem launcher', () => {
     expect(screen.queryByRole('button', { name: /Salir/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Fuentes RSS|Actualizar Todo/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Actualizar noticias' })).toBeEnabled();
-    expect(screen.queryByRole('link', { name: 'Administración IA' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Administración' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ajustes' })).toHaveAttribute('href', '/login');
   });
 
@@ -163,7 +163,7 @@ describe('Sidebar ecosystem launcher', () => {
 
   it('does not offer administration on desktop for a reader', () => {
     renderSidebar(false);
-    expect(screen.queryByRole('link', { name: 'Administración IA' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Administración' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Explorador de medios' })).toHaveAttribute('href', '/medios');
   });
 });

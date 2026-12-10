@@ -38,6 +38,7 @@ async function start(inherited=process.env){
  async function maintenance(){
   if(maintenanceRunning||stopping)return;maintenanceRunning=true;
   try{
+   require('./admin-snapshot.cjs').writeAdminBudgetSnapshot(maintenanceEnv);
    const operations=require('./operations.cjs');const space=await operations.checkSpace(maintenanceEnv,{force:true});
    const previewFile=path.join(location.root,'retention-preview.json');if(!fs.existsSync(previewFile)||Date.now()-fs.statSync(previewFile).mtimeMs>24*3600000)await operations.retentionPreview(maintenanceEnv);
    const lastFile=path.join(location.root,'backup-last.json'),last=fs.existsSync(lastFile)?readJson(lastFile):null;

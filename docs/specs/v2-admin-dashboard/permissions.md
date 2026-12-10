@@ -2,7 +2,7 @@
 
 Estado: diseño para la propuesta aprobada, **todavía no implementado**. Amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) conservando Firebase como autoridad. No cambia cuentas actuales.
 
-Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md); implementación pendiente.
+Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md); extensión de claims pendiente. B reutiliza D2 actual para sus consultas: admin estricto en token y cuenta actual, revocación y cuenta habilitada comprobadas por petición. No asigna owner ni capacidades nuevas.
 
 ## Identidad y claims
 

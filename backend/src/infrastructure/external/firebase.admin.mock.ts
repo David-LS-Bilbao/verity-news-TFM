@@ -199,6 +199,13 @@ async function mockDeleteUser(_uid: string): Promise<void> {
 export const firebaseAuthMock = {
   verifyIdToken: mockVerifyIdToken,
   getUser: mockGetUser,
+  listUsers: async (limit: number, pageToken?: string): Promise<admin.auth.ListUsersResult> => {
+    const offset = pageToken === undefined ? 0 : Number(pageToken);
+    if (!Number.isSafeInteger(offset) || offset < 0) throw Object.assign(Error("Invalid fixture page"), { code: "auth/invalid-page-token" });
+    const ids = Object.keys(MOCK_USERS).sort();
+    const users = await Promise.all(ids.slice(offset, offset + limit).map(mockGetUser));
+    return { users, ...(offset + limit < ids.length ? { pageToken: String(offset + limit) } : {}) };
+  },
   getUserByEmail: mockGetUserByEmail,
   createUser: mockCreateUser,
   updateUser: mockUpdateUser,

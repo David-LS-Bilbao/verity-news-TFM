@@ -82,3 +82,8 @@ Las evidencias privadas están en el directorio de estado: `migration.json`, `ba
 La copia y su verificación/rotación comparten ahora un bloqueo exclusivo de operación, independiente del mantenimiento breve del snapshot. Una segunda copia o verificación se rechaza mientras la anterior está activa; las lecturas vuelven a abrirse tras el dump. Un lock abandonado falla de forma segura: comprobar proceso y propiedad antes de retirarlo, sin borrar archivos desconocidos. La regresión usa dos operaciones concurrentes con archivos temporales aislados y comprueba también fallos y nonce ajeno.
 
 El destino D: actual tiene ACL privada preparada y verificada previamente. Un destino alternativo necesita preparación y comprobación explícitas de ACL NTFS: mode 0700 por sí solo no garantiza esa protección en Windows. El dashboard inicial no admite rutas arbitrarias de copia.
+
+
+## Consultas del dashboard administrativo (paquete B)
+
+El monitor de mantenimiento ya existente emite además `admin-budget-status.json`: solo techo, reservas prudentes, remanente, fecha y estado, obtenidos mediante inspección del ledger canónico sin reservar ni modificarlo. No copia los intentos ni crea otro registro de gasto. Next recibe la marca privada de perfil persistente y lee únicamente cinco snapshots fijos de capacidad/política/backup/preview/presupuesto tras autorizar al administrador; no lee credenciales ni ejecuta operaciones. La consulta de `/admin` no inicia mantenimiento. Estados ausentes o antiguos se declaran como tales. Véase [el contrato B](../v2-admin-dashboard/package-b-contract.md).

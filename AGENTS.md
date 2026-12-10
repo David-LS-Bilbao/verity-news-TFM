@@ -67,5 +67,5 @@
 
 ## Feature administrativa V2
 
-- Rama `feature/v2-admin-dashboard`, desde base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`. Antes de implementar, leer `docs/specs/v2-admin-dashboard/README.md`, su AGENTS, spec, permissions, contracts, plan y acceptance. La preparación A es documental: las capacidades/claims/rutas objetivo aún no existen por aprobar el expediente.
+- Rama `feature/v2-admin-dashboard`, desde base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`. Antes de implementar, leer `docs/specs/v2-admin-dashboard/README.md`, su AGENTS, spec, permissions, contracts, plan y acceptance. La preparación A es documental; B incorpora navegación y consultas reales con D2 según su contrato/evidencia. Owner, capacidades delegadas, auditoría durable y escrituras C-E siguen sin implementar.
 - Trabajar B-F en orden y por lotes revisables. Mantener autorización Firebase por petición, separación de dominios, corpus persistente, techo único de 4 EUR y retención preview. No asignar owner, delegaciones o bloquear/revocar a David por inferencia de los documentos. Al cierre revisado regresar a fase 2 local; sin despliegue.

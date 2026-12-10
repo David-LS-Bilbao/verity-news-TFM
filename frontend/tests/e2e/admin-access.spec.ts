@@ -7,7 +7,8 @@ test('anonymous navigation never renders the administrative dashboard', async ({
     return url.hostname === '127.0.0.1' ? route.continue() : route.abort();
   });
   await page.goto('/admin/ai-usage');
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('heading', { name: 'Acceso administrativo', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navegación administrativa' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Actualizar AI Observer/i })).toHaveCount(0);
 });
 
@@ -27,3 +28,12 @@ test('identity service outage denies access rather than returning observability 
   expect(response.status()).toBe(503);
   expect(await response.json()).toMatchObject({success:false});
 });
+
+for (const endpoint of ['overview','users','access-policies','sources','configuration']) {
+ test('admin dashboard '+endpoint+' denies anonymous reads', async ({ request }) => {
+  const response = await request.get('/api/internal/admin/'+endpoint);
+  expect(response.status()).toBe(401);
+  expect(response.headers()['cache-control']).toContain('no-store');
+  expect(await response.json()).toMatchObject({ success:false });
+ });
+}

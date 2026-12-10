@@ -50,7 +50,7 @@ function EcosystemLinks({ expanded, isAdmin, onNavigate }: {
 }) {
   const links = [
     { href: '/medios', label: 'Explorador de medios', icon: BarChart3 },
-    ...(isAdmin ? [{ href: '/admin/ai-usage', label: 'Administración IA', icon: Bot }] : []),
+    ...(isAdmin ? [{ href: '/admin', label: 'Administración', icon: Bot }] : []),
   ];
 
   return (
@@ -61,7 +61,7 @@ function EcosystemLinks({ expanded, isAdmin, onNavigate }: {
           href={href}
           onClick={onNavigate}
           aria-label={label}
-          title={href === '/admin/ai-usage' ? 'AI Observer: uso y costes de IA' : label}
+          title={href === '/admin' ? 'Panel administrativo de Verity' : label}
           className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950"
         >
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

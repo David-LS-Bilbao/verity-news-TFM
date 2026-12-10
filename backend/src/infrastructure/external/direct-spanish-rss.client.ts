@@ -159,6 +159,11 @@ const RSS_SOURCES: Record<string, string[]> = {
  */
 const CATEGORIES = Object.keys(RSS_SOURCES) as Array<keyof typeof RSS_SOURCES>;
 
+/** Snapshot of the effective static catalog; reading it performs no network or writes. */
+export function getRssCatalog(): Array<{ category: string; url: string }> {
+  return Object.entries(RSS_SOURCES).flatMap(([category, urls]) => urls.map(url => ({ category, url })));
+}
+
 /**
  * Map URL to source metadata
  * Extended with 60+ Spanish media outlets (Sprint 9)

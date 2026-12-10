@@ -67,4 +67,4 @@ David aprobó la propuesta y autorizó revisar y consolidar la base antes de cre
 
 ## Trabajo transversal ADM aprobado
 
-La base revisada se consolidó en `6487805b41094e1ccaa07a94ffcb06eef9aff056`. Se abre `feature/v2-admin-dashboard` con [expediente propio](../v2-admin-dashboard/README.md), tras aprobación de David. Preparación A; funciones B-F todavía pendientes. Al completar/reintegrar la feature se retoman los pendientes de fase 2 y después fases 3-10, sin renumerar ni desplegar.
+La base revisada se consolidó en `6487805b41094e1ccaa07a94ffcb06eef9aff056`. Se abre `feature/v2-admin-dashboard` con [expediente propio](../v2-admin-dashboard/README.md), tras aprobación de David. A cerrada; B implementa consultas/navegación con evidencia en [su informe](../v2-admin-dashboard/package-b-results.md). C-F y aceptación final pendientes. Al completar/reintegrar la feature se retoman los pendientes de fase 2 y después fases 3-10, sin renumerar ni desplegar.

@@ -1,6 +1,6 @@
 # Contratos propuestos del dashboard
 
-**Diseño, no API disponible.** Fecha: 10 de diciembre de 2026. Las rutas siguientes son nombres objetivo por implementar, no endpoints ya ejecutables. Las cuatro lecturas Observer existentes se reutilizan.
+Fecha: 10 de diciembre de 2026. Este documento conserva el diseño completo, con rutas futuras. Las consultas efectivamente implementadas en B se enumeran en [package-b-contract.md](package-b-contract.md): seis rutas Verity, overview MBA y proxy Next; sistema/espacio se agregan en el overview Next, sin endpoints directos `/system` o `/storage`. Las lecturas Observer existentes se reutilizan. `/ingestions`, `/operations`, `/audit` y todas las mutaciones siguientes siguen pendientes.
 
 ## Sobre común
 
@@ -30,7 +30,7 @@ Cursor opaco, limit 20 por defecto/máximo100 y orden estable. Usuarios Firebase
 
 | Backend/ruta objetivo | Paquete | Datos/permiso |
 | --- | --- | --- |
-| Verity `GET /api/admin/overview` | B | Resumen propio/procedencia; admin.read. |
+| Verity `GET /api/admin/overview` | B | Implementado: resumen propio/procedencia con D2 actual; admin.read es nombre de política objetivo, no un claim nuevo. |
 | Verity `GET /api/admin/users` y `/:uid` | B/C | Identidad mínima/perfil nullable, users.read; no crear perfiles. |
 | Verity `GET /api/admin/access-policies` | B/E | Políticas efectivas/versiones. |
 | Verity `GET /api/admin/sources` y `/ingestions` | B/D | Catálogo/historial reales; no placeholder como éxito. |

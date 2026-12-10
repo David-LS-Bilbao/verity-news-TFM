@@ -1,12 +1,14 @@
 # Especificación del dashboard administrativo V2
 
-Fecha: 10 de diciembre de 2026. Propuesta aprobada; contrato objetivo para implementación posterior. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. Ninguna capacidad nueva se declara operativa por este documento.
+Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). Las escrituras, instrumentación adicional y extensión de autoridad de C-E todavía son objetivos pendientes.
 
 ## Experiencia y alcance
 
 Crear `/admin` dentro de Verity con identidad visual común, navegación propia, retorno a Noticias e indicador LOCAL/STAGING. Conservar enlaces profundos de `/admin/ai-usage`; integrar Observer sin duplicar métricas o motores. Adaptar tarjetas, filtros/tablas a móvil, foco, teclado y tacto. Carga, vacío, error, dato antiguo, no disponible y cobertura parcial son estados diferentes.
 
-| Sección | Entrega incluida |
+La tabla describe la entrega completa prevista; el lote B ofrece consultas y estados explícitos de lo todavía no instrumentado.
+
+| Sección | Entrega prevista |
 | --- | --- |
 | Resumen | Salud, fuentes disponibles, noticias únicas, usuarios/perfiles separados, incidencias, presupuesto IA, espacio y última copia verificada. |
 | Usuarios y accesos | Listado/búsqueda paginados, identidad mínima, proveedor, verificación, estado, plan y permisos efectivos. |

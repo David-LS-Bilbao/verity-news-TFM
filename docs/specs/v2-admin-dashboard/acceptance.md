@@ -1,6 +1,6 @@
 # Criterios de aceptación ADM
 
-**Objetivos, no resultados.** Fecha: 10 de diciembre de 2026. Todos los criterios funcionales pendientes. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. El coordinador registra preparación A con evidencia/SHA; no convierte estos criterios en aprobados.
+Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance probado de B se registra debajo y en [package-b-results.md](package-b-results.md); no cierra los requisitos de C-F ni la aceptación humana. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
 
 | ID | Paquete | Criterio y prueba mínima |
 | --- | --- | --- |
@@ -30,3 +30,19 @@ Por ID: estado, SHA exacto y dirty/clean, entorno/destinos, datos, comando, espe
 Unitarias con dobles. Integración en bases nuevas desechables y propiedad verificada. Firebase cloud solo staging e identidades efímeras propias. Nunca bloquear/revocar cuenta personal para simular baja. Preservar corpus habitual; ensayos destructivos aislados.
 
 Sin instrumentación, estado honesto, no inventar telemetría ni activar Analytics. Si no se verifican última autoridad, MFA requerido o adaptador, mantener mutación cerrada y paquete no completo.
+
+## Estado observado tras B
+
+Evidencia detallada, comandos, entorno y limitaciones en [package-b-results.md](package-b-results.md). Estado referido al lote B desde `03a5a8d` y a su commit de resultado; no sustituye los gates al SHA final de F.
+
+| ID | Estado de B | Pendiente |
+| --- | --- | --- |
+| ADM01 | Verificado: invitado/FREE/PREMIUM denegados en UI y proxy, lectores denegados en ambos servidores; autorización antes de DB/directorio/archivos probada. | Repetir como regresión al ampliar escrituras. |
+| ADM02 | D2 reutilizado y probado con dobles; staging real confirma los tres roles actuales. | Owner/capacidades y matriz cloud de cambios de autoridad pertenecen a C/F. No se retira el rol de David para probarlo. |
+| ADM03 | Verificado: nueve secciones, Observer y retorno lector, navegación privada oculta al denegar. | Aceptación visual de David y regresión F. |
+| ADM04 | Verificado en B: fuentes/fechas/desconocidos, degradación MBA y stale con dobles; lecturas reales en ambos dominios. | Historial de ingesta/operación e instrumentación D/E. |
+| ADM05 | Verificado: huellas de DB desechable intactas y cero mutaciones administrativas en navegador; ledger canónico intacto. | Repetir al incorporar acciones. |
+| ADM06 | Verificado en B: páginas Firebase acotadas, cursor/detalle y perfiles nullable, sin upsert ni contenido privado. | Búsqueda/reconciliación acotada y gestión en C. Orden de paginación SDK, no promesa de snapshot global inmutable. |
+| ADM07-ADM15 | No cerrados. B solo muestra políticas/sistema/presupuesto. | Auditoría, permisos y acciones C-E con sus pruebas. |
+| ADM16 | Básico B verificado en Chromium escritorio y móvil emulado, sin overflow en cinco vistas y con salto al contenido por teclado. | Firefox/WebKit no instalados; dispositivos físicos, matriz completa y revisión humana en F. |
+| ADM17-ADM18 | No cerrados. B incluye DTO saneado y pruebas de caché por identidad. | Privacidad/exportaciones, gates finales, aceptación y reintegración en F. |
