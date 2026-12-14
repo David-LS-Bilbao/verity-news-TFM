@@ -1,6 +1,6 @@
 # Especificación del dashboard administrativo V2
 
-Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). C implementa la extensión de autoridad y las acciones de acceso según [su contrato](package-c-contract.md) y [evidencia](package-c-results.md). La propiedad personal se activó por operación explícita el 14 de diciembre según el informe C. La instrumentación y acciones operativas D/E y verificación real TOTP siguen pendientes.
+Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). C implementa la extensión de autoridad y las acciones de acceso según [su contrato](package-c-contract.md) y [evidencia](package-c-results.md). La propiedad personal se activó por operación explícita el 14 de diciembre según el informe C. El [paquete D](package-d-contract.md) implementa fuentes y MBA. Quedan las acciones operativas de E y la verificación real TOTP.
 
 ## Experiencia y alcance
 
@@ -44,7 +44,7 @@ Aplicar [contracts.md](contracts.md). Cada valor declara fuente, periodo, observ
 
 ## Catálogo e ingesta
 
-Catálogo principal Verity actualmente estático: su futura gestión debe alimentar de verdad al worker, con migración revisada, conservación de identidades y una configuración efectiva. Source de descubrimiento local no sustituye automáticamente a RSS_SOURCES.
+El catálogo efectivo combina RSS_SOURCES de versión 0 con altas y cambios persistentes. Alimenta al worker respetando identidades y pausas. La tabla Source de descubrimiento local sigue separada.
 
 Validar destinos/redirecciones contra SSRF; no URLs, headers o comandos arbitrarios. Sincronizar feed/lote enumerado con exclusión, límites e idempotencia. Una pausa no cancela retroactivamente trabajo ya despachado. Lecturas no descargan ni analizan. Conservar IDs, cuerpos extraídos, paywall, análisis, imágenes recuperadas y favoritos durante refrescos de metadatos.
 

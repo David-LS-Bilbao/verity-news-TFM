@@ -94,3 +94,14 @@ El monitor de mantenimiento ya existente emite además `admin-budget-status.json
 Aplicada exclusivamente `20261214120000_admin_access_audit` después de comprobar migraciones previas/checksums y crear copia manual fijada, restaurada y verificada. Se compararon las 16 tablas de datos anteriores de Verity (excluida metadata Prisma) y las nueve de MBA: huellas/conteos idénticos. Tres tablas aditivas: admin_user_access, admin_operations y admin_authority_state; solo esta última nace con la fila global. No se restablecieron usuarios/corpus/favoritos ni se tocó Firebase durante la migración. El ledger canónico mantuvo el mismo hash. Evidencia privada saneada `admin-c-schema-upgrade.json`; [resultados C](../v2-admin-dashboard/package-c-results.md).
 
 El reinicio del PC había reactivado dos contenedores UAT antiguos en 55432/55433; tras verificar sus etiquetas de propietario se detuvieron, conservando sus datos. Los tests usaron bases nuevas del harness y cleanup propio. El perfil habitual sigue en 55434/55435.
+
+## Ampliación de esquema para D — 15 de diciembre de 2026
+
+A las 00:23 de Madrid se verificó la actualización del perfil persistente V2. Con la sesión detenida se comprobaron destino, migraciones y huellas anteriores, y se fijó una copia manual de ambas bases. La restauración de comprobación se hizo en volúmenes separados. Se aplicó la migración 20261214180000_admin_feeds de cada módulo solo a su propia base.
+
+| Base | Tablas de datos anteriores | Artículos conservados | Tablas añadidas vacías |
+| --- | ---: | ---: | --- |
+| Verity, 55434 | 19 | 2.691 | rss_feed_attempts, rss_feed_operations, rss_feed_overrides |
+| MBA, 55435 | 8 | 8 | mba_feed_operations |
+
+Las huellas previas y posteriores coincidieron por tabla, excluida la tabla de migraciones de Prisma. La evidencia privada se conserva en admin-d-schema-upgrade.json. La [ingesta posterior](../v2-admin-dashboard/package-d-results.md) dejó 2.937 artículos de Verity al corte. La copia previa no contiene esas 246 noticias nuevas ni la auditoría posterior. Mantener el procedimiento habitual de copias y verificación. Si una ingesta queda pendiente tras una interrupción, comprobar su estado y efectos antes de repetirla.

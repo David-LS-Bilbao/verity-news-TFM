@@ -1,6 +1,6 @@
 # Plan de ejecución ADM
 
-Fecha: 10 de diciembre de 2026. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`; rama `feature/v2-admin-dashboard`; retorno `v2/local-validation`. La propuesta está aprobada. A/B están cerradas técnicamente y C tiene implementación/evidencia de API, DB y staging; la activación personal de propiedad se completó el 14 de diciembre tras autorización explícita; TOTP real, D-F y cierre global siguen pendientes. Véase [package-c-results.md](package-c-results.md). Véase [package-b-results.md](package-b-results.md).
+Fecha: 10 de diciembre de 2026. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`; rama `feature/v2-admin-dashboard`; retorno `v2/local-validation`. La propuesta está aprobada. A/B están cerradas técnicamente y C tiene implementación/evidencia de API, DB y staging; la activación personal de propiedad se completó el 14 de diciembre tras autorización explícita; D implementado en local el 15 de diciembre. TOTP real, E, F y cierre global siguen pendientes. Véase [package-c-results.md](package-c-results.md). Véase [package-b-results.md](package-b-results.md).
 
 ## Paquetes
 
@@ -9,7 +9,7 @@ Fecha: 10 de diciembre de 2026. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`;
 | A. Base y especificación | Revisar avances, corregir bloqueantes, consolidar commits por alcance, fijar SHA, crear rama/expediente. | Estado Git, base heredada, diff sin secretos, fuentes/enlaces revisados y comprobaciones ejecutadas registradas. |
 | B. Lecturas y navegación | Implementado: `/admin`, nueve secciones, consultas por dominio, Observer reutilizado y adaptador de snapshots. | Evidencia técnica en [package-b-results.md](package-b-results.md); aceptación visual de David y pruebas ampliadas de F separadas. |
 | C. Auditoría y acceso | Implementado: D2/capacidades, bitácora durable, consulta UID, planes/concesiones, bloqueo/reactivación/revocación y administración protegida. | Evidencia técnica en [package-c-results.md](package-c-results.md); primer propietario real activado con aprobación explícita y auditoría; TOTP cloud y recuperación de incertidumbre conservan sus puertas. |
-| D. Fuentes y MBA | Catálogo efectivo, historial por ejecución/feed, medios/feeds y conexión segura a casos de uso MBA. | ADM11-ADM12: worker aplica catálogo real, SSRF bloqueada, conteo único, errores y permisos iguales en vías antiguas/nuevas. |
+| D. Fuentes y MBA | Implementado en local según [contrato D](package-d-contract.md). Catálogo efectivo, historial por ejecución y fuente, medios y sincronización de MBA. | ADM11 y ADM12 con [evidencia y límites](package-d-results.md). |
 | E. Políticas y operación | Ajustes tipados/versionados; presupuesto/pausa, capacidad/copias/preview y solicitud backup si adaptador listo. | ADM13-ADM15: sin ampliar dinero, sin purga, copias concurrentes exclusivas, política aplicada y fallos seguros. |
 | F. Cierre y reintegración | Regresión, integración desechable, seguridad/concurrencia, dispositivos, UAT David, docs y revisión diff/SHA. | ADM16-ADM18 y matriz completa; cero P0/P1. Reintegración revisable y regreso fase 2; sin despliegue. |
 
@@ -51,4 +51,4 @@ Cierre: diff revisado, docs/estado/matriz actualizados, controles operativos pre
 
 ## Cierre de preparación A
 
-La base, rama, expediente y evidencia de revisión están registrados en [preparation.md](preparation.md). A queda cerrada en ese alcance; el avance posterior de B y C se registra en sus informes y matriz, con D-F pendientes. Extensión de permisos: [ADR-006](../../adrs/ADR-006-administrative-capabilities.md), diseño sin cambio de claims reales.
+La base, rama, expediente y evidencia de revisión están registrados en [preparation.md](preparation.md). A queda cerrada en ese alcance; el avance posterior de B, C y D se recoge en sus informes y en la matriz. Extensión de permisos: [ADR-006](../../adrs/ADR-006-administrative-capabilities.md), diseño sin cambio de claims reales.

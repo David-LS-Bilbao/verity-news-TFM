@@ -1,6 +1,6 @@
 # Dashboard administrativo de Verity V2
 
-Estado al 14 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D-F pendientes. El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md) y [C](package-c-results.md).
+Estado al 15 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D implementado en local. E y F pendientes. El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md) y [D](package-d-results.md).
 
 - Rama de feature: `feature/v2-admin-dashboard`.
 - Rama de regreso: `v2/local-validation`.
@@ -28,13 +28,15 @@ Unificar en `/admin` resumen, usuarios/accesos, planes/cuotas, noticias/RSS, MBA
 | [package-c-focus-fix.md](package-c-focus-fix.md) | Corrección UAT de pérdida de detalle/formulario al recuperar foco y regresiones. |
 | [package-c-owner-self-access.md](package-c-owner-self-access.md) | Plan/concesiones propios del propietario, con autoridad protegida y auditoría. |
 | [package-c-origin-fix.md](package-c-origin-fix.md) | Corrección de falsa denegación de origen y guardado real de extremo a extremo. |
+| [package-d-contract.md](package-d-contract.md) | Uso de los catálogos, rutas, permisos, límites e historial. |
+| [package-d-results.md](package-d-results.md) | Pruebas y límites de Verity RSS y MBA. |
 | [AGENTS.md](AGENTS.md) | Reglas específicas para agentes. |
 
 Leer también [AGENTS raíz](../../../AGENTS.md), la [campaña V2](../v2-local-validation/README.md), [persistencia](../v2-local-validation/local-persistence.md), [Firebase](../v2-local-validation/firebase-local-auth.md), [D2](../../adrs/ADR-001-firebase-administrative-identity.md) y [deuda técnica](../verity-ecosystem/technical-debt.md).
 
 ## Estado y siguiente tarea
 
-A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. La activación autorizada del primer propietario ya está verificada; el siguiente paquete es D: fuentes y MBA. D-F y aceptación humana final permanecen pendientes.
+A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. David confirmó el guardado en C. D añade gestión del catálogo efectivo, medios MBA y sincronización individual auditada. El paquete siguiente es E, políticas y operación. Siguen pendientes F y la aceptación humana final.
 
 `owner` y `adminCapabilities` están implementados por política. La propiedad personal fue asignada por el procedimiento privilegiado autorizado; publicar código no concede autoridad. `tools/firebase/local-owner.cjs` prepara un procedimiento privilegiado de primer propietario, con plan inerte e inspección de solo lectura. El grant requiere aprobación explícita, perfil local activo, cuenta habilitada/verificada y ausencia de otro propietario. No se crean cuentas ni se modifica el plan.
 
@@ -53,4 +55,4 @@ Feature transversal ADM, sin renumerar fases 0-10. Tras F y aceptación de David
 
 ## Cierre de preparación A
 
-La base, rama, expediente y evidencia de revisión están registrados en [preparation.md](preparation.md). A queda cerrada en ese alcance; el avance funcional posterior de B y C se registra en sus informes, con D-F pendientes. Extensión de permisos: [ADR-006](../../adrs/ADR-006-administrative-capabilities.md), diseño sin cambio de claims reales.
+La base, rama, expediente y evidencia de revisión están registrados en [preparation.md](preparation.md). A queda cerrada en ese alcance; los resultados de B, C y D se recogen en sus informes. Extensión de permisos: [ADR-006](../../adrs/ADR-006-administrative-capabilities.md), diseño sin cambio de claims reales.

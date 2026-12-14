@@ -15,7 +15,7 @@
 ---
 
 
-La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). El primer propietario personal se activó con autorización explícita y lectura de confirmación el 14 de diciembre de 2026; la delegación amplia exige TOTP real. Fuentes/operación D-E siguen pendientes.
+La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). El primer propietario personal se activó con autorización explícita y lectura de confirmación el 14 de diciembre de 2026; la delegación amplia exige TOTP real. D permite gestionar [fuentes, medios y sincronizaciones](docs/specs/v2-admin-dashboard/package-d-contract.md) con historial y auditoría en `/admin/sources` y `/admin/mba`. Véanse [pruebas y alcance](docs/specs/v2-admin-dashboard/package-d-results.md). E y F siguen pendientes.
 
 La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 
@@ -721,33 +721,16 @@ El backend implementa **arquitectura hexagonal** (ports & adapters) con 3 capas:
 
 ## ⚡ Funcionalidades Principales
 
-### 1. Ingesta Automática de Noticias
+### 1. Ingesta de noticias en V2 local
 
-**Descripción**: Sistema de ingesta multi-fuente que recopila noticias españolas desde 58+ medios verificados con actualización automática y manual.
+La portada consulta primero las noticias guardadas. El lector solicita la actualización por categoría mediante `POST /api/news/refresh`. El servidor agrupa peticiones simultáneas y reutiliza durante cinco minutos una comprobación satisfactoria. Nacional conserva la clave interna `espana`. El proceso local también recorre el catálogo en rondas programadas.
 
-**Características**:
-- **RSS Parser Directo**: Parseo de feeds RSS nativos (más rápido y confiable)
-- **Fuentes**: El País, El Mundo, 20 Minutos, Europa Press, Xataka, etc.
-- **8 Categorías Unificadas**: España, Internacional, Local, Economía, Ciencia-Tecnología, Entretenimiento, Deportes, Salud
-- **Smart TTL**: Chequeo de 1 hora antes de re-ingestar para ahorrar cuota de API
-- **Auto-fill Inteligente**: Detecta categorías vacías y dispara ingesta automática
-- **Geolocalización**: Noticias locales basadas en `User.location` (Sprint 20)
-- **Fallback a Google News**: Si RSS directos fallan, usa Google News RSS como backup
-- **🆕 Sprint 35 - Auto-Refresh System**:
-  - **Endpoint Público**: `/api/ingest/trigger` sin necesidad de CRON_SECRET (rate-limited 1 req/5min)
-  - **Botón Manual**: Refresh button en header y sidebar para actualización manual
-  - **Auto-Trigger**: Middleware que dispara ingesta automática tras 1h de inactividad
-  - **Session Detection**: Hook que detecta entrada/reanudación de sesión y actualiza contenido
-  - **Fire-and-Forget**: Patrón no-bloqueante para no afectar rendimiento de requests
+- En `/admin/sources` se añaden, editan y pausan referencias por categoría. Una sincronización manual usa el ID de una fuente activa, versión, motivo y confirmación. Se consulta el historial por fuente y lote.
+- En `/admin/mba` se gestionan los medios y sus fuentes con datos propios. Importar titulares no solicita clasificación ni análisis de IA.
+- En Mi Perfil, Administración de fuentes enlaza a estos paneles. El antiguo disparador global `/api/ingest/trigger` está retirado. Consultar el panel no inicia ingestas.
+- El lector de RSS comprueba destinos públicos, DNS, redirecciones, tamaño y tiempo. Se conservan noticias, imágenes recuperadas, análisis y favoritos. La disponibilidad de cada feed se comprueba en el historial.
 
-**Tecnología**:
-- RSS Parser para parseo de XML
-- Jina Reader API para extracción de metadatos Open Graph (og:image, og:description)
-- Exponential backoff para retry en fallos de red
-- Express Rate Limiter para protección contra abuso (3 capas: endpoint, middleware, cliente)
-- IngestMetadata tracker para control de TTL global
-
-**Beneficio**: Los usuarios siempre ven noticias frescas sin necesidad de refrescar manualmente, con opción de actualización manual instantánea.
+Consulta la [guía del paquete D](docs/specs/v2-admin-dashboard/package-d-contract.md) y el [informe de pruebas](docs/specs/v2-admin-dashboard/package-d-results.md).
 
 ---
 

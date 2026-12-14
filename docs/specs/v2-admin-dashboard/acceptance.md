@@ -61,3 +61,14 @@ Evidencia en [package-c-results.md](package-c-results.md), base `f9ba3d3` y comm
 | ADM14 | Intención antes de I/O, idempotencia/versiones/readback, estados inciertos y referencias auditables. Cuatro operaciones reales completadas. | Recuperación privilegiada controlada de resultados inciertos TD-ADM-002; E amplía auditoría a operación. |
 | ADM16/ADM17 | Chromium escritorio/móvil emulado, detalle/auditoría/teclado y memoria por UID; sin contenidos privados en DTO. | Firefox/WebKit/dispositivos físicos y matriz completa F. |
 | ADM11-ADM13/ADM15/ADM18 | No cerrados por C. | D/E/F y aceptación final, sin despliegue. |
+
+## Estado observado tras D — 15 de diciembre
+
+[Informe de pruebas](package-d-results.md) y [contrato](package-d-contract.md) para el código en 6e93a71. El resultado técnico es local y la aceptación final sigue abierta.
+
+| ID | Resultado D | Comprobación pendiente |
+| --- | --- | --- |
+| ADM11 | Catálogo efectivo en el proceso de ingesta. Cambios de URL, pausas, conservación de datos y restricciones de red cubiertos. | Contrastar alternativas públicas para las 22 incidencias del [recorrido real](package-d-feed-checks.csv) en fase 2. |
+| ADM12 | Ronda automática de Verity y operación manual real auditada. MBA deduplicó 100 entradas en dos sincronizaciones reales en base desechable. Historial, límites, exclusión y claves de idempotencia probados. | Incorporar medios reales a la campaña de MBA y validar su calidad editorial. |
+| ADM14, ADM16 y ADM17 | Auditoría ampliada a fuentes, permisos, respuestas filtradas y Chromium de escritorio y móvil emulado. | Recuperación supervisada, pruebas de privacidad y matriz completa en E y F. |
+| ADM13, ADM15 y ADM18 | Fuera del cierre de D. | Políticas, operación, aceptación y reintegración local. |

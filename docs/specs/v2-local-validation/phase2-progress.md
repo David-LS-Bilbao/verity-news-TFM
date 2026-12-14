@@ -230,3 +230,7 @@ La entrega real de correos de verificación/recuperación, MFA/abuso del entorno
 ## Consolidación antes de la feature administrativa
 
 David aprobó la propuesta y autorizó revisar y consolidar la base antes de crear la rama. El [informe de consolidación](base-consolidation-2026-12-10.md) registra agrupación, conservación, correcciones de cuerpo/paywall y copias concurrentes, recuperación de locks propios y pruebas ejecutadas. No cierra la fase 2 ni autoriza despliegue.
+
+## Recorrido durante el paquete D — 15 de diciembre de 2026
+
+La ronda del nuevo lector completó 61 de 83 referencias en 11 categorías. Se conservaron 22 incidencias con [diagnóstico por fuente](../v2-admin-dashboard/package-d-feed-checks.csv). Al retomar la fase 2, revisar las direcciones oficiales, los límites de tamaño y las fechas de SPORT antes de repetir la medición. La [prueba de MBA](../v2-admin-dashboard/package-d-results.md) con RSS real y base desechable verificó la deduplicación. La incorporación de medios reales a su catálogo persistente sigue pendiente.

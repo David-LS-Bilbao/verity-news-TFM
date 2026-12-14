@@ -17,7 +17,7 @@ Antes de ampliar las pruebas por usuarios de fases 3/4, completar [Firebase loca
 
 ## Trabajo transversal ADM
 
-La propuesta de [dashboard administrativo](../v2-admin-dashboard/README.md) está aprobada. Rama `feature/v2-admin-dashboard` desde la base local consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`. A completada y B implementado técnicamente según [su evidencia](../v2-admin-dashboard/package-b-results.md); C implementado y probado según [su informe](../v2-admin-dashboard/package-c-results.md), con activación de propiedad separada. D-F y aceptación final pendientes. Al cierre revisado se reintegra y retoma fase 2; las fases originales no se renumeran ni se cierran por esta preparación.
+La propuesta de [dashboard administrativo](../v2-admin-dashboard/README.md) está aprobada. Rama `feature/v2-admin-dashboard` desde la base local consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`. A completada y B implementado técnicamente según [su evidencia](../v2-admin-dashboard/package-b-results.md); C implementado y probado según [su informe](../v2-admin-dashboard/package-c-results.md), con activación de propiedad separada. D implementado en local según [su informe](../v2-admin-dashboard/package-d-results.md). E, F y aceptación final pendientes. Al cierre revisado se reintegra y retoma fase 2; las fases originales no se renumeran ni se cierran por esta preparación.
 
 ## Fases y puertas
 

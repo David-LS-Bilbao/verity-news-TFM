@@ -24,7 +24,7 @@ Compartir nombres y comprobar paridad de política entre backends. Una bitácora
 | `users.status.write` bloquear/reactivar lector | No | No | Sí, nunca admin/owner | Sí, con protecciones |
 | `users.sessions.revoke` revocar lector | No | No | Sí, nunca admin/owner | Sí, con protecciones |
 | `sources.write` catálogo/feed admitido | No | No | Sí | Sí |
-| `sources.sync` lote acotado Verity/MBA sin IA | No | No | Sí | Sí |
+| `sources.sync` una fuente Verity/MBA sin IA | No | No | Sí | Sí |
 | `mba.write` catálogo MBA | No | No | Sí | Sí |
 | `mba.ai.request` clasificar/analizar | No | No | Sí, además guard IA | Sí, además guard IA |
 | `operations.backup.request` copia configurada | No | No | Sí, si adaptador listo | Sí, si adaptador listo |
@@ -49,6 +49,6 @@ Retirar primero el permiso y después revocar sesiones. Si falla revocación, la
 
 ## Compatibilidad y errores
 
-B no incorpora escrituras nuevas. C/D deben inventariar también rutas administrativas antiguas de Verity/MBA, evitando vías con menor control. `ADMIN_API_SECRET` y `CRON_SECRET` no sustituyen identidad de usuario y siguen exclusivamente en servidor.
+B no incorpora escrituras nuevas. D retira las escrituras antiguas de fuentes tras las comprobaciones de identidad. El [contrato D](package-d-contract.md) recoge los permisos y las rutas vigentes. La sincronización manual se limita a una fuente activa por operación. `ADMIN_API_SECRET` y `CRON_SECRET` no sustituyen identidad de usuario y siguen exclusivamente en servidor.
 
 401: credencial ausente/inválida/revocada/cuenta deshabilitada. 403: identidad válida sin capacidad o requisito de reautenticación/MFA. 409: conflicto de versión/coordinación/último propietario protegido. 503: identidad/auditoría/coordinación no disponibles. Mensajes saneados sin datos del objetivo para actores denegados.
