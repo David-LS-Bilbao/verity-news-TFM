@@ -112,9 +112,12 @@ export class AdminAccessService {
       if (await session.barrier()) throw new AdminAccessError(503, 'COORDINATION_UNAVAILABLE');
       const target = await this.account(uid);
       const targetClaims = target.customClaims ?? {};
-      // All owner-shaped targets are immutable from web, including malformed owner-without-admin accounts.
-      if (targetClaims.owner !== undefined && targetClaims.owner !== false) throw new AdminAccessError(409, 'OWNER_PROTECTED');
       const authority = inspectAuthority(actor.token, actor.account, this.now().getTime());
+      // Only a verified owner may change their own product access, never their authority/status.
+      // Other owners and malformed owner-shaped targets retain the original protection.
+      const ownProductAccess = action === 'access' && uid === actor.token.uid && authority.owner &&
+        targetClaims.admin === true && targetClaims.owner === true && target.disabled === false;
+      if (targetClaims.owner !== undefined && targetClaims.owner !== false && !ownProductAccess) throw new AdminAccessError(409, 'OWNER_PROTECTED');
       if (!authority.owner && (targetClaims.admin === true || uid === actor.token.uid)) throw new AdminAccessError(403, 'CAPABILITY_REQUIRED');
       const profile = await session.getProfile(uid); if (!profile) throw new AdminAccessError(404, 'NOT_FOUND');
       const before = snapshot(profile, target, delegated(target), this.now());

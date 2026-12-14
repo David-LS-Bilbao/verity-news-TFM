@@ -30,14 +30,40 @@ const body=async(extra:object={})=>({expectedVersion:(await read('/users/'+encod
 async function cleanup(){
  await pool.query('UPDATE admin_authority_state SET active_operation_id=NULL WHERE id=$1 AND active_operation_id IN (SELECT id FROM admin_operations WHERE actor_uid=$2)',['global',ownerUid]);
  await pool.query('DELETE FROM admin_operations WHERE actor_uid=$1',[ownerUid]);
- await pool.query('DELETE FROM admin_user_access WHERE user_id=$1',[readerUid]);
+ await pool.query('DELETE FROM admin_user_access WHERE user_id = ANY($1::text[])',[[readerUid,ownerUid]]);
 }
-beforeAll(async()=>{await pool.query('INSERT INTO users (id,email,subscription_plan,preferences,"usageStats","createdAt","updatedAt") VALUES ($1,$2,$3::"SubscriptionPlan",$4::jsonb,$5::jsonb,NOW(),NOW())',[readerUid,readerUid+'@example.invalid','FREE',JSON.stringify({entitlements:{deepAnalysis:false}}),JSON.stringify({articlesAnalyzed:7,chatMessages:3,cost:0.1,internalReservations:{retained:true}})]);});
-beforeEach(async()=>{await cleanup();await pool.query('UPDATE users SET subscription_plan=$2::"SubscriptionPlan",preferences=$3::jsonb WHERE id=$1',[readerUid,'FREE',JSON.stringify({entitlements:{deepAnalysis:false}})]);accounts.clear();accounts.set(ownerUid,{uid:ownerUid,disabled:false,customClaims:{admin:true,owner:true}});accounts.set(readerUid,{uid:readerUid,disabled:false,customClaims:{retained:'fixture'}});identity.getUser.mockClear();identity.updateUser.mockClear();identity.setCustomUserClaims.mockClear();identity.revokeRefreshTokens.mockClear();});
+beforeAll(async()=>{for(const profileUid of [readerUid,ownerUid])await pool.query('INSERT INTO users (id,email,subscription_plan,preferences,"usageStats","createdAt","updatedAt") VALUES ($1,$2,$3::"SubscriptionPlan",$4::jsonb,$5::jsonb,NOW(),NOW())',[profileUid,profileUid+'@example.invalid','FREE',JSON.stringify({entitlements:{deepAnalysis:false}}),JSON.stringify({articlesAnalyzed:7,chatMessages:3,cost:0.1,internalReservations:{retained:true}})]);});
+beforeEach(async()=>{await cleanup();await pool.query('UPDATE users SET subscription_plan=$2::"SubscriptionPlan",preferences=$3::jsonb WHERE id = ANY($1::text[])',[[readerUid,ownerUid],'FREE',JSON.stringify({entitlements:{deepAnalysis:false}})]);accounts.clear();accounts.set(ownerUid,{uid:ownerUid,disabled:false,customClaims:{admin:true,owner:true}});accounts.set(readerUid,{uid:readerUid,disabled:false,customClaims:{retained:'fixture'}});identity.getUser.mockClear();identity.updateUser.mockClear();identity.setCustomUserClaims.mockClear();identity.revokeRefreshTokens.mockClear();});
 afterEach(cleanup);
-afterAll(async()=>{await cleanup();await pool.query('DELETE FROM users WHERE id=$1',[readerUid]);await pool.end();});
+afterAll(async()=>{await cleanup();await pool.query('DELETE FROM users WHERE id = ANY($1::text[])',[[readerUid,ownerUid]]);await pool.end();});
 
 describe('administrative changes with real disposable PostgreSQL and fixture identity',()=>{
+ it('owner self-access persists one audited overlay without changing claims, base or consumed usage',async()=>{
+  const path='/api/admin/users/'+encodeURIComponent(ownerUid)+'/access';
+  const before=(await pool.query('SELECT subscription_plan,preferences,"usageStats" FROM users WHERE id=$1',[ownerUid])).rows;
+  const accountBefore=structuredClone(accounts.get(ownerUid));
+  const initial=await read('/users/'+encodeURIComponent(ownerUid)+'/access');
+  const key=randomUUID(),payload={expectedVersion:initial.body.data.version,reason,plan:'PREMIUM',deepAnalysis:true,startsAt:now.toISOString(),expiresAt:new Date(now.getTime()+60000).toISOString()};
+  const ownPatch=()=>request(app).patch(path).set('Authorization','Bearer fixture-owner').set('Idempotency-Key',key);
+  const result=await ownPatch().send(payload),replay=await ownPatch().send(payload);
+  expect(result.status).toBe(200);expect(result.body.data).toMatchObject({status:'COMPLETED',actorUid:ownerUid,targetUid:ownerUid,before:{plan:'FREE',owner:true,admin:true},after:{plan:'PREMIUM',deepAnalysis:true,owner:true,admin:true}});
+  expect(replay.status).toBe(200);expect(replay.body.data.id).toBe(result.body.data.id);
+  expect((await ownPatch().send({...payload,plan:'FREE'})).status).toBe(409);
+  expect((await request(app).patch(path).set('Authorization','Bearer fixture-owner').set('Idempotency-Key',randomUUID()).send({...payload,plan:'FREE'})).status).toBe(409);
+  expect((await pool.query('SELECT subscription_plan,preferences,"usageStats" FROM users WHERE id=$1',[ownerUid])).rows).toEqual(before);
+  expect(accounts.get(ownerUid)).toEqual(accountBefore);expect(identity.setCustomUserClaims).not.toHaveBeenCalled();expect(identity.updateUser).not.toHaveBeenCalled();expect(identity.revokeRefreshTokens).not.toHaveBeenCalled();
+  expect((await pool.query('SELECT count(*)::text AS count FROM admin_operations WHERE actor_uid=$1',[ownerUid])).rows[0].count).toBe('1');
+  expect((await read('/users/'+encodeURIComponent(ownerUid)+'/access')).body.data).toMatchObject({basePlan:'FREE',plan:'PREMIUM',deepAnalysis:true,owner:true,admin:true});
+  const audit=await read('/audit?limit=100');expect(audit.body.data.items.some((x:{id:string})=>x.id===result.body.data.id)).toBe(true);expect(await store.isReady()).toBe(true);
+ });
+ it.each(['status','revoke-sessions','administration'] as const)('owner self %s remains protected with no audit dispatch or identity write',async action=>{
+  const initial=await read('/users/'+encodeURIComponent(ownerUid)+'/access');
+  const fields=action==='status'?{disabled:true}:action==='administration'?{admin:false,capabilities:[]}:{};
+  const result=await request(app).post('/api/admin/users/'+encodeURIComponent(ownerUid)+'/'+action).set('Authorization','Bearer fixture-owner').set('Idempotency-Key',randomUUID()).send({expectedVersion:initial.body.data.version,reason,...fields});
+  expect(result.status).toBe(409);expect(result.body.error.code).toBe('OWNER_PROTECTED');expect(accounts.get(ownerUid)!.customClaims).toMatchObject({admin:true,owner:true});
+  expect(identity.updateUser).not.toHaveBeenCalled();expect(identity.setCustomUserClaims).not.toHaveBeenCalled();expect(identity.revokeRefreshTokens).not.toHaveBeenCalled();expect((await pool.query('SELECT count(*)::text AS count FROM admin_operations WHERE actor_uid=$1',[ownerUid])).rows[0].count).toBe('0');
+ });
+
  it('GET does not create profiles and a temporal overlay preserves base/counters/reservations',async()=>{
   const before=await pool.query('SELECT subscription_plan,"usageStats" FROM users WHERE id=$1',[readerUid]);
   const count=await pool.query('SELECT count(*)::text AS count FROM users');

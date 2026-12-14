@@ -81,7 +81,9 @@ function UserAccess({ user, authority, close }: { user: AdminUser; authority: Ad
   </section>;
 }
 const modeLabel: Record<AdminMutationAction, string> = { access: 'Cambiar plan o concesión', status: 'Cambiar bloqueo de acceso', 'revoke-sessions': 'Revocar sesiones', administration: 'Cambiar administración' };
-function AccessEditor({ access, authority, refresh }: { access: AdminAccessSnapshot; authority: AdminAuthority | null; refresh: () => void }) {
+function AccessEditor({ access, authority: candidateAuthority, refresh }: { access: AdminAccessSnapshot; authority: AdminAuthority | null; refresh: () => void }) {
+  const { allowed, uid } = useAdminArea();
+  const authority = allowed && uid && candidateAuthority?.uid === uid ? candidateAuthority : null;
   const mutation = useAdminMutation();
   const [mode, setMode] = useState<AdminMutationAction>('access');
   const [plan, setPlan] = useState(access.override?.plan ?? 'base'), [deep, setDeep] = useState(access.override?.deepAnalysis === undefined || access.override?.deepAnalysis === null ? 'base' : access.override.deepAnalysis ? 'yes' : 'no');
@@ -89,9 +91,10 @@ function AccessEditor({ access, authority, refresh }: { access: AdminAccessSnaps
   const [admin, setAdmin] = useState(access.admin), [caps, setCaps] = useState<AdminCapability[]>(access.capabilities);
   const [draft, setDraft] = useState<AdminMutationRequest | null>(null), [validation, setValidation] = useState<string | null>(null);
   const targetAllowed = !access.owner && (authority?.owner === true || !access.admin);
+  const ownOwnerAccess = access.owner === true && access.admin === true && access.uid === uid && authority?.owner === true;
   const fresh = authority?.reauthenticationRequired === false;
   const options: AdminMutationAction[] = [];
-  if (targetAllowed && permitted(authority, 'users.plan.write')) options.push('access');
+  if ((targetAllowed || ownOwnerAccess) && permitted(authority, 'users.plan.write')) options.push('access');
   if (targetAllowed && permitted(authority, 'users.status.write')) options.push('status');
   if (targetAllowed && permitted(authority, 'users.sessions.revoke')) options.push('revoke-sessions');
   if (!access.owner && authority?.owner && authority.writesAvailable) options.push('administration');
@@ -114,7 +117,7 @@ function AccessEditor({ access, authority, refresh }: { access: AdminAccessSnaps
   }
   return <div className="space-y-4">
     <dl className="grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-zinc-500">Plan efectivo</dt><dd>{access.plan}</dd></div><div><dt className="text-zinc-500">Plan de base</dt><dd>{access.basePlan}</dd></div><div><dt className="text-zinc-500">Análisis profundo efectivo</dt><dd>{access.deepAnalysis ? 'Permitido' : 'Sin concesión'}</dd></div><div><dt className="text-zinc-500">Estado de la cuenta</dt><dd>{access.disabled ? 'Bloqueada' : 'Habilitada'}</dd></div><div><dt className="text-zinc-500">Autoridad</dt><dd>{access.owner ? 'Propietario protegido' : access.admin ? 'Administrador' : 'Lector'}</dd></div><div><dt className="text-zinc-500">Concesión programada</dt><dd>{access.override ? `Desde ${date(access.override.startsAt)}; ${access.override.expiresAt ? 'hasta ' + date(access.override.expiresAt) : 'sin caducidad'}` : 'Sin cambio programado'}</dd></div></dl>
-    {access.owner && <p className="text-sm">Esta cuenta propietaria está protegida frente a cambios desde este panel, incluidos plan y concesiones. La propiedad administrativa no concede PREMIUM automáticamente.</p>}
+    {access.owner && <p className="text-sm">{ownOwnerAccess ? 'Puedes cambiar tu propio plan y concesiones. Tu autoridad, bloqueo y revocación de sesiones siguen protegidos desde este panel.' : 'Esta cuenta propietaria está protegida. Solo su titular, con propiedad verificada, puede cambiar su propio plan y concesiones.'} La propiedad administrativa no concede PREMIUM automáticamente.</p>}
     {!options.length && !access.owner && <p className="text-sm">Consulta disponible. No tienes un permiso de gestión habilitado para esta cuenta.</p>}
     {!!options.length && !draft && <form className="space-y-4" onSubmit={prepare}>
       <label className="block text-sm font-medium">Operación<select className={field} value={action} onChange={event => setMode(event.target.value as AdminMutationAction)}>{options.map(value => <option key={value} value={value}>{modeLabel[value]}</option>)}</select></label>

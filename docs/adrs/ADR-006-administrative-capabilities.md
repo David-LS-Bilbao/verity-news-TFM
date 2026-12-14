@@ -27,3 +27,7 @@ Retirada: eliminar permiso antes de revocar sesiones; una petición nueva vuelve
 - Los cambios se aceptan mediante [ADM01-ADM18](../specs/v2-admin-dashboard/acceptance.md), con pruebas positivas/negativas, concurrencia, estado parcial y comprobación humana; no quedan certificados por este ADR.
 
 Fuentes: [custom claims Firebase](https://firebase.google.com/docs/auth/admin/custom-claims), [sesiones](https://firebase.google.com/docs/auth/admin/manage-sessions), [autorización OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
+## Ajuste aprobado: acceso de producto propio
+
+El 14 de diciembre David autorizó que un propietario verificado modifique su propio plan/concesiones, manteniendo autoridad y auditoría. Se admite solo access sobre el mismo UID, con admin/owner estrictos en token y cuenta actual habilitada. No se permite modificar otro propietario ni eludir protección de autoridad, bloqueo o revocación. Esta acción escribe el overlay de producto, no claims; conserva consumo/gasto y sus guardas. Evidencia en [el informe específico](../specs/v2-admin-dashboard/package-c-owner-self-access.md).

@@ -1,8 +1,8 @@
 # Permisos administrativos objetivo
 
-Estado al 14 de diciembre: política C implementada y probada; activación personal de propiedad y segundo factor real pendientes. Amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) conservando Firebase como autoridad. No cambia cuentas actuales.
+Estado al 14 de diciembre: política C implementada y probada; primera propiedad personal activada tras aprobación explícita. Segundo factor real pendiente. David autoriza además editar plan/concesiones del propio propietario, manteniendo su autoridad protegida. Amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) conservando Firebase como autoridad. No cambia cuentas actuales.
 
-Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md). C incorpora helper común de capacidades para ambos servidores, con token y cuenta actual, reautenticación y TOTP. Las pruebas cloud usan solo dos identidades nuevas propias, retiradas después; no asignan owner. El procedimiento de primer propietario está preparado y probado con dobles, sin ejecución de grant real.
+Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md). C incorpora helper común de capacidades para ambos servidores, con token y cuenta actual, reautenticación y TOTP. Las pruebas cloud usan solo dos identidades nuevas propias, retiradas después; no asignan owner. El primer propietario personal se activó por procedimiento privilegiado explícito según el informe C; las pruebas cloud efímeras anteriores no asignaron owner.
 
 ## Identidad y claims
 
@@ -20,7 +20,7 @@ Compartir nombres y comprobar paridad de política entre backends. Una bitácora
 | --- | --- | --- | --- | --- |
 | `admin.read` resumen/Observer/estado saneado | No | Sí | Sí | Sí |
 | `users.read` identidad mínima/consumo agregado | No | Sí | Sí | Sí |
-| `users.plan.write` plan/concesión admitida | No | No | Sí, alcance explícito | Sí |
+| `users.plan.write` plan/concesión admitida | No | No | Sí, alcance explícito; nunca admin/owner | Sí, incluido su propio plan/concesiones; otro owner protegido |
 | `users.status.write` bloquear/reactivar lector | No | No | Sí, nunca admin/owner | Sí, con protecciones |
 | `users.sessions.revoke` revocar lector | No | No | Sí, nunca admin/owner | Sí, con protecciones |
 | `sources.write` catálogo/feed admitido | No | No | Sí | Sí |
@@ -33,7 +33,7 @@ Compartir nombres y comprobar paridad de política entre backends. Una bitácora
 | Alta/transferencia de propietario | No | No | No | Procedimiento privilegiado separado; sin UI inicial |
 | SQL/shell, secretos, purga, restore activo | No | No | No | No desde esta feature |
 
-Auditoría solo saneada según ámbito. No incluir cuerpos de chats, búsquedas o favoritos ajenos. El cambio de plan no concede administración ni permite cambiar la propia autoridad.
+Auditoría solo saneada según ámbito. No incluir cuerpos de chats, búsquedas o favoritos ajenos. El cambio de plan no concede administración ni permite cambiar la propia autoridad. La excepción sobre una cuenta propietaria se limita a PATCH access cuando actor y objetivo comparten UID y admin/owner son booleanos verdaderos en token y cuenta actual habilitada. Solo plan, análisis profundo e inicio/caducidad; sin bloqueo, revocación o administración propia. Otro propietario y claims malformados permanecen protegidos. Motivo, versión, idempotencia, intención durable y lectura posterior siguen siendo obligatorios.
 
 ## Reautenticación y autoridad
 

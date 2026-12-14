@@ -28,7 +28,7 @@ La evolución D2 debe cubrir rutas administrativas antiguas afectadas: esconder 
 
 Usuarios: datos mínimos necesarios, sin acceso general a conversaciones, búsquedas o favoritos privados. Identidad Firebase y perfil Verity pueden no existir juntos: mostrar discrepancia sin crear perfiles al listar. Consultas Firebase paginadas/reconciliación acotada; sin barrer todas las cuentas en cada apertura.
 
-Cambio de plan/permiso con motivo, alcance, inicio/caducidad, versión y lectura posterior. Conservar consumo y gasto. Defaults mensuales actuales: FREE 500 análisis/20 mensajes; PREMIUM 5.000/200. Cuota no habilita chat sin plan/entitlement. No activar ENTERPRISE ni límites diarios por estar en constantes.
+Cambio de plan/permiso con motivo, alcance, inicio/caducidad, versión y lectura posterior. El propietario verificado puede editar su propio plan y concesiones de producto, sin cambiar autoridad ni permitir bloqueo/revocación propios desde este panel; otros propietarios siguen protegidos. Conservar consumo y gasto. Defaults mensuales actuales: FREE 500 análisis/20 mensajes; PREMIUM 5.000/200. Cuota no habilita chat sin plan/entitlement. No activar ENTERPRISE ni límites diarios por estar en constantes.
 
 Bloquear/reactivar y revocar son acciones distintas; bloquear no borra datos. Sin eliminación de cuentas inicial. Prohibir autoelevación y pérdida de último propietario. Bootstrap de propietario requiere procedimiento privilegiado explícito posterior a implementación; el expediente no modifica a David.
 

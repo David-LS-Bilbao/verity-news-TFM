@@ -10,7 +10,7 @@ Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la 
 | ADM04 | B/D/E | Métricas con fuente/periodo/fecha/cobertura; desconocido=null, cero conocido. Parcial/antiguo visibles, sin históricos inventados; caída MBA no oculta Verity. |
 | ADM05 | B | Abrir/filtrar/paginar/recargar no genera RSS/IA/índice/correos/perfiles/mantenimiento; comprobar red y snapshots DB desechable. |
 | ADM06 | B/C | Usuarios paginados/orden estable, identidad/perfil nullable separados; sin chats/búsquedas/favoritos ajenos y sin filtrar objetivo a actores denegados. |
-| ADM07 | C | Plan/concesión temporal afecta permiso efectivo/caducidad, conserva consumo/gasto. Defaults 500/5.000 análisis y 20/200 mensajes mensuales; cuota sola no habilita chat. |
+| ADM07 | C | Plan/concesión temporal afecta permiso efectivo/caducidad, conserva consumo/gasto. Incluye propietario sobre sí mismo con admin/owner estrictos; rechazar otro owner, claims malformados y campos administrativos. Defaults 500/5.000 análisis y 20/200 mensajes mensuales; cuota sola no habilita chat. |
 | ADM08 | C | Bloquear/reactivar/revocar separados, auditados y sin borrado. Operador no afecta admin/owner ni se eleva; probar API directa y target manipulado. |
 | ADM09 | C | Delegación/retirada solo owner verificado, con reautenticación/MFA según política; token antiguo tras alta no habilita, retirada deniega siguiente petición. |
 | ADM10 | C | Dos mutaciones simultáneas no eliminan última propiedad. Coordinador abarca vías permitidas y falla cerrado si falta exclusión; sin contar solo en cliente o asumir atomicidad Firebase/DB. |

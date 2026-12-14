@@ -14,7 +14,7 @@ const access = (patch: Partial<AdminAccessSnapshot> = {}): AdminAccessSnapshot =
 const operation = (status: AdminOperation['status'] = 'COMPLETED'): AdminOperation => ({ id, actorUid: 'actor', targetUid: 'reader', action: 'access', reason: 'Prueba de acceso revisada', status, createdAt: at, completedAt: status === 'COMPLETED' ? at : null, resultCode: null, before: { plan: 'FREE' }, after: status === 'COMPLETED' ? { plan: 'PREMIUM' } : null });
 function wrapper({ children }: { children: ReactNode }) { return <AdminAreaContext.Provider value={{ allowed: true, uid: 'actor' }}>{children}</AdminAreaContext.Provider>; }
 function replies(authority = actor(), target = access(), final = operation()) {
-  vi.stubGlobal('fetch', vi.fn(async (url: string, options?: RequestInit) => ({ ok: true, status: 200, json: async () => envelope(options?.method !== 'GET' ? final : url === '/api/internal/admin/authority' ? authority : url.includes('/users?') ? { items: [{ uid: 'reader', email: 'reader@example.invalid', displayName: 'Lector de prueba', providers: ['google.com'], emailVerified: true, disabled: target.disabled, admin: target.admin, profile: { plan: target.basePlan, deepAnalysis: target.baseDeepAnalysis, createdAt: at } }], nextCursor: null, order: 'firebase-pagination' } : url.endsWith('/access') ? target : url.includes('/operations/') ? final : { items: [], nextCursor: null }) })));
+  vi.stubGlobal('fetch', vi.fn(async (url: string, options?: RequestInit) => ({ ok: true, status: 200, json: async () => envelope(options?.method !== 'GET' ? final : url === '/api/internal/admin/authority' ? authority : url.includes('/users?') ? { items: [{ uid: target.uid, email: 'reader@example.invalid', displayName: 'Lector de prueba', providers: ['google.com'], emailVerified: true, disabled: target.disabled, admin: target.admin, profile: { plan: target.basePlan, deepAnalysis: target.baseDeepAnalysis, createdAt: at } }], nextCursor: null, order: 'firebase-pagination' } : url.endsWith('/access') ? target : url.includes('/operations/') ? final : { items: [], nextCursor: null }) })));
 }
 beforeEach(() => { session.getToken.mockReset().mockResolvedValue('signed-current-token'); vi.stubGlobal('crypto', { randomUUID: vi.fn().mockReturnValue('33333333-3333-4333-8333-333333333333') }); replies(); });
 afterEach(() => { vi.unstubAllGlobals(); });
@@ -53,6 +53,44 @@ describe('administrative access management', () => {
   });
   it('never exposes a property editor or mutations against an owner', async () => {
     replies(actor({ owner: true, mfaRequired: false }), access({ owner: true, admin: true })); await open(); expect(screen.getByText('Propietario protegido')).toBeVisible(); expect(screen.queryByRole('combobox', { name: 'Operación' })).toBeNull(); expect(screen.queryByRole('checkbox', { name: /propietar/i })).toBeNull(); expect(writes()).toHaveLength(0);
+  });
+  it.each([
+    { plan: 'PREMIUM', deep: 'yes', expectedPlan: 'PREMIUM', expectedDeep: true },
+    { plan: 'base', deep: 'no', expectedPlan: null, expectedDeep: false },
+  ])('allows the verified owner to review and submit their own plan $plan and concession $deep only', async ({ plan, deep, expectedPlan, expectedDeep }) => {
+    const final = { ...operation(), targetUid: 'actor' };
+    replies(actor({ owner: true, mfaRequired: true, reauthenticationRequired: true }), access({ uid: 'actor', owner: true, admin: true }), final);
+    await open();
+    expect(screen.getByText(/Puedes cambiar tu propio plan y concesiones/)).toBeVisible();
+    expect(screen.getAllByRole('option', { name: /Cambiar plan o concesión|Cambiar bloqueo de acceso|Revocar sesiones|Cambiar administración/ })).toHaveLength(1);
+    expect(screen.queryByRole('option', { name: 'Cambiar bloqueo de acceso' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Revocar sesiones' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Cambiar administración' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: /Conceder administración|propietar/i })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Plan concedido'), { target: { value: plan } });
+    fireEvent.change(screen.getByLabelText('Concesión de análisis profundo'), { target: { value: deep } });
+    fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-12-15T10:00' } });
+    fireEvent.change(screen.getByLabelText('Fin (opcional)'), { target: { value: '2026-12-16T10:00' } });
+    fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' }));
+    expect(screen.getByRole('group', { name: 'Confirmación de operación' })).toBeVisible(); expect(writes()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar operación' })); await screen.findByText(/Operación confirmada por el servidor/);
+    expect(writes()).toHaveLength(1); const [url, options] = writes()[0];
+    expect(url).toBe('/api/internal/admin/users/actor/access'); expect(options?.method).toBe('PATCH');
+    const payload = JSON.parse(String(options?.body));
+    expect(payload).toMatchObject({ expectedVersion: 'v1', reason: 'Prueba de acceso revisada', plan: expectedPlan, deepAnalysis: expectedDeep });
+    expect(Date.parse(payload.expiresAt)).toBeGreaterThan(Date.parse(payload.startsAt));
+    for (const key of ['owner', 'admin', 'capabilities', 'disabled', 'usageStats']) expect(payload).not.toHaveProperty(key);
+  });
+  it.each([
+    { name: 'nonowner delegated operator', authority: actor({ capabilities: ['users.plan.write'] }), target: access({ uid: 'actor', owner: true, admin: true }) },
+    { name: 'malformed owner without admin', authority: actor({ owner: true }), target: access({ uid: 'actor', owner: true, admin: false }) },
+    { name: 'authority for another identity', authority: actor({ uid: 'another-actor', owner: true }), target: access({ uid: 'actor', owner: true, admin: true }) },
+    { name: 'coordinator unavailable', authority: actor({ owner: true, writesAvailable: false }), target: access({ uid: 'actor', owner: true, admin: true }) },
+  ])('does not open owner self access for $name', async ({ authority, target }) => {
+    replies(authority, target); await open(); expect(screen.getByText('Propietario protegido')).toBeVisible();
+    expect(screen.queryByRole('combobox', { name: 'Operación' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Revisar operación' })).toBeNull(); expect(writes()).toHaveLength(0);
   });
   it('prevents an operator from changing another administrator', async () => {
     replies(actor({ capabilities: ['users.plan.write', 'users.status.write', 'users.sessions.revoke'] }), access({ admin: true })); await open(); expect(screen.queryByRole('button', { name: 'Revisar operación' })).toBeNull(); expect(writes()).toHaveLength(0);

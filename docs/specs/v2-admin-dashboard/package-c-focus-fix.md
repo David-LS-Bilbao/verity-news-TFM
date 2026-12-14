@@ -8,7 +8,7 @@ useAdminAccess reiniciaba admin=false/pending=true antes de cada verificación d
 
 La revalidación de la misma identidad previamente confirmada conserva ahora el árbol mientras espera. El permiso visual sigue siendo un indicio: las API verifican identidad/autoridad actual antes de cada efecto. Un resultado negativo/error, logout, cambio de UID o evento explícito de denegación sigue retirando el contenido; una respuesta vieja no restaura el acceso. No se introduce caché autorizante ni se deshabilita la revalidación. No se aplica inert ni se deshabilitan los controles nativos al recuperar foco.
 
-El propietario sigue protegido frente a todas las mutaciones de este panel, también plan y concesiones, conforme al contrato C. Se aclaró el mensaje: propiedad y plan de producto son independientes; owner no convierte FREE en PREMIUM. La corrección no amplía permisos, cambia identidades ni desprotege al propietario.
+En el commit a1ee4fd el propietario quedaba protegido frente a todas las mutaciones de este panel, también plan y concesiones, conforme al contrato C inicial. La política posterior está descrita al final de este informe. Se aclaró el mensaje: propiedad y plan de producto son independientes; owner no convierte FREE en PREMIUM. La corrección no amplía permisos, cambia identidades ni desprotege al propietario.
 
 ## Evidencia ejecutada
 
@@ -27,3 +27,7 @@ El recorrido se corrigió para seleccionar el desplegable por su nombre accesibl
 Cero IA, hash del ledger canónico idéntico. Chromium únicamente; móvil emulado, sin certificado de dispositivos físicos ni Firefox/WebKit. No se automatizó el Google personal. Para cargar el nuevo JavaScript en una pestaña abierta, recargar la página y volver a abrir el detalle.
 
 D/E/F y la validación real de TOTP conservan sus pendientes. Sin merge ni despliegue.
+
+## Evolución posterior de la política
+
+La protección de plan descrita arriba corresponde al commit a1ee4fd y su revisión de foco. Después David autorizó una excepción exclusiva para plan/concesiones del propietario sobre sí mismo. La política y las pruebas actuales constan en [el ajuste de acceso propio](package-c-owner-self-access.md); la corrección de conservación del formulario se mantiene.
