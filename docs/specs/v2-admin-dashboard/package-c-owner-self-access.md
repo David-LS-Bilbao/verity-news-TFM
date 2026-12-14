@@ -37,6 +37,12 @@ Para aislar el ensayo visual se usó la cuenta sintética de consulta del perfil
 
 Evidencia saneada local, fuera de Git: tmp/admin-c/owner-self-backend-unit.log, owner-self-frontend-unit.log, owner-self-integration.log, owner-self-browser-results.json y capturas owner-self-confirmation-1440.png / owner-self-confirmation-390.png. Cero IA y hash del ledger canónico conservado. El techo único de 4 EUR y sus guardas no cambian.
 
-Recargar la pestaña con Ctrl+F5, abrir el propio detalle, seleccionar plan/concesión y fechas, indicar motivo, revisar y confirmar. Solo después de COMPLETED consultar el acceso actual para ver el resultado. Una fecha futura programa el cambio: no lo hace efectivo antes del inicio. Si hay incertidumbre, consultar auditoría antes de repetir.
+Recargar la pestaña con Ctrl+F5, abrir el propio detalle, seleccionar plan/concesión y fechas, indicar un motivo de 10–500 caracteres, pulsar «Guardar cambios» y después «Confirmar y guardar cambios» en el resumen. Solo después de COMPLETED consultar el acceso actual para ver el resultado. Una fecha futura programa el cambio: no lo hace efectivo antes del inicio. Si hay incertidumbre, consultar auditoría antes de repetir.
 
 TOTP real, recuperación privilegiada de operaciones inciertas y D/E/F conservan sus pendientes. Este lote no asigna nuevas autoridades ni integra/despliega la feature.
+
+## Mejora de visibilidad del guardado
+
+Tras la revisión de David se sustituyen los nombres «Revisar operación» / «Confirmar operación» por **Guardar cambios** / **Confirmar y guardar cambios**, con botones azules de alto contraste y ancho completo en móvil. El formulario explica los dos pasos; al preparar la propuesta el foco pasa al título del resumen y muestra «Paso 2 de 2 · Cambios pendientes de guardar». Guardar cambios por sí solo no despacha la mutación.
+
+Validación de esta mejora: 26/26 pruebas de gestión/foco; comprueban ausencia de escritura antes de confirmar, foco en el resumen y envío único. TypeScript, ESLint y build local correctos. Chromium 1440×1000 y móvil emulado 390×844: botones visibles, foco correcto, valores conservados y sin desbordamiento. Captura móvil revisada. Autoridad/objetivo simulados solo en el contexto de navegador y escrituras administrativas bloqueadas, con cero intentos; no se modificaron cuentas reales. Evidencia local tmp/admin-c/save-action-browser-results.json y capturas save-action-confirmation-*.png. Ledger intacto y cero IA. La suite completa anterior sigue siendo la evidencia histórica del cambio de permisos; no se declara repetida en este ajuste de presentación/foco.

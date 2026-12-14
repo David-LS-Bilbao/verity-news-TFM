@@ -23,7 +23,7 @@ function writes() { return vi.mocked(fetch).mock.calls.filter(([, options]) => o
 
 describe('administrative access management', () => {
   it('keeps an administrator without delegated permissions in query mode', async () => {
-    await open(); expect(screen.getByText(/La gestión requiere una configuración explícita/)).toBeVisible(); expect(screen.getByText(/No tienes un permiso de gestión habilitado/)).toBeVisible(); expect(screen.queryByRole('button', { name: 'Revisar operación' })).toBeNull(); expect(writes()).toHaveLength(0);
+    await open(); expect(screen.getByText(/La gestión requiere una configuración explícita/)).toBeVisible(); expect(screen.getByText(/No tienes un permiso de gestión habilitado/)).toBeVisible(); expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull(); expect(writes()).toHaveLength(0);
   });
   it('looks up an exact UID outside the current page with one bounded read', async () => {
     const basic = vi.mocked(fetch).getMockImplementation()!;
@@ -36,20 +36,23 @@ describe('administrative access management', () => {
   it('requires a separate review and explicit confirmation before changing a plan', async () => {
     replies(actor({ capabilities: ['users.plan.write'] })); await open();
     fireEvent.change(screen.getByLabelText('Plan concedido'), { target: { value: 'PREMIUM' } }); fireEvent.change(screen.getByLabelText('Concesión de análisis profundo'), { target: { value: 'yes' } }); fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-12-15T10:00' } }); fireEvent.change(screen.getByLabelText('Fin (opcional)'), { target: { value: '2026-12-16T10:00' } }); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' })); expect(screen.getByRole('group', { name: 'Confirmación de operación' })).toBeVisible(); expect(writes()).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar operación' })); await screen.findByText(/Operación confirmada por el servidor/);
+    expect(screen.queryByRole('button', { name: 'Confirmar y guardar cambios' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' })); expect(screen.getByRole('group', { name: 'Confirmación de operación' })).toBeVisible(); expect(writes()).toHaveLength(0);
+    expect(screen.getByRole('heading', { name: 'Revisa antes de confirmar' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })); await screen.findByText(/Operación confirmada por el servidor/);
     expect(writes()).toHaveLength(1); const [url, options] = writes()[0]; expect(url).toBe('/api/internal/admin/users/reader/access'); expect(options).toMatchObject({ method: 'PATCH', cache: 'no-store' }); const payload = JSON.parse(String(options?.body)); expect(payload).toMatchObject({ expectedVersion: 'v1', reason: 'Prueba de acceso revisada', plan: 'PREMIUM', deepAnalysis: true }); expect(Date.parse(payload.expiresAt)).toBeGreaterThan(Date.parse(payload.startsAt)); expect(payload).not.toHaveProperty('usageStats'); expect(payload).not.toHaveProperty('owner');
   });
   it('preserves the start and expiry when reviewing an existing temporal concession', async () => {
     const override = { plan: 'PREMIUM' as const, deepAnalysis: true, startsAt: '2026-12-15T10:00:00.000Z', expiresAt: '2026-12-16T10:00:00.000Z' };
-    replies(actor({ capabilities: ['users.plan.write'] }), access({ override })); await open(); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Conservar concesión mientras se revisa' } }); fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar operación' })); await screen.findByText(/Operación confirmada por el servidor/);
+    replies(actor({ capabilities: ['users.plan.write'] }), access({ override })); await open(); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Conservar concesión mientras se revisa' } }); fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })); await screen.findByText(/Operación confirmada por el servidor/);
     expect(JSON.parse(String(writes()[0][1]?.body))).toMatchObject({ startsAt: override.startsAt, expiresAt: override.expiresAt });
   });
   it('validates temporal ranges without dispatching', async () => {
-    replies(actor({ capabilities: ['users.plan.write'] })); await open(); fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-12-16T10:00' } }); fireEvent.change(screen.getByLabelText('Fin (opcional)'), { target: { value: '2026-12-15T10:00' } }); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } }); fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' })); expect(screen.getByRole('alert')).toHaveTextContent('posterior'); expect(writes()).toHaveLength(0);
+    replies(actor({ capabilities: ['users.plan.write'] })); await open(); fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-12-16T10:00' } }); fireEvent.change(screen.getByLabelText('Fin (opcional)'), { target: { value: '2026-12-15T10:00' } }); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } }); fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' })); expect(screen.getByRole('alert')).toHaveTextContent('posterior'); expect(writes()).toHaveLength(0);
   });
   it('offers blocking and revocation as separate operations and checks freshness', async () => {
-    replies(actor({ capabilities: ['users.status.write', 'users.sessions.revoke'], reauthenticationRequired: true })); await open(); expect(screen.getByRole('option', { name: 'Cambiar bloqueo de acceso' })).toBeInTheDocument(); expect(screen.getByRole('option', { name: 'Revocar sesiones' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Revisar operación' })).toBeDisabled(); expect(screen.getByText(/Vuelve a iniciar sesión antes/)).toBeVisible(); expect(writes()).toHaveLength(0);
+    replies(actor({ capabilities: ['users.status.write', 'users.sessions.revoke'], reauthenticationRequired: true })); await open(); expect(screen.getByRole('option', { name: 'Cambiar bloqueo de acceso' })).toBeInTheDocument(); expect(screen.getByRole('option', { name: 'Revocar sesiones' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled(); expect(screen.getByText(/Vuelve a iniciar sesión antes/)).toBeVisible(); expect(writes()).toHaveLength(0);
   });
   it('never exposes a property editor or mutations against an owner', async () => {
     replies(actor({ owner: true, mfaRequired: false }), access({ owner: true, admin: true })); await open(); expect(screen.getByText('Propietario protegido')).toBeVisible(); expect(screen.queryByRole('combobox', { name: 'Operación' })).toBeNull(); expect(screen.queryByRole('checkbox', { name: /propietar/i })).toBeNull(); expect(writes()).toHaveLength(0);
@@ -72,9 +75,9 @@ describe('administrative access management', () => {
     fireEvent.change(screen.getByLabelText('Inicio'), { target: { value: '2026-12-15T10:00' } });
     fireEvent.change(screen.getByLabelText('Fin (opcional)'), { target: { value: '2026-12-16T10:00' } });
     fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
     expect(screen.getByRole('group', { name: 'Confirmación de operación' })).toBeVisible(); expect(writes()).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Confirmar operación' })); await screen.findByText(/Operación confirmada por el servidor/);
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })); await screen.findByText(/Operación confirmada por el servidor/);
     expect(writes()).toHaveLength(1); const [url, options] = writes()[0];
     expect(url).toBe('/api/internal/admin/users/actor/access'); expect(options?.method).toBe('PATCH');
     const payload = JSON.parse(String(options?.body));
@@ -90,22 +93,22 @@ describe('administrative access management', () => {
   ])('does not open owner self access for $name', async ({ authority, target }) => {
     replies(authority, target); await open(); expect(screen.getByText('Propietario protegido')).toBeVisible();
     expect(screen.queryByRole('combobox', { name: 'Operación' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Revisar operación' })).toBeNull(); expect(writes()).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull(); expect(writes()).toHaveLength(0);
   });
   it('prevents an operator from changing another administrator', async () => {
-    replies(actor({ capabilities: ['users.plan.write', 'users.status.write', 'users.sessions.revoke'] }), access({ admin: true })); await open(); expect(screen.queryByRole('button', { name: 'Revisar operación' })).toBeNull(); expect(writes()).toHaveLength(0);
+    replies(actor({ capabilities: ['users.plan.write', 'users.status.write', 'users.sessions.revoke'] }), access({ admin: true })); await open(); expect(screen.queryByRole('button', { name: 'Guardar cambios' })).toBeNull(); expect(writes()).toHaveLength(0);
   });
   it('blocks delegation without a verified TOTP second factor', async () => {
-    replies(actor({ owner: true, mfaRequired: true })); await open(); fireEvent.change(screen.getByLabelText('Operación'), { target: { value: 'administration' } }); expect(screen.getByRole('alert')).toHaveTextContent('TOTP'); expect(screen.getByRole('button', { name: 'Revisar operación' })).toBeDisabled(); expect(screen.queryByLabelText(/owner|propietario/i)).toBeNull(); expect(writes()).toHaveLength(0);
+    replies(actor({ owner: true, mfaRequired: true })); await open(); fireEvent.change(screen.getByLabelText('Operación'), { target: { value: 'administration' } }); expect(screen.getByRole('alert')).toHaveTextContent('TOTP'); expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled(); expect(screen.queryByLabelText(/owner|propietario/i)).toBeNull(); expect(writes()).toHaveLength(0);
   });
   it('requires a new read instead of repeating a stale version after a conflict', async () => {
     replies(actor({ capabilities: ['users.plan.write'] })); const basic = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (url, options) => options?.method !== 'GET' ? ({ ok: false, status: 409, json: async () => ({ error: { code: 'VERSION_CONFLICT' } }) }) as Response : basic(url, options));
-    await open(); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } }); fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar operación' }));
-    await screen.findByText(/Los datos han cambiado/); expect(screen.getByRole('button', { name: 'Confirmar operación' })).toBeDisabled(); expect(screen.getByRole('button', { name: 'Consultar acceso actual' })).toBeEnabled(); expect(writes()).toHaveLength(1);
+    await open(); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } }); fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar y guardar cambios' }));
+    await screen.findByText(/Los datos han cambiado/); expect(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })).toBeDisabled(); expect(screen.getByRole('button', { name: 'Consultar acceso actual' })).toBeEnabled(); expect(writes()).toHaveLength(1);
   });
   it('does not present a partial result as success or allow a new change before review', async () => {
-    replies(actor({ capabilities: ['users.plan.write'] }), access(), operation('PARTIAL')); await open(); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } }); fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar operación' })); await screen.findByText(/Resultado: Resultado parcial/); expect(screen.queryByText(/Operación confirmada por el servidor/)).toBeNull(); expect(screen.getByRole('button', { name: 'Confirmar operación' })).toBeDisabled(); expect(screen.getByRole('button', { name: 'Editar propuesta' })).toBeDisabled(); expect(writes()).toHaveLength(1); expect(screen.getByRole('link', { name: 'Consultar auditoría' })).toHaveAttribute('href', '/admin/security');
+    replies(actor({ capabilities: ['users.plan.write'] }), access(), operation('PARTIAL')); await open(); fireEvent.change(screen.getByLabelText('Motivo del cambio'), { target: { value: 'Prueba de acceso revisada' } }); fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' })); fireEvent.click(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })); await screen.findByText(/Resultado: Resultado parcial/); expect(screen.queryByText(/Operación confirmada por el servidor/)).toBeNull(); expect(screen.getByRole('button', { name: 'Confirmar y guardar cambios' })).toBeDisabled(); expect(screen.getByRole('button', { name: 'Editar propuesta' })).toBeDisabled(); expect(writes()).toHaveLength(1); expect(screen.getByRole('link', { name: 'Consultar auditoría' })).toHaveAttribute('href', '/admin/security');
   });
 });
 

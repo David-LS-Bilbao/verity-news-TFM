@@ -24,7 +24,7 @@ Búsqueda en interfaz exacta por UID, acotada a una identidad. No se barre Fireb
 | POST `/api/admin/users/:uid/revoke-sessions` | Sin campos de autoridad o contraseña; revocación separada del bloqueo. |
 | POST `/api/admin/users/:uid/administration` | admin boolean y capacidades cerradas; nunca owner desde web. |
 
-Motivo 10-500 caracteres, versión esperada y `Idempotency-Key` UUID. Clave única por actor; cambio de objetivo/acción/payload con la misma clave produce 409. Mismo intento devuelve su operación anterior sin repetir efectos. No retry automático de aplicación. La UI presenta un resumen y confirmación; conserva referencia de intento y oculta respuestas antiguas tras logout/cambio de UID.
+Motivo 10-500 caracteres, versión esperada y `Idempotency-Key` UUID. Clave única por actor; cambio de objetivo/acción/payload con la misma clave produce 409. Mismo intento devuelve su operación anterior sin repetir efectos. No retry automático de aplicación. La UI ofrece «Guardar cambios» para preparar el resumen y «Confirmar y guardar cambios» para despachar una única operación; el foco pasa al resumen y el primer paso no escribe. conserva referencia de intento y oculta respuestas antiguas tras logout/cambio de UID.
 
 COMPLETED se confirma con 200 después de lectura posterior; PENDING/PARTIAL/RECONCILIATION_REQUIRED con 202 indican incertidumbre. FAILED por conflicto tardío devuelve 409 y referencia auditable. Fallo de transporte/DTO después de despachar no se presenta como error de campos: el proxy informa resultado incierto. GET solo consulta.
 

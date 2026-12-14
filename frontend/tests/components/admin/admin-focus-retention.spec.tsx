@@ -54,7 +54,7 @@ describe('administrative focus revalidation with the real shell and access hook'
     expect(screen.getByRole('heading', { name: 'Acceso de Administrador de prueba' })).toBe(detail); expect(screen.getByLabelText('Plan concedido')).toBe(plan); expectDraft();
     await resolveFocus(pending);
     expect(screen.getByRole('heading', { name: 'Acceso de Administrador de prueba' })).toBe(detail); expect(screen.getByLabelText('Plan concedido')).toBe(plan); expectDraft();
-    fireEvent.click(screen.getByRole('button', { name: 'Revisar operación' })); const confirmation = screen.getByRole('group', { name: 'Confirmación de operación' });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' })); const confirmation = screen.getByRole('group', { name: 'Confirmación de operación' });
     const again = await beginFocus(); expect(screen.getByRole('group', { name: 'Confirmación de operación' })).toBe(confirmation);
     await resolveFocus(again); expect(screen.getByRole('group', { name: 'Confirmación de operación' })).toBe(confirmation); expect(confirmation).toHaveTextContent('Concesión revisada para pruebas locales');
     fireEvent.click(screen.getByRole('button', { name: 'Editar propuesta' })); expectDraft(); expect(writes()).toHaveLength(0);
