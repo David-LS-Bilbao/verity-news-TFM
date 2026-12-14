@@ -1,6 +1,6 @@
 # Dashboard administrativo de Verity V2
 
-Estado al 14 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D-F pendientes. La activación del primer propietario real exige autorización separada; la cuenta personal conserva administración de consulta. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md) y [C](package-c-results.md).
+Estado al 14 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D-F pendientes. El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md) y [C](package-c-results.md).
 
 - Rama de feature: `feature/v2-admin-dashboard`.
 - Rama de regreso: `v2/local-validation`.
@@ -31,9 +31,9 @@ Leer también [AGENTS raíz](../../../AGENTS.md), la [campaña V2](../v2-local-v
 
 ## Estado y siguiente tarea
 
-A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. Primero queda la decisión explícita de activar propietario; después sigue D: fuentes y MBA. D-F y aceptación humana final permanecen pendientes.
+A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. La activación autorizada del primer propietario ya está verificada; el siguiente paquete es D: fuentes y MBA. D-F y aceptación humana final permanecen pendientes.
 
-`owner` y `adminCapabilities` están implementados por política, pero no se asignan a David por publicar código. `tools/firebase/local-owner.cjs` prepara un procedimiento privilegiado de primer propietario, con plan inerte e inspección de solo lectura. El grant requiere aprobación explícita, perfil local activo, cuenta habilitada/verificada y ausencia de otro propietario. No se crean cuentas ni se modifica el plan.
+`owner` y `adminCapabilities` están implementados por política. La propiedad personal fue asignada por el procedimiento privilegiado autorizado; publicar código no concede autoridad. `tools/firebase/local-owner.cjs` prepara un procedimiento privilegiado de primer propietario, con plan inerte e inspección de solo lectura. El grant requiere aprobación explícita, perfil local activo, cuenta habilitada/verificada y ausencia de otro propietario. No se crean cuentas ni se modifica el plan.
 
 ## Límites
 

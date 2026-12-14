@@ -1,6 +1,6 @@
 # ADR-006 — capacidades del dashboard administrativo
 
-Fecha: 10 de diciembre de 2026. Estado: decisión de diseño para la propuesta aprobada, implementación C verificada técnicamente el 14 de diciembre, con activación del primer propietario y TOTP cloud pendientes, en `feature/v2-admin-dashboard`. Complementa [D2](ADR-001-firebase-administrative-identity.md); no afirma que los permisos nuevos estén disponibles ni modifica cuentas.
+Fecha: 10 de diciembre de 2026. Estado: decisión de diseño para la propuesta aprobada, implementación C verificada técnicamente el 14 de diciembre, con primer propietario activado tras autorización expresa y TOTP cloud pendiente, en `feature/v2-admin-dashboard`. Complementa [D2](ADR-001-firebase-administrative-identity.md); la decisión documental no cambia cuentas por sí sola. La ejecución privilegiada y sus límites constan en [el informe C](../specs/v2-admin-dashboard/package-c-results.md).
 
 ## Decisión
 
@@ -12,7 +12,7 @@ Los nombres y alcances quedan en [permissions.md](../specs/v2-admin-dashboard/pe
 
 ## Protecciones y coordinación
 
-La inicialización del primer propietario se hará posteriormente mediante operación privilegiada específica sobre la identidad verificada expresamente indicada por David, después de implementar guardas. No se asigna por ser el primer registro, por dirección en frontend, por seed genérico ni por esta preparación documental.
+La inicialización del primer propietario se completó el 14 de diciembre de 2026 mediante operación privilegiada específica sobre la identidad verificada expresamente indicada y autorizada por David, después de implementar y probar las guardas. No se asigna por ser el primer registro, por dirección en frontend, por seed genérico ni por esta preparación documental.
 
 No se admite autoelevación o pérdida de la última autoridad. Las mutaciones críticas se serializan mediante coordinador server-side que cubra todas las vías permitidas, incluidas CLI que se conserven. Intención y resultado se registran con identificador/idempotencia y lectura posterior; un fallo parcial requiere reconciliación explícita. PostgreSQL/Firebase no comparten una transacción atómica. La auditoría o coordinación en DB no crea una segunda lista autorizante de administradores.
 

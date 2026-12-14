@@ -18,7 +18,7 @@ Se usa el mismo servicio Firebase Auth para las identidades de Verity y MBA. Los
 | Dominios locales | `localhost` y `127.0.0.1`; se conservan los dos dominios Firebase anteriores. No se autorizó el dominio productivo de V1. |
 | Contraseñas nuevas | Política ENFORCE, mínimo 12 caracteres. `forceUpgradeOnSignin=false`: no forzar cambio de contraseñas de cuentas existentes. La herramienta conserva reglas más estrictas si ya existen. |
 | Privacidad de correo | Protección contra enumeración habilitada, confirmada por API. Recuperación muestra confirmación genérica. |
-| Administrador personal | Cuenta indicada por David, verificada con Google y habilitada. Claim `admin: true` concedido y leído de nuevo; demás claims conservados. El correo personal no se publica en este expediente. |
+| Administrador personal | Cuenta indicada por David, verificada con Google y habilitada. Claim `admin: true` concedido y leído de nuevo; el 14 de diciembre, tras autorización adicional de David, se añadió `owner: true` con auditoría durable y lectura independiente. Demás claims conservados, plan y preferencias sin cambios. El correo personal no se publica en este expediente. |
 | MFA | Firebase lo muestra deshabilitado. No se ha certificado segundo factor propio de la aplicación; revisar para administración antes de abrir un servicio público. No se cambia facturación ni se habilita SMS. |
 
 Las lecturas de configuración y pruebas se realizan mediante SDK/API con salida saneada: nunca imprimir tokens, contraseñas, secretos OAuth o cuentas de servicio. El usuario realizó personalmente el consentimiento Google. No se automatizan contraseñas, códigos ni consentimiento de una cuenta personal.
@@ -52,7 +52,7 @@ node tools/firebase/local-owner.cjs plan
 node --env-file=backend/.env.local tools/firebase/local-owner.cjs inspect --email CORREO_AUTORIZADO
 ```
 
-Desde C están retirados `local-admin.cjs grant` y `scripts/firebase-admin-role.cjs --apply`; no son mecanismos operativos para personas. Las acciones web pasan por permisos actuales, intención durable y coordinador. El procedimiento nuevo `local-owner.cjs` solo prepara el primer propietario en staging: grant explícito posterior a revisión y aprobación, sin eliminación/transferencia de propiedad. No ejecutarlo por inferencia de la guía. Las instrucciones anteriores de concesión describen la comprobación histórica de D2. Tras un cambio de autoridad, cerrar sesión e iniciar de nuevo; TOTP real sigue pendiente y la delegación amplia se deniega sin esa prueba. Véase [el contrato C](../v2-admin-dashboard/package-c-contract.md).
+Desde C están retirados `local-admin.cjs grant` y `scripts/firebase-admin-role.cjs --apply`; no son mecanismos operativos para personas. Las acciones web pasan por permisos actuales, intención durable y coordinador. El procedimiento `local-owner.cjs` inicializa exclusivamente el primer propietario en staging: grant explícito posterior a revisión y aprobación, sin eliminación/transferencia de propiedad. La única ejecución personal aprobada se completó el 14 de diciembre de 2026 a las 17:14 Madrid, con lectura posterior y coordinador libre; véase el informe C. No volver a ejecutarla como paso de arranque. No ejecutarlo por inferencia de la guía. Las instrucciones anteriores de concesión describen la comprobación histórica de D2. Tras un cambio de autoridad, cerrar sesión e iniciar de nuevo; TOTP real sigue pendiente y la delegación amplia se deniega sin esa prueba. Véase [el contrato C](../v2-admin-dashboard/package-c-contract.md).
 
 ## Validación y límites
 

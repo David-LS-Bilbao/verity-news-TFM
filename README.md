@@ -15,7 +15,7 @@
 ---
 
 
-La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). La propiedad personal requiere aprobación explícita y la delegación amplia exige TOTP real. Fuentes/operación D-E siguen pendientes.
+La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). El primer propietario personal se activó con autorización explícita y lectura de confirmación el 14 de diciembre de 2026; la delegación amplia exige TOTP real. Fuentes/operación D-E siguen pendientes.
 
 La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 

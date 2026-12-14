@@ -1,6 +1,6 @@
 # Paquete C: auditoría y gestión protegida del acceso
 
-Fecha: 14 de diciembre de 2026. Rama `feature/v2-admin-dashboard`; base `f9ba3d301c224dfee88bedfcfe5045d553be3092`. David autorizó continuar C y levantar de nuevo el perfil local. El alcance comprende implementación/pruebas/migración aditiva preservando datos. No autoriza asignar owner a una cuenta real ni cambiar su identidad por inferencia, desplegar o publicar.
+Fecha: 14 de diciembre de 2026. Rama `feature/v2-admin-dashboard`; base `f9ba3d301c224dfee88bedfcfe5045d553be3092`. David autorizó continuar C y levantar de nuevo el perfil local. El alcance comprende implementación/pruebas/migración aditiva preservando datos. La continuación inicial no autorizaba asignar owner a una cuenta real ni cambiar su identidad por inferencia, desplegar o publicar. Addendum: David autorizó expresamente la primera propiedad personal después del cierre técnico; se completó el 14 de diciembre de 2026 según [el informe C](package-c-results.md), sin ampliar ese permiso a otras identidades.
 
 ## Contrato de lectura
 
