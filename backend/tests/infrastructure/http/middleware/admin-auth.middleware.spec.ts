@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { createRequireAdministrator } from '../../../../src/infrastructure/http/middleware/admin-auth.middleware';
+import { createRequireAdministrator, requireAdministrativeCapability } from '../../../../src/infrastructure/http/middleware/admin-auth.middleware';
 
 describe('Firebase administrative authorization', () => {
   const verifyIdToken = vi.fn();
@@ -75,5 +75,37 @@ describe('Firebase administrative authorization', () => {
     const response = await request(app).get('/private').set('Authorization', 'Bearer signed-fixture');
     expect(response.status).toBe(503); expect(response.body.error).toBe('Identity service unavailable');
     expect(work).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('Verity delegated capability boundary', () => {
+  const signed = { uid: 'actor', admin: true, adminCapabilities: ['sources.sync'] };
+  function fixture(capability = 'sources.sync') {
+    const verifyIdToken = vi.fn().mockResolvedValue(signed);
+    const getUser = vi.fn().mockResolvedValue({ uid: 'actor', disabled: false, customClaims: { admin: true, adminCapabilities: ['sources.sync'] } });
+    const work = vi.fn((_req, res) => res.json({ success: true }));
+    const app = express();
+    app.post('/mutate', createRequireAdministrator({ verifyIdToken, getUser }), requireAdministrativeCapability(capability), work);
+    return { app, verifyIdToken, getUser, work };
+  }
+  it('passes only the trusted identity to the capability gate, without returning signed claims', async () => {
+    const f = fixture();
+    const r = await request(f.app).post('/mutate').set('Authorization', 'Bearer signed-fixture');
+    expect(r.status).toBe(200); expect(r.body).toEqual({ success: true }); expect(f.work).toHaveBeenCalledOnce();
+    expect(f.work.mock.calls[0][1].locals.adminIdentity).toEqual({ token: signed, account: await f.getUser.mock.results[0].value });
+  });
+  it.each([undefined, [], ['mba.write'], ['sources.sync', 'unknown'], 'sources.sync'])('denies current missing or malformed delegation %s before work', async adminCapabilities => {
+    const f = fixture(); f.getUser.mockResolvedValue({ uid: 'actor', disabled: false, customClaims: { admin: true, adminCapabilities } });
+    expect((await request(f.app).post('/mutate').set('Authorization', 'Bearer signed-fixture')).status).toBe(403);
+    expect(f.work).not.toHaveBeenCalled();
+  });
+  it('denies unknown capability even to a strict current owner', async () => {
+    const f = fixture('unknown'); f.verifyIdToken.mockResolvedValue({ uid:'actor',admin:true,owner:true }); f.getUser.mockResolvedValue({ uid:'actor',disabled:false,customClaims:{ admin:true,owner:true } });
+    expect((await request(f.app).post('/mutate').set('Authorization', 'Bearer fixture')).status).toBe(403); expect(f.work).not.toHaveBeenCalled();
+  });
+  it('cannot trust a request body or a gate without verified administrative identity', async () => {
+    const app=express(),work=vi.fn((_req,res)=>res.json({ok:true})); app.use(express.json());app.post('/mutate',requireAdministrativeCapability('sources.sync'),work);
+    expect((await request(app).post('/mutate').send({admin:true,owner:true,adminCapabilities:['sources.sync']})).status).toBe(403);expect(work).not.toHaveBeenCalled();
   });
 });

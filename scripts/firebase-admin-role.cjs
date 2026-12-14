@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 'use strict';
-const { createRequire } = require('node:module');
-const { resolve } = require('node:path');
 
 function parseArgs(args) {
   const operation = args[0];
@@ -13,41 +11,33 @@ function parseArgs(args) {
   return { operation, uid: args[2], apply: args[3] === '--apply' };
 }
 
-async function updateAdminRole(auth, operation, uid) {
+/** Test-fixture helper only. Live authority changes must use the coordinated audited service. */
+async function updateAdminRole(auth, operation, uid, ownership) {
+  const expected = ownership?.expected;
+  if (!['grant', 'revoke'].includes(operation) || !(ownership?.created instanceof Set) || !ownership.created.has(uid) ||
+      typeof uid !== 'string' || !uid.startsWith('verity-validation-') || uid.length > 128 ||
+      expected?.uid !== uid || typeof expected.email !== 'string' || !expected.email.startsWith('verity-validation-') || !expected.email.endsWith('@example.invalid') ||
+      typeof expected.displayName !== 'string' || !expected.displayName.startsWith('verity-validation:')) throw new Error('Owned temporary fixture context required; live role helper is retired.');
   const user = await auth.getUser(uid);
+  if (user.uid !== uid || user.email !== expected.email || user.displayName !== expected.displayName || user.customClaims?.owner !== undefined) throw new Error('Temporary identity ownership mismatch or protected authority.');
   const claims = { ...user.customClaims };
   if (operation === 'grant') {
-    if (user.disabled) throw new Error('No se concede administración a una cuenta deshabilitada.');
+    if (user.disabled) throw new Error('Disabled fixture cannot receive administration.');
     claims.admin = true;
-  } else {
-    delete claims.admin;
-  }
-  // setCustomUserClaims replaces the entire map: preserve unrelated claims.
+  } else delete claims.admin;
+  if (Buffer.byteLength(JSON.stringify(claims), 'utf8') > 1000) throw new Error('Claims exceed Firebase limit.');
   await auth.setCustomUserClaims(uid, claims);
-  // Remove the role first. Fresh-role checks deny access even if revocation fails.
   if (operation === 'revoke') await auth.revokeRefreshTokens(uid);
 }
 
-async function main(args, env = process.env) {
+async function main(args, _env = process.env) {
   const input = parseArgs(args);
   if (!input.apply) {
-    console.log(`Simulación: ${input.operation}. Sin conexión a Firebase ni cambios. Añadir --apply solo desde un entorno privilegiado revisado.`);
+    console.log(`Simulación: ${input.operation}. Sin conexión a Firebase ni cambios. La aplicación heredada está retirada; usa el servicio coordinado.`);
     return;
   }
-  const projectId = env.FIREBASE_PROJECT_ID;
-  const clientEmail = env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  if (!projectId || !clientEmail || !privateKey) throw new Error('Falta configuración Firebase explícita en el entorno privilegiado.');
-  const fromBackend = createRequire(resolve(__dirname, '../backend/package.json'));
-  const { initializeApp, cert, deleteApp } = fromBackend('firebase-admin/app');
-  const { getAuth } = fromBackend('firebase-admin/auth');
-  const app = initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) }, 'verity-role-operator');
-  try {
-    await updateAdminRole(getAuth(app), input.operation, input.uid);
-    console.log(input.operation === 'grant'
-      ? 'Rol actualizado. La persona debe renovar su token o iniciar sesión de nuevo.'
-      : 'Rol eliminado y sesiones revocadas. Las peticiones nuevas se comprueban contra el rol actual.');
-  } finally { await deleteApp(app); }
+  // Deliberately refuse before credentials, SDK creation or any external call.
+  throw new Error('Legacy --apply is retired. Use the coordinated administrative service after owner initialization.');
 }
 module.exports = { parseArgs, updateAdminRole, main };
 if (require.main === module) main(process.argv.slice(2)).catch(() => {

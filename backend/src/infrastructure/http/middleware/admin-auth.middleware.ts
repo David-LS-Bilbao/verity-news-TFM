@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express';
 import { firebaseAuth } from '../../external/firebase.admin';
 import { logger } from '../../logger/logger';
+import { inspectAuthority, hasCapability } from '../../../../../tools/admin/permissions.cjs';
 
 /** No profile synchronization or database access is performed during authorization. */
 export interface AdministratorIdentityProvider {
@@ -23,6 +24,8 @@ export function createRequireAdministrator(
   identity: AdministratorIdentityProvider = firebaseAuth
 ): RequestHandler {
   return async (req, res, next): Promise<void> => {
+    delete res.locals.adminActor;
+    delete res.locals.adminIdentity;
     let actorUid: string | null = null;
     res.on('finish', () => logger.info({
       event: 'admin.authorization', actorUid, operation: req.method,
@@ -55,6 +58,7 @@ export function createRequireAdministrator(
         return;
       }
       res.locals.adminActor = { uid: token.uid };
+      res.locals.adminIdentity = { token, account };
       next();
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error
@@ -70,3 +74,15 @@ export function createRequireAdministrator(
 }
 
 export const requireAdministrator = createRequireAdministrator();
+
+/** Use after verified administration. Legacy operational gates do not grant role-management authority. */
+export function requireAdministrativeCapability(capability: string): RequestHandler {
+  return (_req, res, next) => {
+    const identity = res.locals.adminIdentity;
+    if (!identity || !hasCapability(inspectAuthority(identity.token, identity.account), capability)) {
+      res.status(403).json({ success: false, error: { code: 'CAPABILITY_REQUIRED', message: 'La cuenta no autoriza esta operación administrativa.' } });
+      return;
+    }
+    next();
+  };
+}

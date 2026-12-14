@@ -18,11 +18,17 @@ describe('administrative private reads', () => {
     expect(result.current.data).toBeNull(); expect(fetch).not.toHaveBeenCalled(); expect(session.getToken).not.toHaveBeenCalled();
   });
   it('rejects external or unrelated resources before retrieving a token', () => {
-    for (const resource of ['https://other.invalid/api/internal/admin/users', '/api/user/me', '//other.invalid/api/internal/admin/overview', '/api/internal/admin/users#fragment']) {
+    for (const resource of ['https://other.invalid/api/internal/admin/users', '/api/user/me', '//other.invalid/api/internal/admin/overview', '/api/internal/admin/users#fragment', '/api/internal/admin/users/%2e%2e/access', '/api/internal/admin/users/id/access?cursor=unexpected', '/api/internal/admin/operations/not-a-uuid', '/api/internal/admin/authority?url=https://other.invalid']) {
       const { result, unmount } = renderHook(() => useAdminRead(resource), { wrapper });
       expect(result.current.error).toBe('Consulta administrativa no admitida.'); unmount();
     }
     expect(session.getToken).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled();
+  });
+  it.each(['/api/internal/admin/authority', '/api/internal/admin/users/uid%2Fcustom/access', '/api/internal/admin/audit?limit=20&cursor=opaque_next', '/api/internal/admin/operations/11111111-1111-4111-8111-111111111111'])('reads the new fixed administrative resource %s', async resource => {
+    vi.mocked(fetch).mockResolvedValue(response(envelope('current')) as unknown as Response);
+    const { result } = renderHook(() => useAdminRead<{ value: string }>(resource), { wrapper });
+    await waitFor(() => expect(result.current.data?.data.value).toBe('current'));
+    expect(fetch).toHaveBeenCalledWith(resource, expect.objectContaining({ method: 'GET', cache: 'no-store' }));
   });
   it('uses GET and no-store, without persisting the result', async () => {
     vi.mocked(fetch).mockResolvedValue(response(envelope('current')) as unknown as Response);

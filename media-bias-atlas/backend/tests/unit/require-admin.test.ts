@@ -1,7 +1,7 @@
 import express from 'express';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
-import { createRequireAdmin } from '../../src/infrastructure/http/middleware/require-admin';
+import { createRequireAdmin, requireAdministrativeCapability } from '../../src/infrastructure/http/middleware/require-admin';
 
 function fixture() {
   const verifyIdToken = vi.fn().mockResolvedValue({ uid: 'admin-1', admin: true });
@@ -62,4 +62,20 @@ describe('MBA privileged identity boundary', () => {
     expect(JSON.stringify(res.body)).not.toContain('SENSITIVE');
     expect(f.operation).not.toHaveBeenCalled();
   });
+});
+
+
+describe('MBA delegated capability boundary', () => {
+  function fixture(capability = 'mba.write') {
+    const verifyIdToken=vi.fn().mockResolvedValue({ uid:'actor',admin:true,adminCapabilities:['mba.write'] });
+    const getUser=vi.fn().mockResolvedValue({ uid:'actor',disabled:false,customClaims:{admin:true,adminCapabilities:['mba.write']} });
+    const work=vi.fn((_req,res)=>res.json({ok:true}));const app=express();
+    app.post('/mutate',createRequireAdmin(()=>({verifyIdToken,getUser})),requireAdministrativeCapability(capability),work);
+    return {app,verifyIdToken,getUser,work};
+  }
+  it('uses the verified token and current account for delegated work',async()=>{const f=fixture(),r=await request(f.app).post('/mutate').set('Authorization','Bearer fixture');expect(r.status).toBe(200);expect(r.body).toEqual({ok:true});expect(f.work.mock.calls[0][1].locals.adminIdentity.account.uid).toBe('actor');});
+  it('removes delegation for the next request while an old signed token remains',async()=>{const f=fixture();expect((await request(f.app).post('/mutate').set('Authorization','Bearer old')).status).toBe(200);f.getUser.mockResolvedValue({uid:'actor',disabled:false,customClaims:{admin:true}});expect((await request(f.app).post('/mutate').set('Authorization','Bearer old')).status).toBe(403);expect(f.work).toHaveBeenCalledOnce();});
+  it('does not infer a signed grant from current role or request input',async()=>{const f=fixture();f.verifyIdToken.mockResolvedValue({uid:'actor',admin:true});expect((await request(f.app).post('/mutate').set('Authorization','Bearer old').send({owner:true,adminCapabilities:['mba.write']})).status).toBe(403);expect(f.work).not.toHaveBeenCalled();});
+  it.each(['unknown','*','admin.read'])('rejects unknown capability %s even for owner',async cap=>{const f=fixture(cap);f.verifyIdToken.mockResolvedValue({uid:'actor',admin:true,owner:true});f.getUser.mockResolvedValue({uid:'actor',disabled:false,customClaims:{admin:true,owner:true}});expect((await request(f.app).post('/mutate').set('Authorization','Bearer owner')).status).toBe(403);expect(f.work).not.toHaveBeenCalled();});
+  it('requires verified middleware state before a capability can be used',async()=>{const app=express(),work=vi.fn((_req,res)=>res.json({ok:true}));app.post('/mutate',requireAdministrativeCapability('mba.write'),work);expect((await request(app).post('/mutate')).status).toBe(403);expect(work).not.toHaveBeenCalled();});
 });

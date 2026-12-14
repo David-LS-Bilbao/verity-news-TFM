@@ -217,6 +217,8 @@ export const firebaseAuth = isTestEnvironment
       listUsers: async (limit: number, pageToken?: string) => {
         return getFirebaseApp().auth().listUsers(limit, pageToken);
       },
+      setCustomUserClaims: async (uid: string, claims: Record<string, unknown>) => getFirebaseApp().auth().setCustomUserClaims(uid, claims),
+      revokeRefreshTokens: async (uid: string) => getFirebaseApp().auth().revokeRefreshTokens(uid),
       getUser: async (uid: string) => {
         return getFirebaseApp().auth().getUser(uid);
       },

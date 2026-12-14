@@ -15,7 +15,8 @@
  * - Tests de error handling (EntityNotFoundError, ValidationError, ExternalAPIError)
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { addMockUser, addMockToken, clearMockData } from '../../src/infrastructure/external/firebase.admin.mock';
 import request from 'supertest';
 import { Application } from 'express';
 import { createServer } from '../../src/infrastructure/http/server';
@@ -464,6 +465,8 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
   // ==========================================================================
 
   describe('📦 POST /api/analyze/batch - Análisis en Lote', () => {
+    beforeAll(()=>{addMockUser('fixture-batch-owner',{email:'fixture-owner@example.invalid',customClaims:{admin:true,owner:true}});addMockToken('fixture-batch-owner-token','fixture-batch-owner');});
+    afterAll(clearMockData);
     it('200 OK: debe procesar batch de artículos correctamente', async () => {
       // ARRANGE
       const requestBody = {
@@ -473,7 +476,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
-        .set('Authorization', 'Bearer test-token-admin')
+        .set('Authorization', 'Bearer fixture-batch-owner-token')
         .send(requestBody);
 
       // ASSERT
@@ -500,7 +503,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
-        .set('Authorization', 'Bearer test-token-admin')
+        .set('Authorization', 'Bearer fixture-batch-owner-token')
         .send({ limit: 101 });
 
       // ASSERT
@@ -514,7 +517,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
-        .set('Authorization', 'Bearer test-token-admin')
+        .set('Authorization', 'Bearer fixture-batch-owner-token')
         .send({ limit: 0 });
 
       // ASSERT
@@ -527,7 +530,7 @@ describe('AnalyzeController Integration Tests (API Layer)', () => {
       // ACT
       const response = await request(app)
         .post('/api/analyze/batch')
-        .set('Authorization', 'Bearer test-token-admin')
+        .set('Authorization', 'Bearer fixture-batch-owner-token')
         .send({ limit: 'invalid' });
 
       // ASSERT

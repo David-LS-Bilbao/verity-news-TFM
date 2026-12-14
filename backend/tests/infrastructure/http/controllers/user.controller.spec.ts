@@ -255,3 +255,7 @@ describe('UserController', () => {
     });
   });
 });
+
+vi.mock('../../../../src/infrastructure/admin/admin-access.effective',()=>({readAdminAccessOverride:vi.fn(async()=>null)}));
+
+vi.mock('../../../../src/infrastructure/admin/own-profile-write',()=>({withOwnProfileLock:vi.fn(async(prisma,uid,operation)=>operation(prisma,{id:uid,preferences:{entitlements:{deepAnalysis:false}}}))}));

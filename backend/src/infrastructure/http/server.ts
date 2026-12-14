@@ -20,11 +20,15 @@ import { requireAdministrator } from './middleware/admin-auth.middleware';
 import { createAdminDashboardRoutes } from './routes/admin-dashboard.routes';
 import { createAdminDashboardController } from '../admin/admin-dashboard.factory';
 import type { AdminDashboardController } from './controllers/admin-dashboard.controller';
+import type { AdminAccessController } from './controllers/admin-access.controller';
+import { createAdminAccessController } from '../admin/admin-access.factory';
+import { createAdminAccessRoutes } from './routes/admin-access.routes';
+import { firebaseAuth } from '../external/firebase.admin';
 import { errorHandler } from './middleware/error.handler';
 import { requestLogger } from './middleware/request.logger';
 import { EntityNotFoundError } from '../../domain/errors/domain.error';
 
-export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController' | 'ingestController' | 'newsRefreshController'>> & { adminDashboardController?: AdminDashboardController } = {}): Application {
+export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController' | 'ingestController' | 'newsRefreshController'>> & { adminDashboardController?: AdminDashboardController; adminAccessController?: AdminAccessController } = {}): Application {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -64,6 +68,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
       'x-cron-secret',
       'x-admin-secret',
       'x-correlation-id',
+      'Idempotency-Key',
     ],
     exposedHeaders: ['sentry-trace'],
   }));
@@ -88,6 +93,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
     res.json({ success: true, data: { admin: true, uid: res.locals.adminActor.uid } });
   });
   app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(container.adminAiUsageController));
+  app.use('/api/admin', createAdminAccessRoutes(overrides.adminAccessController ?? createAdminAccessController(firebaseAuth)));
   app.use('/api/admin', createAdminDashboardRoutes(overrides.adminDashboardController ?? createAdminDashboardController(container.prisma)));
   app.use('/api/analyze', createAnalyzeRoutes(container.analyzeController));
 

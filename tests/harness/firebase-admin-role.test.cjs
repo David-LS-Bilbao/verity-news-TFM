@@ -2,38 +2,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { parseArgs, updateAdminRole, main } = require('../../scripts/firebase-admin-role.cjs');
-test('role operator is dry-run by default, even without credentials', async () => {
-  assert.deepEqual(parseArgs(['grant', '--uid', 'fixture-user']), { operation: 'grant', uid: 'fixture-user', apply: false });
-  await main(['grant', '--uid', 'fixture-user'], {});
-});
-test('rejects ambiguous targets and unexpected switches', () => {
-  for (const args of [[], ['grant','--uid',''],['grant','--uid','a','--unknown'],['grant','--uid','a','--apply','--apply'],['delete','--uid','a']]) {
-    assert.throws(() => parseArgs(args));
-  }
-});
-test('grant preserves other claims and does not grant a subscription', async () => {
-  let saved;
-  await updateAdminRole({ getUser: async () => ({customClaims: { feature: 'a' }}),
-    setCustomUserClaims: async (uid, claims) => { saved = { uid, claims }; } }, 'grant', 'fixture-user');
-  assert.deepEqual(saved, { uid: 'fixture-user', claims: { feature: 'a', admin: true } });
-});
-test('disabled account cannot be promoted', async () => {
-  let writes = 0;
-  await assert.rejects(() => updateAdminRole({getUser: async () => ({disabled:true}),
-    setCustomUserClaims: async () => { writes++; }}, 'grant', 'fixture-user'));
-  assert.equal(writes, 0);
-});
-test('revoke removes only admin before revoking tokens', async () => {
-  const calls = [];
-  await updateAdminRole({ getUser: async () => ({customClaims: {admin:true, feature:'a'}}),
-    setCustomUserClaims: async (uid, claims) => calls.push(['claims',uid,claims]),
-    revokeRefreshTokens: async uid => calls.push(['revoke',uid]) }, 'revoke', 'fixture-user');
-  assert.deepEqual(calls, [['claims','fixture-user',{feature:'a'}],['revoke','fixture-user']]);
-});
-test('partial revocation failure is reported after role removal, without restoring role', async () => {
-  let roleRemoved = false;
-  await assert.rejects(() => updateAdminRole({getUser:async () => ({customClaims:{admin:true}}),
-    setCustomUserClaims:async (_, claims) => { roleRemoved = !('admin' in claims); },
-    revokeRefreshTokens:async () => { throw Error('provider failure'); }},'revoke','fixture-user'));
-  assert.equal(roleRemoved,true);
-});
+const uid='verity-validation-owned-fixture',expected={uid,email:'verity-validation-owned@example.invalid',displayName:'verity-validation:owned-marker'};
+const ownership=()=>({created:new Set([uid]),expected});
+const account=extra=>({...expected,disabled:false,customClaims:{feature:'keep'},...extra});
+test('role operator is dry-run by default, even without credentials',async()=>{assert.deepEqual(parseArgs(['grant','--uid','fixture-user']),{operation:'grant',uid:'fixture-user',apply:false});await main(['grant','--uid','fixture-user'],{});});
+test('legacy --apply is refused before any environment or provider access',async()=>{let touched=false;const env=new Proxy({},{get(){touched=true;throw Error('must not inspect credentials');}});for(const command of ['grant','revoke'])await assert.rejects(main([command,'--uid','personal-account','--apply'],env),/retired/);assert.equal(touched,false);});
+test('rejects ambiguous targets and unexpected switches',()=>{for(const args of [[],['grant','--uid',''],['grant','--uid','a','--unknown'],['grant','--uid','a','--apply','--apply'],['delete','--uid','a']])assert.throws(()=>parseArgs(args));});
+test('fixture helper refuses absent or unowned context before loading account',async()=>{let reads=0;const auth={getUser:async()=>{reads++;return account();}};for(const ctx of [undefined,{}, {created:new Set(),expected},{created:new Set([uid]),expected:{...expected,uid:'other'}},{created:new Set([uid]),expected:{...expected,email:'person@example.com'}}])await assert.rejects(updateAdminRole(auth,'grant',uid,ctx));assert.equal(reads,0);});
+test('owned fixture grant preserves unrelated claims without subscription or owner',async()=>{let saved;await updateAdminRole({getUser:async()=>account(),setCustomUserClaims:async(id,claims)=>{saved={id,claims};}},'grant',uid,ownership());assert.deepEqual(saved,{id:uid,claims:{feature:'keep',admin:true}});});
+test('fixture helper refuses disabled, protected or ownership-mismatched identity without writing',async()=>{for(const value of [account({disabled:true}),account({uid:'different'}),account({email:'different@example.invalid'}),account({displayName:'different'}),account({customClaims:{owner:true,admin:true}}),account({customClaims:{owner:false}}),account({customClaims:{long:'x'.repeat(1000)}})]){let writes=0;await assert.rejects(updateAdminRole({getUser:async()=>value,setCustomUserClaims:async()=>{writes++;}},'grant',uid,ownership()));assert.equal(writes,0);}});
+test('fixture revoke removes admin before revoking and retains unrelated fields',async()=>{const calls=[];await updateAdminRole({getUser:async()=>account({customClaims:{admin:true,feature:'keep'}}),setCustomUserClaims:async(id,claims)=>calls.push(['claims',id,claims]),revokeRefreshTokens:async id=>calls.push(['revoke',id])},'revoke',uid,ownership());assert.deepEqual(calls,[['claims',uid,{feature:'keep'}],['revoke',uid]]);});
+test('uncertain fixture revocation is reported without restoring authority',async()=>{let removed=false;await assert.rejects(updateAdminRole({getUser:async()=>account({customClaims:{admin:true}}),setCustomUserClaims:async(_,claims)=>{removed=!('admin'in claims);},revokeRefreshTokens:async()=>{throw Error('fixture provider failure');}},'revoke',uid,ownership()));assert.equal(removed,true);});

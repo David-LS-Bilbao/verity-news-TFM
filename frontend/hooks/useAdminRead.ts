@@ -13,6 +13,24 @@ interface ReadResult<T> {
   status?: number;
 }
 
+function isAdminReadResource(resource: string): boolean {
+  if (!resource.startsWith('/api/internal/admin/') || /[\u0000-\u0020\u007f#]/.test(resource)) return false;
+  const [pathname, query, extra] = resource.split('?');
+  if (extra !== undefined) return false;
+  const fixed = /^\/api\/internal\/admin\/(?:overview|users|access-policies|sources|configuration|authority|audit)$/;
+  const user = /^\/api\/internal\/admin\/users\/([^/]+)\/access$/.exec(pathname);
+  const work = /^\/api\/internal\/admin\/operations\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pathname);
+  if (!fixed.test(pathname) && !user && !work) return false;
+  if (user) {
+    try { const uid = decodeURIComponent(user[1]); if (!uid || uid.length > 128 || /[\u0000-\u001f\u007f]/.test(uid) || uid === '.' || uid === '..') return false; } catch { return false; }
+  }
+  if (query !== undefined) {
+    if (!pathname.endsWith('/users') && !pathname.endsWith('/audit')) return false;
+    const params = new URLSearchParams(query);
+    for (const key of params.keys()) if (!['limit', 'cursor'].includes(key) || params.getAll(key).length !== 1) return false;
+  }
+  return true;
+}
 /** Private memory only. Identity, access and request generation fence every response. */
 export function useAdminRead<T>(resource: string): AdminReadState<T> {
   const { user, getToken } = useAuth();
@@ -21,7 +39,7 @@ export function useAdminRead<T>(resource: string): AdminReadState<T> {
   const permitted = allowed && Boolean(uid) && actualUid === uid;
   const [revision, setRevision] = useState(0);
   const scope = JSON.stringify([actualUid ?? null, resource, revision]);
-  const validResource = /^\/api\/internal\/admin\/(?:overview|users|access-policies|sources|configuration)(?:\?[^#]*)?$/.test(resource);
+  const validResource = isAdminReadResource(resource);
   const requestAllowed = permitted && validResource;
   const [result, setResult] = useState<ReadResult<T> | null>(null);
   const sequence = useRef(0);

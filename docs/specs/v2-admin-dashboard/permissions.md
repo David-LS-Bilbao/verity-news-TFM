@@ -1,8 +1,8 @@
 # Permisos administrativos objetivo
 
-Estado: diseño para la propuesta aprobada, **todavía no implementado**. Amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) conservando Firebase como autoridad. No cambia cuentas actuales.
+Estado al 14 de diciembre: política C implementada y probada; activación personal de propiedad y segundo factor real pendientes. Amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) conservando Firebase como autoridad. No cambia cuentas actuales.
 
-Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md); extensión de claims pendiente. B reutiliza D2 actual para sus consultas: admin estricto en token y cuenta actual, revocación y cuenta habilitada comprobadas por petición. No asigna owner ni capacidades nuevas.
+Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md). C incorpora helper común de capacidades para ambos servidores, con token y cuenta actual, reautenticación y TOTP. Las pruebas cloud usan solo dos identidades nuevas propias, retiradas después; no asignan owner. El procedimiento de primer propietario está preparado y probado con dobles, sin ejecución de grant real.
 
 ## Identidad y claims
 
@@ -24,7 +24,7 @@ Compartir nombres y comprobar paridad de política entre backends. Una bitácora
 | `users.status.write` bloquear/reactivar lector | No | No | Sí, nunca admin/owner | Sí, con protecciones |
 | `users.sessions.revoke` revocar lector | No | No | Sí, nunca admin/owner | Sí, con protecciones |
 | `sources.write` catálogo/feed admitido | No | No | Sí | Sí |
-| `sources.sync` lote acotado sin IA | No | No | Sí | Sí |
+| `sources.sync` lote acotado Verity/MBA sin IA | No | No | Sí | Sí |
 | `mba.write` catálogo MBA | No | No | Sí | Sí |
 | `mba.ai.request` clasificar/analizar | No | No | Sí, además guard IA | Sí, además guard IA |
 | `operations.backup.request` copia configurada | No | No | Sí, si adaptador listo | Sí, si adaptador listo |
@@ -37,7 +37,7 @@ Auditoría solo saneada según ámbito. No incluir cuerpos de chats, búsquedas 
 
 ## Reautenticación y autoridad
 
-Propuesta de frescura: `auth_time` verificado de hasta cinco minutos en cambios de rol/delegación, política global, bloqueo/reactivación y revocación. No aceptar fechas del navegador. Renovar ID token no acredita autenticación reciente; si falta frescura, `REAUTH_REQUIRED`, sin efectos.
+Frescura aplicada por C: `auth_time` verificado de hasta cinco minutos en cambios de rol/delegación, política global, bloqueo/reactivación y revocación. No aceptar fechas del navegador. Renovar ID token no acredita autenticación reciente; si falta frescura, `REAUTH_REQUIRED`, sin efectos.
 
 La delegación administrativa amplia no se habilita hasta definir y probar segundo factor adecuado; entrar con Google no acredita MFA automáticamente. Con política activa y prueba ausente, `MFA_REQUIRED`. No activar SMS o facturación por inferencia.
 

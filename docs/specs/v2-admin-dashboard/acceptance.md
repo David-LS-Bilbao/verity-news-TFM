@@ -1,6 +1,6 @@
 # Criterios de aceptación ADM
 
-Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance probado de B se registra debajo y en [package-b-results.md](package-b-results.md); no cierra los requisitos de C-F ni la aceptación humana. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
+Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). No cierra D-F ni la aceptación humana. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
 
 | ID | Paquete | Criterio y prueba mínima |
 | --- | --- | --- |
@@ -46,3 +46,18 @@ Evidencia detallada, comandos, entorno y limitaciones en [package-b-results.md](
 | ADM07-ADM15 | No cerrados. B solo muestra políticas/sistema/presupuesto. | Auditoría, permisos y acciones C-E con sus pruebas. |
 | ADM16 | Básico B verificado en Chromium escritorio y móvil emulado, sin overflow en cinco vistas y con salto al contenido por teclado. | Firefox/WebKit no instalados; dispositivos físicos, matriz completa y revisión humana en F. |
 | ADM17-ADM18 | No cerrados. B incluye DTO saneado y pruebas de caché por identidad. | Privacidad/exportaciones, gates finales, aceptación y reintegración en F. |
+
+## Estado observado tras C — 14 de diciembre
+
+Evidencia en [package-c-results.md](package-c-results.md), base `f9ba3d3` y commit del lote. La tabla B conserva sus resultados históricos.
+
+| ID | Resultado C | Puerta restante |
+| --- | --- | --- |
+| ADM02/ADM06 | D2 actual, política común, consulta paginada y exacta por UID, 404 sin crear perfil. | Repetir regresión al ampliar operaciones. |
+| ADM07 | Overlay con inicio/caducidad efectivo en auth, proyecciones y reserva/informe mensual; base/consumo preservados. Prueba real de concesión con cuenta propia efímera. | UAT editorial/roles ampliada de F y candidata final. |
+| ADM08 | Bloqueo/reactivación y revocación separados, auditados; verificados en Firebase real con cuentas nuevas propias, retiradas después. | Revisión humana del flujo sobre cuentas controladas. |
+| ADM09 | Owner/capacidades/frescura/TOTP implementados y cubiertos con dobles. Sin prueba TOTP se devuelve MFA_REQUIRED. | Primer propietario personal pendiente de autorización; TOTP cloud permanece bloqueante para delegación amplia (TD-ADM-001). |
+| ADM10 | Propiedad inmutable en web, CLI genérica retirada, mutex más barrera durable; concurrencia/pérdida de sesión verificadas en PostgreSQL desechable. | Transferencia/retirada de propiedad fuera de la UI inicial; primer bootstrap exige procedimiento explícito. |
+| ADM14 | Intención antes de I/O, idempotencia/versiones/readback, estados inciertos y referencias auditables. Cuatro operaciones reales completadas. | Recuperación privilegiada controlada de resultados inciertos TD-ADM-002; E amplía auditoría a operación. |
+| ADM16/ADM17 | Chromium escritorio/móvil emulado, detalle/auditoría/teclado y memoria por UID; sin contenidos privados en DTO. | Firefox/WebKit/dispositivos físicos y matriz completa F. |
+| ADM11-ADM13/ADM15/ADM18 | No cerrados por C. | D/E/F y aceptación final, sin despliegue. |

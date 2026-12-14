@@ -9,7 +9,7 @@
 
 import { Router, Request, Response, NextFunction } from 'express';
 import { IngestController } from '../controllers/ingest.controller';
-import { requireAdministrator } from '../middleware/admin-auth.middleware';
+import { requireAdministrator, requireAdministrativeCapability } from '../middleware/admin-auth.middleware';
 import { guardAdminOperation } from '../middleware/admin-operation.middleware';
 import {
   globalIngestRateLimiter,
@@ -40,6 +40,7 @@ export function createIngestRoutes(ingestController: IngestController): Router {
   router.post(
     '/trigger',
     requireAdministrator,
+    requireAdministrativeCapability('sources.sync'),
     publicTriggerRateLimiter, // 1 req/5min to prevent abuse
     guardAdminOperation(async (req, res) => ingestController.triggerPublicIngest(req, res))
   );
@@ -52,6 +53,8 @@ export function createIngestRoutes(ingestController: IngestController): Router {
    */
   router.post(
     '/news',
+    requireAdministrator,
+    requireAdministrativeCapability('sources.sync'),
     requireCronSecret,
     categoryIngestRateLimiter, // Apply moderate rate limiting
     (req, res) => ingestController.ingestNews(req, res)
@@ -70,6 +73,8 @@ export function createIngestRoutes(ingestController: IngestController): Router {
    */
   router.post(
     '/all',
+    requireAdministrator,
+    requireAdministrativeCapability('sources.sync'),
     requireCronSecret,
     globalIngestRateLimiter, // Apply strict rate limiting (CRITICAL)
     (req, res) => ingestController.ingestAllNews(req, res)

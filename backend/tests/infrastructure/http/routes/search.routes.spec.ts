@@ -64,3 +64,5 @@ describe('semantic search HTTP identity and public DTO',()=>{
   },
  );
 });
+
+vi.mock('../../../../src/infrastructure/admin/admin-access.effective',()=>({readAdminAccessOverride:vi.fn(async()=>null)}));

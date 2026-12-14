@@ -50,8 +50,8 @@ function sourcesApp() {
 }
 
 function signedReader(admin = false) {
-  identity.verify.mockResolvedValue({ uid: 'reader', email: 'reader@example.invalid', admin });
-  identity.account.mockResolvedValue({ uid: 'reader', email: 'reader@example.invalid', disabled: false, customClaims: { admin } });
+  identity.verify.mockResolvedValue({ uid: 'reader', email: 'reader@example.invalid', admin, adminCapabilities: admin ? ['sources.write'] : [] });
+  identity.account.mockResolvedValue({ uid: 'reader', email: 'reader@example.invalid', disabled: false, customClaims: { admin, adminCapabilities: admin ? ['sources.write'] : [] } });
   identity.upsert.mockResolvedValue({ id: 'reader', email: 'reader@example.invalid', name: null, picture: null,
     subscriptionPlan: 'FREE', createdAt: new Date(), preferences: {}, usageStats: {} });
 }
@@ -147,3 +147,5 @@ describe('Guest protected personal and AI routes', () => {
     expect(handler).not.toHaveBeenCalled(); expect(identity.verify).not.toHaveBeenCalled(); expect(identity.upsert).not.toHaveBeenCalled();
   });
 });
+
+vi.mock('../../../../src/infrastructure/admin/admin-access.effective',()=>({readAdminAccessOverride:vi.fn(async()=>null)}));

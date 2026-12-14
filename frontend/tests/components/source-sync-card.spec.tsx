@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-const state = vi.hoisted(() => ({ isAdmin: false, synchronize: vi.fn() }));
+const state = vi.hoisted(() => ({ isAdmin: false, synchronize: vi.fn(), canSynchronize: true }));
 vi.mock('@/hooks/useAdminAccess', () => ({ useAdminAccess: () => state }));
 vi.mock('@/hooks/useNews', () => ({ useGlobalRefresh: () => state.synchronize }));
+vi.mock('@/context/AuthContext',()=>({useAuth:()=>({user:{uid:'operator'}})}));
+vi.mock('@/hooks/useAdminAuthority',()=>({useAdminAuthority:()=>({loading:false,data:{data:{writesAvailable:state.canSynchronize,capabilities:state.canSynchronize?['sources.sync']:[]}}})}));
 import { SourceSyncCard } from '@/components/profile/source-sync-card';
 
 describe('Source synchronization in the administrator profile', () => {
   beforeEach(() => {
     state.isAdmin = false;
+    state.canSynchronize = true;
     state.synchronize.mockReset().mockResolvedValue({ data: { totalNewArticles: 3 } });
   });
 
@@ -35,4 +38,11 @@ describe('Source synchronization in the administrator profile', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sincronizar fuentes' })).toBeEnabled();
   });
+});
+
+it('withholds global synchronization from a read-only administrator',()=>{
+ state.isAdmin=true;state.canSynchronize=false;render(<SourceSyncCard />);
+ expect(screen.getByRole('button',{name:'Sincronizar fuentes'})).toBeDisabled();
+ expect(screen.getByRole('link',{name:'Consultar catálogo en Administración'})).toHaveAttribute('href','/admin/sources');
+ fireEvent.click(screen.getByRole('button',{name:'Sincronizar fuentes'}));expect(state.synchronize).not.toHaveBeenCalled();
 });

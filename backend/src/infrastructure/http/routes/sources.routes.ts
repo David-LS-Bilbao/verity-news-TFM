@@ -9,7 +9,7 @@
 import { Router } from 'express';
 import { SourcesController } from '../controllers/sources.controller';
 import { authenticate } from '../middleware/auth.middleware';
-import { requireAdministrator } from '../middleware/admin-auth.middleware';
+import { requireAdministrator, requireAdministrativeCapability } from '../middleware/admin-auth.middleware';
 
 export function createSourcesRoutes(controller: SourcesController): Router {
   const router = Router();
@@ -48,7 +48,7 @@ export function createSourcesRoutes(controller: SourcesController): Router {
    * POST /api/sources/clear-cache
    * Limpia el caché de descubrimiento local (admin/debugging)
    */
-  router.post('/clear-cache', requireAdministrator, async (req, res) => {
+  router.post('/clear-cache', requireAdministrator, requireAdministrativeCapability('sources.write'), async (req, res) => {
     await controller.clearCache(req, res);
   });
 

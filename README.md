@@ -15,7 +15,7 @@
 ---
 
 
-La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. El paquete B ofrece navegación y consultas en `/admin`, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-b-results.md). La gestión de usuarios, auditoría y demás escrituras siguen pendientes en C-E.
+La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). La propiedad personal requiere aprobación explícita y la delegación amplia exige TOTP real. Fuentes/operación D-E siguen pendientes.
 
 La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 

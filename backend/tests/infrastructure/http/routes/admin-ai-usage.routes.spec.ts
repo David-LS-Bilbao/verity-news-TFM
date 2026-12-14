@@ -59,15 +59,24 @@ describe('Administrative routes direct access', () => {
     expect((await request(app).post('/api/ingest/trigger').set('Authorization', 'Bearer reader-token')).status).toBe(403);
     expect(query).not.toHaveBeenCalled();
   });
-  it('permits an admin ingestion trigger without publishing the cron secret', async () => {
+  it('permits an explicitly delegated ingestion trigger without publishing the cron secret', async () => {
+    vi.mocked(firebaseAuth.verifyIdToken).mockResolvedValue({uid:'admin-fixture',admin:true,adminCapabilities:['sources.sync']} as any);
+    vi.mocked(firebaseAuth.getUser).mockResolvedValue({uid:'admin-fixture',disabled:false,customClaims:{admin:true,adminCapabilities:['sources.sync']}} as any);
     expect((await request(app).post('/api/ingest/trigger').set('Authorization', 'Bearer signed-admin').send({ categories: ['general'] })).status).toBe(200);
     expect(query).toHaveBeenCalledOnce();
+  });
+  it('a read-only administrator cannot trigger global ingestion or batch AI',async()=>{
+    expect((await request(app).post('/api/ingest/trigger').set('Authorization','Bearer signed-admin')).status).toBe(403);
+    expect((await request(app).post('/api/analyze/batch').set('Authorization','Bearer signed-admin')).status).toBe(403);
+    expect(query).not.toHaveBeenCalled();
   });
   it('validates the trigger payload shape', async () => {
     const { publicTriggerSchema } = await import('../../../../src/infrastructure/http/schemas/ingest.schema');
     expect(() => publicTriggerSchema.parse({ categories: 'invalid' })).toThrow();
   });
-  it('permits verified admin bulk analysis', async () => {
+  it('permits verified owner bulk analysis', async () => {
+    vi.mocked(firebaseAuth.verifyIdToken).mockResolvedValue({uid:'admin-fixture',admin:true,owner:true} as any);
+    vi.mocked(firebaseAuth.getUser).mockResolvedValue({uid:'admin-fixture',disabled:false,customClaims:{admin:true,owner:true}} as any);
     expect((await request(app).post('/api/analyze/batch').set('Authorization', 'Bearer signed-admin')).status).toBe(200);
     expect(firebaseAuth.verifyIdToken).toHaveBeenCalledWith('signed-admin', true); expect(query).toHaveBeenCalledOnce();
   });

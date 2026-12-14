@@ -9,7 +9,7 @@ describe('UserStatsTracker atomic monthly writers',()=>{
  it('preserves different counters and unrelated JSON during parallel updates',async()=>{
   await Promise.all([UserStatsTracker.incrementArticlesAnalyzed('u',3),UserStatsTracker.incrementSearches('u',2),UserStatsTracker.incrementChatMessages('u')]);
   expect(db.rows.get('u').usageStats).toMatchObject({articlesAnalyzed:5,chatMessages:2,searchesPerformed:5,custom:{keep:true}});
-  expect(db.query.mock.calls.every(([q])=>q.sql.includes('FOR UPDATE'))).toBe(true);
+  expect(db.query.mock.calls.filter(([q])=>typeof q.sql==='string').every(([q])=>q.sql.includes('FOR UPDATE'))).toBe(true);
  });
  it('never resets the active month when called again by maintenance',async()=>{
   await UserStatsTracker.incrementSearches('u');await UserStatsTracker.resetMonthlyStats('u');

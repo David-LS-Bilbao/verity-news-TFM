@@ -86,3 +86,19 @@ describe('viewer projection of a shared deep cache', () => {
   signed('FREE', false); const denied = await request(app).post('/api/analyze/article').set('Authorization', 'Bearer current-session').send({ articleId: id, mode: 'deep', refresh: true }); expect(denied.status).toBe(403); expect(identity.reserve).not.toHaveBeenCalled(); expect(provider.analyzeArticle).not.toHaveBeenCalled();
  });
 });
+
+const policyMock=vi.hoisted(()=>vi.fn(async()=>null as null|{plan:'FREE'|'PREMIUM'|null,deepAnalysis:boolean|null,startsAt:string,expiresAt:string|null}));
+vi.mock('../../../../src/infrastructure/admin/admin-access.effective',()=>({readAdminAccessOverride:policyMock}));
+beforeEach(()=>{policyMock.mockReset().mockResolvedValue(null);});
+it('expires a temporal feature grant in authenticated article/search projections without regenerating analysis',async()=>{
+ vi.useFakeTimers({toFake:['Date']});
+ try{
+  vi.setSystemTime(new Date('2026-12-14T12:00:00Z'));
+  policyMock.mockResolvedValue({plan:null,deepAnalysis:true,startsAt:'2026-12-14T11:00:00.000Z',expiresAt:'2026-12-14T13:00:00.000Z'});
+  signed('FREE',false);const {app,provider}=fixture(ANALYSIS_PROMPT_VERSION);
+  const active=await request(app).get('/api/news/'+id).set('Authorization','Bearer signed');expect(active.status).toBe(200);expect(active.body.data.analysis.deep).toBeDefined();
+  vi.setSystemTime(new Date('2026-12-14T13:00:00Z'));
+  const expired=await request(app).get('/api/news/'+id).set('Authorization','Bearer signed');expect(expired.status).toBe(200);expect(expired.body.data.analysis.deep).toBeUndefined();
+  expect(JSON.stringify(expired.body)).not.toContain('DEEP_PRIVATE');expect(provider.analyzeArticle).not.toHaveBeenCalled();
+ }finally{vi.useRealTimers();}
+});

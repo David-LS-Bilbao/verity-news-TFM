@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import type { AdminReadRepository } from '../../application/admin/admin-dashboard.types';
-import { UserPreferencesSchema } from '../http/schemas/user-profile.schema';
+import { effectiveProfileAccess } from './effective-profile';
 
 export class PrismaAdminReader implements AdminReadRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -17,9 +17,9 @@ export class PrismaAdminReader implements AdminReadRepository {
   }
   async profilesByIds(ids: string[]) {
     const profiles = await this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, subscriptionPlan: true, preferences: true, createdAt: true } });
-    return profiles.map(profile => {
-      const preferences = UserPreferencesSchema.safeParse(profile.preferences);
-      return { id: profile.id, plan: profile.subscriptionPlan, deepAnalysis: preferences.success && preferences.data.entitlements?.deepAnalysis === true, createdAt: profile.createdAt.toISOString() };
-    });
+    return Promise.all(profiles.map(async profile => {
+      const effective = await effectiveProfileAccess(this.prisma, profile);
+      return { id: profile.id, plan: effective.plan, deepAnalysis: effective.deepAnalysis, createdAt: profile.createdAt.toISOString() };
+    }));
   }
 }

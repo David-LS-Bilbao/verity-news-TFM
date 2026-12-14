@@ -6,7 +6,11 @@
 import { Request, Response } from 'express';
 import { getPrismaClient } from '../../persistence/prisma.client';
 import { redeemEntitlementCodeSchema } from '../schemas/entitlements.schema';
-import { safeParseUserEntitlements, safeParseUserPreferences } from '../schemas/user-profile.schema';
+import type { Prisma } from '@prisma/client';
+import { DomainError } from '../../../domain/errors/domain.error';
+import { safeParseUserEntitlements, UserPreferencesSchema } from '../schemas/user-profile.schema';
+import { withOwnProfileLock } from '../../admin/own-profile-write';
+import { effectiveProfileAccess } from '../../admin/effective-profile';
 
 function getValidPromoCodes(): Set<string> {
   return new Set(
@@ -72,27 +76,24 @@ export class EntitlementsController {
     }
 
     const prisma = getPrismaClient();
-    const safePreferences = safeParseUserPreferences(req.user?.preferences);
-    const updatedEntitlements = safeParseUserEntitlements({
-      ...safePreferences.entitlements,
-      deepAnalysis: true,
-    });
-
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        preferences: {
-          ...safePreferences,
-          entitlements: updatedEntitlements,
-        },
-      },
+    const effective = await withOwnProfileLock(prisma, userId, async (tx, current) => {
+      const parsed = UserPreferencesSchema.safeParse(current.preferences ?? {});
+      if (!parsed.success) throw new DomainError('Profile preferences unavailable', 503, 'PROFILE_DATA_UNAVAILABLE');
+      const safePreferences = parsed.data;
+      const currentPreferences = (current.preferences ?? {}) as Record<string, Prisma.InputJsonValue>;
+      const updatedEntitlements = safeParseUserEntitlements({ ...safePreferences.entitlements, deepAnalysis: true });
+      const updatedUser = await tx.user.update({
+        where: { id: userId },
+        data: { preferences: { ...currentPreferences, entitlements: updatedEntitlements } },
+      });
+      return effectiveProfileAccess(tx, updatedUser);
     });
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.status(200).json({
       success: true,
       data: {
-        entitlements: updatedEntitlements,
+        entitlements: { deepAnalysis: effective.deepAnalysis },
       },
       message: 'Entitlements updated',
     });

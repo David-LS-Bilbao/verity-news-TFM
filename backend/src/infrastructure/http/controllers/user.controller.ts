@@ -5,12 +5,15 @@
 
 import { Request, Response } from 'express';
 import { getPrismaClient } from '../../persistence/prisma.client';
+import { effectiveProfileAccess } from '../../admin/effective-profile';
+import { withOwnProfileLock } from '../../admin/own-profile-write';
 import type { IGeminiClient } from '../../../domain/services/gemini-client.interface';
 import type { Prisma } from '@prisma/client';
 import { UserStatsTracker } from '../../monitoring/user-stats-tracker';
 import {
   safeParseUserEntitlements,
   safeParseUserPreferences,
+  UserPreferencesSchema,
   safeParseUserUsageStats,
 } from '../schemas/user-profile.schema';
 
@@ -29,17 +32,18 @@ type UserWithCounts = Prisma.UserGetPayload<{
 export class UserController {
   constructor(_geminiClient: IGeminiClient) {}
 
-  private formatUserProfile(user: UserWithCounts) {
+  private async formatUserProfile(user: UserWithCounts) {
     const preferences = safeParseUserPreferences(user.preferences);
     const usageStats = safeParseUserUsageStats(user.usageStats);
-    const entitlements = safeParseUserEntitlements(preferences.entitlements);
+    const effective = await effectiveProfileAccess(getPrismaClient(), user);
+    const entitlements = safeParseUserEntitlements({ deepAnalysis: effective.deepAnalysis });
 
     return {
       id: user.id,
       email: user.email,
       name: user.name,
       picture: user.picture,
-      plan: user.subscriptionPlan,
+      plan: effective.plan,
       location: user.location || null, // Sprint 20: Geolocalización
       preferences,
       entitlements,
@@ -96,7 +100,7 @@ export class UserController {
       // Formatear respuesta
       res.json({
         success: true,
-        data: this.formatUserProfile(user),
+        data: await this.formatUserProfile(user),
       });
     } catch (error) {
       console.error('Error fetching user profile:', error);
@@ -137,48 +141,26 @@ export class UserController {
 
       const prisma = getPrismaClient();
 
-      // Preparar datos a actualizar
-      const updateData: Prisma.UserUpdateInput = {};
-      if (name !== undefined) {
-        updateData.name = name;
-      }
-      if (location !== undefined) {
-        updateData.location = location; // Sprint 20: Geolocalización
-      }
-      if (preferences !== undefined) {
-        const currentPreferences = safeParseUserPreferences(req.user?.preferences);
-        const incomingPreferences =
-          preferences && typeof preferences === 'object'
-            ? (preferences as Record<string, unknown>)
-            : {};
-        const mergedPreferences = safeParseUserPreferences({
-          ...currentPreferences,
-          ...incomingPreferences,
-          // Entitlements se gestionan en /api/entitlements; no se permiten aquí.
-          entitlements: currentPreferences.entitlements,
-        });
-        updateData.preferences = mergedPreferences;
-      }
-
-      // Actualizar usuario
-      const updatedUser = await prisma.user.update({
-        where: { id: userId },
-        data: updateData,
-        include: {
-          _count: {
-            select: { 
-              favorites: true,
-              searchHistory: true,
-              chats: true
-            }
-          }
+      const updatedUser = await withOwnProfileLock(prisma, userId, async (tx, current) => {
+        const updateData: Prisma.UserUpdateInput = {};
+        if (name !== undefined) updateData.name = name;
+        if (location !== undefined) updateData.location = location;
+        if (preferences !== undefined) {
+          const parsed = UserPreferencesSchema.safeParse(current.preferences ?? {});
+          if (!parsed.success) throw new Error('Stored preferences unavailable');
+          const currentPreferences = parsed.data;
+          const incoming = preferences && typeof preferences === 'object' && !Array.isArray(preferences) ? preferences as Record<string, unknown> : {};
+          updateData.preferences = safeParseUserPreferences({ ...currentPreferences, ...incoming, entitlements: currentPreferences.entitlements });
         }
+        return tx.user.update({ where: { id: userId }, data: updateData, include: {
+          _count: { select: { favorites: true, searchHistory: true, chats: true } },
+        } });
       });
 
       // Formatear respuesta
       res.json({
         success: true,
-        data: this.formatUserProfile(updatedUser),
+        data: await this.formatUserProfile(updatedUser),
       });
     } catch (error) {
       console.error('Error updating user profile:', error);

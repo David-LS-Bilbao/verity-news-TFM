@@ -6,6 +6,7 @@ COPY media-bias-atlas/backend/prisma ./prisma
 RUN npm ci
 COPY media-bias-atlas/backend/tsconfig.json ./
 COPY media-bias-atlas/backend/src ./src
+COPY tools/admin/permissions.cjs tools/admin/permissions.d.cts /workspace/tools/admin/
 RUN npm run build
 
 FROM node:24.11.0-bookworm-slim@sha256:76d0ed0ed93bed4f4376211e9d8fddac4d8b3fbdb54cc45955696001a3c91152
@@ -17,6 +18,7 @@ COPY media-bias-atlas/backend/prisma ./prisma
 RUN npm ci --omit=dev
 RUN DATABASE_URL=postgresql://fixture:fixture@localhost:5432/fixture ./node_modules/.bin/prisma generate
 COPY --from=build /workspace/media-bias-atlas/backend/dist ./dist
+COPY tools/admin/permissions.cjs /workspace/tools/admin/permissions.cjs
 COPY tools/test-budget/guard.cjs /workspace/tools/test-budget/guard.cjs
 COPY tools/ops/lifetime-ai-budget.cjs /workspace/tools/ops/lifetime-ai-budget.cjs
 COPY deploy/v2/run-with-secrets.cjs /workspace/deploy/v2/run-with-secrets.cjs

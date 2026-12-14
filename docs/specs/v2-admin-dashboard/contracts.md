@@ -1,6 +1,6 @@
 # Contratos propuestos del dashboard
 
-Fecha: 10 de diciembre de 2026. Este documento conserva el diseño completo, con rutas futuras. Las consultas efectivamente implementadas en B se enumeran en [package-b-contract.md](package-b-contract.md): seis rutas Verity, overview MBA y proxy Next; sistema/espacio se agregan en el overview Next, sin endpoints directos `/system` o `/storage`. Las lecturas Observer existentes se reutilizan. `/ingestions`, `/operations`, `/audit` y todas las mutaciones siguientes siguen pendientes.
+Fecha: 10 de diciembre de 2026. Este documento conserva el diseño completo, con rutas futuras. Las consultas efectivamente implementadas en B se enumeran en [package-b-contract.md](package-b-contract.md): seis rutas Verity, overview MBA y proxy Next; sistema/espacio se agregan en el overview Next, sin endpoints directos `/system` o `/storage`. Las lecturas Observer existentes se reutilizan. C implementa `/authority`, `/users/:uid/access`, `/audit`, `/operations/:id` y cuatro mutaciones de acceso según [package-c-contract.md](package-c-contract.md). `/ingestions`, operaciones de fuentes/MBA/configuración y solicitudes de mantenimiento siguen pendientes D/E. Los nombres orientativos de esas acciones no declaran una API disponible.
 
 ## Sobre común
 
@@ -37,7 +37,7 @@ Cursor opaco, limit 20 por defecto/máximo100 y orden estable. Usuarios Firebase
 | MBA `GET /api/admin/overview` y `/operations` | B/D | Cobertura y trabajos propios, parcial explícito. |
 | Ambos `/api/admin/ai-usage/{overview,runs,prompts,compare}` | B | Lecturas existentes; conservar auth/secreto/DTO saneado. |
 | Verity `GET /api/admin/system` y `/storage` | B/E | Adaptador autorizado; sin claves/rutas editables/portal 3166. |
-| Cada dominio `GET /api/admin/audit` | C | Eventos saneados, paginación y ámbito. |
+| Verity `GET /api/admin/audit` | C | Auditoría transversal de identidad/acceso, saneada y paginada. La auditoría de operaciones de dominio MBA se completa en D. |
 | Verity `GET /api/admin/configuration` y `/operations/:id` | B/E | Parámetros permitidos y estado del trabajo. |
 
 Congelar DTO finales antes de cada paquete. Una carcasa que devuelve fixtures como datos reales no cumple el contrato.

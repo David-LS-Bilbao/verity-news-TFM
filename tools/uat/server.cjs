@@ -67,7 +67,7 @@ function loadApplication(kind,env){
   ingestOverride.newsRefreshController=new NewsRefreshController(new EnsureNewsFreshnessUseCase(rss?category=>rss.execute({category}):null));
   app=createServer({...ingestOverride,searchController:new SearchController(new SearchNewsUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),container.newsRepository),chatController:new ChatController(new ChatArticleUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),new ChatGeneralUseCase(container.geminiClient),new QuotaService())});
  }else app=createServer();
- return{app,startBackground(){rss?.start();},stopBackground(){return rss?.close();},async disconnect(){await rss?.close();const singleton=req(path.join(base,kind==='verity'?'src/infrastructure/persistence/prisma.client.ts':'src/infrastructure/database/prismaClient.ts'));if(singleton.closePrismaClient)await singleton.closePrismaClient();else{const prisma=singleton.prisma||singleton.default;if(prisma?.$disconnect)await prisma.$disconnect();}}};
+ return{app,startBackground(){rss?.start();},stopBackground(){return rss?.close();},async disconnect(){await rss?.close();if(kind==='verity')await req(path.join(base,'src/infrastructure/admin/admin-access.factory.ts')).closeAdminAccessStores();const singleton=req(path.join(base,kind==='verity'?'src/infrastructure/persistence/prisma.client.ts':'src/infrastructure/database/prismaClient.ts'));if(singleton.closePrismaClient)await singleton.closePrismaClient();else{const prisma=singleton.prisma||singleton.default;if(prisma?.$disconnect)await prisma.$disconnect();}}};
 }
 async function start(kind,env=process.env,dependencies={}){
  let phase='guard',network,runtime,server;

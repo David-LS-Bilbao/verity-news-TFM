@@ -1,6 +1,6 @@
 # Firebase y usuarios reales en la V2 local
 
-Fecha: 10 de diciembre de 2026. Rama `v2/local-validation`, HEAD base `71d41aa` más cambios locales sin commit. Solo aplicación local y Firebase `verity-news-staging-768c7`; no despliegue, cambios de V1 ni migración de sus usuarios.
+Fecha: 10 de diciembre de 2026; actualización administrativa C el 14 de diciembre. Rama `v2/local-validation`, HEAD base `71d41aa` más cambios locales sin commit. Solo aplicación local y Firebase `verity-news-staging-768c7`; no despliegue, cambios de V1 ni migración de sus usuarios.
 
 ## Prioridad y alcance
 
@@ -48,10 +48,11 @@ La herramienta `tools/firebase/local-admin.cjs` no crea usuarios, no marca corre
 
 ```powershell
 node --env-file=backend/.env.local tools/firebase/local-admin.cjs inspect --email CORREO_AUTORIZADO
-node --env-file=backend/.env.local tools/firebase/local-admin.cjs grant --email CORREO_AUTORIZADO
+node tools/firebase/local-owner.cjs plan
+node --env-file=backend/.env.local tools/firebase/local-owner.cjs inspect --email CORREO_AUTORIZADO
 ```
 
-La operación privilegiada conserva claims ajenos a administración. Serializar cualquier edición del mapa de claims. Tras un alta, cerrar sesión e iniciar de nuevo para obtener token con el rol. La interfaz solo muestra una indicación: ambos backends vuelven a verificar token, revocación y registro actual; no se concede acceso por ocultar/mostrar un menú. Para retirar el rol usar el operador existente `scripts/firebase-admin-role.cjs revoke --uid UID --apply` con configuración explícita privilegiada del proyecto revisado; no ejecutarlo contra otra identidad por inferencia.
+Desde C están retirados `local-admin.cjs grant` y `scripts/firebase-admin-role.cjs --apply`; no son mecanismos operativos para personas. Las acciones web pasan por permisos actuales, intención durable y coordinador. El procedimiento nuevo `local-owner.cjs` solo prepara el primer propietario en staging: grant explícito posterior a revisión y aprobación, sin eliminación/transferencia de propiedad. No ejecutarlo por inferencia de la guía. Las instrucciones anteriores de concesión describen la comprobación histórica de D2. Tras un cambio de autoridad, cerrar sesión e iniciar de nuevo; TOTP real sigue pendiente y la delegación amplia se deniega sin esa prueba. Véase [el contrato C](../v2-admin-dashboard/package-c-contract.md).
 
 ## Validación y límites
 

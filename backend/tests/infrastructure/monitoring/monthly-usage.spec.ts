@@ -4,12 +4,12 @@ vi.mock('../../../src/infrastructure/persistence/prisma.client', () => ({ getPri
 import { PrismaClient } from '@prisma/client';
 import { reserveMonthlyUsage, settleMonthlyUsage, personalMonthlyUsage, incrementMonthlyUsage, rolloverMonthlyUsage } from '../../../src/infrastructure/monitoring/monthly-usage';
 const NOW=new Date('2026-11-13T12:00:00Z');
-function database(initial: Record<string,unknown>={}) {
+function database(initial: Record<string,unknown>={}, access: Record<string,unknown>={}) {
  const rows=new Map<string,any>(Object.entries(initial));let tail=Promise.resolve();const queries:any[]=[];
  const client={$transaction:async(callback:any)=>{
   const previous=tail;let release!:()=>void;tail=new Promise<void>(resolve=>release=resolve);await previous;
   const snapshot=structuredClone(rows);
-  try{return await callback({$queryRaw:async(query:any)=>{queries.push(query);const row=rows.get(query.values[0]);return row?[structuredClone(row)]:[];},user:{update:async({where,data}:any)=>{Object.assign(rows.get(where.id),structuredClone(data));return rows.get(where.id);}}});}
+  try{return await callback({$queryRaw:async(query:any,...values:any[])=>{queries.push(query);if(Array.isArray(query)&&query.raw){const policy=access[values[0]];return policy?[structuredClone(policy)]:[];}const row=rows.get(query.values[0]);return row?[structuredClone(row)]:[];},user:{update:async({where,data}:any)=>{Object.assign(rows.get(where.id),structuredClone(data));return rows.get(where.id);}}});}
   catch(error){rows.clear();for(const [key,value]of snapshot)rows.set(key,value);throw error;}finally{release();}
  }} as unknown as PrismaClient;
  return{rows,queries,client};
@@ -22,7 +22,7 @@ describe('persistent monthly quota contract',()=>{
   expect(outcomes.filter(x=>x.status==='fulfilled')).toHaveLength(1);
   expect((outcomes.find(x=>x.status==='rejected')as PromiseRejectedResult).reason.errorCode).toBe('QUOTA_EXCEEDED');
   expect(db.rows.get('user-a').usageStats).toMatchObject({articlesAnalyzed:500,currentMonthUsage:500,chatMessages:2,customField:'preserved'});
-  expect(db.queries.every(q=>q.sql.includes('FOR UPDATE'))).toBe(true);
+  expect(db.queries.filter(q=>typeof q.sql==='string').every(q=>q.sql.includes('FOR UPDATE'))).toBe(true);
  });
  it.each([['FREE',20],['PREMIUM',200]] as const)('enforces %s monthly chat quota including promo entitlement',async(plan,limit)=>{
   const db=database({'user-a':user({chatMessages:limit},plan)});
@@ -178,5 +178,29 @@ describe('maximum valid monthly ledger',()=>{
    await expect(reserveMonthlyUsage('user-a',resource,'overflow','payload',NOW,db.client)).rejects.toMatchObject({httpStatusCode:429,errorCode:'QUOTA_EXCEEDED'});
   }
   expect(db.rows.get('user-a').usageStats).toEqual(stats);
+ });
+});
+
+
+describe('administrative grant expiry in monthly accounting',()=>{
+ it('applies a temporary plan at reservation time and preserves all previous counters',async()=>{
+  const access={'user-a':{plan:'PREMIUM',deep_analysis:null,starts_at:new Date('2026-11-13T11:00:00Z'),expires_at:new Date('2026-11-13T13:00:00Z')}};
+  const db=database({'user-a':user({articlesAnalyzed:500,chatMessages:4,cost:0.21,custom:'keep'})},access);
+  const reservation=await reserveMonthlyUsage('user-a','analysis','during-grant','article',NOW,db.client);
+  expect(reservation.subscriptionPlan).toBe('PREMIUM');
+  expect(db.rows.get('user-a').subscriptionPlan).toBe('FREE');
+  expect(db.rows.get('user-a').usageStats).toMatchObject({articlesAnalyzed:501,chatMessages:4,cost:0.21,custom:'keep'});
+  const after=new Date('2026-11-13T13:00:00Z');
+  await expect(reserveMonthlyUsage('user-a','analysis','expired-grant','article',after,db.client)).rejects.toMatchObject({errorCode:'QUOTA_EXCEEDED'});
+  expect(db.rows.get('user-a').usageStats.articlesAnalyzed).toBe(501);
+  expect((await personalMonthlyUsage('user-a',after,db.client)).quota.analysis).toMatchObject({limit:500,used:501,remaining:0});
+ });
+ it('a scheduled feature grant only enables chat in its precise interval',async()=>{
+  const access={'user-a':{plan:null,deep_analysis:true,starts_at:new Date('2026-11-13T12:00:00Z'),expires_at:new Date('2026-11-13T13:00:00Z')}};
+  const db=database({'user-a':{...user(),preferences:{entitlements:{deepAnalysis:false}}}},access);
+  await expect(reserveMonthlyUsage('user-a','chat','before-grant','question',new Date('2026-11-13T11:59:59Z'),db.client)).rejects.toMatchObject({httpStatusCode:403});
+  await reserveMonthlyUsage('user-a','chat','during-grant','question',NOW,db.client);
+  await expect(reserveMonthlyUsage('user-a','chat','after-grant','question',new Date('2026-11-13T13:00:00Z'),db.client)).rejects.toMatchObject({httpStatusCode:403});
+  expect(db.rows.get('user-a').usageStats.chatMessages).toBe(1);
  });
 });

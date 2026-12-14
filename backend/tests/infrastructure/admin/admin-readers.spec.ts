@@ -64,3 +64,5 @@ describe('administrative read adapters', () => {
     expect(getRssCatalog()[0]!.url).toBe(expected);expect(getRssCatalog()).toHaveLength(first.length-1);
   });
 });
+
+vi.mock('../../../src/infrastructure/admin/admin-access.effective',()=>({readAdminAccessOverride:vi.fn(async()=>null)}));

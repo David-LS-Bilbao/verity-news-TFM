@@ -106,6 +106,8 @@ async function mockVerifyIdToken(token: string, _checkRevoked?: boolean): Promis
   const decodedToken: admin.auth.DecodedIdToken = {
     uid: user.uid,
     admin: user.customClaims?.admin,
+    owner: user.customClaims?.owner,
+    adminCapabilities: user.customClaims?.adminCapabilities,
     email: user.email,
     name: user.displayName,
     picture: user.photoURL,
@@ -209,6 +211,8 @@ export const firebaseAuthMock = {
   getUserByEmail: mockGetUserByEmail,
   createUser: mockCreateUser,
   updateUser: mockUpdateUser,
+  setCustomUserClaims: async (_uid: string, _claims: Record<string, unknown>): Promise<void> => { throw Error("Fixture mutation writer must be explicitly injected"); },
+  revokeRefreshTokens: async (_uid: string): Promise<void> => { throw Error("Fixture mutation writer must be explicitly injected"); },
   deleteUser: mockDeleteUser,
 };
 

@@ -87,3 +87,10 @@ El destino D: actual tiene ACL privada preparada y verificada previamente. Un de
 ## Consultas del dashboard administrativo (paquete B)
 
 El monitor de mantenimiento ya existente emite además `admin-budget-status.json`: solo techo, reservas prudentes, remanente, fecha y estado, obtenidos mediante inspección del ledger canónico sin reservar ni modificarlo. No copia los intentos ni crea otro registro de gasto. Next recibe la marca privada de perfil persistente y lee únicamente cinco snapshots fijos de capacidad/política/backup/preview/presupuesto tras autorizar al administrador; no lee credenciales ni ejecuta operaciones. La consulta de `/admin` no inicia mantenimiento. Estados ausentes o antiguos se declaran como tales. Véase [el contrato B](../v2-admin-dashboard/package-b-contract.md).
+
+
+## Ampliación de esquema para C — 14 de diciembre de 2026
+
+Aplicada exclusivamente `20261214120000_admin_access_audit` después de comprobar migraciones previas/checksums y crear copia manual fijada, restaurada y verificada. Se compararon las 16 tablas de datos anteriores de Verity (excluida metadata Prisma) y las nueve de MBA: huellas/conteos idénticos. Tres tablas aditivas: admin_user_access, admin_operations y admin_authority_state; solo esta última nace con la fila global. No se restablecieron usuarios/corpus/favoritos ni se tocó Firebase durante la migración. El ledger canónico mantuvo el mismo hash. Evidencia privada saneada `admin-c-schema-upgrade.json`; [resultados C](../v2-admin-dashboard/package-c-results.md).
+
+El reinicio del PC había reactivado dos contenedores UAT antiguos en 55432/55433; tras verificar sus etiquetas de propietario se detuvieron, conservando sus datos. Los tests usaron bases nuevas del harness y cleanup propio. El perfil habitual sigue en 55434/55435.

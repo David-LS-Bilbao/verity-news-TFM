@@ -9,6 +9,9 @@
 !backend/src/
 !backend/src/**
 !tools/
+!tools/admin/
+!tools/admin/permissions.cjs
+!tools/admin/permissions.d.cts
 !tools/test-budget/
 !tools/test-budget/guard.cjs
 !tools/ops/

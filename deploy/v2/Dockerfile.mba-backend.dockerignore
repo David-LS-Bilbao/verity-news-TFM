@@ -10,6 +10,9 @@
 !media-bias-atlas/backend/src/**
 media-bias-atlas/backend/src/generated/**
 !tools/
+!tools/admin/
+!tools/admin/permissions.cjs
+!tools/admin/permissions.d.cts
 !tools/test-budget/
 !tools/test-budget/guard.cjs
 !tools/ops/

@@ -1,144 +1,23 @@
-/**
- * EntitlementsController Unit Tests
- */
-
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { Request, Response } from 'express';
+import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+import type { Request, Response } from 'express';
+const db = vi.hoisted(() => ({ update: vi.fn(), query: vi.fn(), transaction: vi.fn(), outsideUpdate:vi.fn() }));
+vi.mock('../../../../src/infrastructure/persistence/prisma.client',()=>({getPrismaClient:()=>({$transaction:db.transaction,user:{update:db.outsideUpdate}})}));
 import { EntitlementsController } from '../../../../src/infrastructure/http/controllers/entitlements.controller';
-
-const { mockUserUpdate } = vi.hoisted(() => ({
-  mockUserUpdate: vi.fn(),
-}));
-
-vi.mock('../../../../src/infrastructure/persistence/prisma.client', () => ({
-  getPrismaClient: () => ({
-    user: {
-      update: mockUserUpdate,
-    },
-  }),
-}));
-
-function createRes() {
-  const jsonMock = vi.fn();
-  const statusMock = vi.fn(() => ({ json: jsonMock }));
-  const setHeaderMock = vi.fn();
-  const res = {
-    status: statusMock as any,
-    json: jsonMock as any,
-    setHeader: setHeaderMock as any,
-  } as Partial<Response>;
-
-  return { res, jsonMock, statusMock, setHeaderMock };
-}
-
-describe('EntitlementsController', () => {
-  let controller: EntitlementsController;
-  const originalPromoCodes = process.env.PROMO_CODES;
-
-  beforeEach(() => {
-    controller = new EntitlementsController();
-    vi.clearAllMocks();
-    process.env.PROMO_CODES = 'VERITY_DEEP,MASTER_AI_2026';
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    if (originalPromoCodes === undefined) {
-      delete process.env.PROMO_CODES;
-      return;
-    }
-    process.env.PROMO_CODES = originalPromoCodes;
-  });
-
-  it('GET /api/entitlements devuelve entitlements del usuario autenticado', async () => {
-    const { res, jsonMock, statusMock } = createRes();
-    const req = {
-      user: {
-        uid: 'user-1',
-        entitlements: {
-          deepAnalysis: true,
-        },
-      },
-    } as Request;
-
-    await controller.getEntitlements(req, res as Response);
-
-    expect(statusMock).toHaveBeenCalledWith(200);
-    expect(jsonMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        success: true,
-        data: {
-          entitlements: {
-            deepAnalysis: true,
-          },
-        },
-      })
-    );
-  });
-
-  it('POST /api/entitlements/redeem activa deepAnalysis con codigo valido', async () => {
-    const { res, jsonMock, statusMock } = createRes();
-    const req = {
-      body: { code: 'verity_deep' },
-      user: {
-        uid: 'user-1',
-        preferences: {
-          theme: 'dark',
-          categories: ['politica'],
-          entitlements: {
-            deepAnalysis: false,
-          },
-        },
-      },
-    } as Request;
-
-    mockUserUpdate.mockResolvedValueOnce({});
-
-    await controller.redeemCode(req, res as Response);
-
-    expect(mockUserUpdate).toHaveBeenCalledWith({
-      where: { id: 'user-1' },
-      data: expect.objectContaining({
-        preferences: expect.objectContaining({
-          entitlements: {
-            deepAnalysis: true,
-          },
-        }),
-      }),
-    });
-
-    expect(statusMock).toHaveBeenCalledWith(200);
-    expect(jsonMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        success: true,
-        data: {
-          entitlements: {
-            deepAnalysis: true,
-          },
-        },
-      })
-    );
-  });
-
-  it('POST /api/entitlements/redeem responde 400 con codigo invalido', async () => {
-    const { res, jsonMock, statusMock } = createRes();
-    const req = {
-      body: { code: 'INVALID' },
-      user: {
-        uid: 'user-1',
-        preferences: {},
-      },
-    } as Request;
-
-    await controller.redeemCode(req, res as Response);
-
-    expect(statusMock).toHaveBeenCalledWith(400);
-    expect(jsonMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        success: false,
-        error: 'Invalid code',
-      })
-    );
-    expect(mockUserUpdate).not.toHaveBeenCalled();
-  });
+const NOW = new Date('2026-12-14T12:00:00.000Z');
+let profile: {id:string;subscriptionPlan:'FREE'|'PREMIUM';preferences:unknown;usageStats:unknown},override:unknown[];
+const tx={user:{update:db.update},$queryRaw:db.query};
+function response(){const json=vi.fn(),setHeader=vi.fn(),res={status:vi.fn(),json,setHeader};res.status.mockReturnValue(res);return{res:res as unknown as Response,status:res.status,json,setHeader};}
+function req(code='verity_deep'){return{body:{code},user:{uid:'user-1',preferences:{theme:'light',categories:[],entitlements:{deepAnalysis:false}}}} as Request;}
+beforeEach(()=>{vi.clearAllMocks();vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(NOW);vi.stubEnv('PROMO_CODES','VERITY_DEEP,MASTER_AI_2026');profile={id:'user-1',subscriptionPlan:'FREE',preferences:{theme:'dark',categories:['politica'],language:'es',compactMode:true,entitlements:{deepAnalysis:false}},usageStats:{articlesAnalyzed:8,cost:0.02,_quota:{preserved:true}}};override=[];db.transaction.mockImplementation(action=>action(tx));db.query.mockImplementation(query=>Promise.resolve((query.strings||query).join('').includes('FROM "users"')?[structuredClone(profile)]:override));db.update.mockImplementation(async({data})=>{Object.assign(profile,data);return structuredClone(profile);});});
+afterEach(()=>{vi.unstubAllEnvs();vi.useRealTimers();});
+describe('EntitlementsController locked base entitlement',()=>{
+ it('returns authenticated effective entitlements on GET',async()=>{const r=response();await new EntitlementsController().getEntitlements({user:{uid:'user-1',entitlements:{deepAnalysis:true}}} as Request,r.res);expect(r.status).toHaveBeenCalledWith(200);expect(r.json).toHaveBeenCalledWith({success:true,data:{entitlements:{deepAnalysis:true}}});expect(db.transaction).not.toHaveBeenCalled();});
+ it('rejects unauthenticated GET and redeem before database access',async()=>{for(const method of ['getEntitlements','redeemCode'] as const){const r=response();await new EntitlementsController()[method]({body:{code:'VERITY_DEEP'}} as Request,r.res);expect(r.status).toHaveBeenCalledWith(401);}expect(db.transaction).not.toHaveBeenCalled();});
+ it('normalizes valid promo and merges only base entitlement from the current locked row',async()=>{const before=structuredClone(profile),r=response();await new EntitlementsController().redeemCode(req(' verity_deep '),r.res);expect(db.update).toHaveBeenCalledWith({where:{id:'user-1'},data:{preferences:{...(before.preferences as object),entitlements:{deepAnalysis:true}}}});expect(db.outsideUpdate).not.toHaveBeenCalled();expect(profile.usageStats).toEqual(before.usageStats);expect(profile.subscriptionPlan).toBe('FREE');expect(r.status).toHaveBeenCalledWith(200);expect(r.json).toHaveBeenCalledWith({success:true,data:{entitlements:{deepAnalysis:true}},message:'Entitlements updated'});});
+ it('rejects an invalid code before acquiring the profile transaction',async()=>{const r=response();await new EntitlementsController().redeemCode(req('INVALID'),r.res);expect(r.status).toHaveBeenCalledWith(400);expect(r.json).toHaveBeenCalledWith({success:false,error:'Invalid code'});expect(db.transaction).not.toHaveBeenCalled();});
+ it('reports the active restriction rather than the newly redeemed base grant',async()=>{override=[{plan:'FREE',deep_analysis:false,starts_at:new Date(NOW.getTime()-1000),expires_at:new Date(NOW.getTime()+1000)}];const saved=structuredClone(override),r=response();await new EntitlementsController().redeemCode(req(),r.res);expect(profile.preferences).toMatchObject({entitlements:{deepAnalysis:true}});expect(r.json).toHaveBeenCalledWith(expect.objectContaining({data:{entitlements:{deepAnalysis:false}}}));expect(override).toEqual(saved);});
+ it('resolves an expired restriction without rewriting its audit/policy row',async()=>{override=[{plan:'FREE',deep_analysis:false,starts_at:new Date(NOW.getTime()-2000),expires_at:NOW}];const saved=structuredClone(override),r=response();await new EntitlementsController().redeemCode(req(),r.res);expect(r.json).toHaveBeenCalledWith(expect.objectContaining({data:{entitlements:{deepAnalysis:true}}}));expect(override).toEqual(saved);});
+ it.each([[],true,'invalid',{theme:'dark',unknown:true},{theme:4},{entitlements:{deepAnalysis:'true'}}])('rejects malformed existing preferences without resetting or writing them: %j',async invalid=>{profile.preferences=invalid;const before=structuredClone(profile),r=response();await expect(new EntitlementsController().redeemCode(req(),r.res)).rejects.toMatchObject({httpStatusCode:503,errorCode:'PROFILE_DATA_UNAVAILABLE'});expect(db.update).not.toHaveBeenCalled();expect(profile).toEqual(before);});
+ it('accepts a legacy null preferences object and writes just the base entitlement',async()=>{profile.preferences=null;const r=response();await new EntitlementsController().redeemCode(req(),r.res);expect(profile.preferences).toEqual({entitlements:{deepAnalysis:true}});expect(r.status).toHaveBeenCalledWith(200);});
+ it('does not claim success or ignore an unreadable administrative policy',async()=>{db.query.mockImplementation(query=>{if((query.strings||query).join('').includes('FROM "users"'))return Promise.resolve([structuredClone(profile)]);throw Error('fixture overlay unavailable');});const r=response();await expect(new EntitlementsController().redeemCode(req(),r.res)).rejects.toThrow('fixture overlay unavailable');expect(r.status).not.toHaveBeenCalled();});
 });

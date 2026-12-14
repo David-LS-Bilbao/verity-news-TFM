@@ -4,6 +4,7 @@ import { QuotaService } from '../../domain/services/quota.service';
 import { DomainError, UnauthorizedError, ValidationError } from '../../domain/errors/domain.error';
 import { USER_PLANS } from '../../config/constants';
 import { getPrismaClient } from '../persistence/prisma.client';
+import { effectiveProfileAccess } from '../admin/effective-profile';
 
 export type UsageResource = 'analysis' | 'chat';
 type Stats = Record<string, unknown>;
@@ -68,6 +69,9 @@ async function locked<T>(userId: string, now: Date, operation: (user: LockedUser
       const user = rows[0];
       if (!user) throw new UnauthorizedError('User account no longer exists');
       if (!['FREE', 'PREMIUM'].includes(user.subscriptionPlan)) throw unavailable();
+      const effective = await effectiveProfileAccess(tx, user, now);
+      user.subscriptionPlan = effective.plan;
+      user.preferences = { ...(object(user.preferences) ? user.preferences : {}), entitlements: { deepAnalysis: effective.deepAnalysis } };
       const { stats, state, rolled } = normalize(user.usageStats, now);
       const result = operation(user, stats, state, rolled);
       stats.currentMonthUsage = stats.articlesAnalyzed;

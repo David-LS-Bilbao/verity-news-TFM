@@ -47,6 +47,8 @@ model User {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  adminAccess AdminUserAccess?
+
   // Relations
   favorites     Favorite[]
   searchHistory SearchHistory[]
@@ -360,4 +362,44 @@ model RagEmbeddingChunk {
   embedding Unsupported("vector(768)")
   @@id([spaceId,articleId,chunkIndex])
   @@map("rag_embedding_chunks")
+}
+
+// Administrative access is an overlay; Firebase remains the authority for administrative roles.
+model AdminUserAccess {
+  userId String @id @map("user_id")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, map: "admin_user_access_user_fkey")
+  version Int @default(1)
+  plan SubscriptionPlan?
+  deepAnalysis Boolean? @map("deep_analysis")
+  startsAt DateTime @map("starts_at") @db.Timestamptz
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  @@map("admin_user_access")
+}
+model AdminOperation {
+  id String @id @db.Uuid
+  actorUid String @map("actor_uid")
+  targetUid String @map("target_uid")
+  action String
+  reason String
+  payloadHash String @map("payload_hash") @db.Char(64)
+  idempotencyKey String @map("idempotency_key") @db.Uuid
+  status String
+  beforeJson Json? @map("before_json")
+  afterJson Json? @map("after_json")
+  resultCode String? @map("result_code")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+  authorityState AdminAuthorityState?
+  @@unique([actorUid, idempotencyKey], map: "admin_operations_actor_key_key")
+  @@index([createdAt(sort: Desc), id(sort: Desc)], map: "admin_operations_created_id_idx")
+  @@index([targetUid, createdAt(sort: Desc)], map: "admin_operations_target_created_idx")
+  @@map("admin_operations")
+}
+model AdminAuthorityState {
+  id String @id
+  activeOperationId String? @unique(map: "admin_authority_state_active_key") @map("active_operation_id") @db.Uuid
+  activeOperation AdminOperation? @relation(fields: [activeOperationId], references: [id], onDelete: Restrict, map: "admin_authority_state_active_fkey")
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+  @@map("admin_authority_state")
 }

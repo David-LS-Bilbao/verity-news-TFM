@@ -33,3 +33,8 @@ Otros proveedores de inicio de sesión, MFA u otros servicios Firebase pueden in
 Los límites operativos iniciales de MBA se aplican por proceso: no equivalen a presupuesto monetario ni a coordinación distribuida. Antes de escalar a múltiples procesos/instancias, usar un almacén compartido de límites y una cola con exclusión/idempotencia por recurso. Los límites de gasto y retención de D5 siguen pendientes antes de autorizar evaluaciones reales o ampliaciones de consumo.
 
 Fuentes primarias: [custom claims](https://firebase.google.com/docs/auth/admin/custom-claims), [revocación de sesiones](https://firebase.google.com/docs/auth/admin/manage-sessions), [verificación de ID tokens](https://firebase.google.com/docs/auth/admin/verify-id-tokens).
+
+
+## Actualización C — 14 de diciembre de 2026
+
+La descripción del operador genérico anterior es histórica: `--apply` y `local-admin.cjs grant` han sido retirados antes de cargar credenciales. [ADR-006](ADR-006-administrative-capabilities.md) y [el contrato C](../specs/v2-admin-dashboard/package-c-contract.md) definen la política actual de capacidades, propiedad y auditoría. El procedimiento privilegiado de primer propietario requiere aprobación explícita separada, usa el mismo coordinador/barrera y no se ejecuta por actualizar este documento.

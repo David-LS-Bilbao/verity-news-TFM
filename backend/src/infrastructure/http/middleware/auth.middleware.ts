@@ -15,6 +15,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { firebaseAuth } from '../../external/firebase.admin';
 import { getPrismaClient } from '../../persistence/prisma.client';
+import { effectiveProfileAccess } from '../../admin/effective-profile';
 import {
   safeParseUserEntitlements,
   safeParseUserPreferences,
@@ -127,10 +128,11 @@ async function authenticateIdentity(
       },
     });
     const preferences = safeParseUserPreferences(user.preferences);
+    const effective = await effectiveProfileAccess(getPrisma(), user);
     req.user = {
       uid: user.id, email: user.email, name: user.name, picture: user.picture,
-      subscriptionPlan: user.subscriptionPlan as 'FREE' | 'PREMIUM', createdAt: user.createdAt,
-      entitlements: safeParseUserEntitlements(preferences.entitlements), preferences,
+      subscriptionPlan: effective.plan, createdAt: user.createdAt,
+      entitlements: safeParseUserEntitlements({ deepAnalysis: effective.deepAnalysis }), preferences,
       usageStats: safeParseUserUsageStats(user.usageStats),
     };
     next();

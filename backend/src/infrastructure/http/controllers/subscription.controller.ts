@@ -6,6 +6,8 @@
 import { Request, Response } from 'express';
 import { getPrismaClient } from '../../persistence/prisma.client';
 import { redeemCodeSchema } from '../schemas/subscription.schema';
+import { withOwnProfileLock } from '../../admin/own-profile-write';
+import { effectiveProfileAccess } from '../../admin/effective-profile';
 
 function getValidCodes(): Set<string> {
   return new Set(
@@ -46,16 +48,14 @@ export class SubscriptionController {
 
       const prisma = getPrismaClient();
 
-      const updatedUser = await prisma.user.update({
-        where: { id: userId },
-        data: {
-          subscriptionPlan: 'PREMIUM',
-        },
+      const effective = await withOwnProfileLock(prisma, userId, async (tx) => {
+        const updatedUser = await tx.user.update({ where: { id: userId }, data: { subscriptionPlan: 'PREMIUM' } });
+        return effectiveProfileAccess(tx, updatedUser);
       });
 
       res.status(200).json({
         success: true,
-        plan: updatedUser.subscriptionPlan,
+        plan: effective.plan,
       });
     } catch (error) {
       console.error('❌ Error redeeming code:', error);
@@ -84,16 +84,14 @@ export class SubscriptionController {
 
       const prisma = getPrismaClient();
 
-      const updatedUser = await prisma.user.update({
-        where: { id: userId },
-        data: {
-          subscriptionPlan: 'FREE',
-        },
+      const effective = await withOwnProfileLock(prisma, userId, async (tx) => {
+        const updatedUser = await tx.user.update({ where: { id: userId }, data: { subscriptionPlan: 'FREE' } });
+        return effectiveProfileAccess(tx, updatedUser);
       });
 
       res.status(200).json({
         success: true,
-        plan: updatedUser.subscriptionPlan,
+        plan: effective.plan,
       });
     } catch (error) {
       console.error('❌ Error canceling subscription:', error);

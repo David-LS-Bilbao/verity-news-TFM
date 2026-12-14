@@ -8,11 +8,11 @@ import { vi } from 'vitest';
 vi.mock('../../src/infrastructure/auth/firebase-admin', () => ({
   getAdminAuth: () => ({
     verifyIdToken: async (token: string, checkRevoked: boolean) => {
-      if (!checkRevoked || !['fixture-admin', 'fixture-reader'].includes(token)) {
+      if (!checkRevoked || !['fixture-admin', 'fixture-reader', 'fixture-admin-mba-writer'].includes(token)) {
         throw Object.assign(new Error('Invalid test identity'), { code: 'auth/invalid-id-token' });
       }
-      return { uid: token, admin: token === 'fixture-admin' };
+      return { uid: token, admin: token === 'fixture-admin' || token === 'fixture-admin-mba-writer', ...(token === 'fixture-admin-mba-writer' ? { adminCapabilities: ['mba.write'] } : {}) };
     },
-    getUser: async (uid: string) => ({ uid, disabled: false, customClaims: { admin: uid === 'fixture-admin' } }),
+    getUser: async (uid: string) => ({ uid, disabled: false, customClaims: { admin: uid === 'fixture-admin' || uid === 'fixture-admin-mba-writer', ...(uid === 'fixture-admin-mba-writer' ? { adminCapabilities: ['mba.write'] } : {}) } }),
   }),
 }));

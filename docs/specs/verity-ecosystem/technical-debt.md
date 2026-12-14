@@ -15,6 +15,8 @@ Registro actualizado: 2026-11-30. Hito 3 permanece cerrado técnicamente según 
 | TD-OPS-001 | Abierta, P1 | Certificar o activar retención efectiva de observabilidad. | Desarrollo/operación; antes de su activación productiva. |
 | TD-OPS-002 | Abierta, P1 | Habilitar IA compartida de pago con techo monetario global. | Desarrollo/operación y presupuesto de David; antes de habilitar ese consumo. |
 | TD-OPS-003 | Abierta, P2; destino actual preparado | Automatizar/verificar ACL NTFS en destinos alternativos de copias antes de admitirlos. | Operación; antes de habilitar cambio de destino desde UI o usar otra ruta. |
+| TD-ADM-001 | Abierta, P2; delegación denegada mientras falte TOTP | Verificar enrolamiento y prueba real TOTP antes de delegación administrativa amplia. | ADM C/F, entorno controlado; sin activar SMS/facturación por inferencia. |
+| TD-ADM-002 | Abierta, P2; escrituras fallan cerradas | Preparar recuperación privilegiada auditada de una operación incierta sin repetir SDK o borrar intención. | Antes de habilitación operativa amplia; nunca liberar barrera por antigüedad. |
 | TD-RSS-001 | Cierre técnico local con corpus estable, 9 de diciembre | Repetir regresión sobre la candidata final. | Desarrollo Verity; evidencia en fase 2. |
 | TD-RSS-002 | Pendiente, validación de concurrencia | Acreditar continuidad si cambia el catálogo entre páginas. | Desarrollo Verity; diseño y ensayo en fase 8. |
 
@@ -202,3 +204,12 @@ Esto reduce la deuda local y no cierra TD-OPS-001: faltan el destino externo de 
 ## TD-OPS-003 — privacidad de nuevos destinos de copias
 
 El destino D: actual del perfil persistente tiene ACL privada preparada. La creación con mode 0700 no impone por sí sola ACL NTFS en Windows. Antes de admitir un destino alternativo, preparar y verificar explícitamente permisos privados; no exponer una ruta libre en el dashboard. Añadir automatización/ensayo de ACL antes de ampliar ese contrato. No se ha observado exposición en el destino actual.
+
+
+## TD-ADM-001 — verificación real de segundo factor
+
+C exige TOTP en el token firmado para cambios administrativos, además de propietario y autenticación reciente. Unitarias/HTTP prueban aceptación y denegación con dobles; las cuentas reales de staging usadas en C no incorporan segundo factor ni propietario. No está certificado el enrolamiento/login TOTP cloud. Hasta comprobarlo, la delegación amplia sigue denegada con MFA_REQUIRED. La activación del primer propietario personal es una decisión explícita separada; no activa un proveedor o facturación. [Contrato C](../v2-admin-dashboard/package-c-contract.md).
+
+## TD-ADM-002 — recuperación controlada de incertidumbre administrativa
+
+Timeout, crash, pérdida de conexión o fallo de readback conservan intención/resultado y barrera global. El producto permite consultar auditoría y operación; no reenvía ni libera por tiempo. Antes de abrir administración operativa amplia, falta un procedimiento privilegiado de conciliación que contraste Firebase/DB, registre nueva evidencia sin reescribir la historia y libere solo la operación confirmada. La prueba de pérdida de sesión PG y bloqueo del siguiente despacho está realizada en desechable; los ensayos cloud C completaron sus cuatro operaciones y dejaron la barrera libre. No hay un incidente activo que se oculte con esta deuda.

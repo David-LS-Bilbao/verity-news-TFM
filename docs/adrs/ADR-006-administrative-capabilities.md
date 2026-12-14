@@ -1,6 +1,6 @@
 # ADR-006 — capacidades del dashboard administrativo
 
-Fecha: 10 de diciembre de 2026. Estado: decisión de diseño para la propuesta aprobada, **implementación pendiente** en `feature/v2-admin-dashboard`. Complementa [D2](ADR-001-firebase-administrative-identity.md); no afirma que los permisos nuevos estén disponibles ni modifica cuentas.
+Fecha: 10 de diciembre de 2026. Estado: decisión de diseño para la propuesta aprobada, implementación C verificada técnicamente el 14 de diciembre, con activación del primer propietario y TOTP cloud pendientes, en `feature/v2-admin-dashboard`. Complementa [D2](ADR-001-firebase-administrative-identity.md); no afirma que los permisos nuevos estén disponibles ni modifica cuentas.
 
 ## Decisión
 

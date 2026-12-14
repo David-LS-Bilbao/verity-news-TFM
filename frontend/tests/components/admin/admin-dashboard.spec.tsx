@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({ user: { uid: 'admin-A' } as { uid: string } | null, loading: false, access: { isAdmin: true, pending: false, status: 200, recheck: vi.fn() }, getToken: vi.fn() }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => state }));
@@ -12,7 +12,7 @@ const meta = (partial = false) => ({ schemaVersion: 'verity-admin/v1', observedA
 const envelope = <T,>(data: T, partial = false) => ({ success: true, data, meta: meta(partial) });
 const overview = (partial = false) => envelope({ verity: { module: 'verity', environment: 'local', metrics: { articles: metric(0), profiles: metric(3), activeUsers: metric(null, 'not_instrumented'), firebaseIdentities: metric(null, 'not_instrumented') } }, mba: partial ? null : { module: 'mba', environment: 'local', metrics: { countries: metric(1) } }, local: { metrics: {}, storageState: 'unknown', retentionMode: 'preview' } }, partial);
 function replies(map: Record<string, unknown> = {}) {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => map[url] ?? overview() })));
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, json: async () => map[url] ?? (url === '/api/internal/admin/authority' ? envelope({ uid: 'admin-A', owner: false, capabilities: [], reauthenticationRequired: true, mfaRequired: true, writesAvailable: false }) : url.startsWith('/api/internal/admin/audit') ? envelope({ items: [], nextCursor: null }) : overview()) })));
 }
 beforeEach(() => { state.user = { uid: 'admin-A' }; state.loading = false; state.access = { isAdmin: true, pending: false, status: 200, recheck: vi.fn() }; state.getToken.mockReset().mockResolvedValue('current-token'); replies(); });
 function view(section: Parameters<typeof AdminSection>[0]['section'] = 'overview') { return render(<AdminShell><AdminSection section={section} /></AdminShell>); }
@@ -74,7 +74,8 @@ describe('administrative read-only interface', () => {
     replies({ '/api/internal/admin/configuration': envelope({ environment: 'local', aiEnabled: false, backgroundJobsEnabled: false, semanticMode: 'off' }) }); view('configuration');
     await screen.findByText('IA compartida'); expect(screen.getAllByText('Desactivado').length).toBeGreaterThan(0); expect(screen.queryByRole('textbox')).toBeNull(); expect(screen.queryByText(/PRIVATE KEY|ADMIN_API_SECRET/)).toBeNull();
   });
-  it('does not invent a clean security history when the audit is not instrumented', async () => {
-    view('security'); await waitFor(() => expect(fetch).toHaveBeenCalledOnce()); expect(screen.getByText(/Registro de cambios no disponible/)).toBeVisible(); expect(screen.queryByText('0 incidencias')).toBeNull(); expect(screen.queryByRole('button', { name: /Revocar|Bloquear|Asignar/ })).toBeNull();
+  it('does not invent a clean security history when the audit is unavailable', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: !url.startsWith('/api/internal/admin/audit'), status: url.startsWith('/api/internal/admin/audit') ? 503 : 200, json: async () => overview() })));
+    view('security'); await screen.findByRole('alert'); expect(screen.getByText(/Su ausencia no demuestra/)).toBeVisible(); expect(screen.queryByText('0 incidencias')).toBeNull(); expect(screen.queryByRole('button', { name: /Revocar|Bloquear|Asignar/ })).toBeNull();
   });
 });

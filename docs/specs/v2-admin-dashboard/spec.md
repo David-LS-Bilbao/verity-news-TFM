@@ -1,6 +1,6 @@
 # Especificación del dashboard administrativo V2
 
-Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). Las escrituras, instrumentación adicional y extensión de autoridad de C-E todavía son objetivos pendientes.
+Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). C implementa la extensión de autoridad y las acciones de acceso según [su contrato](package-c-contract.md) y [evidencia](package-c-results.md). La instrumentación y acciones operativas D/E, activación personal de propiedad y verificación real TOTP siguen pendientes.
 
 ## Experiencia y alcance
 

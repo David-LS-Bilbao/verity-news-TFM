@@ -488,3 +488,5 @@ describe('identity provider malformed rejection safety',()=>{
   expect(JSON.stringify(json.mock.calls)).not.toContain('private');
  });
 });
+
+vi.mock('../../../../src/infrastructure/admin/admin-access.effective',()=>({readAdminAccessOverride:vi.fn(async()=>null)}));
