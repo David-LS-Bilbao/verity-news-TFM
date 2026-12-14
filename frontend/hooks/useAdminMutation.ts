@@ -10,6 +10,7 @@ type Phase = 'idle' | 'submitting' | 'completed' | 'pending' | 'failed' | 'uncer
 interface MutationState { scope: string; phase: Phase; operation: AdminOperation | null; error: string | null; code?: string; operationId?: string }
 interface Attempt { key: string; fingerprint: string; uid: string; operation: AdminOperation | null; operationId?: string }
 const ERROR_TEXT: Record<string, string> = {
+  ORIGIN_MISMATCH: 'No se ha podido validar la dirección de esta página. Abre Verity desde su dirección habitual, recarga y revisa el cambio antes de volver a guardar.',
   REAUTH_REQUIRED: 'Vuelve a iniciar sesión para confirmar esta operación. Renovar el token no sustituye un nuevo inicio de sesión.',
   MFA_REQUIRED: 'La delegación administrativa requiere un segundo factor TOTP verificado. Entrar con Google no lo acredita por sí solo.',
   VERSION_CONFLICT: 'Los datos han cambiado. Consulta de nuevo el acceso antes de preparar otro cambio.',
@@ -82,7 +83,7 @@ export function useAdminMutation() {
         const operationId = typeof detail?.operationId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(detail.operationId) ? detail.operationId : undefined;
         if (operationId) attempt.operationId = operationId;
         const code = typeof rawCode === 'string' && Object.hasOwn(ERROR_TEXT, rawCode) ? rawCode : undefined;
-        if (response.status === 401 || response.status === 403 && !['REAUTH_REQUIRED', 'MFA_REQUIRED'].includes(code ?? '')) window.dispatchEvent(new Event('verity:admin-access-denied'));
+        if (response.status === 401 || response.status === 403 && !['REAUTH_REQUIRED', 'MFA_REQUIRED', 'ORIGIN_MISMATCH'].includes(code ?? '')) window.dispatchEvent(new Event('verity:admin-access-denied'));
         setState({ scope, phase: response.status >= 500 ? 'uncertain' : 'failed', operation: null, code, operationId, error: code ? ERROR_TEXT[code] : response.status >= 500 ? 'No se ha podido confirmar el resultado. Consulta la auditoría antes de repetir la operación.' : 'La operación no ha sido aceptada. Consulta de nuevo los datos y permisos.' }); return null;
       }
       const value = operation(result); if (!value || value.actorUid !== scope || value.targetUid !== input.uid) throw new Error('Invalid operation response');

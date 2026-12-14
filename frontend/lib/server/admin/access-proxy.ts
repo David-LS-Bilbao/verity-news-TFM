@@ -7,7 +7,7 @@ const ACTIONS = ['access','status','revoke-sessions','administration'] as const;
 const STATUSES = ['PENDING','COMPLETED','FAILED','PARTIAL','RECONCILIATION_REQUIRED'];
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const VERSION = /^[a-f0-9]{64}$/;
-const ERROR_CODES = new Set(['AUTH_REQUIRED','IDENTITY_INVALID','CAPABILITY_REQUIRED','REAUTH_REQUIRED','MFA_REQUIRED','VALIDATION_ERROR','NOT_FOUND','VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','OWNER_PROTECTED','RATE_LIMITED','IDENTITY_UNAVAILABLE','AUDIT_UNAVAILABLE','COORDINATION_UNAVAILABLE','RECONCILIATION_REQUIRED','CLAIMS_TOO_LARGE']);
+const ERROR_CODES = new Set(['ORIGIN_MISMATCH','AUTH_REQUIRED','IDENTITY_INVALID','CAPABILITY_REQUIRED','REAUTH_REQUIRED','MFA_REQUIRED','VALIDATION_ERROR','NOT_FOUND','VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','OWNER_PROTECTED','RATE_LIMITED','IDENTITY_UNAVAILABLE','AUDIT_UNAVAILABLE','COORDINATION_UNAVAILABLE','RECONCILIATION_REQUIRED','CLAIMS_TOO_LARGE']);
 type Resource = 'authority'|'access'|'status'|'revoke-sessions'|'administration'|'audit'|'operations';
 class AccessProxyError extends Error { constructor(readonly status: number, readonly code: string) { super(code); } }
 const object = (value:unknown):Record<string,unknown> => { if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Invalid administrative object');return value as Record<string,unknown>; };
@@ -37,6 +37,21 @@ function validateBody(value:unknown,resource:Resource):Record<string,unknown> { 
  if(resource==='administration'){result.admin=boolean(b.admin);result.capabilities=caps(b.capabilities);if(result.admin===false&&(result.capabilities as string[]).length)throw new Error('Capabilities require administration');}
  return result;
 }
+/** Next normalizes loopback URLs to localhost; Host retains the browser's actual destination.
+ * Do not trust forwarded-host or treat different loopback origins as interchangeable. */
+function matchesRequestOrigin(request:NextRequest,supplied:string):boolean {
+ try {
+  const expected=new URL(request.nextUrl.origin);
+  if(!['http:','https:'].includes(expected.protocol))return false;
+  const host=request.headers.get('host');
+  if(host!==null){
+   if(!host||/\s/.test(host)||['/','\\','?','#','@',','].some(character=>host.includes(character)))return false;
+   const actual=new URL(expected.protocol+'//'+host);
+   expected.host=actual.host;
+  }
+  return supplied===expected.origin;
+ }catch{return false;}
+}
 export async function adminAccessProxy(request:NextRequest,resource:Resource,target?:string):Promise<NextResponse> {
  let dispatched=false, responseStarted=false;
  try {
@@ -50,7 +65,7 @@ export async function adminAccessProxy(request:NextRequest,resource:Resource,tar
   if(resource==='operations'){if(!target||!UUID.test(target))throw new AccessProxyError(400,'VALIDATION_ERROR');route+='/'+target;}
   if(resource==='audit'&&params.size)route+='?'+params.toString();
   const headers:Record<string,string>={Authorization:authorization};let body:string|undefined;
-  if(mutation){const suppliedOrigin=request.headers.get('origin');if(suppliedOrigin!==null&&suppliedOrigin!==request.nextUrl.origin)throw new AccessProxyError(403,'CAPABILITY_REQUIRED');if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')??''))throw new AccessProxyError(400,'VALIDATION_ERROR');const key=request.headers.get('idempotency-key');if(!key||!UUID.test(key))throw new AccessProxyError(400,'VALIDATION_ERROR');headers['Idempotency-Key']=key;headers['Content-Type']='application/json';try{body=JSON.stringify(validateBody(await boundedJson(request.body,16_384),resource));}catch{throw new AccessProxyError(400,'VALIDATION_ERROR');}}
+  if(mutation){const suppliedOrigin=request.headers.get('origin');if(suppliedOrigin!==null&&!matchesRequestOrigin(request,suppliedOrigin))throw new AccessProxyError(403,'ORIGIN_MISMATCH');if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')??''))throw new AccessProxyError(400,'VALIDATION_ERROR');const key=request.headers.get('idempotency-key');if(!key||!UUID.test(key))throw new AccessProxyError(400,'VALIDATION_ERROR');headers['Idempotency-Key']=key;headers['Content-Type']='application/json';try{body=JSON.stringify(validateBody(await boundedJson(request.body,16_384),resource));}catch{throw new AccessProxyError(400,'VALIDATION_ERROR');}}
   const url=origin()+route;dispatched=mutation;
   const response=await fetch(url,{method:request.method,headers,body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(mutation?30_000:15_000)});
   responseStarted=true;
@@ -69,4 +84,4 @@ export async function adminAccessProxy(request:NextRequest,resource:Resource,tar
   const candidate=typeof error==='object'&&error!==null&&'status'in error?Number(error.status):503;const status=[400,401,403,404,405,409,429,503].includes(candidate)?candidate:503;const code=error instanceof AccessProxyError?error.code:status===401?'IDENTITY_INVALID':status===403?'CAPABILITY_REQUIRED':dispatched?'RECONCILIATION_REQUIRED':'SOURCE_UNAVAILABLE';return NextResponse.json({success:false,error:{code,message:message(code)}},{status,headers:{'Cache-Control':'no-store'}});
  }
 }
-function message(code:string):string { return ({IDENTITY_INVALID:'La sesión no es válida.',AUTH_REQUIRED:'Inicia sesión para continuar.',CAPABILITY_REQUIRED:'No tienes permiso para esta operación.',REAUTH_REQUIRED:'Vuelve a iniciar sesión para confirmar tu identidad.',MFA_REQUIRED:'Esta operación requiere segundo factor TOTP verificado.',VALIDATION_ERROR:'Revisa los campos y las fechas.',NOT_FOUND:'El recurso no está disponible.',VERSION_CONFLICT:'Los datos han cambiado. Consulta su versión actual antes de continuar.',IDEMPOTENCY_CONFLICT:'Este intento corresponde a otros cambios. Revisa el resultado anterior.',OWNER_PROTECTED:'La cuenta propietaria está protegida.',COORDINATION_UNAVAILABLE:'Los cambios están bloqueados hasta revisar una operación anterior.',AUDIT_UNAVAILABLE:'No se pudo registrar el cambio; consulta su estado antes de continuar.',RECONCILIATION_REQUIRED:'No se puede confirmar el resultado. Consulta la auditoría antes de intentar otro cambio.',CLAIMS_TOO_LARGE:'La cuenta contiene demasiados permisos registrados para admitir este cambio.',RATE_LIMITED:'Hay demasiadas operaciones. Espera antes de continuar.'} as Record<string,string>)[code]??'El servicio administrativo no está disponible. Si estabas confirmando un cambio, consulta primero su estado.'; }
+function message(code:string):string { return ({ORIGIN_MISMATCH:'La dirección de esta página no coincide con la aplicación. Recarga desde su dirección local y vuelve a revisar el cambio.',IDENTITY_INVALID:'La sesión no es válida.',AUTH_REQUIRED:'Inicia sesión para continuar.',CAPABILITY_REQUIRED:'No tienes permiso para esta operación.',REAUTH_REQUIRED:'Vuelve a iniciar sesión para confirmar tu identidad.',MFA_REQUIRED:'Esta operación requiere segundo factor TOTP verificado.',VALIDATION_ERROR:'Revisa los campos y las fechas.',NOT_FOUND:'El recurso no está disponible.',VERSION_CONFLICT:'Los datos han cambiado. Consulta su versión actual antes de continuar.',IDEMPOTENCY_CONFLICT:'Este intento corresponde a otros cambios. Revisa el resultado anterior.',OWNER_PROTECTED:'La cuenta propietaria está protegida.',COORDINATION_UNAVAILABLE:'Los cambios están bloqueados hasta revisar una operación anterior.',AUDIT_UNAVAILABLE:'No se pudo registrar el cambio; consulta su estado antes de continuar.',RECONCILIATION_REQUIRED:'No se puede confirmar el resultado. Consulta la auditoría antes de intentar otro cambio.',CLAIMS_TOO_LARGE:'La cuenta contiene demasiados permisos registrados para admitir este cambio.',RATE_LIMITED:'Hay demasiadas operaciones. Espera antes de continuar.'} as Record<string,string>)[code]??'El servicio administrativo no está disponible. Si estabas confirmando un cambio, consulta primero su estado.'; }

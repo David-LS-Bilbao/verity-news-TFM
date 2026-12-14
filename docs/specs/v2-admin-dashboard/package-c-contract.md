@@ -24,9 +24,13 @@ Búsqueda en interfaz exacta por UID, acotada a una identidad. No se barre Fireb
 | POST `/api/admin/users/:uid/revoke-sessions` | Sin campos de autoridad o contraseña; revocación separada del bloqueo. |
 | POST `/api/admin/users/:uid/administration` | admin boolean y capacidades cerradas; nunca owner desde web. |
 
-Motivo 10-500 caracteres, versión esperada y `Idempotency-Key` UUID. Clave única por actor; cambio de objetivo/acción/payload con la misma clave produce 409. Mismo intento devuelve su operación anterior sin repetir efectos. No retry automático de aplicación. La UI ofrece «Guardar cambios» para preparar el resumen y «Confirmar y guardar cambios» para despachar una única operación; el foco pasa al resumen y el primer paso no escribe. conserva referencia de intento y oculta respuestas antiguas tras logout/cambio de UID.
+Motivo 10-500 caracteres, versión esperada y `Idempotency-Key` UUID. Clave única por actor; cambio de objetivo/acción/payload con la misma clave produce 409. Mismo intento devuelve su operación anterior sin repetir efectos. No retry automático de aplicación. La UI ofrece «Guardar cambios» para preparar el resumen y «Confirmar y guardar cambios» para despachar una única operación; el foco pasa al resumen y el primer paso no escribe; conserva referencia de intento y oculta respuestas antiguas tras logout/cambio de UID.
 
 COMPLETED se confirma con 200 después de lectura posterior; PENDING/PARTIAL/RECONCILIATION_REQUIRED con 202 indican incertidumbre. FAILED por conflicto tardío devuelve 409 y referencia auditable. Fallo de transporte/DTO después de despachar no se presenta como error de campos: el proxy informa resultado incierto. GET solo consulta.
+
+## Origen del navegador
+
+La mutación verifica Origin contra protocolo y Host validado de la petición; Next normaliza loopback a localhost en su URL, por lo que esa URL no basta para comparar el host original. Sin equivalencia general entre alias, sin confiar en x-forwarded-host y conservando puerto/protocolo. Un fallo devuelve 403 ORIGIN_MISMATCH antes de despachar; no equivale a pérdida de administración en la UI. Otros 401/403 de autoridad conservan sus guardas. Evidencia y límites en [el informe de origen](package-c-origin-fix.md).
 
 ## Política de autoridad
 

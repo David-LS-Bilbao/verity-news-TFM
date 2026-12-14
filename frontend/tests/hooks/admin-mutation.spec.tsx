@@ -78,6 +78,44 @@ describe('administrative explicit mutations', () => {
     }
     expect(denied).not.toHaveBeenCalled(); window.removeEventListener('verity:admin-access-denied', denied);
   });
+  it('shows an origin rejection without denying the administrative session, completing or automatically retrying', async () => {
+    const denied = vi.fn(); window.addEventListener('verity:admin-access-denied', denied);
+    try {
+      vi.mocked(fetch).mockResolvedValue(response({ error: { code: 'ORIGIN_MISMATCH', message: 'PRIVATE' } }, 403));
+      const { result } = renderHook(useAdminMutation, { wrapper });
+      await act(async () => { await result.current.submit(request); });
+      expect(result.current.phase).toBe('failed'); expect(result.current.code).toBe('ORIGIN_MISMATCH');
+      expect(result.current.error).toContain('dirección de esta página'); expect(result.current.error).not.toContain('PRIVATE');
+      expect(result.current.operation).toBeNull(); expect(result.current.operationId).toBeUndefined();
+      expect(denied).not.toHaveBeenCalled(); expect(fetch).toHaveBeenCalledOnce();
+      await act(async () => { await Promise.resolve(); }); expect(fetch).toHaveBeenCalledOnce();
+    } finally { window.removeEventListener('verity:admin-access-denied', denied); }
+  });
+  it.each([
+    { status: 401, code: 'IDENTITY_INVALID' },
+    { status: 403, code: 'CAPABILITY_REQUIRED' },
+    { status: 403, code: 'UNRECOGNIZED_DENIAL' },
+    { status: 401, code: 'ORIGIN_MISMATCH' },
+  ])('still denies administration for HTTP $status with $code', async ({ status, code }) => {
+    const denied = vi.fn(); window.addEventListener('verity:admin-access-denied', denied);
+    try {
+      vi.mocked(fetch).mockResolvedValue(response({ error: { code } }, status));
+      const { result } = renderHook(useAdminMutation, { wrapper });
+      await act(async () => { await result.current.submit(request); });
+      expect(denied).toHaveBeenCalledOnce(); expect(result.current.operation).toBeNull();
+      expect(result.current.phase).toBe('failed'); expect(fetch).toHaveBeenCalledOnce();
+    } finally { window.removeEventListener('verity:admin-access-denied', denied); }
+  });
+  it('keeps the original attempt reference after an origin rejection until an explicit retry', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(response({ error: { code: 'ORIGIN_MISMATCH' } }, 403)).mockResolvedValueOnce(response(operationResult()));
+    const { result } = renderHook(useAdminMutation, { wrapper });
+    await act(async () => { await result.current.submit(request); });
+    expect(result.current.phase).toBe('failed'); expect(fetch).toHaveBeenCalledOnce();
+    await act(async () => { await result.current.submit(request); });
+    expect(result.current.phase).toBe('completed'); expect(fetch).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(crypto.randomUUID)).toHaveBeenCalledOnce();
+    expect(vi.mocked(fetch).mock.calls.map(([, options]) => (options?.headers as Record<string, string>)['Idempotency-Key'])).toEqual([key, key]);
+  });
   it('erases private result on logout and cannot repopulate with a late response', async () => {
     let complete!: (value: Response) => void; vi.mocked(fetch).mockImplementation(() => new Promise(resolve => { complete = resolve; }));
     const { result, rerender } = renderHook(useAdminMutation, { wrapper }); let work!: Promise<AdminOperation | null>; await act(async () => { work = result.current.submit(request); }); await waitFor(() => expect(fetch).toHaveBeenCalledOnce());

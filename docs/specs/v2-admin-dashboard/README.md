@@ -27,6 +27,7 @@ Unificar en `/admin` resumen, usuarios/accesos, planes/cuotas, noticias/RSS, MBA
 | [package-c-results.md](package-c-results.md) | Pruebas, migración conservadora y límites de C. |
 | [package-c-focus-fix.md](package-c-focus-fix.md) | Corrección UAT de pérdida de detalle/formulario al recuperar foco y regresiones. |
 | [package-c-owner-self-access.md](package-c-owner-self-access.md) | Plan/concesiones propios del propietario, con autoridad protegida y auditoría. |
+| [package-c-origin-fix.md](package-c-origin-fix.md) | Corrección de falsa denegación de origen y guardado real de extremo a extremo. |
 | [AGENTS.md](AGENTS.md) | Reglas específicas para agentes. |
 
 Leer también [AGENTS raíz](../../../AGENTS.md), la [campaña V2](../v2-local-validation/README.md), [persistencia](../v2-local-validation/local-persistence.md), [Firebase](../v2-local-validation/firebase-local-auth.md), [D2](../../adrs/ADR-001-firebase-administrative-identity.md) y [deuda técnica](../verity-ecosystem/technical-debt.md).

@@ -47,3 +47,30 @@ it('malformed upstream identity after a dispatched write is uncertainty, not cli
  reply(envelope({...operation(),targetUid:''}));const r=await adminAccessProxy(request('access','PATCH',input()),'access','reader');
  expect(r.status).toBe(503);expect((await r.json()).error.code).toBe('RECONCILIATION_REQUIRED');
 });
+it.each(['127.0.0.1:3164', 'localhost:3164', '[::1]:3164'])('accepts a browser same-origin write for actual Host %s despite Next loopback normalization', async host => {
+ reply(envelope(operation())); const origin = 'http://' + host;
+ const browser = new NextRequest(origin + '/api/internal/admin/users/reader/access', { method: 'PATCH', headers: { authorization: 'Bearer operator-token', host, origin, 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(input()) });
+ const result = await adminAccessProxy(browser, 'access', 'reader');
+ expect(result.status).toBe(200); expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+it.each([
+ { host: '127.0.0.1:3164', origin: 'http://localhost:3164' },
+ { host: '127.0.0.1:3164', origin: 'http://127.0.0.1:3165' },
+ { host: '127.0.0.1:3164', origin: 'https://127.0.0.1:3164' },
+ { host: '127.0.0.1:3164', origin: 'https://other.invalid' },
+ { host: '127.0.0.1:3164', origin: 'null' },
+ { host: '127.0.0.1:3164', origin: 'http://127.0.0.1:3164/' },
+ { host: 'other.invalid@127.0.0.1:3164', origin: 'http://127.0.0.1:3164' },
+ { host: '127.0.0.1:3164/private', origin: 'http://127.0.0.1:3164' },
+ { host: '127.0.0.1:3164,other.invalid', origin: 'http://127.0.0.1:3164' },
+ { host: '127.0.0.1:3164' + String.fromCharCode(92) + 'private', origin: 'http://127.0.0.1:3164' },
+ { host: '127.0.0.1 :3164', origin: 'http://127.0.0.1:3164' },
+])('rejects origin/Host mismatch safely before dispatch: %j', async ({host, origin}) => {
+ reply(envelope(operation())); const browser = new NextRequest('http://127.0.0.1:3164/api/internal/admin/users/reader/access', { method: 'PATCH', headers: { authorization: 'Bearer operator-token', host, origin, 'x-forwarded-host': new URL(origin === 'null' ? 'https://other.invalid' : origin).host, 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(input()) });
+ const result = await adminAccessProxy(browser, 'access', 'reader'); expect(result.status).toBe(403);
+ expect(await result.json()).toMatchObject({ success: false, error: { code: 'ORIGIN_MISMATCH' } }); expect(fetchMock).toHaveBeenCalledOnce();
+});
+it('does not trust forwarded host to override the browser destination', async () => {
+ reply(envelope(operation())); const browser = new NextRequest('http://127.0.0.1:3164/api/internal/admin/users/reader/access', { method: 'PATCH', headers: { authorization: 'Bearer operator-token', host: '127.0.0.1:3164', origin: 'https://other.invalid', 'x-forwarded-host': 'other.invalid', 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(input()) });
+ const result = await adminAccessProxy(browser, 'access', 'reader'); expect(result.status).toBe(403); expect((await result.json()).error.code).toBe('ORIGIN_MISMATCH'); expect(fetchMock).toHaveBeenCalledOnce();
+});
