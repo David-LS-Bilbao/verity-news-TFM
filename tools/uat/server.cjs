@@ -63,7 +63,7 @@ function loadApplication(kind,env){
   const {EnsureNewsFreshnessUseCase}=req(path.join(base,'src/application/use-cases/ensure-news-freshness.usecase.ts'));
   const {NewsRefreshController}=req(path.join(base,'src/infrastructure/http/controllers/news-refresh.controller.ts'));
   const ingestOverride={};
-  if(env.VERITY_UAT_LIVE_RSS==='true'){rss=require('./rss.cjs').createService(env);const {IngestController}=req(path.join(base,'src/infrastructure/http/controllers/ingest.controller.ts'));ingestOverride.ingestController=new IngestController(rss);}
+  if(env.VERITY_UAT_LIVE_RSS==='true'){rss=require('./rss.cjs').createService(env);const {IngestController}=req(path.join(base,'src/infrastructure/http/controllers/ingest.controller.ts'));ingestOverride.ingestController=new IngestController(rss);ingestOverride.syncFeed=rss.syncFeed;}
   ingestOverride.newsRefreshController=new NewsRefreshController(new EnsureNewsFreshnessUseCase(rss?category=>rss.execute({category}):null));
   app=createServer({...ingestOverride,searchController:new SearchController(new SearchNewsUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),container.newsRepository),chatController:new ChatController(new ChatArticleUseCase(container.newsRepository,container.geminiClient,container.vectorClient,semantic),new ChatGeneralUseCase(container.geminiClient),new QuotaService())});
  }else app=createServer();

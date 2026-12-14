@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import * as Sentry from '@sentry/node'; // Sprint 15: Sentry integration (v8+ API)
 import { DependencyContainer } from '../config/dependencies';
+import { createFeedRoutes } from './routes/feed-management.routes';
+import { FeedStore, type Dispatch } from '../admin/feeds.store';
 import { createIngestRoutes } from './routes/ingest.routes';
 import { createAnalyzeRoutes } from './routes/analyze.routes';
 import { createNewsRoutes } from './routes/news.routes';
@@ -28,7 +30,7 @@ import { errorHandler } from './middleware/error.handler';
 import { requestLogger } from './middleware/request.logger';
 import { EntityNotFoundError } from '../../domain/errors/domain.error';
 
-export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController' | 'ingestController' | 'newsRefreshController'>> & { adminDashboardController?: AdminDashboardController; adminAccessController?: AdminAccessController } = {}): Application {
+export function createServer(overrides: Partial<Pick<DependencyContainer, 'searchController' | 'chatController' | 'ingestController' | 'newsRefreshController'>> & { syncFeed?: Dispatch; adminDashboardController?: AdminDashboardController; adminAccessController?: AdminAccessController } = {}): Application {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -94,6 +96,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
   });
   app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(container.adminAiUsageController));
   app.use('/api/admin', createAdminAccessRoutes(overrides.adminAccessController ?? createAdminAccessController(firebaseAuth)));
+  app.use('/api/admin/feed-management', createFeedRoutes(new FeedStore(container.prisma, overrides.syncFeed)));
   app.use('/api/admin', createAdminDashboardRoutes(overrides.adminDashboardController ?? createAdminDashboardController(container.prisma)));
   app.use('/api/analyze', createAnalyzeRoutes(container.analyzeController));
 

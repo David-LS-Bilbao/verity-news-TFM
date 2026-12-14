@@ -403,3 +403,54 @@ model AdminAuthorityState {
   updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
   @@map("admin_authority_state")
 }
+
+// D. Partial unique indexes and row checks are enforced in the SQL migration.
+model RssFeedOverride {
+  id String @id
+  version Int
+  name String
+  category String
+  url String
+  active Boolean
+  @@unique([category, url])
+  @@map("rss_feed_overrides")
+}
+
+model RssFeedOperation {
+  id String @id @db.Uuid
+  actorUid String @map("actor_uid")
+  action String
+  target String
+  reason String
+  idempotencyKey String @map("idempotency_key") @db.Uuid
+  payloadHash String @map("payload_hash")
+  beforeJson Json? @map("before_json")
+  afterJson Json? @map("after_json")
+  status String
+  startedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("started_at") @db.Timestamptz
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz
+  attempt RssFeedAttempt?
+  @@unique([actorUid, idempotencyKey])
+  @@index([startedAt(sort: Desc), id(sort: Desc)], map: "rss_feed_operations_recent")
+  @@map("rss_feed_operations")
+}
+
+model RssFeedAttempt {
+  id String @id @db.Uuid
+  feedId String @map("feed_id")
+  version Int
+  runId String @map("run_id") @db.Uuid
+  operationId String? @unique @map("operation_id") @db.Uuid
+  operation RssFeedOperation? @relation(fields: [operationId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  status String
+  startedAt DateTime @default(dbgenerated("clock_timestamp()")) @map("started_at") @db.Timestamptz
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz
+  valid Int?
+  created Int?
+  repeated Int?
+  failed Int?
+  error String?
+  @@index([startedAt(sort: Desc), id(sort: Desc)], map: "rss_feed_attempts_recent")
+  @@index([runId], map: "rss_feed_attempts_by_run")
+  @@map("rss_feed_attempts")
+}

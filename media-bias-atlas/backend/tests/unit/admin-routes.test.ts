@@ -17,7 +17,7 @@ vi.mock('../../src/infrastructure/http/controllers/AdminAiUsageController', () =
 import { setupRoutes } from '../../src/infrastructure/http/routes';
 let app: ReturnType<typeof express>;
 const writes = ['/outlets', '/outlets/id/feeds', '/feeds/id/sync', '/feeds/id/classify-political', '/feeds/id/analyze-bias', '/articles/id/classify-political', '/articles/id/analyze-bias'];
-beforeEach(() => { fixture.currentOwner=false;fixture.currentCapabilities=['mba.write','sources.sync','mba.ai.request'];app = express(); setupRoutes(app); fixture.handler.mockClear(); vi.stubEnv('ADMIN_API_SECRET', 'fixture-server-secret'); });
+beforeEach(() => { fixture.currentOwner=false;fixture.currentCapabilities=['mba.write','sources.sync','mba.ai.request'];app = express(); setupRoutes(app); fixture.handler.mockClear(); vi.stubEnv('ADMIN_API_SECRET', 'fixture-server-secret'); vi.stubEnv('BIAS_AI_PROVIDER', 'disabled'); });
 describe('MBA route authorization wiring', () => {
   it.each(writes)('protects POST %s before calling its controller', async (path) => {
     expect((await request(app).post('/api' + path)).status).toBe(401);
@@ -26,8 +26,8 @@ describe('MBA route authorization wiring', () => {
     expect((await request(app).post('/api' + path).set('Authorization', 'Bearer admin')).status).toBe(403);
     expect(fixture.handler).not.toHaveBeenCalled();
     const capability=path.endsWith('/sync')?'sources.sync':path.endsWith('classify-political')||path.endsWith('analyze-bias')?'mba.ai.request':'mba.write';
-    expect((await request(app).post('/api' + path).set('Authorization', 'Bearer delegate-'+capability)).status).toBe(200);
-    expect(fixture.handler).toHaveBeenCalledOnce();
+    expect((await request(app).post('/api' + path).set('Authorization', 'Bearer delegate-'+capability)).status).toBe(capability === 'mba.ai.request' ? 503 : 410);
+    expect(fixture.handler).not.toHaveBeenCalled();
   });
   it.each(['overview', 'runs', 'prompts', 'compare'])('requires BOTH admin identity and internal secret for %s', async (endpoint) => {
     const url = '/api/admin/ai-usage/' + endpoint;
@@ -59,9 +59,10 @@ describe('MBA legacy write routes cannot bypass delegated scopes',()=>{
   expect((await request(app).post('/api'+path).set('Authorization','Bearer delegate-'+needed)).status).toBe(403);
   expect(fixture.handler).not.toHaveBeenCalled();
  });
- it.each(writes)('current strict owner can operate without delegated array at %s',async path=>{
+ it.each(writes)('current owner passes auth but cannot bypass retirement or offline policy at %s',async path=>{
   fixture.currentOwner=true;fixture.currentCapabilities=[];
-  expect((await request(app).post('/api'+path).set('Authorization','Bearer owner')).status).toBe(200);expect(fixture.handler).toHaveBeenCalledOnce();
+  expect((await request(app).post('/api'+path).set('Authorization','Bearer owner')).status).toBe(path.includes('classify-political') || path.includes('analyze-bias') ? 503 : 410);
+  expect(fixture.handler).not.toHaveBeenCalled();
  });
  it('old signed owner cannot retain authority after its current claim is removed',async()=>{
   expect((await request(app).post('/api/outlets').set('Authorization','Bearer owner')).status).toBe(403);expect(fixture.handler).not.toHaveBeenCalled();

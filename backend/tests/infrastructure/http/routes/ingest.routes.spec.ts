@@ -45,14 +45,14 @@ describe('Ingest Routes - Cron Secret plus verified capability', () => {
     expect(res.body).toMatchObject({ success: false, error: 'Unauthorized' });
   });
 
-  it('200 when x-cron-secret header matches', async () => {
+  it('410 for unaudited ingestion even if secret and capability match', async () => {
     const res = await request(app)
       .post('/api/ingest/all')
       .set('Authorization','Bearer signed')
       .set('x-cron-secret', 'test-cron-secret');
 
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ success: true });
+    expect(res.status).toBe(410);
+    expect(res.body).toMatchObject({ success: false, error: { code: 'USE_FEED_MANAGEMENT' } });
   });
 });
 

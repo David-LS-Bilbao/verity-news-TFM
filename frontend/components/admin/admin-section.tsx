@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { FeedManagement } from './feed-management';
 import Link from 'next/link';
 import { useAdminRead } from '@/hooks/useAdminRead';
 import { useAdminArea, useAdminDashboard, type AdminReadState } from './admin-context';
 import type { AdminSectionName } from './admin-sections';
 import { AdminUserManagement } from './admin-user-management';
 import { AdminAuditSection } from './admin-audit-section';
-import type { AdminConfiguration, AdminEnvelope, AdminMetric, AdminOverview, AdminPolicies, AdminSources } from '@/lib/admin/types';
+import type { AdminConfiguration, AdminEnvelope, AdminMetric, AdminOverview, AdminPolicies } from '@/lib/admin/types';
 
 const panelClass = 'rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900 sm:p-5';
 const buttonClass = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-800';
@@ -91,19 +92,15 @@ function PlansSection() {
   return <><Heading title="Planes y límites">Límites actuales del producto, en modo consulta.</Heading><ReadPanel state={read}>{data => <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2">{data.plans.map(plan => <article key={plan.key} className={`${panelClass} space-y-2`}><h3 className="text-lg font-semibold">{plan.key}</h3><p>{new Intl.NumberFormat('es-ES').format(plan.monthlyAnalysisLimit)} análisis al mes</p><p>{new Intl.NumberFormat('es-ES').format(plan.monthlyChatLimit)} mensajes al mes</p></article>)}</div><p className="text-sm">La cuota es un máximo mensual: el chat requiere un plan o permiso funcional compatible. La administración no concede suscripción.</p><p className="text-xs text-zinc-500">La edición todavía no está disponible. Esta consulta conserva el consumo y el presupuesto.</p></div>}</ReadPanel></>;
 }
 function SourcesSection() {
-  const read = useAdminRead<AdminSources>('/api/internal/admin/sources');
-  const [category, setCategory] = useState('all');
-  return <><Heading title="Noticias y RSS">Catálogo efectivo de Verity. Consultarlo no descarga ni sincroniza los feeds.</Heading><ReadPanel state={read}>{data => {
-    const categories = [...new Set(data.items.map(item => item.category))].sort();
-    const items = category === 'all' ? data.items : data.items.filter(item => item.category === category);
-    return <div className="space-y-4"><label className="block text-sm font-medium">Categoría<select aria-label="Filtrar catálogo por categoría" value={category} onChange={event => setCategory(event.target.value)} className="mt-2 block min-h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 dark:border-zinc-700 dark:bg-zinc-900"><option value="all">Todas las categorías</option>{categories.map(value => <option key={value} value={value}>{value === 'espana' ? 'Nacional' : value}</option>)}</select></label>
-      <p className="text-sm">{items.length} referencias del catálogo en esta vista. Un mismo feed puede pertenecer a más de una categoría.</p>
-      <div className="grid gap-3 xl:grid-cols-2">{items.map(item => <article key={item.id} className={`${panelClass} space-y-2`}><h3 className="font-semibold">{item.publisher}</h3><p className="text-xs font-medium text-blue-700 dark:text-blue-300">{item.category === 'espana' ? 'Nacional' : item.category}</p><p className="break-all text-xs text-zinc-600 dark:text-zinc-400">{item.url}</p></article>)}</div>
-      {!items.length && <p className={panelClass}>No hay referencias para esta categoría.</p>}
-      <p className={`${panelClass} text-sm`}>Historial por fuente no disponible. La edición y la sincronización de este catálogo todavía no están disponibles en esta pantalla.</p>
-    </div>;
-  }}</ReadPanel></>;
+  const overview = useAdminDashboard();
+  return <><Heading title="Noticias y RSS">Catálogo efectivo de Verity. Consultarlo no descarga ni sincroniza los feeds.</Heading>
+    <ReadPanel state={overview}>{data => <MetricGrid overview={data.verity} labels={[
+      ['rssUniqueFeeds', 'Direcciones RSS activas'], ['articles', 'Noticias únicas en Verity'],
+      ['articlesWithImage', 'Noticias con dirección de imagen'],
+    ]} />}</ReadPanel>
+    <FeedManagement domain="verity" /></>;
 }
+
 function MbaSection() {
   const read = useAdminDashboard();
   return <><Heading title="Media Bias Atlas">Datos de su propia base. Las cifras no se suman al catálogo de Verity.</Heading><ReadPanel state={read}>{data => <div className="space-y-4">
@@ -112,8 +109,8 @@ function MbaSection() {
       ['countries', 'Países'], ['outlets', 'Medios'], ['feeds', 'Feeds MBA'], ['activeFeeds', 'Feeds activos'],
       ['articles', 'Artículos MBA'], ['completedAnalyses', 'Análisis completados'], ['pendingAnalyses', 'Análisis pendientes'],
     ]} />
-    <div className={`${panelClass} space-y-2`}><p className="text-sm">Los perfiles de medios dependen de la muestra y fechas observadas. Las opciones de gestión todavía no están disponibles en esta pantalla.</p><Link href="/medios" className="inline-flex min-h-11 items-center text-blue-700 dark:text-blue-300">Abrir Explorador de medios</Link></div>
-  </div>}</ReadPanel></>;
+    <div className={`${panelClass} space-y-2`}><p className="text-sm">Los perfiles de medios dependen de la muestra y fechas observadas. La sincronización RSS conserva los análisis existentes.</p><Link href="/medios" className="inline-flex min-h-11 items-center text-blue-700 dark:text-blue-300">Abrir Explorador de medios</Link></div>
+  </div>}</ReadPanel><FeedManagement domain="mba" /></>;
 }
 function SystemSection() {
   const read = useAdminDashboard();
@@ -147,7 +144,7 @@ export function AdminSection({ section }: { section: AdminSectionName }) {
     case 'users': return <UsersSection key={uid} />;
     case 'plans': return <PlansSection />;
     case 'sources': return <SourcesSection key={uid} />;
-    case 'mba': return <MbaSection />;
+    case 'mba': return <MbaSection key={uid} />;
     case 'system': return <SystemSection />;
     case 'security': return <SecuritySection />;
     case 'configuration': return <ConfigurationSection />;

@@ -5,7 +5,7 @@ import { createAdminOperationLimits } from './middleware/admin-operation-limits'
 import { CountryController } from './controllers/CountryController';
 import { OutletController } from './controllers/OutletController';
 import { RssFeedController } from './controllers/RssFeedController';
-import { SyncController } from './controllers/SyncController';
+import { createFeedRoutes, requireOnlineAi, retiredFeedWrite } from './routes/admin-feed.routes';
 import { ArticleController } from './controllers/ArticleController';
 import { BiasAnalysisController } from './controllers/BiasAnalysisController';
 import { GetOutletByIdUseCase } from '../../application/useCases/GetOutletByIdUseCase';
@@ -52,24 +52,25 @@ export function setupRoutes(app: Application) {
 
   // Rutas - Outlets
   apiRouter.get('/outlets/:id', (req, res, next) => outletController.getById(req, res, next));
-  apiRouter.post('/outlets', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.write'), limits.rate, (req, res, next) => outletController.create(req, res, next));
+  apiRouter.post('/outlets', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.write'), limits.rate, retiredFeedWrite);
   apiRouter.get('/outlets/:outletId/bias-profile', (req, res, next) => outletController.getBiasProfile(req, res, next));
   apiRouter.get('/outlets/:outletId/feeds', RssFeedController.listFeeds);
-  apiRouter.post('/outlets/:outletId/feeds', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.write'), limits.rate, RssFeedController.addFeed);
+  apiRouter.post('/outlets/:outletId/feeds', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.write'), limits.rate, retiredFeedWrite);
 
   // Rutas - Feeds (Sincronización Manual, Lectura y Clasificación)
   apiRouter.get('/feeds/:feedId/articles', ArticleController.listByFeed);
   apiRouter.get('/feeds/:feedId/bias-summary', BiasAnalysisController.getFeedBiasSummary);
-  apiRouter.post('/feeds/:feedId/sync', auditAdminOperation, requireAdmin, requireAdministrativeCapability('sources.sync'), limits.rate, limits.heavy(SyncController.syncFeed));
-  apiRouter.post('/feeds/:feedId/classify-political', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), limits.rate, limits.heavy(RssFeedController.classifyFeed));
-  apiRouter.post('/feeds/:feedId/analyze-bias', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), limits.rate, limits.heavy(BiasAnalysisController.analyzeFeed));
+  apiRouter.post('/feeds/:feedId/sync', auditAdminOperation, requireAdmin, requireAdministrativeCapability('sources.sync'), limits.rate, retiredFeedWrite);
+  apiRouter.post('/feeds/:feedId/classify-political', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), requireOnlineAi, limits.rate, limits.heavy(RssFeedController.classifyFeed));
+  apiRouter.post('/feeds/:feedId/analyze-bias', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), requireOnlineAi, limits.rate, limits.heavy(BiasAnalysisController.analyzeFeed));
 
   // Rutas - Articles
-  apiRouter.post('/articles/:articleId/classify-political', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), limits.rate, limits.heavy(ArticleController.classifyArticle));
-  apiRouter.post('/articles/:articleId/analyze-bias', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), limits.rate, limits.heavy(BiasAnalysisController.analyzeArticle));
+  apiRouter.post('/articles/:articleId/classify-political', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), requireOnlineAi, limits.rate, limits.heavy(ArticleController.classifyArticle));
+  apiRouter.post('/articles/:articleId/analyze-bias', auditAdminOperation, requireAdmin, requireAdministrativeCapability('mba.ai.request'), requireOnlineAi, limits.rate, limits.heavy(BiasAnalysisController.analyzeArticle));
   apiRouter.get('/articles/:articleId/bias-analysis', BiasAnalysisController.getArticleBiasAnalysis);
 
   app.use('/api', apiRouter);
   app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(adminAiUsageController));
   app.use('/api/admin', createAdminDashboardRoutes());
+  app.use('/api/admin', createFeedRoutes(limits));
 }

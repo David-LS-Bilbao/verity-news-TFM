@@ -26,10 +26,12 @@ function createService(inherited=process.env,deps={}){
  const controller=new AbortController();let pending=null,pendingKey=null,timer,closed=false;
  function run(operation,category){
   if(closed)return Promise.reject(Error('RSS worker closed'));
-  if(!['all','category'].includes(operation)||(operation==='category'&&!CATEGORIES.has(category)))return Promise.reject(Error('RSS operation refused'));
+  if(operation==='feed'&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(category||''))return Promise.reject(Error('RSS operation refused'));
+  if(!['all','category','feed'].includes(operation)||(operation==='category'&&!CATEGORIES.has(category)))return Promise.reject(Error('RSS operation refused'));
   const key=operation+':'+(category||'');
   if(pending){
    if(pendingKey===key)return pending;
+   if(operation==='feed')return Promise.reject(Object.assign(Error('RSS worker busy'),{code:'RSS_BUSY'}));
    if(pendingKey==='all:'&&operation==='category')return pending.then(result=>{const outcome=result.results?.[category];if(!outcome)throw Error('Missing category result');return outcome;});
    return pending.catch(()=>undefined).then(()=>run(operation,category));
   }
@@ -41,6 +43,11 @@ function createService(inherited=process.env,deps={}){
    const result=JSON.parse(line.slice(15));
    if(result.version!=='verity-uat-live-rss/v1'||result.paidAiCalls!==0||result.operation!==operation||!result.data)throw Error('RSS worker result refused');
    validate(expected);
+   if(operation==='feed'){
+    const {id,status,actorUid}=result.data;
+    if(id!==category||!['COMPLETED','FAILED','PARTIAL','PENDING'].includes(status)||typeof actorUid!=='string'||!actorUid||actorUid.length>128)throw Error('RSS operation result refused');
+    return {id,status,actorUid};
+   }
    const outputDir=persistent?require('../local/settings.cjs').paths(inherited).root:DIR;fs.mkdirSync(outputDir,{recursive:true});(deps.write||fs.writeFileSync)(path.join(outputDir,'live-rss-last.json'),JSON.stringify(result,null,2)+'\n');
    return result.data;
   })().finally(()=>{pending=null;pendingKey=null;});
@@ -53,6 +60,7 @@ function createService(inherited=process.env,deps={}){
  }
  return{
   ingestAll:()=>run('all'),
+  syncFeed:operationId=>run('feed',operationId),
   execute:request=>run('category',request.category||'general'),
   start(){if(!closed&&timer===undefined)timer=schedule(tick,5000);},
   async close(){closed=true;if(timer!==undefined)cancel(timer);controller.abort();await pending?.catch(()=>undefined);},

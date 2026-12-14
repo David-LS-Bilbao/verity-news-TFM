@@ -7,7 +7,7 @@ import { parseConfiguration, parseOverview, parsePolicies, parseSources, parseUs
 
 type Resource='overview'|'users'|'access-policies'|'sources'|'configuration';
 class AdminReadError extends Error {constructor(readonly status:number,readonly code:string){super('Administrative read unavailable');}}
-function origin(module:'verity'|'mba'):string {
+export function adminOrigin(module:'verity'|'mba'):string {
   const raw=module==='verity'?process.env.AI_USAGE_VERITY_API_URL??process.env.NEXT_PUBLIC_API_URL:process.env.AI_USAGE_MBA_API_URL??process.env.MBA_API_BASE_URL??process.env.NEXT_PUBLIC_MBA_API_URL;
   if(!raw)throw new AdminReadError(503,'SOURCE_UNAVAILABLE');const url=new URL(raw);
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash||!['','/','/api','/api/'].includes(url.pathname))throw new AdminReadError(503,'SOURCE_UNAVAILABLE');return url.origin;
@@ -20,7 +20,7 @@ async function boundedJson(response:Response):Promise<unknown>{
   const bytes=new Uint8Array(total);let offset=0;for(const value of chunks){bytes.set(value,offset);offset+=value.byteLength;}return JSON.parse(new TextDecoder().decode(bytes));
 }
 async function requestSource(module:'verity'|'mba',route:string,authorization:string):Promise<unknown>{
-  const response=await fetch(origin(module)+route,{method:'GET',headers:{Authorization:authorization},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10_000)});
+  const response=await fetch(adminOrigin(module)+route,{method:'GET',headers:{Authorization:authorization},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10_000)});
   if(response.status===401||response.status===403)throw new AdminReadError(response.status,response.status===401?'IDENTITY_INVALID':'CAPABILITY_REQUIRED');
   if(!response.ok)throw new AdminReadError(response.status===400?400:response.status===404?404:503,response.status===400?'VALIDATION_ERROR':response.status===404?'NOT_FOUND':'SOURCE_UNAVAILABLE');return boundedJson(response);
 }

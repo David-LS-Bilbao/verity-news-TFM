@@ -215,3 +215,30 @@ model AiOperationRun {
   @@index([correlationId], map: "idx_ai_operation_runs_correlation_id")
   @@map("ai_operation_runs")
 }
+
+
+// Durable intent and completion for each administrative operation. Migration also enforces a partial UNIQUE index for PENDING.
+model MbaFeedOperation {
+  id          String    @id @db.Uuid
+  actorUid    String    @map("actor_uid")
+  requestKey  String    @map("request_key") @db.Uuid
+  fingerprint String
+  action      String
+  target      String
+  reason      String
+  status      String
+  startedAt   DateTime  @default(dbgenerated("clock_timestamp()")) @map("started_at") @db.Timestamptz(3)
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(3)
+  beforeState Json?     @map("before_state")
+  afterState  Json?     @map("after_state")
+  valid       Int?
+  created     Int?
+  repeated    Int?
+  failed      Int?
+  error       String?
+
+  @@unique([actorUid, requestKey])
+  @@index([startedAt, id])
+  @@index([action, startedAt, id])
+  @@map("mba_feed_operations")
+}

@@ -24,7 +24,7 @@ function nextCursor(token: string | undefined): string | null {
 
 export class AdminDashboardService {
   constructor(private readonly repository: AdminReadRepository, private readonly directory: AdminDirectory,
-    private readonly catalog: () => AdminFeed[], private readonly configuration: () => AdminConfiguration,
+    private readonly catalog: () => AdminFeed[] | Promise<AdminFeed[]>, private readonly configuration: () => AdminConfiguration,
     private readonly clock: () => Date = () => new Date()) {}
 
   private envelope<T>(data: T, partial = false): AdminEnvelope<T> {
@@ -51,7 +51,7 @@ export class AdminDashboardService {
     const metrics: Record<string, AdminMetric> = Object.fromEntries(results);
     for (const [key] of [['activeUsers', 'verity:activity'], ['firebaseIdentities', 'firebase:directory']])
       metrics[key!] = { value: null, unit: 'count', state: 'not_instrumented', source: 'not_instrumented', asOf: null };
-    const feeds = this.catalog(), asOf = this.clock().toISOString();
+    const feeds = await this.catalog(), asOf = this.clock().toISOString();
     metrics.rssReferences = { value: feeds.length, unit: 'count', state: 'available', source: 'verity.catalog', asOf };
     metrics.rssUniqueFeeds = { value: new Set(feeds.map(feed => feed.url)).size, unit: 'count', state: 'available', source: 'verity.catalog', asOf };
     const failed = results.some(([, metric]) => metric.state !== 'available');
@@ -89,6 +89,6 @@ export class AdminDashboardService {
       { key: 'PREMIUM' as const, monthlyAnalysisLimit: USER_PLANS.PRO.monthlyAnalysisLimit, monthlyChatLimit: USER_PLANS.PRO.monthlyChatLimit, chatRequiresEntitlement: true as const },
     ] });
   }
-  sources() { return this.envelope({ items: this.catalog(), historyAvailable: false as const }); }
+  async sources() { return this.envelope({ items: await this.catalog(), historyAvailable: false as const }); }
   configurationRead() { return this.envelope(this.configuration()); }
 }

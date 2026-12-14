@@ -26,9 +26,20 @@ describe('SyncFeedArticlesUseCase', () => {
     useCase = new SyncFeedArticlesUseCase(mockFeedRepo, mockArticleRepo, reader);
   });
 
+  it('una fuente en pausa no descarga, guarda ni actualiza la última consulta', async () => {
+    vi.mocked(mockFeedRepo.findById).mockResolvedValueOnce({
+      id: 'f1', isActive: false, url: 'https://medio.example/rss', outletId: 'm1',
+      category: null, lastCheckedAt: null, createdAt: new Date(), updatedAt: new Date(),
+    });
+    await expect(useCase.execute('f1')).rejects.toThrow('Feed is paused');
+    expect(reader.read).not.toHaveBeenCalled();
+    expect(mockArticleRepo.saveManySkipDuplicates).not.toHaveBeenCalled();
+    expect(mockFeedRepo.updateLastCheckedAt).not.toHaveBeenCalled();
+  });
+
   it('1. Debe devolver status failed si el RSS Parser lanza error (XML roto / TimeOut)', async () => {
     // Configurar el feed que sí existe
-    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', url: 'https://elpais.com/rss' });
+    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', isActive: true, url: 'https://elpais.com/rss' });
     
     // Forzar caída de red en rss-parser simulando timeout o DNS error
     reader.read.mockRejectedValue(new Error('Network TimeOut'));
@@ -42,7 +53,7 @@ describe('SyncFeedArticlesUseCase', () => {
   });
 
   it('2. Debe saltarse artículos sin título o links inválidos', async () => {
-    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', url: 'https://fake-feed.com' });
+    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', isActive: true, url: 'https://fake-feed.com' });
     
     reader.read.mockResolvedValue({
       items: [
@@ -64,11 +75,11 @@ describe('SyncFeedArticlesUseCase', () => {
     // Se llamó la capa de persistencia con solo 1 artículo mapeado correctamente
     const passedArticles = (mockArticleRepo.saveManySkipDuplicates as any).mock.calls[0][0];
     expect(passedArticles).toHaveLength(1);
-    expect(passedArticles[0].url).toBe('https://valida.com');
+    expect(passedArticles[0].url).toBe('https://valida.com/');
   });
 
   it('no inventa fechas ni guarda enlaces no HTTP aunque empiecen por http', async () => {
-    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', url: 'https://medio.example/rss' });
+    (mockFeedRepo.findById as any).mockResolvedValue({ id: 'f1', isActive: true, url: 'https://medio.example/rss' });
     reader.read.mockResolvedValue({ items: [
       { title: 'Válida', link: 'https://medio.example/1', isoDate: '2026-12-09T12:00:00Z' },
       { title: 'Sin fecha', link: 'https://medio.example/2' },

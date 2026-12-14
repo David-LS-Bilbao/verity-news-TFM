@@ -147,8 +147,7 @@ describe('DirectSpanishRssClient', () => {
   });
 
   it('lee la fotografía de content:encoded cuando el resumen RSS no tiene imagen', async () => {
-    const parser = (client as any).parser;
-    vi.spyOn(parser, 'parseURL').mockImplementation(async () => parser.parseString(`
+    client = new DirectSpanishRssClient(async () => `
       <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
         <channel><title>Medio</title><link>https://medio.example/</link><description>RSS</description>
           <item><title>Noticia con fotografía editorial</title><link>https://medio.example/noticia</link>
@@ -157,7 +156,7 @@ describe('DirectSpanishRssClient', () => {
             <content:encoded><![CDATA[<p><img src="https://medio.example/foto.jpg" /></p>]]></content:encoded>
           </item>
         </channel>
-      </rss>`));
+      </rss>`);
 
     const articles = await (client as any).fetchSingleFeed('https://medio.example/feed/', 'Medio', 'medio');
 
@@ -183,8 +182,9 @@ describe('DirectSpanishRssClient', () => {
   });
 
   it('descarta items sin título, URL HTTP original o fecha válida', async () => {
-    vi.spyOn((client as any).parser, 'parseURL').mockResolvedValue({ items: [
-      { title: 'Válida', link: 'https://medio.example/1', isoDate: '2026-12-09T12:00:00Z' },
+    client = new DirectSpanishRssClient(async () => 'fixture');
+    vi.spyOn((client as any).parser, 'parseString').mockResolvedValue({ items: [
+      { title: 'Válida', link: 'https://medio.example/1#seccion', isoDate: '2026-12-09T12:00:00Z' },
       { title: 'Sin fecha', link: 'https://medio.example/2' },
       { title: 'Sin enlace', isoDate: '2026-12-09T12:00:00Z' },
       { title: 'Relativa', link: '/noticia', isoDate: '2026-12-09T12:00:00Z' },

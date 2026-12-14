@@ -17,7 +17,7 @@ function isAdminReadResource(resource: string): boolean {
   if (!resource.startsWith('/api/internal/admin/') || /[\u0000-\u0020\u007f#]/.test(resource)) return false;
   const [pathname, query, extra] = resource.split('?');
   if (extra !== undefined) return false;
-  const fixed = /^\/api\/internal\/admin\/(?:overview|users|access-policies|sources|configuration|authority|audit)$/;
+  const fixed = /^\/api\/internal\/admin\/(?:overview|users|access-policies|sources|configuration|authority|audit|feed-management\/(?:verity|mba))$/;
   const user = /^\/api\/internal\/admin\/users\/([^/]+)\/access$/.exec(pathname);
   const work = /^\/api\/internal\/admin\/operations\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pathname);
   if (!fixed.test(pathname) && !user && !work) return false;

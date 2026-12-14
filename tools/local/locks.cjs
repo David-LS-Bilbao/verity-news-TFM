@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const settings=require('./settings.cjs');
-async function withWriter(role,operation,env=process.env){
+async function withWriter(role,operation,env=process.env,{wait=true}={}){
  if(!['rss','backup','retention'].includes(role))throw Error('Invalid local lock role');
  const file=path.join(settings.paths(env).root,'writer.lock');let owned=false;
  for(let i=0;i<1200;i++){
@@ -12,6 +12,7 @@ async function withWriter(role,operation,env=process.env){
    if(error.code!=='EEXIST')throw error;
    const old=JSON.parse(fs.readFileSync(file,'utf8'));if(old.profile!==settings.PROFILE||!Number.isSafeInteger(old.pid))throw Error('Unowned local writer lock');
    try{process.kill(old.pid,0);}catch(dead){if(dead.code==='ESRCH'){fs.unlinkSync(file);continue;}throw dead;}
+   if(!wait)throw Object.assign(Error('Local writer busy'),{code:'RSS_BUSY'});
    await new Promise(resolve=>setTimeout(resolve,250));
   }
  }

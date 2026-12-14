@@ -1,6 +1,6 @@
 import { EnsureNewsFreshnessUseCase } from '../../application/use-cases/ensure-news-freshness.usecase';
 import { NewsRefreshController } from '../http/controllers/news-refresh.controller';
-import type { INewsAPIClient } from '../../domain/services/news-api-client.interface';
+import { ManagedRssWorker } from '../admin/managed-rss.worker';
 import { createSemanticRuntime } from '../rag/semantic-runtime.factory';
 import { DeferredArticleEmbeddingClient } from '../rag/deferred-article-embedding.client';
 import { DisabledJinaClient } from '../external/disabled-jina.client';
@@ -15,13 +15,9 @@ import { resolve } from 'node:path';
 
 import { PrismaClient } from '@prisma/client';
 import { getPrismaClient } from '../persistence/prisma.client';
-import { NewsAPIClient } from '../external/newsapi.client';
-import { GoogleNewsRssClient } from '../external/google-news-rss.client';
-import { DirectSpanishRssClient } from '../external/direct-spanish-rss.client';
 import { GeminiClient } from '../external/gemini.client';
 import { JinaReaderClient } from '../external/jina-reader.client';
 import { MetadataExtractor } from '../external/metadata-extractor';
-import { ArticleImageEnricher } from '../external/article-image-enricher';
 import { PgVectorClient } from '../external/pgvector.client';
 import { TokenTaximeter } from '../monitoring/token-taximeter';
 import { PrismaNewsArticleRepository } from '../persistence/prisma-news-article.repository';
@@ -34,7 +30,6 @@ import { ChatGeneralUseCase } from '../../application/use-cases/chat-general.use
 import { SearchNewsUseCase } from '../../application/use-cases/search-news.usecase';
 import { ToggleFavoriteUseCase } from '../../application/use-cases/toggle-favorite.usecase';
 import { QuotaService } from '../../domain/services/quota.service';
-import { LocalSourceDiscoveryService } from '../../application/services/local-source-discovery.service';
 import { IngestController } from '../http/controllers/ingest.controller';
 import { AnalyzeController } from '../http/controllers/analyze.controller';
 import { NewsController } from '../http/controllers/news.controller';
@@ -65,7 +60,7 @@ export class DependencyContainer {
   public readonly newsRepository: PrismaNewsArticleRepository;
   public readonly topicRepository: PrismaTopicRepository;
   public readonly ingestionTracker: IngestionTrackerRepository; // Sprint 35
-  public readonly ingestNewsUseCase: IngestNewsUseCase; // Sprint 35: Exposed for auto-ingest middleware
+  public readonly ingestNewsUseCase: Pick<IngestNewsUseCase, 'execute' | 'ingestAll'>;
   public readonly ingestController: IngestController;
   public readonly analyzeController: AnalyzeController;
   public readonly newsController: NewsController;
@@ -94,19 +89,6 @@ export class DependencyContainer {
       console.warn('Default AI pricing catalog initialization unavailable');
     });
 
-    // Use Direct Spanish RSS as primary client (clean URLs, no Google obfuscation)
-    // This allows MetadataExtractor to work properly with direct media links
-    // Fallback options: 'google-news' or 'newsapi'
-    const newsAPIClient =
-      process.env.NEWS_CLIENT === 'newsapi'
-        ? new NewsAPIClient()
-        : process.env.NEWS_CLIENT === 'google-news'
-        ? new GoogleNewsRssClient()
-        : new DirectSpanishRssClient(); // Default: Direct Spanish RSS
-
-    // Sprint 24: Dedicated Google News client for local city-based ingestion
-    const googleNewsClient = new GoogleNewsRssClient();
-
     // BLOQUEANTE #2: TokenTaximeter ahora se inyecta (DI Pattern)
     const tokenTaximeter = new TokenTaximeter();
     this.geminiClient = startupPolicy.aiEnabled ? new GeminiClient(process.env.GEMINI_API_KEY || '', tokenTaximeter, {
@@ -133,22 +115,6 @@ export class DependencyContainer {
 
     // Domain Services
     const quotaService = new QuotaService();
-
-    // Sprint 24: Local Source Discovery Service (AI-powered RSS discovery)
-    const localSourceDiscoveryService = new LocalSourceDiscoveryService(
-      this.prisma,
-      this.geminiClient
-    );
-
-    // Application Layer
-    this.ingestNewsUseCase = new IngestNewsUseCase(
-      newsAPIClient,
-      this.newsRepository,
-      this.prisma,
-      googleNewsClient, // Sprint 24: Google News RSS for local city-based ingestion
-      localSourceDiscoveryService, // Sprint 24: AI-powered local source discovery
-      new ArticleImageEnricher()
-    );
 
     const analyzeArticleUseCase = new AnalyzeArticleUseCase(
       this.newsRepository,
@@ -181,19 +147,19 @@ export class DependencyContainer {
     const toggleFavoriteUseCase = new ToggleFavoriteUseCase(this.newsRepository);
 
     // Presentation Layer
-    this.ingestController = new IngestController(this.ingestNewsUseCase);
     // Reader refresh is direct RSS metadata only, independently of NEWS_CLIENT or AI settings.
-    const directReaderRss = new DirectSpanishRssClient();
-    const readerRss: INewsAPIClient = {
-      async fetchTopHeadlines(params) {
-        const result = await directReaderRss.fetchTopHeadlines(params);
-        return { ...result, articles: result.articles.map(article => ({ ...article, content: null, description: null })) };
-      },
-      async fetchEverything(params) { return this.fetchTopHeadlines(params); },
+    const reader = new ManagedRssWorker(this.prisma, async () => {
+      // Persistent runs require the isolated worker with its own session, storage and writer guards.
+      if (process.env.VERITY_LOCAL_PERSISTENT === 'true') throw Error('Isolated RSS worker required');
+    });
+    // No alternative static catalogue, local discovery or AI-enabled ingestion path in the live container.
+    this.ingestNewsUseCase = {
+      execute: request => reader.category(request.category ?? 'general', request.pageSize),
+      ingestAll: () => reader.all(),
     };
-    const readerIngest = new IngestNewsUseCase(readerRss, this.newsRepository, this.prisma, undefined, undefined, new ArticleImageEnricher());
+    this.ingestController = new IngestController(this.ingestNewsUseCase);
     this.newsRefreshController = new NewsRefreshController(new EnsureNewsFreshnessUseCase(
-      process.env.VERITY_READER_RSS_ENABLED === 'false' ? null : category => readerIngest.execute({ category, pageSize: 100 })
+      process.env.VERITY_READER_RSS_ENABLED === 'false' ? null : category => reader.category(category, 100)
     ));
 
     this.analyzeController = new AnalyzeController(analyzeArticleUseCase);

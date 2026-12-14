@@ -1,3 +1,4 @@
+import { collectFeedItems } from './collect-feed-items';
 import { IExternalFeedReader } from '../../contracts/IExternalFeedReader';
 import { IArticleRepository } from '../../../domain/repositories/IArticleRepository';
 import { IRssFeedRepository } from '../../../domain/repositories/IRssFeedRepository';
@@ -26,6 +27,7 @@ export class SyncFeedArticlesUseCase {
       throw new Error(`Feed con id ${feedId} no encontrado`);
     }
 
+    if (!feed.isActive) throw new Error('Feed is paused');
     const now = new Date();
     const result: SyncResult = {
       feedId,
@@ -39,46 +41,12 @@ export class SyncFeedArticlesUseCase {
     try {
       const parsedFeed = await this.feedReader.read(feed.url);
       
-      const articlesToInsert = [];
-      const items = parsedFeed.items || [];
-      result.fetched = items.length;
-
-      for (const item of items) {
-        if (!item.title?.trim() || !item.link?.trim()) {
-          result.skipped++;
-          continue;
-        }
-
-        const normalizedUrl = item.link.trim();
-        let articleUrl: URL;
-        try { articleUrl = new URL(normalizedUrl); } catch { result.skipped++; continue; }
-        if (!['http:', 'https:'].includes(articleUrl.protocol)) {
-          result.skipped++;
-          continue;
-        }
-
-        // A missing/invalid publication date must not be presented as "now".
-        const dateText = item.isoDate || item.pubDate;
-        const pubDate = dateText ? new Date(dateText) : null;
-        if (!pubDate || !Number.isFinite(pubDate.getTime())) { result.skipped++; continue; }
-
-        articlesToInsert.push({
-          feedId: feed.id,
-          title: item.title.trim(),
-          url: normalizedUrl,
-          publishedAt: pubDate
-        });
+      const { articles, fetched } = collectFeedItems(feedId, parsedFeed);
+      result.fetched = fetched;
+      if (articles.length) {
+        result.inserted = (await this.articleRepository.saveManySkipDuplicates(articles)).count;
       }
-
-      if (articlesToInsert.length > 0) {
-        const { count } = await this.articleRepository.saveManySkipDuplicates(articlesToInsert);
-        result.inserted = count;
-        result.skipped += (articlesToInsert.length - count);
-      } else {
-        // En caso todos los validos fallaran
-        result.skipped += articlesToInsert.length;
-      }
-      
+      result.skipped = fetched - result.inserted;
       result.status = 'success';
       
       // Marcar el feed como escaneado

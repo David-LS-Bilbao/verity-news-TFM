@@ -30,7 +30,7 @@ function envelope(value:unknown,resource:Resource,limit=20) { const v=object(val
  return{success:true,data,meta};
 }
 function origin():string { const raw=process.env.AI_USAGE_VERITY_API_URL??process.env.NEXT_PUBLIC_API_URL;if(!raw)throw new AccessProxyError(503,'IDENTITY_UNAVAILABLE');const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash||!['','/','/api','/api/'].includes(u.pathname))throw new AccessProxyError(503,'IDENTITY_UNAVAILABLE');return u.origin; }
-async function boundedJson(stream:ReadableStream<Uint8Array>|null,max:number):Promise<unknown> { const reader=stream?.getReader();if(!reader)throw new Error('Missing administrative response');const parts:Uint8Array[]=[];let size=0;try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();throw new Error('Administrative payload too large');}parts.push(value);}}finally{reader.releaseLock();}const joined=new Uint8Array(size);let offset=0;for(const part of parts){joined.set(part,offset);offset+=part.length;}return JSON.parse(new TextDecoder().decode(joined)); }
+export async function boundedJson(stream:ReadableStream<Uint8Array>|null,max:number):Promise<unknown> { const reader=stream?.getReader();if(!reader)throw new Error('Missing administrative response');const parts:Uint8Array[]=[];let size=0;try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();throw new Error('Administrative payload too large');}parts.push(value);}}finally{reader.releaseLock();}const joined=new Uint8Array(size);let offset=0;for(const part of parts){joined.set(part,offset);offset+=part.length;}return JSON.parse(new TextDecoder().decode(joined)); }
 function validateBody(value:unknown,resource:Resource):Record<string,unknown> { const b=object(value),required=['expectedVersion','reason'],allowed=[...required,...(resource==='access'?['plan','deepAnalysis','startsAt','expiresAt']:resource==='status'?['disabled']:resource==='administration'?['admin','capabilities']:[])];if(Object.keys(b).some(k=>!allowed.includes(k)))throw new Error('Unexpected administrative field');const reason=text(b.reason,500).trim();if(reason.length<10)throw new Error('Administrative reason required');const result:Record<string,unknown>={expectedVersion:version(b.expectedVersion),reason};
  if(resource==='access'){if(!('plan'in b)&&!('deepAnalysis'in b))throw new Error('Missing access change');if('plan'in b)result.plan=b.plan===null?null:plan(b.plan);if('deepAnalysis'in b)result.deepAnalysis=b.deepAnalysis===null?null:boolean(b.deepAnalysis);result.startsAt=instant(b.startsAt);result.expiresAt=b.expiresAt===null?null:instant(b.expiresAt);if(result.expiresAt!==null&&Date.parse(String(result.expiresAt))<=Date.parse(String(result.startsAt)))throw new Error('Invalid grant interval');}
  if(resource==='status')result.disabled=boolean(b.disabled);
@@ -39,7 +39,7 @@ function validateBody(value:unknown,resource:Resource):Record<string,unknown> { 
 }
 /** Next normalizes loopback URLs to localhost; Host retains the browser's actual destination.
  * Do not trust forwarded-host or treat different loopback origins as interchangeable. */
-function matchesRequestOrigin(request:NextRequest,supplied:string):boolean {
+export function matchesRequestOrigin(request:NextRequest,supplied:string):boolean {
  try {
   const expected=new URL(request.nextUrl.origin);
   if(!['http:','https:'].includes(expected.protocol))return false;

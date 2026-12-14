@@ -35,7 +35,8 @@ test('persistent profile serializes RSS and backups and recovers only owned stal
  const locks=require('../../tools/local/locks.cjs');const events=[];let release;
  try{
   const a=locks.withWriter('rss',async()=>{events.push('rss');await new Promise(r=>release=r);},testEnv);
-  while(!release)await new Promise(r=>setTimeout(r,1));const b=locks.withWriter('backup',async()=>events.push('backup'),testEnv);release();await Promise.all([a,b]);assert.deepEqual(events,['rss','backup']);
+  while(!release)await new Promise(r=>setTimeout(r,1));await assert.rejects(locks.withWriter('rss',async()=>assert.fail('busy manual writer must not run'),testEnv,{wait:false}),{code:'RSS_BUSY'});
+  const b=locks.withWriter('backup',async()=>events.push('backup'),testEnv);release();await Promise.all([a,b]);assert.deepEqual(events,['rss','backup']);
   fs.writeFileSync(path.join(location.root,'maintenance.json'),'{}');await assert.rejects(locks.withWriter('rss',async()=>assert.fail('must not run'),testEnv),/maintenance/);fs.unlinkSync(path.join(location.root,'maintenance.json'));
  }finally{
   assert.equal(path.dirname(location.root),base);assert.equal(path.dirname(base),fs.realpathSync(os.tmpdir()));

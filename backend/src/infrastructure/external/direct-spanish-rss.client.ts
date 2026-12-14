@@ -6,6 +6,7 @@ import { identifyPublisher } from '../../domain/services/publisher-identity';
  */
 
 import Parser from 'rss-parser';
+import { fetchRssXml, validateRssUrl } from '../../../../tools/admin/rss.cjs';
 import * as cheerio from 'cheerio';
 import { normalizeArticleImageUrl } from './article-image-url';
 import { isAllowedFeedCategory } from '../../domain/services/feed-category-policy';
@@ -159,7 +160,7 @@ const RSS_SOURCES: Record<string, string[]> = {
  */
 const CATEGORIES = Object.keys(RSS_SOURCES) as Array<keyof typeof RSS_SOURCES>;
 
-/** Snapshot of the effective static catalog; reading it performs no network or writes. */
+/** Version-zero entries. The live catalogue overlays edits via effectiveFeeds(). */
 export function getRssCatalog(): Array<{ category: string; url: string }> {
   return Object.entries(RSS_SOURCES).flatMap(([category, urls]) => urls.map(url => ({ category, url })));
 }
@@ -215,7 +216,7 @@ export class DirectSpanishRssClient implements INewsAPIClient {
   private parser: Parser;
   private readonly timeout: number = 10000;
 
-  constructor() {
+  constructor(private readonly readXml: (url: string) => Promise<string> = fetchRssXml) {
     this.parser = new Parser({
       customFields: {
         item: [
@@ -374,26 +375,32 @@ export class DirectSpanishRssClient implements INewsAPIClient {
    * @param sourceId Source identifier
    * @returns Array of NewsAPIArticle
    */
-  private async fetchSingleFeed(
+  async fetchSingleFeed(
     url: string,
     sourceName: string,
-    sourceId: string
+    sourceId: string,
+    metrics?: { rejected: number },
   ): Promise<NewsAPIArticle[]> {
     try {
-      const feed = await this.parser.parseURL(url);
+      const feed = await this.parser.parseString(await this.readXml(url));
 
       // Feed metadata is untrusted. Never turn a missing date into "published now"
       // or persist an empty/relative article link as an original source URL.
-      return (feed.items || [])
+      const items = (feed.items || []).slice(0, 500);
+      const accepted = items
         .filter((item) => {
           if (!item.title?.trim() || !item.link) return false;
           try {
-            if (!['http:', 'https:'].includes(new URL(item.link).protocol)) return false;
+            const original = new URL(item.link);
+            original.hash = '';
+            item.link = validateRssUrl(original.href);
           } catch { return false; }
           const date = item.isoDate || item.pubDate;
           return Boolean(date && Number.isFinite(Date.parse(date)));
         })
         .map((item) => this.transformRssItemToArticle(item, sourceName, sourceId));
+      if (metrics) metrics.rejected = items.length - accepted.length;
+      return accepted;
     } catch (error) {
       throw new InfrastructureError(
         `Failed to fetch ${sourceName}`,

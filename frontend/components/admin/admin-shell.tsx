@@ -29,7 +29,7 @@ function AdministrativeContent({ children }: { children: ReactNode }) {
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
             <div><p className="text-xs font-semibold tracking-wider text-blue-700 dark:text-blue-300">VERITY NEWS V2</p>
               <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold"><ShieldCheck aria-hidden="true" className="h-6 w-6" />Administración</h1>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Modo consulta de datos y estado de la aplicación.</p></div>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Consulta de datos y gestión según los permisos de tu cuenta.</p></div>
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">{environmentText}</span>
               <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Volver a Noticias</Link>

@@ -79,8 +79,8 @@ describe('AdminDashboardService read-only queries', () => {
     expect(response.data.plans).toEqual([{ key: 'FREE', monthlyAnalysisLimit: 500, monthlyChatLimit: 20, chatRequiresEntitlement: true }, { key: 'PREMIUM', monthlyAnalysisLimit: 5000, monthlyChatLimit: 200, chatRequiresEntitlement: true }]);
     expect(JSON.stringify(response)).not.toContain('dailyAnalysisLimit'); expect(f.directory.list).not.toHaveBeenCalled(); expect(f.repository.countArticles).not.toHaveBeenCalled();
   });
-  it('catalog is a current static snapshot and does not claim per-feed history', () => {
-    const f = fixture(); expect(f.service.sources().data.historyAvailable).toBe(false); expect(f.service.sources().data.items).toHaveLength(2);
+  it('legacy catalog lists current entries and does not embed per-feed history', async () => {
+    const f = fixture(); expect((await f.service.sources()).data.historyAvailable).toBe(false); expect((await f.service.sources()).data.items).toHaveLength(2);
     expect(f.service.configurationRead().data).toEqual({ environment: 'local', aiEnabled: false, backgroundJobsEnabled: false, semanticMode: 'off' });
     expect(f.directory.list).not.toHaveBeenCalled(); expect(f.repository.countArticles).not.toHaveBeenCalled();
   });

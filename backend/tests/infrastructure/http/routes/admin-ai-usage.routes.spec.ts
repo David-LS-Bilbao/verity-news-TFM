@@ -59,11 +59,11 @@ describe('Administrative routes direct access', () => {
     expect((await request(app).post('/api/ingest/trigger').set('Authorization', 'Bearer reader-token')).status).toBe(403);
     expect(query).not.toHaveBeenCalled();
   });
-  it('permits an explicitly delegated ingestion trigger without publishing the cron secret', async () => {
+  it('retires unaudited bulk updates even for explicitly delegated users', async () => {
     vi.mocked(firebaseAuth.verifyIdToken).mockResolvedValue({uid:'admin-fixture',admin:true,adminCapabilities:['sources.sync']} as any);
     vi.mocked(firebaseAuth.getUser).mockResolvedValue({uid:'admin-fixture',disabled:false,customClaims:{admin:true,adminCapabilities:['sources.sync']}} as any);
-    expect((await request(app).post('/api/ingest/trigger').set('Authorization', 'Bearer signed-admin').send({ categories: ['general'] })).status).toBe(200);
-    expect(query).toHaveBeenCalledOnce();
+    expect((await request(app).post('/api/ingest/trigger').set('Authorization', 'Bearer signed-admin').send({ categories: ['general'] })).status).toBe(410);
+    expect(query).not.toHaveBeenCalled();
   });
   it('a read-only administrator cannot trigger global ingestion or batch AI',async()=>{
     expect((await request(app).post('/api/ingest/trigger').set('Authorization','Bearer signed-admin')).status).toBe(403);

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { createServer } from '../../src/infrastructure/http/server';
 import { prisma } from '../../src/infrastructure/database/prismaClient';
@@ -62,52 +62,41 @@ describe('Media Bias Atlas - Integration Tests', () => {
     expect(await snapshot()).toBe(before);
   });
 
-  it('2. POST /api/outlets -> should create a new outlet for the existing country', async () => {
-    const payload = {
-      countryCode: 'XX',
-      name: 'The Test Times',
-      websiteUrl: 'https://thetesttimes.example.com',
-    };
+  const create = (countryId: string, name: string) => request(app).post('/api/admin/feed-management')
+    .set('Authorization', 'Bearer fixture-admin-mba-writer').set('Idempotency-Key', randomUUID())
+    .send({ id: null, action: 'outlet', expectedVersion: null, reason: 'Prueba de integración', countryId,
+      name, websiteUrl: 'https://thetesttimes.example.com' });
 
-    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin-mba-writer').send(payload);
-
-    expect(res.status).toBe(201);
-    expect(res.body).toHaveProperty('id');
-    expect(res.body.name).toBe('The Test Times');
+  it('creates an audited outlet for the existing country', async () => {
+    const country = await prisma.country.findUniqueOrThrow({ where: { code: 'XX' } });
+    const res = await create(country.id, 'The Test Times');
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('COMPLETED');
   });
 
-  it('3. GET /api/countries/:code/outlets -> should list the newly created outlet', async () => {
+  it('lists the newly created outlet through the public reader', async () => {
     const res = await request(app).get('/api/countries/XX/outlets');
-
     expect(res.status).toBe(200);
-    expect(res.body).toBeInstanceOf(Array);
-    // There should be exactly 1, the one we just created
-    expect(res.body.length).toBe(1);
+    expect(res.body).toHaveLength(1);
     expect(res.body[0].name).toBe('The Test Times');
   });
 
-  it('4. POST /api/outlets -> should return 400 for invalid properties', async () => {
-    const invalidPayload = {
-      countryCode: 'X', // Invalid, must be 2 chars
-      name: 'T', // Invalid, must be at least 2 chars
-      websiteUrl: 'not-a-url', // Invalid
-    };
-
-    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin-mba-writer').send(invalidPayload);
-
+  it('rejects invalid properties before lookup', async () => {
+    const res = await create('X', 'T');
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Validation Error');
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('5. POST /api/outlets -> should return 404 if Country does not exist', async () => {
-    const payload = {
-      countryCode: 'ZZ', // Does not exist
-      name: 'Non Existent Times',
-    };
-
-    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin-mba-writer').send(payload);
-
+  it('returns 404 if country does not exist', async () => {
+    const res = await create(randomUUID(), 'Nonexistent Times');
     expect(res.status).toBe(404);
-    expect(res.body.message).toBe('Recurso no encontrado.');
+    expect(res.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('does not accept an unaudited legacy creation even from a writer', async () => {
+    const res = await request(app).post('/api/outlets').set('Authorization', 'Bearer fixture-admin-mba-writer')
+      .send({ countryCode: 'XX', name: 'Legacy' });
+    expect(res.status).toBe(410);
+    expect(await prisma.outlet.count({ where: { name: 'Legacy' } })).toBe(0);
   });
 });
