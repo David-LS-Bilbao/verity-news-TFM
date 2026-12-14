@@ -74,3 +74,7 @@ Activación real del primer propietario completada el 14 de diciembre de 2026 a 
 Tras la activación se creó una copia manual fijada, restaurada y verificada a las **17:16 Madrid**, que incluye la nueva auditoría PostgreSQL; no es una exportación ni una copia de recuperación de Firebase Auth. Evidencia local saneada en `tmp/admin-c/owner-backup.json`.
 
 Siguiente paquete: D (fuentes y MBA) en el orden acordado. Sin integración a la rama principal o despliegue por inferencia.
+
+## Corrección posterior a la revisión humana
+
+David detectó pérdida del detalle/formulario al recuperar foco de la ventana. Corregida y verificada con 663 pruebas frontend, tipos, build y navegador de escritorio/móvil emulado; véase [el informe específico](package-c-focus-fix.md). Propiedad protegida y autoridad por petición permanecen intactas.

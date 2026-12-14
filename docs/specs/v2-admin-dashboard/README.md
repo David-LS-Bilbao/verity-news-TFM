@@ -25,6 +25,7 @@ Unificar en `/admin` resumen, usuarios/accesos, planes/cuotas, noticias/RSS, MBA
 | [package-b-results.md](package-b-results.md) | Resultados técnicos, entorno y limitaciones de B. |
 | [package-c-contract.md](package-c-contract.md) | Contrato ejecutado de políticas, auditoría y mutaciones. |
 | [package-c-results.md](package-c-results.md) | Pruebas, migración conservadora y límites de C. |
+| [package-c-focus-fix.md](package-c-focus-fix.md) | Corrección UAT de pérdida de detalle/formulario al recuperar foco y regresiones. |
 | [AGENTS.md](AGENTS.md) | Reglas específicas para agentes. |
 
 Leer también [AGENTS raíz](../../../AGENTS.md), la [campaña V2](../v2-local-validation/README.md), [persistencia](../v2-local-validation/local-persistence.md), [Firebase](../v2-local-validation/firebase-local-auth.md), [D2](../../adrs/ADR-001-firebase-administrative-identity.md) y [deuda técnica](../verity-ecosystem/technical-debt.md).

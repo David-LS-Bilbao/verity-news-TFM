@@ -57,3 +57,27 @@ it('does not restore an old account permission from a delayed response', async (
   await act(async () => { resolve(reply(200, true)); });
   expect(result.current.isAdmin).toBe(false);
 });
+it('keeps the same verified identity mounted while focus is revalidated', async () => {
+  let resolve!: (value: unknown) => void;
+  fetchMock.mockResolvedValueOnce(reply(200, true)).mockReturnValueOnce(new Promise(done => { resolve = done; }));
+  const { result } = renderHook(useAdminAccess);
+  await waitFor(() => expect(result.current.isAdmin).toBe(true));
+  act(() => window.dispatchEvent(new Event('focus')));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  expect(result.current.isAdmin).toBe(true);
+  expect(result.current.pending).toBe(false);
+  await act(async () => { resolve(reply(200, true)); });
+  expect(result.current.isAdmin).toBe(true);
+});
+it.each([401, 403, 503])('denies the current identity when a background focus check returns %s', async status => {
+  let resolve!: (value: unknown) => void;
+  fetchMock.mockResolvedValueOnce(reply(200, true)).mockReturnValueOnce(new Promise(done => { resolve = done; }));
+  const { result } = renderHook(useAdminAccess);
+  await waitFor(() => expect(result.current.isAdmin).toBe(true));
+  act(() => window.dispatchEvent(new Event('focus')));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  expect(result.current.isAdmin).toBe(true);
+  await act(async () => { resolve(reply(status)); });
+  expect(result.current.isAdmin).toBe(false);
+  expect(result.current.status).toBe(status);
+});

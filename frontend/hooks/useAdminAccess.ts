@@ -32,7 +32,12 @@ export function useAdminAccess() {
     }
   }, [uid, loading]);
   const check = useCallback(() => {
-    setState({ uid, admin: false, pending: Boolean(uid) || loading });
+    // Focus revalidation must not unmount the same verified user's working form.
+    // This is a UI hint: every API still checks current authority before any effect.
+    // A denial/outage replaces this state, and UID/logout never reuse its permission.
+    setState(current => current.uid === uid && current.admin
+      ? current
+      : { uid, admin: false, pending: Boolean(uid) || loading });
     return verify();
   }, [uid, loading, verify]);
   useEffect(() => {
