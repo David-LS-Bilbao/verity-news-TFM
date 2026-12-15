@@ -105,3 +105,9 @@ A las 00:23 de Madrid se verificó la actualización del perfil persistente V2. 
 | MBA, 55435 | 8 | 8 | mba_feed_operations |
 
 Las huellas previas y posteriores coincidieron por tabla, excluida la tabla de migraciones de Prisma. La evidencia privada se conserva en admin-d-schema-upgrade.json. La [ingesta posterior](../v2-admin-dashboard/package-d-results.md) dejó 2.937 artículos de Verity al corte. La copia previa no contiene esas 246 noticias nuevas ni la auditoría posterior. Mantener el procedimiento habitual de copias y verificación. Si una ingesta queda pendiente tras una interrupción, comprobar su estado y efectos antes de repetirla.
+
+## Operaciones del panel local · 15 de diciembre de 2026
+
+En `/admin/system` se puede solicitar una copia manual y consultar el estado hasta su verificación. Se conserva fuera de la rotación diaria. La vista previa calcula candidatos y no borra noticias. Esperar al resultado de la tarea antes de apagar el gestor. Si queda en revisión, comprobar la última copia y sus comprobaciones antes de intervenir. Nunca volver a lanzar una operación incierta de forma automática.
+
+El registro de políticas y mantenimiento se conserva en `%LOCALAPPDATA%/VerityNewsV2/admin-operations-v1`, fuera de ambas bases. Las copias PostgreSQL no incluyen ese registro. Custodiarlo por separado con el gestor detenido. Ante corrupción, intención incompleta o bloqueo persistente, preservar el directorio y revisar en local. No eliminarlo para inicializar valores. Véase [operación y pruebas de E](../v2-admin-dashboard/package-e-results.md).

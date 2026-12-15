@@ -1,6 +1,6 @@
 # Dashboard administrativo de Verity V2
 
-Estado al 15 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D implementado en local. E y F pendientes. El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md) y [D](package-d-results.md).
+Estado al 15 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. F pendiente. El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
 
 - Rama de feature: `feature/v2-admin-dashboard`.
 - Rama de regreso: `v2/local-validation`.

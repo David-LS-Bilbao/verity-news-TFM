@@ -1,6 +1,6 @@
 # Especificación del dashboard administrativo V2
 
-Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). C implementa la extensión de autoridad y las acciones de acceso según [su contrato](package-c-contract.md) y [evidencia](package-c-results.md). La propiedad personal se activó por operación explícita el 14 de diciembre según el informe C. El [paquete D](package-d-contract.md) implementa fuentes y MBA. Quedan las acciones operativas de E y la verificación real TOTP.
+Fecha: 10 de diciembre de 2026. Propuesta aprobada; alcance completo de la feature. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`. B implementa navegación y consultas según [su contrato](package-b-contract.md) y [su evidencia](package-b-results.md). C implementa la extensión de autoridad y las acciones de acceso según [su contrato](package-c-contract.md) y [evidencia](package-c-results.md). La propiedad personal se activó por operación explícita el 14 de diciembre según el informe C. El [paquete D](package-d-contract.md) implementa fuentes y MBA. El [paquete E](package-e-results.md) incorpora políticas y mantenimiento local. Quedan la verificación real TOTP y F.
 
 ## Experiencia y alcance
 

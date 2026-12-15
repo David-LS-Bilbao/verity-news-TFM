@@ -54,11 +54,13 @@ Congelar DTO finales antes de cada paquete. Una carcasa que devuelve fixtures co
 | Sincronización sin IA | `POST /api/admin/sources/:id/sync` | sources.sync; lote enumerado, exclusión y límites. |
 | Catálogo/sync MBA | Rutas existentes ajustadas | Capacidad específica, igual control en acceso directo. |
 | Clasificar/analizar MBA | Rutas existentes ajustadas | mba.ai.request más guard/perfil/presupuesto; bloqueado offline. |
-| Ajuste permitido | `PATCH /api/admin/configuration/:key` | Owner, esquema/rango/expectedVersion/auditoría; sin claves libres. |
-| Pausa IA | `POST /api/admin/ai/pause` | Owner; no devuelve reservas/cancela gasto enviado. |
-| Solicitar copia | `POST /api/admin/operations/backup` | operations.backup.request; adaptador habilitado, destino fijo, lock completo. |
+| Lectura E | `GET /api/admin/operational-policy` | Administración vigente. Política local, versión y 50 operaciones recientes. |
+| Cuotas, pausa y vista previa | `POST /api/admin/operational-policy` | Propietario con autenticación reciente. Acciones `limits`, `pause` y `preview`. |
+| Solicitar copia | `POST /api/admin/operational-policy` | Acción `backup` para propietario o capacidad `operations.backup.request`. Destino fijo y exclusión hasta verificar. |
 
 Propuestas; sin SQL/shell/purge/restauración sobre activo/eliminación de usuarios o editor de prompts/modelos. El guard monetario manda antes del proveedor.
+
+E agrupa las operaciones en un único recurso del perfil persistente. El proxy Next usa `/api/internal/admin/operational-policy`. Para E, el identificador de seguimiento es `data.id` y el GET del mismo recurso ofrece el historial con el estado. Un 202 solo confirma recepción. Véase el [contrato concreto y sus límites](package-e-results.md).
 
 ## Operación durable
 

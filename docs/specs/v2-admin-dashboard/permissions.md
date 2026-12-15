@@ -29,7 +29,7 @@ Compartir nombres y comprobar paridad de política entre backends. Una bitácora
 | `mba.ai.request` clasificar/analizar | No | No | Sí, además guard IA | Sí, además guard IA |
 | `operations.backup.request` copia configurada | No | No | Sí, si adaptador listo | Sí, si adaptador listo |
 | Roles administrativos/delegaciones | No | No | No | Sí |
-| Políticas globales/versiones/pausa IA | No | No | No | Sí |
+| Cuotas, pausa IA y recálculo de la vista previa de retención | No | No | No | Sí, con autenticación de los últimos cinco minutos |
 | Alta/transferencia de propietario | No | No | No | Procedimiento privilegiado separado; sin UI inicial |
 | SQL/shell, secretos, purga, restore activo | No | No | No | No desde esta feature |
 

@@ -72,3 +72,12 @@ Evidencia en [package-c-results.md](package-c-results.md), base `f9ba3d3` y comm
 | ADM12 | Ronda automática de Verity y operación manual real auditada. MBA deduplicó 100 entradas en dos sincronizaciones reales en base desechable. Historial, límites, exclusión y claves de idempotencia probados. | Incorporar medios reales a la campaña de MBA y validar su calidad editorial. |
 | ADM14, ADM16 y ADM17 | Auditoría ampliada a fuentes, permisos, respuestas filtradas y Chromium de escritorio y móvil emulado. | Recuperación supervisada, pruebas de privacidad y matriz completa en E y F. |
 | ADM13, ADM15 y ADM18 | Fuera del cierre de D. | Políticas, operación, aceptación y reintegración local. |
+
+## Evidencia local de E · 15 de diciembre de 2026
+
+| Criterio | Evidencia | Pendiente |
+| --- | --- | --- |
+| ADM13 | Versiones, cuotas efectivas, conflictos, límites y permisos en pruebas aisladas. | Aceptación por el propietario sin alterar sus cuotas por defecto. |
+| ADM14 | Intención persistente, idempotencia, exclusión y tratamiento de incertidumbre. | Recuperación supervisada y revisión transversal en F. |
+| ADM15 | Pausa en ambos módulos con dobles, presupuesto inalterado, retención sin borrado. | [Resultados y límites de la copia local](package-e-results.md). |
+| ADM16–ADM18 | Validación parcial de escritorio y móvil emulado. | Matriz completa y reintegración tras revisión en F. |
