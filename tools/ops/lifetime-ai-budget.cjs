@@ -13,7 +13,11 @@ const VERITY_GROUNDED_RESERVATION_MICROS_EUR = 250000;
 const HASH = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function unavailable() { const error = new Error('IA no disponible por presupuesto global'); error.code = 'AI_BUDGET_UNAVAILABLE'; return error; }
 
+function checkPause() {
+  if (process.env.VERITY_LOCAL_PERSISTENT === 'true') require('../local/admin-operations.cjs').requireDispatch();
+}
 function verifiedBudget(open = guard.openBudget) {
+  checkPause();
   const budget = open();
   const status = budget.inspect();
   if (status.authorizationId !== guard.AUTHORIZATION_ID || status.capMicrosEUR !== 4000000 ||
@@ -38,7 +42,7 @@ async function dispatchMbaGemini(input, request, dependencies = {}) {
   const requestHash = HASH({ model: input.model, prompt: input.prompt, maxOutputTokens: 2000 });
   let entered = false;
   try { return await budget.dispatch({ attemptId: 'mba-gemini:' + randomUUID(), planHash, requestHash,
-    reservationMicrosEUR: MBA_GEMINI_RESERVATION_MICROS_EUR }, () => { entered = true; return request(); }); }
+    reservationMicrosEUR: MBA_GEMINI_RESERVATION_MICROS_EUR }, () => { checkPause(); entered = true; return request(); }); }
   catch (error) { if (!entered) throw unavailable(); throw error; }
 }
 
@@ -63,7 +67,7 @@ async function dispatchVerityFlash(input, request, dependencies = {}) {
   const requestHash = HASH({ model: input.model, payload: input.payload, grounding: input.grounding });
   let entered = false;
   try { return await budget.dispatch({ attemptId: 'verity-gemini:' + randomUUID(), planHash, requestHash,
-    reservationMicrosEUR }, () => { entered = true; return request(); }); }
+    reservationMicrosEUR }, () => { checkPause(); entered = true; return request(); }); }
   catch (error) { if (!entered) throw unavailable(); throw error; }
 }
 

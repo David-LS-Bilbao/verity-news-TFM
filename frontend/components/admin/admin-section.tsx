@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { OperationalControls } from './operational-controls';
 import { FeedManagement } from './feed-management';
 import Link from 'next/link';
 import { useAdminRead } from '@/hooks/useAdminRead';
@@ -89,7 +90,7 @@ function OverviewSection() {
 function UsersSection() { return <AdminUserManagement />; }
 function PlansSection() {
   const read = useAdminRead<AdminPolicies>('/api/internal/admin/access-policies');
-  return <><Heading title="Planes y límites">Límites actuales del producto, en modo consulta.</Heading><ReadPanel state={read}>{data => <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2">{data.plans.map(plan => <article key={plan.key} className={`${panelClass} space-y-2`}><h3 className="text-lg font-semibold">{plan.key}</h3><p>{new Intl.NumberFormat('es-ES').format(plan.monthlyAnalysisLimit)} análisis al mes</p><p>{new Intl.NumberFormat('es-ES').format(plan.monthlyChatLimit)} mensajes al mes</p></article>)}</div><p className="text-sm">La cuota es un máximo mensual: el chat requiere un plan o permiso funcional compatible. La administración no concede suscripción.</p><p className="text-xs text-zinc-500">La edición todavía no está disponible. Esta consulta conserva el consumo y el presupuesto.</p></div>}</ReadPanel></>;
+  return <><Heading title="Planes y límites">Cuotas mensuales vigentes por plan.</Heading><ReadPanel state={read}>{data => <div className="space-y-4"><div className="grid gap-3 sm:grid-cols-2">{data.plans.map(plan => <article key={plan.key} className={`${panelClass} space-y-2`}><h3 className="text-lg font-semibold">{plan.key}</h3><p>{new Intl.NumberFormat('es-ES').format(plan.monthlyAnalysisLimit)} análisis al mes</p><p>{new Intl.NumberFormat('es-ES').format(plan.monthlyChatLimit)} mensajes al mes</p></article>)}</div><p className="text-sm">La cuota es un máximo mensual: el chat requiere un plan o permiso funcional compatible. La administración no concede suscripción.</p></div>}</ReadPanel><OperationalControls scope="limits" refresh={read.reload} /></>;
 }
 function SourcesSection() {
   const overview = useAdminDashboard();
@@ -119,22 +120,22 @@ function SystemSection() {
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[
       ['usedBytes', 'Datos PostgreSQL conjuntos'], ['databaseBudgetBytes', 'Presupuesto lógico'], ['remainingBytes', 'Margen del presupuesto'],
       ['freeSystemBytes', 'Espacio libre del sistema'], ['freeBackupBytes', 'Espacio libre de copias'], ['minFreeBytes', 'Margen mínimo libre'],
-      ['backupBytes', 'Tamaño de copias'], ['backupVerifiedAt', 'Última copia verificada'], ['retentionEligibleArticles', 'Noticias candidatas a retención'],
+      ['backupBytes', 'Tamaño de copias'], ['backupVerifiedAt', 'Última copia verificada'], ['retentionEligibleArticles', 'Noticias candidatas a retención'], ['protectedFavorites', 'Noticias antiguas con favoritos protegidas'], ['previewCutoff', 'Fecha de corte de la vista previa'],
       ['newsRetentionDays', 'Antigüedad de retención (días)'], ['dailyCopies', 'Copias diarias configuradas'], ['weeklyCopies', 'Copias semanales configuradas'],
     ].map(([key, label]) => <MetricCard key={key} label={label} metric={data.local.metrics[key]} />)}</div>
-    <p className={`${panelClass} text-sm`}>No se borran noticias ni se restaura sobre la base activa desde esta pantalla. Las copias locales no sustituyen una copia externa al PC. Las acciones de mantenimiento todavía no están disponibles en esta pantalla.</p>
-  </div>}</ReadPanel></>;
+    <p className={`${panelClass} text-sm`}>No se borran noticias ni se restaura sobre la base activa desde esta pantalla. Las copias locales no sustituyen una copia externa al PC. Aviso al 70 %, revisión al 85 % y bloqueo al 95 % o con menos de 5 GiB libres.</p>
+  </div>}</ReadPanel><OperationalControls scope="system" /></>;
 }
-function SecuritySection() { return <AdminAuditSection />; }
+function SecuritySection() { return <><AdminAuditSection /><OperationalControls scope="history" /></>; }
 function ConfigurationSection() {
   const read = useAdminRead<AdminConfiguration>('/api/internal/admin/configuration');
   const enabled = (value: boolean | null) => value === true ? 'Activado' : value === false ? 'Desactivado' : 'No disponible';
-  return <><Heading title="Configuración">Valores efectivos admitidos para consulta; no muestra claves o variables privadas.</Heading><ReadPanel state={read}>{data => <div className={`${panelClass} space-y-4`}><dl className="grid gap-4 sm:grid-cols-2">
+  return <><Heading title="Configuración">Configuración efectiva y control de uso de IA.</Heading><ReadPanel state={read}>{data => <div className={`${panelClass} space-y-4`}><dl className="grid gap-4 sm:grid-cols-2">
     <div><dt className="text-sm text-zinc-500">Entorno</dt><dd>{environmentText[data.environment]}</dd></div>
     <div><dt className="text-sm text-zinc-500">IA compartida</dt><dd>{enabled(data.aiEnabled)}</dd></div>
     <div><dt className="text-sm text-zinc-500">Tareas de fondo generales</dt><dd>{enabled(data.backgroundJobsEnabled)}</dd></div>
     <div><dt className="text-sm text-zinc-500">Modo semántico</dt><dd>{({ off: 'Desactivado', parallel: 'Búsqueda semántica paralela', qualified: 'Búsqueda semántica validada', legacy: 'Configuración heredada' } as Record<string, string>)[data.semanticMode] ?? 'No disponible'}</dd></div>
-    </dl><p className="text-sm">Los modelos y versiones registrados se consultan en AI Observer. La edición de configuración todavía no está disponible. Los cambios de modelos o instrucciones de IA requieren una validación previa.</p><Link className="inline-flex min-h-11 items-center text-blue-700 dark:text-blue-300" href="/admin/ai-usage">Ver versiones en AI Observer</Link></div>}</ReadPanel></>;
+    </dl><p className="text-sm">Los modelos y versiones registrados se consultan en AI Observer. Los cambios de modelos o instrucciones de IA requieren una validación previa.</p><Link className="inline-flex min-h-11 items-center text-blue-700 dark:text-blue-300" href="/admin/ai-usage">Ver versiones en AI Observer</Link></div>}</ReadPanel><OperationalControls scope="pause" /></>;
 }
 
 export function AdminSection({ section }: { section: AdminSectionName }) {
@@ -142,11 +143,11 @@ export function AdminSection({ section }: { section: AdminSectionName }) {
   switch (section) {
     case 'overview': return <OverviewSection />;
     case 'users': return <UsersSection key={uid} />;
-    case 'plans': return <PlansSection />;
+    case 'plans': return <PlansSection key={uid} />;
     case 'sources': return <SourcesSection key={uid} />;
     case 'mba': return <MbaSection key={uid} />;
-    case 'system': return <SystemSection />;
-    case 'security': return <SecuritySection />;
-    case 'configuration': return <ConfigurationSection />;
+    case 'system': return <SystemSection key={uid} />;
+    case 'security': return <SecuritySection key={uid} />;
+    case 'configuration': return <ConfigurationSection key={uid} />;
   }
 }

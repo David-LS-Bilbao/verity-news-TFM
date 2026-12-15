@@ -25,7 +25,9 @@ function nextCursor(token: string | undefined): string | null {
 export class AdminDashboardService {
   constructor(private readonly repository: AdminReadRepository, private readonly directory: AdminDirectory,
     private readonly catalog: () => AdminFeed[] | Promise<AdminFeed[]>, private readonly configuration: () => AdminConfiguration,
-    private readonly clock: () => Date = () => new Date()) {}
+    private readonly clock: () => Date = () => new Date(),
+    private readonly planSource: () => {version:string} & Record<'FREE'|'PRO',{monthlyAnalysisLimit:number;monthlyChatLimit:number}>
+      = () => ({version:'monthly-constants/v1',...USER_PLANS})) {}
 
   private envelope<T>(data: T, partial = false): AdminEnvelope<T> {
     return { success: true, data, meta: { schemaVersion: 'verity-admin/v1', observedAt: this.clock().toISOString(),
@@ -84,9 +86,10 @@ export class AdminDashboardService {
   }
 
   accessPolicies() {
-    return this.envelope({ version: 'monthly-constants/v1', plans: [
-      { key: 'FREE' as const, monthlyAnalysisLimit: USER_PLANS.FREE.monthlyAnalysisLimit, monthlyChatLimit: USER_PLANS.FREE.monthlyChatLimit, chatRequiresEntitlement: true as const },
-      { key: 'PREMIUM' as const, monthlyAnalysisLimit: USER_PLANS.PRO.monthlyAnalysisLimit, monthlyChatLimit: USER_PLANS.PRO.monthlyChatLimit, chatRequiresEntitlement: true as const },
+    const plans=this.planSource();
+    return this.envelope({ version: plans.version, plans: [
+      { key: 'FREE' as const, monthlyAnalysisLimit: plans.FREE.monthlyAnalysisLimit, monthlyChatLimit: plans.FREE.monthlyChatLimit, chatRequiresEntitlement: true as const },
+      { key: 'PREMIUM' as const, monthlyAnalysisLimit: plans.PRO.monthlyAnalysisLimit, monthlyChatLimit: plans.PRO.monthlyChatLimit, chatRequiresEntitlement: true as const },
     ] });
   }
   async sources() { return this.envelope({ items: await this.catalog(), historyAvailable: false as const }); }

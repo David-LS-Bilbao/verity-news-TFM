@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { QuotaService } from '../../domain/services/quota.service';
 import { DomainError, UnauthorizedError, ValidationError } from '../../domain/errors/domain.error';
-import { USER_PLANS } from '../../config/constants';
+import { operationalPlans } from '../admin/operational-plans';
 import { getPrismaClient } from '../persistence/prisma.client';
 import { effectiveProfileAccess } from '../admin/effective-profile';
 
@@ -92,7 +92,7 @@ export async function reserveMonthlyUsage(userId: string, resource: UsageResourc
     const usageBefore = { articlesAnalyzed: count(stats, 'articlesAnalyzed'), chatMessages: count(stats, 'chatMessages'), searchesPerformed: count(stats, 'searchesPerformed') };
     const preferences = object(user.preferences) ? user.preferences : {};
     const entitlements = object(preferences.entitlements) ? preferences.entitlements : {};
-    const quota = new QuotaService();
+    const quota = new QuotaService(operationalPlans);
     const actor = { id: user.id, subscriptionPlan: user.subscriptionPlan, usageStats: usageBefore, entitlements: { deepAnalysis: entitlements.deepAnalysis === true } };
     if (resource === 'chat') quota.canAccessChat(actor);
     quota.verifyQuota(actor, resource);
@@ -133,7 +133,7 @@ export async function rolloverMonthlyUsage(userId: string, now = new Date(), cli
 }
 export async function personalMonthlyUsage(userId: string, now = new Date(), client?: PrismaClient) {
   return locked(userId, now, (user, stats, state) => {
-    const plan = USER_PLANS[user.subscriptionPlan === 'PREMIUM' ? 'PRO' : 'FREE'];
+    const plan = operationalPlans()[user.subscriptionPlan === 'PREMIUM' ? 'PRO' : 'FREE'];
     const quota = (resource: UsageResource, limit: number) => {
       const used = count(stats, resource === 'analysis' ? 'articlesAnalyzed' : 'chatMessages');
       const pending = Object.values(state.reservations).filter(entry => entry.resource === resource && entry.state === 'reserved').length;

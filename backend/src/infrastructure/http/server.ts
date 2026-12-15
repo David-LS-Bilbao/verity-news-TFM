@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import * as Sentry from '@sentry/node'; // Sprint 15: Sentry integration (v8+ API)
 import { DependencyContainer } from '../config/dependencies';
+import { operationalRoutes } from './routes/operational-policy.routes';
 import { createFeedRoutes } from './routes/feed-management.routes';
 import { FeedStore, type Dispatch } from '../admin/feeds.store';
 import { createIngestRoutes } from './routes/ingest.routes';
@@ -96,6 +97,10 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
   });
   app.use('/api/admin/ai-usage', createAdminAiUsageRoutes(container.adminAiUsageController));
   app.use('/api/admin', createAdminAccessRoutes(overrides.adminAccessController ?? createAdminAccessController(firebaseAuth)));
+  app.use('/api/admin/operational-policy', operationalRoutes(async () => {
+    const rows = await container.prisma.$queryRaw<{ ready:boolean }[]>`SELECT active_operation_id IS NULL AS ready FROM admin_authority_state WHERE id='global'`;
+    return rows.length === 1 && rows[0]?.ready === true;
+  }));
   app.use('/api/admin/feed-management', createFeedRoutes(new FeedStore(container.prisma, overrides.syncFeed)));
   app.use('/api/admin', createAdminDashboardRoutes(overrides.adminDashboardController ?? createAdminDashboardController(container.prisma)));
   app.use('/api/analyze', createAnalyzeRoutes(container.analyzeController));

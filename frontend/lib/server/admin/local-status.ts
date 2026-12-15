@@ -38,7 +38,7 @@ export async function readLocalAdminStatus(dependencies: Dependencies = {}): Pro
   const definitions: Array<[string, AdminMetric['unit']]> = [
     ['databaseBudgetBytes','bytes'],['usedBytes','bytes'],['remainingBytes','bytes'],['backupBytes','bytes'],
     ['freeSystemBytes','bytes'],['freeBackupBytes','bytes'],['minFreeBytes','bytes'],['newsRetentionDays','count'],
-    ['dailyCopies','count'],['weeklyCopies','count'],['backupVerifiedAt','datetime'],['retentionEligibleArticles','count'],
+    ['dailyCopies','count'],['weeklyCopies','count'],['backupVerifiedAt','datetime'],['retentionEligibleArticles','count'],['protectedFavorites','count'],['previewCutoff','datetime'],
     ['budgetCapMicrosEUR','microEUR'],['budgetReservedMicrosEUR','microEUR'],['budgetRemainingMicrosEUR','microEUR'],
   ];
   for (const [key, unit] of definitions) metrics[key] = { value:null, unit, state:'unavailable', source:'local.monitor', asOf:null };
@@ -68,6 +68,8 @@ export async function readLocalAdminStatus(dependencies: Dependencies = {}): Pro
   }
   if (backup?.verified === true) put('backupVerifiedAt',backup.createdAt,freshness(backup.createdAt,now,26*3_600_000),backup.createdAt);
   if (preview?.profile === PROFILE && preview.mode === 'preview') {
+    put('protectedFavorites',preview.protectedFavorites,freshness(preview.reference,now,26*3_600_000),preview.reference);
+    put('previewCutoff',preview.cutoff,freshness(preview.reference,now,26*3_600_000),preview.reference);
     result.retentionMode = 'preview'; put('retentionEligibleArticles',preview.eligibleArticles,freshness(preview.reference,now,26*3_600_000),preview.reference);
   }
   if (budget?.version === 'verity-admin-budget-snapshot/v1' && budget.profile === PROFILE && budget.state === 'available'

@@ -19,7 +19,9 @@ export interface User {
   } | null;
 }
 
+type PlanLimits = Record<'FREE'|'PRO', { monthlyAnalysisLimit:number; monthlyChatLimit:number }>;
 export class QuotaService {
+  constructor(private readonly plans: () => PlanLimits = () => USER_PLANS) {}
   /**
    * Chat access gate shared by article/general chat endpoints.
    *
@@ -52,7 +54,7 @@ export class QuotaService {
     };
 
     const mappedPlan = planMapping[user.subscriptionPlan] || 'FREE';
-    const planConfig = USER_PLANS[mappedPlan];
+    const planConfig = this.plans()[mappedPlan];
 
     const usageStats = user.usageStats || {};
 

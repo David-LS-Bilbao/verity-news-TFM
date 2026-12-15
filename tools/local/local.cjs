@@ -21,6 +21,8 @@ async function start(inherited=process.env){
  const config=require('../firebase/validate.cjs').configuration(inherited);if(config.projectId!=='verity-news-staging-768c7')throw Error('Firebase staging required');
  const publicValues=require('../firebase/browser.cjs').publicConfiguration(config,readJson(path.join(ROOT,'tmp/firebase-browser/web-config.json')));
  const session=crypto.randomUUID(),env=runtime.environments(inherited,config,publicValues,crypto.randomBytes(32).toString('hex'),privateConfig,session),servers=[];
+ const adminOperations=require('./admin-operations.cjs');
+ adminOperations.store(location.root).init();
  const base={profile:settings.PROFILE,project:settings.PROJECT,session,pid:process.pid,origin:APP,access:CONTROL,ai:'provider disabled',identities:privateConfig.identities.map(({uid,email,displayName})=>({uid,email,displayName}))};
  let stage='databases',control,timer,stopping=false,maintenanceRunning=false,maintenancePromise;
  const status=value=>safeWrite(location.session,{...base,stage,ready:false,...value});
@@ -44,6 +46,7 @@ async function start(inherited=process.env){
    const lastFile=path.join(location.root,'backup-last.json'),last=fs.existsSync(lastFile)?readJson(lastFile):null;
    if(!last||Date.now()-Date.parse(last.createdAt)>24*3600000){const copied=await require('./verify.cjs').takeBackup(maintenanceEnv,{kind:'daily'});safeWrite(lastFile,{...copied,createdAt:new Date().toISOString()});}
    const weeklyFile=path.join(location.root,'backup-weekly-last.json');if(!fs.existsSync(weeklyFile)||Date.now()-Date.parse(readJson(weeklyFile).createdAt)>7*24*3600000){const copied=await require('./verify.cjs').takeBackup(maintenanceEnv,{kind:'weekly'});safeWrite(weeklyFile,{...copied,createdAt:new Date().toISOString()});}
+   if(stage==='ready' && !stopping)await adminOperations.runMaintenance(location.root,session,maintenanceEnv);
    if(space.canIngest===false)console.error(JSON.stringify({event:'local-storage-ingestion-blocked',detailsFile:location.status}));
   }catch{safeWrite(path.join(location.root,'maintenance-alert.json'),{profile:settings.PROFILE,at:new Date().toISOString(),alert:'local_maintenance_failed',privateValuesLogged:false});console.error(JSON.stringify({event:'local-maintenance-failed',privateValuesLogged:false}));}
   finally{maintenanceRunning=false;}

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
+import { operationalPlans } from './operational-plans';
 import { effectiveFeeds } from './feeds.store';
 import { AdminDashboardService } from '../../application/admin/admin-dashboard.service';
 import type { AdminConfiguration, AdminEnvironment } from '../../application/admin/admin-dashboard.types';
@@ -21,5 +22,5 @@ export function readAdminConfiguration(env: NodeJS.ProcessEnv = process.env): Ad
 export function createAdminDashboardController(prisma: PrismaClient) {
   const catalog = async () => (await effectiveFeeds(prisma)).filter(feed => feed.active)
     .map(({ id, category, url, name }) => ({ id, category, url, publisher: name }));
-  return new AdminDashboardController(new AdminDashboardService(new PrismaAdminReader(prisma), new FirebaseAdminReader(firebaseAuth), catalog, () => readAdminConfiguration()));
+  return new AdminDashboardController(new AdminDashboardService(new PrismaAdminReader(prisma), new FirebaseAdminReader(firebaseAuth), catalog, () => readAdminConfiguration(), undefined, operationalPlans));
 }

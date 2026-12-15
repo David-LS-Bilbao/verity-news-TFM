@@ -1,3 +1,4 @@
+import { operationalPlans } from '../admin/operational-plans';
 import { effectiveFeeds } from '../admin/feeds.store';
 import { EnsureNewsFreshnessUseCase } from '../../application/use-cases/ensure-news-freshness.usecase';
 import { NewsRefreshController } from '../http/controllers/news-refresh.controller';
@@ -115,7 +116,7 @@ export class DependencyContainer {
     const semantic = createSemanticRuntime(this.prisma, startupPolicy.aiEnabled);
 
     // Domain Services
-    const quotaService = new QuotaService();
+    const quotaService = new QuotaService(operationalPlans);
 
     const analyzeArticleUseCase = new AnalyzeArticleUseCase(
       this.newsRepository,
