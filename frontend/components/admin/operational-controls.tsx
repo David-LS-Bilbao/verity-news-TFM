@@ -68,19 +68,31 @@ export function OperationalControls({scope,refresh}:{scope:Scope;refresh?:()=>vo
   const canEdit=edit?.action==='backup'?backup:owner;
   const running=data?.history.find(e=>e.status==='PENDING'||e.status==='RUNNING');
   const reload=read.reload;
+  const follow=useRef(false);
+  const failures=useRef(0);
   useEffect(()=>()=>{pending.current?.abort();pending.current=null;},[uid,scope]);
   useEffect(()=>{if(draft)review.current?.focus();},[draft]);
   useEffect(()=>{
-    if(!running || edit)return;
-    const timer=setTimeout(()=>reload(),7000);
+    if(edit || read.loading || !allowed || uid!==user?.uid)return;
+    if(data){
+      follow.current=!!running;
+      failures.current=0;
+    }
+    if(!follow.current || failures.current>=3 ||
+      (!data && read.status!==undefined && read.status<500))return;
+    // Poll only reads. A temporary outage must never resubmit a maintenance command.
+    const timer=setTimeout(()=>{
+      if(!data)failures.current++;
+      reload();
+    },data?7000:10000);
     return ()=>clearTimeout(timer);
-  },[running,edit,reload]);
+  },[running,edit,reload,data,read.loading,read.status,allowed,uid,user?.uid]);
   const final=receipt && data?.history.find(e=>e.id===receipt.id);
   const finished=final?.status==='COMPLETED' && (receipt?.status==='PENDING'||receipt?.status==='RUNNING');
   const refreshDashboard=dashboard.reload;
   useEffect(()=>{if(finished)refreshDashboard();},[finished,refreshDashboard]);
   if(!allowed || !uid || uid!==user?.uid) return null;
-  if(!data)return <div className={box}>{read.loading?'Consultando política local…':'Política local no disponible.'}
+  if(!data)return <div className={box}>{read.loading?'Consultando política local…':(receipt?.status==='PENDING'||receipt?.status==='RUNNING')?'No se ha podido confirmar el estado. Vuelve a consultar antes de repetir la operación.':'Política local no disponible.'}
     {!read.loading && <button className={button} type="button" onClick={reload}>Volver a consultar política</button>}</div>;
   if(scope==='history')return <History items={data.history}/>;
   function start(action:Command['action']) {
@@ -124,11 +136,14 @@ export function OperationalControls({scope,refresh}:{scope:Scope;refresh?:()=>vo
       }
       const result=reply?.data as Operation;
       if(!reply?.success || !result?.id || result.actorUid!==uid || result.action!==draft.command.action || !Object.hasOwn(statuses,result.status))throw Error();
+      follow.current=result.status==='PENDING'||result.status==='RUNNING';
+      failures.current=0;
       setReceipt(result);setEdit(null);setDraft(null);reload();refresh?.();dashboard.reload();
     }catch{if(pending.current===ctrl)setError(uncertain);}
     finally{clearTimeout(timeout);if(pending.current===ctrl){pending.current=null;setBusy(false);}}
   }
-  const last=final??receipt??running;
+  const latestMaintenance=scope==='system' ? data.history.find(e=>e.action==='backup'||e.action==='preview') : undefined;
+  const last=final??receipt??running??latestMaintenance;
   const blocked=data.history.some(e=>['REVIEW','RUNNING','PENDING'].includes(e.status));
   return <div className="space-y-4">
     <section className={box} aria-label="Controles de operación">

@@ -5,7 +5,7 @@ import {OperationalControls} from '@/components/admin/operational-controls';
 import {limits} from '@/lib/admin/operational-policy';
 vi.mock('@/context/AuthContext',()=>({useAuth:()=>({user:{uid:'actor'},getToken:async()=>'token'})}));
 const result=(data:unknown,status=200)=>Response.json({success:true,data,meta:{schemaVersion:'verity-admin/v1'}},{status});
-function setup(scope:'pause'|'limits'|'system',owner=true,stale=false) {
+function setup(scope:'pause'|'limits'|'system',owner=true,stale=false,read?:()=>Response) {
   const post=vi.fn();
   const authority={uid:'actor',owner,reauthenticationRequired:stale,writesAvailable:true,capabilities:['operations.backup.request']};
   const policy={...limits,paused:false};
@@ -15,6 +15,7 @@ function setup(scope:'pause'|'limits'|'system',owner=true,stale=false) {
       post(init);const cmd=JSON.parse(String(init.body));
       return result({...cmd,id:'ref',actorUid:'actor',status:'COMPLETED'});
     }
+    if(read)return read();
     return result({history:[],policy,version:3,defaults:policy,changedAt:null});
   });
   vi.stubGlobal('fetch',fetcher);
@@ -26,6 +27,28 @@ const click=async(name:string)=>fireEvent.click(await screen.findByRole('button'
 function reason(){fireEvent.change(screen.getByLabelText('Motivo de la operación'),{target:{value:'Revisión de prueba local'}});}
 afterEach(()=>vi.unstubAllGlobals());
 describe('operational controls',()=>{
+  it('shows the last verified result when returning to system without submitting a new request',async()=>{
+    const post=setup('system',false,false,()=>result({policy:{...limits,paused:false},version:0,
+      history:[{id:'ref123',action:'backup',status:'COMPLETED',startedAt:'2026-12-15T00:00:00Z'}]}));
+    expect(await screen.findByRole('status')).toHaveTextContent('Copia verificada · Completada · ref123');
+    expect(post).not.toHaveBeenCalled();
+  });
+  it('recovers a temporary status failure without posting another request',async()=>{
+    let calls=0;
+    const timer=globalThis.setTimeout;
+    const spy=vi.spyOn(globalThis,'setTimeout').mockImplementation(((fn:()=>void,delay?:number,...args:unknown[])=>
+      timer(fn,delay===7000||delay===10000?15:delay,...args)) as typeof setTimeout);
+    try {
+      const post=setup('system',false,false,()=>{
+        if(++calls===2)return result(null,503);
+        return result({policy:{...limits,paused:false},version:0,
+          history:[{id:'ref234',action:'backup',status:calls===1?'RUNNING':'COMPLETED',startedAt:'2026-12-15T00:00:00Z'}]});
+      });
+      await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('Copia verificada · Completada · ref234'));
+      expect(calls).toBe(3);
+      expect(post).not.toHaveBeenCalled();
+    } finally {spy.mockRestore();}
+  });
   it('reviews a quota change before one submission and binds version and reason',async()=>{
     const post=setup('limits');
     await click('Editar cuotas');
