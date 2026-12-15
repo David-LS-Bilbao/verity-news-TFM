@@ -18,6 +18,7 @@ Registro actualizado: 2026-11-30. Hito 3 permanece cerrado técnicamente según 
 | TD-ADM-001 | Abierta, P2; delegación denegada mientras falte TOTP | Verificar enrolamiento y prueba real TOTP antes de delegación administrativa amplia. | ADM C/F, entorno controlado; sin activar SMS/facturación por inferencia. |
 | TD-ADM-002 | Abierta, P2; escrituras fallan cerradas | Preparar recuperación privilegiada auditada de una operación incierta sin repetir SDK o borrar intención. | Antes de habilitación operativa amplia; nunca liberar barrera por antigüedad. |
 | TD-RSS-001 | Cierre técnico local con corpus estable, 9 de diciembre | Repetir regresión sobre la candidata final. | Desarrollo Verity; evidencia en fase 2. |
+| TD-RSS-003 | Abierta, 15 de diciembre de 2026 | Descubrimiento asistido de RSS fuera de catálogo en Verity y MBA. | Al habilitar la IA en la campaña local, antes de liberar la búsqueda asistida. |
 | TD-RSS-002 | Pendiente, validación de concurrencia | Acreditar continuidad si cambia el catálogo entre páginas. | Desarrollo Verity; diseño y ensayo en fase 8. |
 
 ## TD-RAG-001 — contadores del proveedor
@@ -41,6 +42,15 @@ Cierre: modelo soportado elegido con evaluación y referencia revisada; espacio 
 Detectada por revisión de código el 9 de diciembre de 2026 durante la corrección de pertenencias múltiples. `findAll` intercala fuentes solo en `offset=0` y utiliza orden cronológico normal en páginas posteriores. Ese cambio de secuencia puede repetir noticias y omitir otras aunque el frontend descarte IDs duplicados. La nueva unión Ciencia/Tecnología utiliza un orden estable y tiene evidencia de páginas sin intersección; las vistas generales conservan la estrategia previa y necesitan su propia reproducción y corrección.
 
 Cierre técnico local acreditado: secuencia SQL única antes de paginar; 146 noticias de cuatro medios con empates, tamaños 7/20/37/100 y cobertura completa; Local y favoritos A/B comprobados en PostgreSQL/controlador. La sesión de 117 noticias pasó de diez repeticiones/omisiones a cero, confirmadas por API y desplazamiento infinito en escritorio y móvil. 1.816 pruebas unitarias, tipos y regresión de categorías superados. Datos y cuentas preservados. La evidencia y sus límites están en el [avance de fase 2](../v2-local-validation/phase2-progress.md). Pendiente repetir sobre el SHA final de la candidata.
+
+## TD-RSS-003 — descubrimiento asistido de medios fuera de catálogo
+
+David solicita retomarlo al activar la IA. La [búsqueda de D](../v2-admin-dashboard/package-d-contract.md#buscar-un-rss-por-nombre) sigue en modo catálogo. Activar un proveedor o disponer de saldo no autoriza automáticamente una consulta.
+
+- Cuando falten resultados, ofrecer una acción explícita de búsqueda con IA por nombre o dominio, compartida entre el menú lateral, el explorador y administración. No enviar ubicación, credenciales ni datos de cuenta. Mantener el camino sin IA y el alta manual.
+- Comprobar permiso, cuota, pausa y reserva previa dentro de los 4 EUR acumulados. Registrar modelo, versión, coste y resultado saneado en Observer. Tratar entrada y salida como datos no confiables. No dar al modelo acceso de red libre.
+- Verificar la atribución al medio y validar la URL propuesta con el lector protegido, incluyendo DNS, redirecciones, tamaño y formato RSS/Atom. No reintroducir fuentes pausadas, duplicadas o sustituidas. Exigir selección del lector o confirmación administrativa auditada según destino.
+- Cierre con casos de medio ausente, homónimos, propuesta inventada, inyección de instrucciones, URL interna, duplicado, IA apagada, pausa, falta de saldo y error del proveedor. Conservar evidencia de coste, aciertos y abstenciones. No confundir una propuesta con una fuente verificada.
 
 ## TD-RSS-002 — continuidad durante cambios del catálogo
 
