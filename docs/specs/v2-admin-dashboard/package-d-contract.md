@@ -11,6 +11,20 @@
 5. En **Historial de ingesta** se muestran fecha de inicio y fin, duración, entradas y estado. **Auditoría** conserva el operador, destino, motivo y referencia. **Actualizar datos** vuelve a leer los resultados sin lanzar una ingesta. Los horarios de la interfaz corresponden a Madrid.
 6. Si la pantalla informa de un conflicto, vuelve a consultar el catálogo antes de editar. Ante un resultado incierto, consulta primero la auditoría. Un reintento idéntico desde la misma propuesta conserva la clave. Tras recargar la página se pierde la memoria del intento. No fuerces otra sincronización si la anterior sigue pendiente.
 
+## Buscar un RSS por nombre
+
+La versión anterior de Verity llamaba a Gemini al escribir un nombre, comprobaba que la respuesta tuviera formato de URL y la añadía al navegador. Con IA desactivada esa llamada generaba un error 500 incluso para medios conocidos. El filtro original de MBA solo consultaba los medios registrados.
+
+- **Inicio → Fuentes RSS**. Con sesión iniciada, escribe el nombre o dominio y pulsa **Buscar** o Intro. Se ofrecen direcciones por sección. Elige una para añadirla o reactivarla en este navegador. Una URL activa se indica como tal. Estas preferencias no cambian la ingesta común.
+- **Administración → MBA → Medios o Fuentes RSS**. Al escribir se filtra la lista local. **Buscar RSS** o Intro consulta el directorio completo. Para un medio nuevo, usa **Crear medio**, verifica país, nombre y web, indica el motivo y confirma. Vuelve al resultado elegido y pulsa **Usar este RSS**. Revisa medio, categoría y URL antes de confirmar la fuente por separado. También se puede elegir un medio existente manualmente. Esta consulta está disponible igualmente en la administración de fuentes de Verity.
+- **Explorador de medios**. Al iniciar sesión se puede buscar un RSS sin seleccionar país. Los resultados del directorio son independientes de los perfiles registrados. La visita de invitados conserva la consulta pública por país y el acceso a la ficha de cada medio.
+
+El buscador por nombre usa POST /api/sources/discover con autenticación y catalogOnly=true. Comprueba el catálogo efectivo de Verity y un directorio estático de 185 referencias públicas, con solapamientos, recopiladas de las preferencias iniciales del lateral y de las listas editoriales de MBA de cinco países. No lee la base de MBA desde Verity. Busca sin distinguir tildes, espacios o mayúsculas, prioriza el nombre exacto, evita duplicados por URL y devuelve hasta 20 resultados. Las URL originales sustituidas y las pausadas no se recuperan desde las listas estáticas. En local, /discover-local usa las regiones conocidas cuando la IA está apagada.
+
+No se contacta con el medio ni con Gemini al buscar por nombre desde estas pantallas. La presencia en el directorio no garantiza disponibilidad ni calidad de los artículos. Ante una búsqueda sin coincidencias se muestra un aviso y se puede introducir una dirección pública manualmente en administración. El alta, la sincronización y la revisión editorial son pasos independientes. No se envían nombres a buscadores externos.
+
+Para regenerar los datos públicos tras actualizar las listas, ejecutar desde la raíz **node tools/admin/build-rss-directory.cjs** y comprobar **node tools/admin/build-rss-directory.cjs --check**. El proceso no ejecuta semillas ni escribe en PostgreSQL.
+
 ## Contrato en vigor
 
 Next expone GET y POST en `/api/internal/admin/feed-management/verity` y `/api/internal/admin/feed-management/mba`. Cada uno se dirige exclusivamente a `/api/admin/feed-management` del servidor elegido por configuración. Sin filtros de URL, redirecciones ni caché compartida. D2 en proxy y autoridad Firebase actual en el servidor destinatario. Origen de navegador contrastado con el host real. El proxy acepta hasta 16 KiB de entrada, reconstruye respuestas permitidas hasta 4 MiB y no reenvía secretos ni mensajes internos.

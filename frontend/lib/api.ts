@@ -657,6 +657,30 @@ export async function refreshLocalNews(
 /**
  * RSS Auto-Discovery Response
  */
+export interface RssMatch {
+  name: string;
+  url: string;
+  category: string;
+  source: 'verity' | 'directory';
+  country?: string;
+  website?: string;
+}
+
+export async function searchRssCatalog(query: string, token: string): Promise<RssMatch[]> {
+  if (!token.trim()) throw new Error('Inicia sesión para buscar fuentes RSS.');
+  const res = await fetchWithTimeout(`${API_BASE_URL}/api/sources/discover`, {
+    method: 'POST', cache: 'no-store', timeout: 12000,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ query: query.trim(), catalogOnly: true }),
+  });
+  if (res.status === 401 || res.status === 403) throw new Error('Vuelve a iniciar sesión para buscar fuentes RSS.');
+  if (res.status === 404) return [];
+  if (!res.ok) throw new Error('No se pudo consultar el catálogo RSS. Inténtalo de nuevo más tarde.');
+  const data = (await res.json()).data;
+  if (!Array.isArray(data?.matches)) throw new Error('El catálogo no ha devuelto resultados válidos.');
+  return data.matches;
+}
+
 export interface DiscoverRssResponse {
   success: boolean;
   data?: {
@@ -674,7 +698,7 @@ export interface DiscoverRssResponse {
  * @returns La URL del RSS encontrada o lanza un error
  */
 export async function discoverRssSource(name: string, token?: string): Promise<string> {
-  if (!token?.trim()) throw new Error('Inicia sesión para descubrir fuentes con IA');
+  if (!token?.trim()) throw new Error('Inicia sesión para buscar fuentes RSS');
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/sources/discover`, {
     method: 'POST',
     headers: {
@@ -729,7 +753,7 @@ export async function discoverLocalSources(
   limit: number = 10,
   token?: string
 ): Promise<DiscoveredLocalSource[]> {
-  if (!token?.trim()) throw new Error('Inicia sesión para descubrir fuentes con IA');
+  if (!token?.trim()) throw new Error('Inicia sesión para buscar fuentes RSS');
   const res = await fetchWithTimeout(`${API_BASE_URL}/api/sources/discover-local`, {
     method: 'POST',
     headers: {

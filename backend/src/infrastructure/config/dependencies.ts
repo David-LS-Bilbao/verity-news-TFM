@@ -1,3 +1,4 @@
+import { effectiveFeeds } from '../admin/feeds.store';
 import { EnsureNewsFreshnessUseCase } from '../../application/use-cases/ensure-news-freshness.usecase';
 import { NewsRefreshController } from '../http/controllers/news-refresh.controller';
 import { ManagedRssWorker } from '../admin/managed-rss.worker';
@@ -172,7 +173,7 @@ export class DependencyContainer {
     this.userController = new UserController(this.geminiClient);
     this.entitlementsController = new EntitlementsController();
     this.topicController = new TopicController(this.topicRepository);
-    this.sourcesController = new SourcesController(this.geminiClient);
+    this.sourcesController = new SourcesController(this.geminiClient, () => effectiveFeeds(this.prisma), startupPolicy.aiEnabled);
     this.healthController = new HealthController(this.prisma);
     this.subscriptionController = new SubscriptionController();
     this.adminAiUsageController = new AdminAiUsageController(this.aiObservabilityService);

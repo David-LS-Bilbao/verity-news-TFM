@@ -73,6 +73,26 @@ async function payload(domain: string) {
 }
 
 describe('RSS and MBA administrative workflows', () => {
+  it('finds an unregistered MBA outlet by name, then prepares its RSS without saving on search', async () => {
+    useMba();
+    const item = { name:'El País', url:'https://feeds.elpais.com/rss', category:'general', country:'ES', website:'https://elpais.com/', source:'verity' };
+    post.mockResolvedValue(response({success:true, data:{ matches:[item] }}));
+    render(tree('mba')); await click('Medios');
+    change('Buscar en medios', 'el pais'); await click('Buscar RSS');
+    await click('Crear medio');
+    expect(screen.getByLabelText('Nombre del medio')).toHaveValue('El País');
+    expect(screen.getByLabelText('País')).toHaveValue('spain');
+    expect(screen.getByLabelText('Sitio web (opcional)')).toHaveValue(item.website);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][0]).toMatch(/sources\/discover$/);
+    expect(JSON.parse(post.mock.calls[0][1].body)).toEqual({ query:'el pais', catalogOnly:true });
+    await click('Cancelar');
+    data.outlets![0].name='El Pais';
+    await click('Actualizar datos'); await click('Usar este RSS');
+    expect(screen.getByLabelText('Medio')).toHaveValue('medium');
+    expect(screen.getByLabelText('Dirección RSS')).toHaveValue(item.url);
+    expect(post).toHaveBeenCalledTimes(1);
+  });
   it('lets a verified owner pause the displayed feed after review with readback and no client authority fields', async () => {
     owner = true; capabilities = [];
     render(tree());

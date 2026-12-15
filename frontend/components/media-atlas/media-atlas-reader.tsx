@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { RssLookup, rssKey } from '@/components/rss-lookup';
+import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { MEDIA_ID, mediaContext, mediaHref, mediaRead, safeMediaWebsite, type MediaContext } from '@/lib/media-atlas-client';
@@ -88,6 +90,7 @@ function Methodology() {
 }
 
 function Directory({ context, countries }: { context: MediaContext; countries: MediaCountry[] }) {
+  const { user } = useAuth();
   const outlets = useMediaResource<MediaOutlet[]>(context.pais ? `/countries/${context.pais}/outlets` : null);
   function update(changes: Partial<MediaContext>) {
     // History changes synchronously; consecutive controls must merge the latest URL,
@@ -97,12 +100,15 @@ function Directory({ context, countries }: { context: MediaContext; countries: M
   }
   const country = countries.find(country => country.code.toUpperCase() === context.pais);
   const allOutlets = outlets.data ?? [];
-  const normalized = context.q.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
-  const visible = allOutlets.filter(outlet => outlet.name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es').includes(normalized)).sort((a, b) =>
+  const normalized = rssKey(context.q);
+  const visible = allOutlets.filter(outlet => rssKey(outlet.name).includes(normalized)).sort((a, b) =>
     (context.orden === 'analizados' ? (b.biasSummary?.totalCompletedAnalyses ?? 0) - (a.biasSummary?.totalCompletedAnalyses ?? 0) : 0) || a.name.localeCompare(b.name, 'es'));
   const first = allOutlets.find(outlet => outlet.id === context.a);
   const second = allOutlets.find(outlet => outlet.id === context.b);
   return <div className="space-y-6">
+    {user && <RssLookup key={user.uid} label={context.pais ? 'Buscar medio' : 'Buscar RSS por nombre de medio'}
+      query={context.q} onChange={q => update({ q })}
+      hint="Escribe para filtrar los perfiles del país seleccionado. Buscar RSS consulta el directorio de todos los países, incluso para medios sin perfil en MBA." />}
     <section aria-label="Países">
       <label htmlFor="media-country" className="block text-sm font-medium">País</label>
       <select id="media-country" value={context.pais} onChange={event => update({ pais: event.target.value, a: '', b: '' })} className={`${control} mt-2 w-full sm:max-w-sm`}>
@@ -116,7 +122,7 @@ function Directory({ context, countries }: { context: MediaContext; countries: M
     {context.pais && <section aria-labelledby="media-directory-heading" className="space-y-4">
       <h2 id="media-directory-heading" className="text-xl font-semibold">Medios de {country?.name ?? context.pais}</h2>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="flex flex-1 flex-col gap-1 text-sm">Buscar medio<input type="search" maxLength={100} value={context.q} onChange={event => update({ q: event.target.value })} className={control} /></label>
+        {!user && <label className="flex flex-1 flex-col gap-1 text-sm">Buscar medio<input type="search" maxLength={100} value={context.q} onChange={event => update({ q: event.target.value })} className={control} /></label>}
         <label className="flex flex-col gap-1 text-sm">Ordenar por<select value={context.orden} onChange={event => update({ orden: event.target.value === 'analizados' ? 'analizados' : 'nombre' })} className={control}><option value="nombre">Nombre</option><option value="analizados">Análisis completados</option></select></label>
       </div>
       {outlets.loading && <p role="status">Cargando medios…</p>}

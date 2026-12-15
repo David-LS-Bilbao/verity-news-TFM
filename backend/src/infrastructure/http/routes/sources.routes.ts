@@ -16,10 +16,10 @@ export function createSourcesRoutes(controller: SourcesController): Router {
 
   /**
    * POST /api/sources/discover
-   * Descubre automáticamente la URL del RSS de un medio usando IA
+   * Busca por nombre en el catálogo, con descubrimiento IA opcional en clientes heredados.
    *
-   * Body: { query: string }
-   * Response: { success: true, data: { query: string, rssUrl: string } }
+   * Body: { query: string, catalogOnly?: boolean }
+   * Response: { success: true, data: { query: string, rssUrl: string, matches?: RssMatch[] } }
    */
   router.post('/discover', authenticate, async (req, res) => {
     await controller.discover(req, res);

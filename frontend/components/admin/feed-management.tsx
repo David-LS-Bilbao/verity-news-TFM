@@ -7,6 +7,7 @@ import { useFeedMutation } from '@/hooks/useFeedMutation';
 import { ADMIN_OPERATION_LABELS, type AdminCapability } from '@/lib/admin/access-types';
 import { feedResource, type FeedDomain, type FeedManagementData, type FeedManagementRequest, type FeedOperation } from '@/lib/admin/feed-management';
 import { useAdminArea, useAdminDashboard } from './admin-context';
+import { RssLookup, rssKey, sectionName, useRssResults } from '@/components/rss-lookup';
 import { FeedEditor } from './feed-editor';
 
 const card = 'min-w-0 space-y-2 rounded-xl border border-zinc-200 bg-white p-4 [overflow-wrap:anywhere] dark:border-zinc-700 dark:bg-zinc-900';
@@ -32,6 +33,8 @@ export function FeedManagement({ domain }: { domain: FeedDomain }) {
   const [page, setPage] = useState(0);
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
+  // Keep suggestions while reloading the saved outlet, so the feed can be prepared next.
+  const rss = useRssResults();
   const mba = domain === 'mba';
   const authority = permission.data?.data;
   const permits = (cap: AdminCapability) => allowed && !!uid && authority?.uid === uid && authority.writesAvailable === true &&
@@ -72,10 +75,10 @@ export function FeedManagement({ domain }: { domain: FeedDomain }) {
   const feedName = (feed: FeedManagementData['feeds'][number]) => feed.name ?? names.get(feed.outletId ?? '') ?? 'Medio sin identificar';
   const sources = new Map(data.feeds.map(feed => [feed.id, feed]));
   const categories = data.categories ?? [...new Set(data.feeds.flatMap(feed => feed.category ? [feed.category] : []))].sort();
-  const matches = (text: string) => text.toLowerCase().includes(query.trim().toLowerCase());
+  const matches = (text: string) => rssKey(text).includes(rssKey(query));
   const feeds = data.feeds.filter(feed => (!category || feed.category === category) && matches(feedName(feed) + ' ' + feed.url));
   const countries = new Map(data.countries?.map(row => [row.id, row.name]));
-  const media = outlets.filter(row => matches(row.name + ' ' + (countries.get(row.countryId) ?? '')));
+  const media = outlets.filter(row => matches([row.name, countries.get(row.countryId), row.websiteUrl].join(' ')));
   const history = data.history.filter(row => {
     const feed = sources.get(row.feedId);
     return matches([row.feedId, row.id, row.runId, row.operationId, feed && feedName(feed), feed?.url].join(' '));
@@ -103,7 +106,7 @@ export function FeedManagement({ domain }: { domain: FeedDomain }) {
       {(Object.keys(tabs) as (keyof typeof tabs)[]).filter(key => mba || key !== 'outlets').map(key =>
         <button key={key} type="button" aria-pressed={tab === key}
           className={button + ' aria-pressed:border-blue-600 aria-pressed:bg-blue-50 aria-pressed:text-blue-900 dark:aria-pressed:bg-blue-950 dark:aria-pressed:text-blue-100'}
-          onClick={() => { setTab(key); setQuery(''); setCategory(''); setPage(0); }}>{tabs[key]}</button>)}
+          onClick={() => { rss.clear(); setTab(key); setQuery(''); setCategory(''); setPage(0); }}>{tabs[key]}</button>)}
     </div>
     {tab === 'outlets' && <p>La muestra reúne artículos políticos con análisis completado y etiqueta. Se necesitan al menos cinco para calcular el perfil. Las fechas son de publicación.</p>}
     {tab === 'feeds' && <p>{mba ? 'La sincronización importa noticias sin clasificarlas ni solicitar IA.' : 'Una misma dirección puede figurar en varias categorías. La edición afecta a la referencia seleccionada.'}</p>}
@@ -112,9 +115,10 @@ export function FeedManagement({ domain }: { domain: FeedDomain }) {
     {tab === 'history' && <p>Se muestran hasta los últimos {mba ? 50 : 100} intentos. El nombre, la categoría y la dirección corresponden al catálogo actual y pueden haber cambiado desde la descarga.</p>}
     {tab === 'history' && !mba && <p>Se revisan hasta 500 entradas por fuente. Las nuevas y repetidas son las que se guardan o actualizan después de seleccionar los titulares más recientes del lote.</p>}
     {tab === 'audit' && <p>Hasta las 50 últimas operaciones administrativas de este catálogo, con el motivo indicado por el operador.</p>}
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="min-w-0 flex-1 basis-52">Buscar en {tabs[tab].toLowerCase()}
-        <input type="search" className={input} value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>
+    {tab === 'feeds' || tab === 'outlets' ? <RssLookup memory={rss} key={uid + tab} query={query}
+      label={'Buscar en ' + tabs[tab].toLowerCase()} onChange={value => { setQuery(value); setPage(0); }}
+      hint="Al escribir filtras esta lista. Pulsa Buscar RSS para consultar el directorio por nombre o dominio, en todas las categorías."
+      extra={<>
       {tab === 'feeds' && <label className="min-w-0 flex-1 basis-52">Categoría
         <select className={input} aria-label="Filtrar catálogo por categoría" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
           <option value="">Todas las categorías</option>
@@ -126,7 +130,29 @@ export function FeedManagement({ domain }: { domain: FeedDomain }) {
           { action: 'feed', id: null, expectedVersion: null, reason: '', category: category || null, url: '', active: true, ...(mba ? { outletId: '' } : { name: '' }) })}>
         {tab === 'outlets' ? 'Añadir medio' : 'Añadir fuente'}
       </button>}
-    </div>
+      </>}
+      action={row => {
+        const exists = data.feeds.find(feed => feed.url === row.url && (mba || !category || feed.category === category));
+        if (exists) return <p className="text-xs">Ya registrada en {mba ? 'MBA' : 'Verity'} · {exists.active ? 'Activa' : 'En pausa'}</p>;
+        if (!write) return null;
+        const country = data.countries?.find(item => item.code === row.country);
+        const possible = outlets.filter(item => rssKey(item.name) === rssKey(row.name) && (!row.country || country?.id === item.countryId));
+        const matched = possible.length === 1 ? possible[0] : undefined;
+        const chosen = category || categories.find(value => rssKey(sectionName(value)) === rssKey(sectionName(row.category)));
+        return <div className="flex flex-wrap items-center gap-2">
+          {mba && !possible.length && !!data.countries?.length && <button type="button" className={button}
+            onClick={() => edit({ action: 'outlet', id: null, expectedVersion: null, reason: '', name: row.name,
+              countryId: country?.id ?? '', websiteUrl: row.website ?? null })}>Crear medio</button>}
+          {(!mba || !!outlets.length) && <button type="button" className={button}
+            onClick={() => edit({ action: 'feed', id: null, expectedVersion: null, reason: '', active: true, url: row.url,
+              ...(mba ? { outletId: matched?.id ?? '', category: sectionName(row.category) } : { name: row.name, category: chosen ?? null }) })}>
+            {mba && !matched ? 'Elegir medio existente' : 'Usar este RSS'}
+          </button>}
+          {mba && !possible.length && <p className="text-xs">Si el medio es nuevo, guárdalo primero y después elige el RSS de esta lista.</p>}
+        </div>;
+      }} /> :
+      <label className="block">Buscar en {tabs[tab].toLowerCase()}
+        <input type="search" className={input} value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} /></label>}
     <p aria-live="polite">{count ? `Mostrando ${start + 1}–${Math.min(end, count)} de ${count}` : 'Sin resultados en esta vista.'}</p>
     <div className="grid gap-3 xl:grid-cols-2">
       {tab === 'feeds' && feeds.slice(start, end).map(feed => {

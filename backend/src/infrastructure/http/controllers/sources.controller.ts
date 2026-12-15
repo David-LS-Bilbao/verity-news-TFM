@@ -7,13 +7,16 @@
  */
 
 import { Request, Response } from 'express';
+import type { Feed } from '../../../application/admin/feed-management';
+import { searchRss } from '../../external/rss-search';
 import { z } from 'zod';
 import { IGeminiClient } from '../../../domain/services/gemini-client.interface';
 import { DiscoverLocalSourcesUseCase } from '../../../application/use-cases/discover-local-sources.usecase';
 
 // Validación de entrada con Zod (Security: Input Validation)
 const discoverSchema = z.object({
-  query: z.string().min(2, 'El nombre del medio debe tener al menos 2 caracteres').max(100, 'Máximo 100 caracteres'),
+  catalogOnly: z.boolean().optional(),
+  query: z.string().trim().min(2, 'El nombre del medio debe tener al menos 2 caracteres').max(100, 'Máximo 100 caracteres'),
 });
 
 // Sprint 32: Validación para descubrimiento local
@@ -23,11 +26,15 @@ const discoverLocalSchema = z.object({
 });
 
 export class SourcesController {
-  constructor(private readonly geminiClient: IGeminiClient) {}
+  constructor(
+    private readonly geminiClient: IGeminiClient,
+    private readonly catalogue: () => Promise<Feed[]> = async () => [],
+    private readonly aiEnabled = true,
+  ) {}
 
   /**
    * POST /api/sources/discover
-   * Busca automáticamente la URL del RSS de un medio usando Gemini
+   * Busca en el catálogo antes de considerar la ruta heredada de IA.
    */
   async discover(req: Request, res: Response): Promise<void> {
     try {
@@ -42,7 +49,16 @@ export class SourcesController {
         return;
       }
 
-      const { query } = validationResult.data;
+      const { query, catalogOnly } = validationResult.data;
+      const matches = searchRss(await this.catalogue(), query);
+      if (matches.length) {
+        res.status(200).json({ success: true, data: { query, rssUrl: matches[0].url, matches } });
+        return;
+      }
+      if (catalogOnly || !this.aiEnabled) {
+        res.status(404).json({ success: false, error: 'Sin coincidencias en el catálogo RSS. Prueba otro nombre o el dominio del medio.' });
+        return;
+      }
       const requestId = this.resolveRequestId(req);
       const correlationId = this.resolveCorrelationId(req, requestId);
 
@@ -75,10 +91,10 @@ export class SourcesController {
         },
       });
     } catch (error) {
-      console.error('❌ Error en discover RSS:', error);
+      console.error('RSS discovery unavailable');
       res.status(500).json({
         success: false,
-        error: 'Error interno al buscar el RSS',
+        error: 'No se pudo consultar el catálogo RSS. Inténtalo de nuevo más tarde.',
       });
     }
   }
@@ -101,6 +117,12 @@ export class SourcesController {
       }
 
       const { location, limit } = validation.data;
+      if (!this.aiEnabled) {
+        const sources = searchRss(await this.catalogue(), location, true).slice(0, limit)
+          .map(({name, url}) => ({ name, url: new URL(url).origin, rssUrl: url, region: location, verified: false }));
+        res.json({ success: true, data: { location, sources, fromCache: false } });
+        return;
+      }
       const requestId = this.resolveRequestId(req);
       const correlationId = this.resolveCorrelationId(req, requestId);
 

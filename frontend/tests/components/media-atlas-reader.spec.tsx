@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MediaAtlasReader } from '@/components/media-atlas/media-atlas-reader';
 import { mediaContext, mediaHref, safeMediaWebsite } from '@/lib/media-atlas-client';
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
 const navigation = vi.hoisted(() => ({ query: '', replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(navigation.query), useRouter: () => ({ replace: navigation.replace }) }));
 const countryId = '10000000-0000-4000-8000-000000000001';
