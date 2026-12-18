@@ -1,18 +1,58 @@
 # Estado del Proyecto - Verity News
 
-> **Última actualización del estado vigente** — 2026-12-10 · Campaña V2 local, fase 2 en curso.
+> **Última actualización del estado vigente** — 2026-12-15 · Fase 2 abierta. Dashboard hasta E. F sin iniciar.
 > Las secciones de sprints que siguen al resumen vigente son antecedentes de V1; sus etiquetas de producción, versiones y recuentos no certifican la candidata V2.
 > **Stack**: Next.js + Express + PostgreSQL + Prisma + Gemini AI + pgvector
 > **Arquitectura**: Clean Architecture (Hexagonal) + DDD
 
 
-## Estado vigente de Verity News V2 — 10 de diciembre de 2026
+## Estado vigente de Verity News V2 — 15 de diciembre de 2026
 
-Base local consolidada en `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`; trabajo preparatorio actual en `feature/v2-admin-dashboard`. [Expediente ADM](specs/v2-admin-dashboard/README.md), aprobado por David: preparación A cerrada, funcionalidades B-F pendientes. Fases 0/1 cerradas y fase 2 abierta. Verity, MBA y AI Observer siguen integrados en local; V1/VPS y main no se modifican. No hay despliegue. El [expediente de validación](specs/v2-local-validation/README.md) es la fuente de estado y pendientes actual.
+**El dashboard está implementado en local hasta el paquete E. El paquete F no se ha iniciado.** La [campaña V2](specs/v2-local-validation/README.md) mantiene cerradas las fases 0 y 1 y abierta la fase 2. El [dashboard](specs/v2-admin-dashboard/README.md) es un trabajo transversal. La aceptación final y la reintegración en la rama de validación siguen pendientes. V1 y el VPS quedan fuera de esta revisión.
 
-El [perfil persistente](specs/v2-local-validation/local-persistence.md) conserva noticias, usuarios y favoritos en volúmenes dedicados, con migración/restauración/reinicio verificados. Copias locales D: 7 diarias/4 semanales verificadas; retención de 30 días en preview sin borrar y presupuesto lógico conjunto de 40 GiB con aviso al 70 %, revisión al 85 %, bloqueo al 95 % y mínimo de 5 GiB libres. Falta copia externa al PC y certificación de volumen; no es una cuota física.
+| Paquete | Resultado comprobado | Evidencia |
+| --- | --- | --- |
+| A | Base consolidada y rama administrativa creada desde `6487805`. | [Preparación](specs/v2-admin-dashboard/preparation.md) |
+| B | Nueve secciones de administración, consultas de Verity y MBA e integración de AI Observer. | [Lecturas y navegación](specs/v2-admin-dashboard/package-b-results.md) |
+| C | Permisos, auditoría y gestión de usuarios. Propietario activado el 14 de diciembre con autorización expresa. Puede cambiar su plan y concesiones sin modificar su autoridad. David confirmó el guardado. | [Acceso](specs/v2-admin-dashboard/package-c-results.md), [protecciones](specs/v2-admin-dashboard/package-c-owner-self-access.md) y [guardado](specs/v2-admin-dashboard/package-c-origin-fix.md) |
+| D | Gestión de fuentes y medios. Búsqueda RSS por nombre en el menú, el explorador y el panel mediante catálogo y directorios, con la IA apagada. | [Funcionamiento](specs/v2-admin-dashboard/package-d-contract.md#buscar-un-rss-por-nombre) y [pruebas](specs/v2-admin-dashboard/package-d-results.md) |
+| E | Cuotas mensuales versionadas, pausa de IA, vista previa de retención, copia verificada y seguimiento de operaciones. | [Uso, pruebas y límites](specs/v2-admin-dashboard/package-e-results.md) |
 
-[Firebase local](specs/v2-local-validation/firebase-local-auth.md): Google y correo/contraseña habilitados en staging separado; dominios locales autorizados, nuevas claves mínimo de 12 caracteres sin forzar a cuentas existentes y privacidad de correo activa. David confirmó login Google y los dos accesos administrativos de su cuenta personal tras conceder el claim y renovar sesión. Se retiró el fallback implícito al Firebase V1. Registro/verificación/recuperación preparados, pruebas de roles y alta real acotada correctas. Entrega de correo y endurecimiento final para público permanecen pendientes. IA desactivada, sin gasto nuevo.
+### Comprobaciones y pendientes
+
+- **Pruebas de E.** Pasaron 3.731 pruebas en las tres baterías registradas, 845 de infraestructura, 2.156 del backend de Verity y 730 de interfaz. No se suman las repeticiones ni los subconjuntos. La integración adicional con PostgreSQL quedó pendiente al estar ocupado el puerto 55432 por UAT. El seguimiento del aviso de copia se corrigió y se verificó con la copia existente y una interrupción simulada.
+- **Datos.** El [perfil persistente](specs/v2-local-validation/local-persistence.md) conserva noticias, cuentas y favoritos. Una copia manual de Verity y MBA se verificó mediante restauración aislada. El registro de políticas y mantenimiento queda fuera de los volcados PostgreSQL. Su respaldo y recuperación conjunta están pendientes en [TD-ADM-003](specs/verity-ecosystem/technical-debt.md#td-adm-003--continuidad-del-registro-operativo-local). Quedan pendientes el respaldo externo y la prueba de capacidad. El límite de 40 GiB es lógico y la retención de 30 días solo calcula candidatos.
+- **Acceso.** [Firebase de pruebas](specs/v2-local-validation/firebase-local-auth.md) está separado de V1. Se comprobó el acceso con Google. Quedan pendientes la entrega y el uso de correos de verificación y recuperación, TOTP real, la recuperación supervisada de operaciones inciertas y la revisión en otros navegadores y dispositivos físicos.
+- **Fuentes y MBA.** La [ronda de D](specs/v2-admin-dashboard/package-d-feed-checks.csv) cubrió 83 referencias de 11 categorías. Se completaron 61 y quedaron 22 incidencias. La [fase 2](specs/v2-local-validation/phase2-progress.md) conserva el seguimiento de fuentes, frescura e imágenes. MBA probó ingesta real en una base desechable y aún debe incorporar medios reales a su catálogo persistente.
+- **IA y planes.** IA desactivada y límite acumulado de 4 € sin ampliar. Las cuotas globales siguen en 500 análisis y 20 mensajes mensuales para FREE y 5.000 y 200 para PREMIUM. Los cambios globales se probaron en aislamiento. El descubrimiento de RSS fuera del catálogo mediante IA queda registrado como [TD-RSS-003](specs/verity-ecosystem/technical-debt.md) para cuando se autorice su activación.
+
+### Ramas antes de publicar · 15 de diciembre de 2026
+
+Comparación de las cuatro ramas locales con las once ramas que devolvió GitHub para `origin` mediante `git ls-remote --symref`. Las cifras corresponden al último commit del paquete E, antes de esta revisión documental. El árbol de trabajo estaba limpio al iniciar la revisión.
+
+| Rama | Commit local | GitHub | Relación |
+| --- | --- | --- | --- |
+| `main` | `f081f4c` | `f081f4c` | Sincronizada y predeterminada en GitHub. |
+| `integration/verity-ecosystem` | `23a0f74` | `23a0f74` | Sincronizada. Base de la campaña local. |
+| `v2/local-validation` | `6487805` | `71d41aa` | Cinco commits locales por delante y ninguno por detrás. |
+| `feature/v2-admin-dashboard` | `588b567` | Sin publicar | Rama activa, sin seguimiento remoto. Quince commits desde la base local de V2. |
+
+El 15 de diciembre había 20 commits pendientes de publicar, cinco de la base y quince del dashboard. Esta tabla conserva la comparación previa al commit documental del 18 de diciembre. Las referencias actuales se pueden consultar en [validación local](https://github.com/David-LS-Bilbao/verity-news-TFM/tree/v2/local-validation) y [dashboard](https://github.com/David-LS-Bilbao/verity-news-TFM/tree/feature/v2-admin-dashboard).
+
+Las otras ocho ramas de GitHub se contrastaron con `588b567` por historial y equivalencia de parches.
+
+| Rama remota | Commit | Relación con el dashboard local |
+| --- | --- | --- |
+| `feat/ai-observability-audit` | `6a7adde` | Ancestro. |
+| `fix-ai-observability-admin-ui-local-access` | `6a7adde` | Misma punta que la anterior. |
+| `feat/moderate-mode-leaning-comments` | `7b6c312` | Ancestro. |
+| `feat/premium-deep-analysis` | `958b053` | Ancestro. |
+| `feat/verity-ecosystem-launchers` | `3366e1b` | Ancestro con el parche del README de Observer equivalente al de `main`. |
+| `feat/media-bias-atlas-bootstrap` | `471112b` | El parche documental exclusivo ya tiene equivalente. |
+| `release/v1.0.0` | `feb16ba` | Rama histórica. El parche de salud ya tiene equivalente. Conserva además un merge de V1. |
+| `feat/clawbot-secure-ops` | `56e3315` | Cambio independiente de Clawbot y n8n, fuera del dashboard. |
+
+La sincronización de cada rama con su homóloga remota es independiente de las diferencias entre ramas. `main` e integración tienen respectivamente 1 y 113 commits exclusivos. El único cambio de `main` se identifica como parche equivalente con `git cherry`. Véase la [conciliación histórica del 7 de diciembre](specs/verity-ecosystem/branch-reconciliation-2026-12-07.md). Esta revisión no fusiona, publica ni elimina ramas.
 
 ## Antecedente — 30 de noviembre de 2026
 

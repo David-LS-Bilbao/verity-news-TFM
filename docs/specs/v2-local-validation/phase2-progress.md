@@ -234,3 +234,9 @@ David aprobó la propuesta y autorizó revisar y consolidar la base antes de cre
 ## Recorrido durante el paquete D — 15 de diciembre de 2026
 
 La ronda del nuevo lector completó 61 de 83 referencias en 11 categorías. Se conservaron 22 incidencias con [diagnóstico por fuente](../v2-admin-dashboard/package-d-feed-checks.csv). Al retomar la fase 2, revisar las direcciones oficiales, los límites de tamaño y las fechas de SPORT antes de repetir la medición. La [prueba de MBA](../v2-admin-dashboard/package-d-results.md) con RSS real y base desechable verificó la deduplicación. La incorporación de medios reales a su catálogo persistente sigue pendiente.
+
+## Revisión documental tras E · 15 de diciembre de 2026
+
+El [buscador por nombre](../v2-admin-dashboard/package-d-contract.md#buscar-un-rss-por-nombre) se corrigió en `a132860`. Verity y MBA pueden localizar RSS conocidos con la IA desactivada. La búsqueda asistida de medios fuera de catálogo queda como [TD-RSS-003](../verity-ecosystem/technical-debt.md). Las coincidencias de directorio no certifican la disponibilidad de los feeds ni resuelven por sí mismas las 22 incidencias.
+
+El [paquete E](../v2-admin-dashboard/package-e-results.md) agregó controles de políticas y mantenimiento. Se verificó una copia de ambas bases mediante restauración aislada. Quedó pendiente la integración desechable de Verity al estar ocupado el puerto 55432. El [estado del proyecto y las ramas](../../ESTADO_PROYECTO.md) distingue la campaña de la rama administrativa. La fase 2 sigue abierta y F no se ha iniciado.

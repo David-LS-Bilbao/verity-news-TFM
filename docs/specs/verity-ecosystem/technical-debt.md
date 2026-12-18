@@ -17,6 +17,7 @@ Registro actualizado: 2026-11-30. Hito 3 permanece cerrado técnicamente según 
 | TD-OPS-003 | Abierta, P2; destino actual preparado | Automatizar/verificar ACL NTFS en destinos alternativos de copias antes de admitirlos. | Operación; antes de habilitar cambio de destino desde UI o usar otra ruta. |
 | TD-ADM-001 | Abierta, P2; delegación denegada mientras falte TOTP | Verificar enrolamiento y prueba real TOTP antes de delegación administrativa amplia. | ADM C/F, entorno controlado; sin activar SMS/facturación por inferencia. |
 | TD-ADM-002 | Abierta, P2; escrituras fallan cerradas | Preparar recuperación privilegiada auditada de una operación incierta sin repetir SDK o borrar intención. | Antes de habilitación operativa amplia; nunca liberar barrera por antigüedad. |
+| TD-ADM-003 | Abierta, 15 de diciembre de 2026 | Respaldo y recuperación del registro de políticas y mantenimiento local de E. | Antes de depender de una restauración completa del perfil o alcanzar el límite de operaciones. |
 | TD-RSS-001 | Cierre técnico local con corpus estable, 9 de diciembre | Repetir regresión sobre la candidata final. | Desarrollo Verity; evidencia en fase 2. |
 | TD-RSS-003 | Abierta, 15 de diciembre de 2026 | Descubrimiento asistido de RSS fuera de catálogo en Verity y MBA. | Al habilitar la IA en la campaña local, antes de liberar la búsqueda asistida. |
 | TD-RSS-002 | Pendiente, validación de concurrencia | Acreditar continuidad si cambia el catálogo entre páginas. | Desarrollo Verity; diseño y ensayo en fase 8. |
@@ -223,3 +224,7 @@ C exige TOTP en el token firmado para cambios administrativos, además de propie
 ## TD-ADM-002 — recuperación controlada de incertidumbre administrativa
 
 Timeout, crash, pérdida de conexión o fallo de readback conservan intención/resultado y barrera global. El producto permite consultar auditoría y operación; no reenvía ni libera por tiempo. Antes de abrir administración operativa amplia, falta un procedimiento privilegiado de conciliación que contraste Firebase/DB, registre nueva evidencia sin reescribir la historia y libere solo la operación confirmada. La prueba de pérdida de sesión PG y bloqueo del siguiente despacho está realizada en desechable; los ensayos cloud C completaron sus cuatro operaciones y dejaron la barrera libre. No hay un incidente activo que se oculte con esta deuda.
+
+## TD-ADM-003 — continuidad del registro operativo local
+
+El [paquete E](../v2-admin-dashboard/package-e-results.md) guarda cuotas, pausa e historial en el perfil local, fuera de los volcados PostgreSQL. La restauración verificada de Verity y MBA cubre sus bases. Queda por documentar y probar con datos aislados la recuperación conjunta del registro y las bases, así como la conservación de la auditoría al alcanzar las 2.000 operaciones. Hasta entonces, preservar el directorio según el [procedimiento local](../v2-local-validation/local-persistence.md). Ante un resultado incierto, revisar la evidencia sin borrar el registro, repetir la tarea ni liberar bloqueos por antigüedad.

@@ -1,15 +1,15 @@
-# Permisos administrativos objetivo
+# Permisos administrativos del dashboard
 
-Estado al 14 de diciembre: política C implementada y probada; primera propiedad personal activada tras aprobación explícita. Segundo factor real pendiente. David autoriza además editar plan/concesiones del propio propietario, manteniendo su autoridad protegida. Amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) conservando Firebase como autoridad. No cambia cuentas actuales.
+Revisión del 15 de diciembre de 2026. La [política de C](package-c-contract.md) amplía [D2](../../adrs/ADR-001-firebase-administrative-identity.md) según [ADR-006](../../adrs/ADR-006-administrative-capabilities.md). Ambos servidores verifican los permisos con el token y la cuenta actual de Firebase. Véanse también [fuentes y MBA](package-d-contract.md) y [políticas y mantenimiento](package-e-results.md).
 
-Convenciones fijadas en [ADR-006](../../adrs/ADR-006-administrative-capabilities.md). C incorpora helper común de capacidades para ambos servidores, con token y cuenta actual, reautenticación y TOTP. Las pruebas cloud usan solo dos identidades nuevas propias, retiradas después; no asignan owner. El primer propietario personal se activó por procedimiento privilegiado explícito según el informe C; las pruebas cloud efímeras anteriores no asignaron owner.
+La primera propiedad personal se activó por separado el 14 de diciembre con aprobación explícita. Las pruebas iniciales de C usaron dos identidades temporales que se retiraron al finalizar. El propietario puede [editar su propio plan y concesiones](package-c-owner-self-access.md) con su autoridad protegida. Queda pendiente la prueba real de TOTP.
 
 ## Identidad y claims
 
 1. Cada petición protegida verifica ID token con revocación y obtiene la cuenta actual: habilitada y UID coincidente. Si no puede comprobarse, denegar.
 2. Administración requiere booleano estricto `admin: true` en token firmado y registro actual. `owner: true` sin admin no concede acceso.
-3. Propietario requiere además `owner: true` en ambos. Es el claim adicional propuesto; no se hereda de la administración actual.
-4. Capacidades de operador propuestas: `adminCapabilities`, array acotado de nombres enumerados. El permiso debe figurar tanto en token como en registro actual; ausencia/tipo inválido/capacidad desconocida no concede escritura. Validar límite Firebase de claims y preservar campos ajenos.
+3. Propietario requiere además `owner: true` en ambos. El rol administrativo por sí solo no concede propiedad.
+4. Capacidades de operador vigentes en `adminCapabilities`, array acotado de nombres enumerados. El permiso debe figurar tanto en token como en registro actual; ausencia/tipo inválido/capacidad desconocida no concede escritura. Validar límite Firebase de claims y preservar campos ajenos.
 5. Propietario obtiene capacidades de política server-side. El cliente no aporta actor, rol o permisos autorizantes. Registrar actor desde identidad verificada.
 
 Compartir nombres y comprobar paridad de política entre backends. Una bitácora o coordinador DB no constituye una segunda lista de administradores autorizante.
@@ -37,7 +37,7 @@ Auditoría solo saneada según ámbito. No incluir cuerpos de chats, búsquedas 
 
 ## Reautenticación y autoridad
 
-Frescura aplicada por C: `auth_time` verificado de hasta cinco minutos en cambios de rol/delegación, política global, bloqueo/reactivación y revocación. No aceptar fechas del navegador. Renovar ID token no acredita autenticación reciente; si falta frescura, `REAUTH_REQUIRED`, sin efectos.
+C y E verifican `auth_time` con un máximo de cinco minutos en cambios de rol o delegación, bloqueo, reactivación, revocación, cuotas globales, pausa de IA y recálculo de la vista previa. La solicitud de copia exige propiedad o `operations.backup.request`. No aceptar fechas del navegador. Renovar ID token no acredita autenticación reciente; si falta frescura, `REAUTH_REQUIRED`, sin efectos.
 
 La delegación administrativa amplia no se habilita hasta definir y probar segundo factor adecuado; entrar con Google no acredita MFA automáticamente. Con política activa y prueba ausente, `MFA_REQUIRED`. No activar SMS o facturación por inferencia.
 

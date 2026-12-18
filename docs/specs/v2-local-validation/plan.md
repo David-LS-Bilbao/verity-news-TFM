@@ -1,6 +1,6 @@
 # Plan de validación local de Verity News V2
 
-Versión documental: 10 de diciembre de 2026 (actualización operativa local y autenticación). Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David, fase 1 cerrada técnicamente con cadena integrada aislada y fase 2 en curso. La fase 1 usó fixtures; la [fase 2](phase2-progress.md) ya dispone de RSS y bases reales aisladas, pero mantiene pendientes de cierre. Véanse [cierre de fase 0](phase0-closeout.md) y [cierre de fase 1](phase1-closeout.md).
+Revisión documental del 15 de diciembre de 2026, hasta el paquete E del dashboard. Base: `23a0f74565b59ffdf2d1f92b4f2fca001f9f6f39`. Este plan materializa el PDF revisado por David; las fases de despliegue del roadmap anterior quedan fuera de esta campaña. Estado: fase 0 cerrada tras la aprobación de David, fase 1 cerrada técnicamente con cadena integrada aislada y fase 2 en curso. La fase 1 usó fixtures; la [fase 2](phase2-progress.md) ya dispone de RSS y bases reales aisladas, pero mantiene pendientes de cierre. Véanse [cierre de fase 0](phase0-closeout.md) y [cierre de fase 1](phase1-closeout.md).
 
 ## Reglas transversales
 
@@ -13,11 +13,11 @@ Versión documental: 10 de diciembre de 2026 (actualización operativa local y a
 
 ## Comprobación prioritaria de autenticación
 
-Antes de ampliar las pruebas por usuarios de fases 3/4, completar [Firebase local](firebase-local-auth.md): login Google real, registro/verificación/recuperación, cuenta admin personal con claim verificado y denegaciones. Se conserva la numeración y el alcance local. Las automatizaciones de roles siguen creando y retirando exclusivamente identidades efímeras propias; no revocan ni eliminan la cuenta de David.
+[Firebase local](firebase-local-auth.md) recoge la comprobación del acceso con Google, la cuenta administrativa personal y las denegaciones por rol. La [activación de propiedad](../v2-admin-dashboard/package-c-results.md) fue posterior. Antes de ampliar las pruebas de las fases 3 y 4 quedan la recepción y uso de correos de verificación y recuperación, la revisión de abuso y las comprobaciones de autenticación en dispositivos. Se conserva la numeración y el alcance local. Las automatizaciones de roles siguen creando y retirando exclusivamente identidades efímeras propias; no revocan ni eliminan la cuenta de David.
 
 ## Trabajo transversal ADM
 
-La propuesta de [dashboard administrativo](../v2-admin-dashboard/README.md) está aprobada. Rama `feature/v2-admin-dashboard` desde la base local consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`. A completada y B implementado técnicamente según [su evidencia](../v2-admin-dashboard/package-b-results.md); C implementado y probado según [su informe](../v2-admin-dashboard/package-c-results.md), con activación de propiedad separada. D implementado en local según [su informe](../v2-admin-dashboard/package-d-results.md). [E implementado en local](../v2-admin-dashboard/package-e-results.md). F y aceptación final pendientes. Al cierre revisado se reintegra y retoma fase 2; las fases originales no se renumeran ni se cierran por esta preparación.
+La propuesta de [dashboard administrativo](../v2-admin-dashboard/README.md) está aprobada. Rama `feature/v2-admin-dashboard` desde la base local consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`. A completada y B implementado técnicamente según [su evidencia](../v2-admin-dashboard/package-b-results.md); C implementado y probado según [su informe](../v2-admin-dashboard/package-c-results.md), con activación de propiedad separada. D implementado en local según [su informe](../v2-admin-dashboard/package-d-results.md). [E implementado en local](../v2-admin-dashboard/package-e-results.md). F sin iniciar y aceptación final pendiente. Al cierre revisado se reintegra y retoma fase 2; las fases originales no se renumeran ni se cierran por esta preparación.
 
 ## Fases y puertas
 

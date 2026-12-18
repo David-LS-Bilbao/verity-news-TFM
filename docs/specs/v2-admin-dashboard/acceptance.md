@@ -1,6 +1,6 @@
 # Criterios de aceptación ADM
 
-Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). No cierra D-F ni la aceptación humana. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
+Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). Las evidencias posteriores de [D](package-d-results.md) y [E](package-e-results.md) constan al final de esta matriz. F y la aceptación final siguen pendientes. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
 
 | ID | Paquete | Criterio y prueba mínima |
 | --- | --- | --- |
@@ -79,5 +79,5 @@ Evidencia en [package-c-results.md](package-c-results.md), base `f9ba3d3` y comm
 | --- | --- | --- |
 | ADM13 | Versiones, cuotas efectivas, conflictos, límites y permisos en pruebas aisladas. | Aceptación por el propietario sin alterar sus cuotas por defecto. |
 | ADM14 | Intención persistente, idempotencia, exclusión y tratamiento de incertidumbre. | Recuperación supervisada y revisión transversal en F. |
-| ADM15 | Pausa en ambos módulos con dobles, presupuesto inalterado, retención sin borrado. | [Resultados y límites de la copia local](package-e-results.md). |
+| ADM15 | Pausa en ambos módulos con dobles, presupuesto inalterado, retención sin borrado y [copia real verificada](package-e-results.md) mediante restauración aislada de ambas bases. | Repetir la integración desechable de Verity cuando esté libre el puerto 55432. |
 | ADM16–ADM18 | Validación parcial de escritorio y móvil emulado. | Matriz completa y reintegración tras revisión en F. |

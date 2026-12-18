@@ -1,6 +1,8 @@
 # Plan de ejecución ADM
 
-Fecha: 10 de diciembre de 2026. Base `6487805b41094e1ccaa07a94ffcb06eef9aff056`; rama `feature/v2-admin-dashboard`; retorno `v2/local-validation`. La propuesta está aprobada. A/B están cerradas técnicamente y C tiene implementación/evidencia de API, DB y staging; la activación personal de propiedad se completó el 14 de diciembre tras autorización explícita; D implementado en local el 15 de diciembre. [E implementado en local](package-e-results.md). TOTP real, F y cierre global siguen pendientes. Véase [package-c-results.md](package-c-results.md). Véase [package-b-results.md](package-b-results.md).
+Plan del 10 de diciembre de 2026, revisado el 15 de diciembre. La rama `feature/v2-admin-dashboard` parte de `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`. Véase el [estado de las ramas](../../ESTADO_PROYECTO.md).
+
+A y B tienen cierre técnico. C, D y E están implementados en local con las limitaciones de sus informes. Sigue pendiente repetir la integración aislada de Verity cuando se libere el puerto 55432 de UAT. TOTP real, aceptación humana y reintegración siguen pendientes. **El paquete F no se ha iniciado.**
 
 ## Paquetes
 
@@ -21,7 +23,7 @@ Antes de cada lote: archivos/dueño, contrato, datos/destino, casos positivos/ne
 
 B empieza por DTO/fuentes, layout y lecturas sin nuevas escrituras. No simular listo con fixtures. Si falta instrumentación, mostrar no disponible y registrarla para D/E. No consultar `.env` o devolver claves para llenar tarjetas.
 
-C mantiene cerrada gestión de roles hasta demostrar coordinador/último propietario. La concesión inicial owner a David es una operación separada, explícita y posterior a implementar guardas; nunca seed o prueba de la suite. No hay transacción atómica Firebase/PostgreSQL.
+C protege la autoridad del propietario. La primera asignación se completó el 14 de diciembre mediante una operación autorizada separada de las pruebas. La delegación amplia sigue bloqueada hasta verificar TOTP real. No hay transacción atómica Firebase/PostgreSQL.
 
 ## Pruebas
 
@@ -51,4 +53,4 @@ Cierre: diff revisado, docs/estado/matriz actualizados, controles operativos pre
 
 ## Cierre de preparación A
 
-La base, rama, expediente y evidencia de revisión están registrados en [preparation.md](preparation.md). A queda cerrada en ese alcance; el avance posterior de B, C y D se recoge en sus informes y en la matriz. Extensión de permisos: [ADR-006](../../adrs/ADR-006-administrative-capabilities.md), diseño sin cambio de claims reales.
+La base, rama, expediente y evidencia de revisión están registrados en [preparation.md](preparation.md). A queda cerrada en ese alcance; los informes de B a E y la [matriz](acceptance.md) documentan el avance posterior. El [diseño de permisos de A](../../adrs/ADR-006-administrative-capabilities.md) precede a la activación del propietario en C.

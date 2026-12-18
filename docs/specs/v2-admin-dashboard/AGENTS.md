@@ -11,7 +11,7 @@ Usar base/rama registradas; sin commits/cambios de rama/publicación/integració
 ## Permisos y datos
 
 - Firebase sigue autoridad: revocación/cuenta actual, no UI/correo/PREMIUM/secretos internos/listas DB autorizantes.
-- Owner/delegación son objetivos nuevos. No asignarlos a David ni retirarle acceso para tests. Bootstrap real es operación explícita posterior a guardas.
+- El primer propietario se activó el 14 de diciembre de 2026 mediante una operación autorizada. No repetir el alta ni cambiar permisos personales para pruebas. La delegación amplia sigue condicionada a TOTP real.
 - Rutas antiguas no pueden ser bypass. Revisar proxy/ambos servidores y autorizar antes de efectos.
 - No leer `.env`, inspeccionar claves descifradas, mostrar tokens o copiar secretos a contratos/resultados. No exponer portal 3166/accesos sintéticos.
 - Conservar corpus/favoritos/persistencia en 55434/55435. Sin seeds/resets/down-v/purgas/restauración sobre activo. Integración a desechables guardadas en 55432/55433.
@@ -23,7 +23,7 @@ No inventar cero/histórico/actividad/éxito sin evidencia. Identidades/perfiles
 
 Techo único de 4 EUR acumulados, sin segundo ledger/reinicio/ampliación/devolución. Modelos/prompts solo consulta inicialmente. Retención en preview sin borrar noticias. Panel no autoriza proveedores/Analytics/SMS/facturación/despliegue.
 
-Cambios con motivo/auditoría/idempotencia/versión/readback. Sin atomicidad ficticia Firebase/PostgreSQL. Si falta identidad/auditoría/coordinación, denegar escritura. Bitácora no es inviolable por no tener botón borrar.
+Cambios con motivo/auditoría/idempotencia/versión/readback. Sin atomicidad ficticia Firebase/PostgreSQL. Si falta identidad/auditoría/coordinación, denegar escritura. El registro local de E queda fuera de las copias PostgreSQL. Preservarlo ante fallos y consultar [el procedimiento de E](package-e-results.md) antes de intervenir. La suma de comprobación detecta corrupción accidental. La bitácora no es inviolable.
 
 ## Validación y cierre
 

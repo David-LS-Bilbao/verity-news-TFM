@@ -4,12 +4,13 @@ Este directorio está organizado por tipo de documento. Los informes de sprints 
 
 ## Documentación vigente de V2 local
 
-La rama `v2/local-validation` verifica Verity News, MBA y AI Observer en local, con RSS y medios reales. Fases 0 y 1 cerradas; fase 2 en curso. No incluye despliegue ni cambios en la V1 del VPS.
+La rama `v2/local-validation` verifica Verity News, MBA y AI Observer en local, con RSS y medios reales. Las fases 0 y 1 están cerradas. La fase 2 sigue abierta mientras se trabaja en `feature/v2-admin-dashboard`. No incluye despliegue ni cambios en la V1 del VPS.
 
 | Documento | Uso |
 | --- | --- |
+| [Estado del proyecto y ramas](ESTADO_PROYECTO.md) | Revisión del 15 de diciembre, commits locales y remotos, evidencias y pendientes. |
 | [README de la campaña](specs/v2-local-validation/README.md) | Punto de entrada y estado actual. |
-| [Dashboard administrativo](specs/v2-admin-dashboard/README.md) | Feature ADM aprobada; preparación, permisos, contratos y aceptación; sin implementación. |
+| [Dashboard administrativo](specs/v2-admin-dashboard/README.md) | A–E implementados en local. [Resultados de E](specs/v2-admin-dashboard/package-e-results.md). F sin iniciar. |
 | [Plan](specs/v2-local-validation/plan.md) | Fases 0–10, orden y puertas de salida. |
 | [Criterios de aceptación](specs/v2-local-validation/acceptance.md) y [protocolo](specs/v2-local-validation/test-protocol.md) | Calidad, seguridad, coste, roles y evidencia. |
 | [Persistencia y mantenimiento local](specs/v2-local-validation/local-persistence.md) | Arranque, conservación de datos, copias, preview de retención y control de espacio. |
@@ -17,7 +18,7 @@ La rama `v2/local-validation` verifica Verity News, MBA y AI Observer en local, 
 | [Especificación del ecosistema](specs/verity-ecosystem/spec.md) y [deuda técnica](specs/verity-ecosystem/technical-debt.md) | Contratos compartidos y límites todavía abiertos. |
 | [Metodología de análisis IA](architecture/METODOLOGIA_ANALISIS_IA.md) | Criterios para las futuras evaluaciones; el perfil persistente mantiene la IA apagada. |
 
-El perfil habitual se inicia desde la raíz, en PowerShell de Windows, con `node --env-file=backend/.env.local tools/local/local.cjs start`. La aplicación y el panel local están en 3164/3166; las APIs Verity/MBA, en 3160/3162. El cierre con `node tools/local/local.cjs stop` conserva noticias y cuentas.
+El perfil habitual se inicia desde la raíz, en PowerShell de Windows, con `node --env-file=backend/.env.local tools/local/local.cjs start`. La aplicación y su dashboard administrativo comparten el puerto 3164. El 3166 corresponde al acceso local de pruebas. Las API de Verity y MBA usan 3160 y 3162. El cierre con `node tools/local/local.cjs stop` conserva noticias y cuentas.
 
 Las bases persistentes `verity-v2-local` usan puertos 55434/55435 y volúmenes propios; los arneses desechables siguen en 55432/55433. No compartir destinos ni ejecutar resets de pruebas contra datos persistentes. Se han verificado migración, restauración y reinicio conservando los datos. La política prepara una retención de 30 días en **preview**, sin borrado automático y protegiendo favoritos.
 
