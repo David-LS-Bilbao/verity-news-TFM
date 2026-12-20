@@ -89,23 +89,39 @@ async function runChecks({identities,tokens,admin,projectId,signal,stopMba}){
  return checks;
 }
 function allowedBrowser(raw,projectId){try{const url=new URL(raw);return [ORIGIN,VERITY,MBA].includes(url.origin)||(url.protocol==='https:'&&(!url.port||url.port==='443')&&['identitytoolkit.googleapis.com','securetoken.googleapis.com','firebase.googleapis.com',projectId+'.firebaseapp.com'].includes(url.hostname));}catch{return false;}}
-async function visual(identities,projectId,signal){
- const req=createRequire(path.resolve(__dirname,'../../frontend/package.json')),{chromium,expect}=req('@playwright/test');
- const browser=await chromium.launch({headless:true});let phase='browser_start';const completed=[];
- async function step(name,action){phase=name;if(signal?.aborted)throw Error('Cancelled');await action();completed.push(name);}
+async function visual(identities,projectId,signal,engine='chromium'){
+ assert.ok(['chromium','firefox','webkit'].includes(engine));
+ const req=createRequire(path.resolve(__dirname,'../../frontend/package.json')),pw=req('@playwright/test'),expect=pw.expect.configure({timeout:15000});
+ const browser=await pw[engine].launch({headless:true});let phase='browser_start';const completed=[];let limited=false;
+ async function step(name,action){phase=name;if(signal?.aborted)throw Error('Cancelled');await action();if(limited)throw Error('Local request limit reached');completed.push(name);}
  try{
   const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
   await context.route('**/*',route=>allowedBrowser(route.request().url(),projectId)?route.continue():route.abort());
   const page=await context.newPage();page.setDefaultTimeout(25000);
+  context.on('response',response=>{
+   if(response.status()===429&&[ORIGIN,VERITY,MBA].includes(new URL(response.url()).origin))limited=true;
+  });
+  // Let same-origin preloads finish before forcing another document navigation.
+  // Readiness and privacy are still asserted on the new page, independently.
+  async function navigate(tab,path){
+   if(tab.url()!=='about:blank')await tab.waitForLoadState('networkidle');
+   await tab.goto(ORIGIN+path,{waitUntil:'domcontentloaded'});
+  }
+  async function reload(tab){
+   await tab.waitForLoadState('networkidle');
+   await tab.reload({waitUntil:'domcontentloaded'});
+  }
   async function login(user,label){
-   await step(label+'_route',()=>page.goto(ORIGIN+'/login'));
+   await step(label+'_route',()=>navigate(page,'/login'));
    await step(label+'_form',async()=>{await expect(page.getByLabel('Email',{exact:true})).toBeEditable();await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Contrase\u00f1a',{exact:true}).fill(user.password);});
    await step(label+'_submit',()=>page.locator('form button[type="submit"]').click());
    await step(label+'_landing',async()=>{await expect(page.getByRole('heading',{name:'Verifica tu correo',exact:true})).toBeVisible();await page.getByRole('button',{name:'Seguir leyendo noticias',exact:true}).click();await expect(page).toHaveURL(ORIGIN+'/');});
+   // The URL changes before Firebase and the signed-in navigation settle.
+   await step(label+'_authenticated',()=>expect(page.locator('aside:visible a[href="/profile"]')).toBeVisible());
   }
   async function logout(label){
    // The profile page is standalone. Return to the actual home navigation to sign out.
-   await step(label+'_home',()=>page.goto(ORIGIN+'/'));
+   await step(label+'_home',()=>navigate(page,'/'));
    await step(label+'_profile_ready',()=>expect(page.locator('aside:visible a[href="/profile"]')).toBeVisible());
    const button=page.locator('aside:visible').getByRole('button',{name:/^(Salir|Cerrar sesi\u00f3n)$/});
    await step(label+'_button',()=>expect(button).toBeVisible());
@@ -113,18 +129,18 @@ async function visual(identities,projectId,signal){
    // Wait for observable completion on the protected profile route. A forced goto
    // immediately after click can interrupt Firebase's asynchronous sign-out.
    await step(label+'_identity_cleared',()=>expect(page.locator('aside:visible a[href="/profile"]')).toHaveCount(0));
-   await step(label+'_login_route',()=>page.goto(ORIGIN+'/login'));
+   await step(label+'_login_route',()=>navigate(page,'/login'));
    await step(label+'_login_form',async()=>{await expect(page).toHaveURL(ORIGIN+'/login');await expect(page.getByLabel('Email',{exact:true})).toBeEditable();});
   }
   await login(identities[0],'browser_login_a');
   const reject=page.getByRole('button',{name:'Rechazar',exact:true});if(await reject.isVisible())await reject.click();
-  await step('browser_profile_a_route',()=>page.goto(ORIGIN+'/profile'));
+  await step('browser_profile_a_route',()=>navigate(page,'/profile'));
   await step('browser_profile_a_value',()=>expect(page.getByLabel('Email',{exact:true})).toHaveValue(identities[0].email));
-  await step('browser_reload_a',()=>page.reload());
+  await step('browser_reload_a',()=>reload(page));
   await step('browser_reload_a_identity',()=>expect(page.getByLabel('Email',{exact:true})).toHaveValue(identities[0].email));
   await logout('browser_logout_a');
   await login(identities[1],'browser_login_b');
-  await step('browser_profile_b_route',()=>page.goto(ORIGIN+'/profile'));
+  await step('browser_profile_b_route',()=>navigate(page,'/profile'));
   await step('browser_profile_b_value',()=>expect(page.getByLabel('Email',{exact:true})).toHaveValue(identities[1].email));
   await step('browser_profile_b_not_a',()=>expect(page.getByLabel('Email',{exact:true})).not.toHaveValue(identities[0].email));
   await step('browser_b_storage_no_a',async()=>{
@@ -132,9 +148,70 @@ async function visual(identities,projectId,signal){
   });
   await logout('browser_logout_b');
   await login(identities[2],'browser_login_admin');
-  await step('browser_admin_observer_route',()=>page.goto(ORIGIN+'/admin/ai-usage'));
+  await step('browser_admin_observer_route',()=>navigate(page,'/admin/ai-usage'));
   await step('browser_admin_observer_heading',()=>expect(page.getByRole('heading',{name:'Gesti\u00f3n de uso de Inteligencia Artificial',exact:true})).toBeVisible());
+  // Keep a live detail and a separate history entry in the same Firebase session.
+  // Read only the explicit synthetic fixture. Never include a UID or a token in diagnostics.
+  const detail=await context.newPage(), history=await context.newPage();
+  const usersUrl=ORIGIN+'/admin/users';
+  const navigation=tab=>tab.getByRole('navigation',{name:'Navegación administrativa'});
+  async function denied(tab){
+   await expect(tab).toHaveURL(usersUrl);
+   await expect(tab.getByRole('heading',{name:'Acceso administrativo',exact:true})).toBeVisible({timeout:15000});
+   await expect(navigation(tab)).toHaveCount(0);
+   await expect(tab.locator('#user-access-heading')).toHaveCount(0);
+   await expect(tab.getByLabel('Consultar una cuenta por UID')).toHaveCount(0);
+   const privateData=await tab.evaluate(values=>values.some(value=>document.body.innerText.includes(value)),
+    [identities[0].uid,identities[0].email,identities[2].uid,identities[2].email]);
+   assert.equal(privateData,false);
+  }
+  await step('browser_admin_detail',async()=>{
+   await detail.goto(usersUrl);
+   await expect(navigation(detail).getByRole('link')).toHaveCount(9,{timeout:15000});
+   await detail.getByLabel('Consultar una cuenta por UID').fill(identities[0].uid);
+   await detail.getByRole('button',{name:'Consultar UID',exact:true}).click();
+   await expect(detail.locator('section[aria-labelledby="user-access-heading"]').getByText('Plan efectivo',{exact:true})).toBeVisible({timeout:15000});
+  });
+  await step('browser_admin_history_ready',async()=>{
+   await history.goto(usersUrl);
+   await history.getByLabel('Consultar una cuenta por UID').fill(identities[0].uid);
+   await expect(history.getByText(/El orden corresponde a la paginación/)).toBeVisible({timeout:15000});
+  });
+  await step('browser_admin_history_home',async()=>{
+   await navigate(history,'/');
+   await expect(history.locator('aside:visible a[href="/profile"]')).toBeVisible({timeout:15000});
+  });
+  await step('browser_admin_focus_retains_detail',async()=>{
+   await detail.bringToFront();
+   await expect(detail.locator('#user-access-heading')).toBeVisible({timeout:10000});
+  });
+  await page.bringToFront();
+  await logout('browser_logout_admin');
+  await step('browser_logout_clears_live_detail',()=>denied(detail));
+  await step('browser_logout_history_denied',async()=>{
+   await history.bringToFront();
+   await history.waitForLoadState('networkidle');
+   await history.goBack({waitUntil:'domcontentloaded'});
+   await denied(history);
+  });
+  await step('browser_logout_reload_denied',async()=>{
+   await reload(history);
+   await denied(history);
+  });
+  await page.bringToFront();
+  await login(identities[1],'browser_reader_after_admin');
+  await step('browser_reader_after_admin_profile',async()=>{
+   await navigate(page,'/profile');
+   await expect(page.getByLabel('Email',{exact:true})).toHaveValue(identities[1].email,{timeout:15000});
+  });
+  await step('browser_reader_live_tab_denied',()=>denied(detail));
+  await step('browser_reader_history_denied',()=>denied(history));
+  await step('browser_reader_after_admin_isolated',async()=>{
+   const fresh=await context.newPage();
+   await fresh.goto(usersUrl,{waitUntil:'domcontentloaded'});
+   await denied(fresh);
+  });
   return completed;
- }catch(error){throw Object.assign(Error('Browser ecosystem check failed'),{check:phase,assertionKind:assertionKind(error),completedChecks:[...completed]});}finally{await browser.close();}
+ }catch(error){throw Object.assign(Error('Browser ecosystem check failed'),{check:limited?'browser_local_rate_limit':phase,assertionKind:assertionKind(error),completedChecks:[...completed]});}finally{await browser.close();}
 }
 module.exports={ORIGIN,VERITY,MBA,responseDiagnostic,assertionKind,withCompletedChecks,allowedBrowser,runChecks,visual};

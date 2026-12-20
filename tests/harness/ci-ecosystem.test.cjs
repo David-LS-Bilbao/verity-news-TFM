@@ -5,6 +5,25 @@ const {allowedAuth}=require('./ecosystem-server.cjs');
 const {allowedBrowser}=require('./ecosystem-browser.cjs');
 const config={projectId:'verity-news-staging-768c7',clientEmail:'private@example.invalid',privateKey:'private-fixture-not-real',webApiKey:'public-fixture'};
 const raw={projectId:config.projectId,apiKey:config.webApiKey,authDomain:config.projectId+'.firebaseapp.com',storageBucket:config.projectId+'.appspot.com',messagingSenderId:'123456',appId:'1:123456:web:fixture'};
+test('ecosystem seed accepts only the idle migration row and empty application tables',async()=>{
+ const {assertFreshVerity}=require('./ecosystem-fixture.cjs');
+ const idle={id:'global',active_operation_id:null};
+ function database(states,count='0'){
+  return {async query(sql){
+   if(sql.includes('pg_tables'))return {rows:(states===null?['users']:['admin_authority_state','users']).map(tablename=>({tablename}))};
+   if(sql==='SELECT id, active_operation_id FROM public.admin_authority_state')return {rows:states};
+   assert.equal(sql,'SELECT count(*) count FROM public."users"');
+   return {rows:[{count}]};
+  }};
+ }
+ await assertFreshVerity(database([idle]));
+ await assert.rejects(assertFreshVerity(database(null)),/Missing authority migration/);
+ for(const rows of [[],[idle,idle],[{...idle,id:'other'}],[{...idle,active_operation_id:'pending'}]]){
+  await assert.rejects(assertFreshVerity(database(rows)),/idle global/);
+ }
+ await assert.rejects(assertFreshVerity(database([idle],'1')),/nonempty/);
+});
+
 function fake(options={}){
  const events=[],users=new Map();let claimCalls=0;
  const auth={async createUser(user){events.push('create-user');users.set(user.uid,{...user});if(options.uncertainCreate)throw Error('Creation response lost');return user;},async getUser(uid){if(!users.has(uid))throw Object.assign(Error('not found'),{code:'auth/user-not-found'});return users.get(uid);},async deleteUser(uid){events.push('delete-user');users.delete(uid);},async setCustomUserClaims(){claimCalls++;}};
