@@ -30,7 +30,7 @@ test('guest history traversal, reload and a reopened tab never show administrati
   await page.goto('/login');
   await page.goBack();
   await denied(page);
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded' });
   await denied(page);
   const reopened = await context.newPage();
   await reopened.goto('/admin/users');

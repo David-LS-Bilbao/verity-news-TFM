@@ -74,7 +74,7 @@ export function useAdminAccess() {
       window.removeEventListener('focus', focus);
       window.removeEventListener('verity:admin-access-denied', deny);
     };
-  }, [check, verify, uid, invalidate]);
+  }, [check, verify, uid, loading, invalidate]);
   return { isAdmin: Boolean(!loading && uid && state.uid === uid && state.admin),
     pending: loading || (Boolean(uid) && (state.uid !== uid || state.pending)),
     status: state.uid === uid ? state.status : undefined, recheck: check };
