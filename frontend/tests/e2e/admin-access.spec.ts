@@ -27,9 +27,14 @@ test('guest history traversal, reload and a reopened tab never show administrati
   };
   await page.goto('/admin/users');
   await denied(page);
+  // Avoid interrupting in-flight Next preloads during back-to-back document
+  // navigations. Check the denial both before and after the reload.
+  await page.waitForLoadState('networkidle');
   await page.goto('/login');
+  await page.waitForLoadState('networkidle');
   await page.goBack();
   await denied(page);
+  await page.waitForLoadState('networkidle');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await denied(page);
   const reopened = await context.newPage();
