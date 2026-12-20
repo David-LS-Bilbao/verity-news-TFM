@@ -5,7 +5,7 @@
 > **Institución**: BIG School
 > **Fecha**: Febrero 2026
 
-> **V2 en validación local · 18 de diciembre de 2026.** La guía vigente para esta rama es [la campaña V2](docs/specs/v2-local-validation/README.md) y su [perfil persistente](docs/specs/v2-local-validation/local-persistence.md). Los badges, cifras de tests, puertos y procedimientos de las secciones históricas siguientes describen sus entregas originales; no acreditan el estado de V2. Esta campaña no incluye despliegue ni cambios en V1.
+> **V2 en validación local · 20 de diciembre de 2026.** La guía vigente para esta rama es [la campaña V2](docs/specs/v2-local-validation/README.md) y su [perfil persistente](docs/specs/v2-local-validation/local-persistence.md). Los badges, cifras de tests, puertos y procedimientos de las secciones históricas siguientes describen sus entregas originales; no acreditan el estado de V2. Esta campaña no incluye despliegue ni cambios en V1.
 
 [![Status](https://img.shields.io/badge/status-en%20producci%C3%B3n-success)](https://verity-news.vercel.app)
 [![Tests](https://img.shields.io/badge/tests-328%20passing-brightgreen)](#testing)
@@ -15,7 +15,7 @@
 ---
 
 
-La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). El primer propietario personal se activó con autorización explícita y lectura de confirmación el 14 de diciembre de 2026; la delegación amplia exige TOTP real. D permite gestionar [fuentes, medios y sincronizaciones](docs/specs/v2-admin-dashboard/package-d-contract.md) con historial y auditoría en `/admin/sources` y `/admin/mba`. Véanse [pruebas y alcance](docs/specs/v2-admin-dashboard/package-d-results.md). E añade [cuotas, pausa y mantenimiento local](docs/specs/v2-admin-dashboard/package-e-results.md). [F está en curso](docs/specs/v2-admin-dashboard/package-f-results.md). La revisión final y la reintegración quedan pendientes. Consulta el [estado de V2 y la comparación de ramas con GitHub](docs/ESTADO_PROYECTO.md).
+La feature aprobada de [dashboard administrativo](docs/specs/v2-admin-dashboard/README.md) parte de la base local consolidada. B ofrece navegación y consultas en `/admin`; C añade gestión protegida de acceso y auditoría, con [resultados y límites documentados](docs/specs/v2-admin-dashboard/package-c-results.md). El primer propietario personal se activó con autorización explícita y lectura de confirmación el 14 de diciembre de 2026; la delegación amplia exige TOTP real. D permite gestionar [fuentes, medios y sincronizaciones](docs/specs/v2-admin-dashboard/package-d-contract.md) con historial y auditoría en `/admin/sources` y `/admin/mba`. Véanse [pruebas y alcance](docs/specs/v2-admin-dashboard/package-d-results.md). E añade [cuotas, pausa y mantenimiento local](docs/specs/v2-admin-dashboard/package-e-results.md). [F se ha cerrado en local](docs/specs/v2-admin-dashboard/package-f-final.md). La validación de V2 continúa en la fase 2 del catálogo RSS. Consulta el [estado de V2 y la comparación de ramas con GitHub](docs/ESTADO_PROYECTO.md).
 
 La preparación prioritaria del acceso con Google, recuperación y administración personal está en [Firebase V2 local](docs/specs/v2-local-validation/firebase-local-auth.md). No habilita producción ni concede PREMIUM.
 

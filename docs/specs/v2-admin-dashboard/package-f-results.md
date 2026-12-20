@@ -1,8 +1,8 @@
 # Paquete F · Primera validación técnica del panel
 
-18 de diciembre de 2026 · **En curso** · [Plan](plan.md) · [Matriz de aceptación](acceptance.md)
+18 de diciembre de 2026 · **Antecedente del [cierre local](package-f-final.md)** · [Plan](plan.md) · [Matriz de aceptación](acceptance.md)
 
-La integración de PostgreSQL que quedó pendiente en E ya pasó. Se corrigieron dos fallos en las comprobaciones de MBA y un problema de uso móvil en AI Observer. David confirmó el funcionamiento de las secciones revisadas en local. Sigue pendiente validar el código definitivo.
+La integración de PostgreSQL que quedó pendiente en E ya pasó. Se corrigieron dos fallos en las comprobaciones de MBA y un problema de uso móvil en AI Observer. David confirmó el funcionamiento de las secciones revisadas en local. El código definitivo se comprobó en la ronda posterior.
 
 ## Alcance y trazabilidad
 
@@ -78,12 +78,14 @@ La validación local mantiene las pruebas de navegación y sesiones, el escritor
 
 La [validación de la candidata](package-f-candidate.md) recoge por separado la corrección del historial del navegador, las pruebas con identidad simulada y los controles pendientes sobre una sesión real.
 
-## Comprobaciones específicas y cierre pendiente
+## Comprobaciones específicas y seguimiento
 
-- [ ] Entrar con Google como propietario en [Administración](http://127.0.0.1:3164/admin), recorrer las nueve secciones y volver al lector.
-- [ ] Abrir un detalle de usuario, esperar y comprobar que permanece visible. Revisar la concesión propia y cancelar sin guardar. Confirmar que la autoridad del propietario continúa protegida.
-- [ ] Revisar fuentes, MBA, cuotas, pausa y fecha de la copia sin lanzar operaciones. Probar los filtros y ambas tablas de [AI Observer](http://127.0.0.1:3164/admin/ai-usage) con teclado y en pantalla pequeña.
-- [ ] Cerrar sesión y comprobar que volver atrás no recupera datos administrativos. Registrar dispositivo, navegador y cualquier incidencia sin datos personales.
+El [cierre local de F](package-f-final.md) distingue las revisiones de David, las comprobaciones automatizadas y las limitaciones.
+
+- [x] David confirmó el acceso con Google, las nueve secciones y el regreso al lector en Chrome o Edge de escritorio antes del último ajuste de persistencia.
+- [x] Revisar el plan propio sin guardar. El detalle entre pestañas se verificó con identidades temporales. Las protecciones del propietario se mantienen según C.
+- [x] Revisar fuentes, MBA, cuotas, pausa y copia. La primera matriz de F recoge las pruebas de navegación, filtros, teclado y vistas estrechas.
+- [x] Cerrar sesión y comprobar Atrás, recarga, detalle abierto y cambio de identidad en las pruebas de Firebase de staging.
 - [x] Corregir F-01, F-02 y F-03 y repetir la auditoría con datos ficticios.
-- [ ] Completar ADM16–ADM18 sobre la candidata y revisar las [deudas](../verity-ecosystem/technical-debt.md) TD-ADM-002 y TD-ADM-003. Mantener bloqueada la delegación amplia hasta comprobar el segundo factor real.
-- [ ] Congelar la candidata, repetir controles, revisar cualquier P2 con mitigación y exigir cero P0/P1. Tras aceptación y revisión de la reintegración, volver a la fase 2 de [validación local](../v2-local-validation/README.md). El despliegue queda fuera del alcance.
+- [x] Completar ADM16–ADM18 sobre la candidata y revisar las [deudas](../verity-ecosystem/technical-debt.md) TD-ADM-002 y TD-ADM-003. Mantener bloqueada la delegación amplia hasta comprobar el segundo factor real.
+- [x] Congelar la candidata, repetir controles, revisar cualquier P2 con mitigación y exigir cero P0/P1. Tras aceptación y revisión de la reintegración, volver a la fase 2 de [validación local](../v2-local-validation/README.md). El despliegue queda fuera del alcance.

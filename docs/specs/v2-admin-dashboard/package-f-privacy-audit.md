@@ -2,9 +2,11 @@
 
 18 de diciembre de 2026 · [Matriz ADM](acceptance.md) · [Resultados de F](package-f-results.md) · [Seguimiento](../verity-ecosystem/technical-debt.md#td-adm-004--privacidad-en-el-panel-y-los-servidores)
 
+Actualización del 20 de diciembre. Véase el [cierre local de F](package-f-final.md) para la repetición con Firebase y la comprobación pendiente de IAM.
+
 ## Segunda auditoría local
 
-**18 de diciembre de 2026 · F-01, F-02 y F-03 corregidas y verificadas en la copia de trabajo.** Las tres incidencias quedan cerradas en el alcance local. Se conserva debajo el diagnóstico inicial. La revisión de la candidata definitiva sigue abierta en [ADM16–ADM18](acceptance.md).
+**18 de diciembre de 2026 · F-01, F-02 y F-03 corregidas y verificadas en la copia de trabajo.** Las tres incidencias quedan cerradas en el alcance local. Se conserva debajo el diagnóstico inicial. La actualización de [ADM16–ADM18](acceptance.md) figura en el informe final.
 
 ### Resultado y condiciones de reapertura
 

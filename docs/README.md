@@ -10,7 +10,7 @@ La rama `v2/local-validation` verifica Verity News, MBA y AI Observer en local, 
 | --- | --- |
 | [Estado del proyecto y ramas](ESTADO_PROYECTO.md) | Revisión del 18 de diciembre, commits locales y remotos, evidencias y pendientes. |
 | [README de la campaña](specs/v2-local-validation/README.md) | Punto de entrada y estado actual. |
-| [Dashboard administrativo](specs/v2-admin-dashboard/README.md) | A–E implementados en local. [Resultados de E](specs/v2-admin-dashboard/package-e-results.md). [F en curso](specs/v2-admin-dashboard/package-f-results.md). |
+| [Dashboard administrativo](specs/v2-admin-dashboard/README.md) | A–E implementados en local. [Resultados de E](specs/v2-admin-dashboard/package-e-results.md). [Cierre local de F](specs/v2-admin-dashboard/package-f-final.md). |
 | [Plan](specs/v2-local-validation/plan.md) | Fases 0–10, orden y puertas de salida. |
 | [Criterios de aceptación](specs/v2-local-validation/acceptance.md) y [protocolo](specs/v2-local-validation/test-protocol.md) | Calidad, seguridad, coste, roles y evidencia. |
 | [Persistencia y mantenimiento local](specs/v2-local-validation/local-persistence.md) | Arranque, conservación de datos, copias, preview de retención y control de espacio. |

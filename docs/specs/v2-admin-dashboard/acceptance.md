@@ -1,6 +1,6 @@
 # Criterios de aceptación ADM
 
-Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). Las evidencias posteriores de [D](package-d-results.md) y [E](package-e-results.md) constan al final de esta matriz. [F en curso](package-f-results.md). La aceptación final está pendiente. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
+Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). Las evidencias posteriores de [D](package-d-results.md) y [E](package-e-results.md) constan al final de esta matriz. Véase el [cierre local de F](package-f-final.md) para ADM16–ADM18 y los límites pendientes. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
 
 | ID | Paquete | Criterio y prueba mínima |
 | --- | --- | --- |
@@ -90,6 +90,10 @@ Véase el [informe de resultados y la lista de aceptación](package-f-results.md
 
 **ADM17 · F-01 a F-03 verificadas en local.** La [auditoría](package-f-privacy-audit.md) conserva el diagnóstico original y la repetición con registros activos, errores controlados y motivos filtrados. Las tres incidencias dejan de bloquear la candidata. Antes de certificarla, repetir el cambio de cuenta, el botón Atrás y la recuperación de pestañas sobre la compilación definitiva. No existe una exportación CSV del panel que se pueda certificar.
 
-El [informe de la candidata del 20 de diciembre](package-f-candidate.md) actualiza las pruebas de historial y permisos. Sigue pendiente comprobar el cambio de identidad y el cierre de sesión real.
+El [informe de la candidata](package-f-candidate.md) conserva la evidencia intermedia. El [informe final](package-f-final.md) recoge la comprobación posterior de identidad, historial y cierre real.
 
-**ADM18 sigue abierto.** Se mantiene la conformidad visual comunicada por David. Quedan la revisión del cambio completo, los controles sobre el commit definitivo y la reintegración revisada. La prueba en hardware real se sigue por separado como [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) y no bloquea la validación local.
+**ADM18 en el corte intermedio.** Se mantiene la conformidad visual comunicada por David. En ese momento faltaban la revisión del cambio completo, los controles sobre el commit definitivo y la reintegración revisada. La prueba en hardware real se sigue por separado como [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) y no bloquea la validación local.
+
+## Resultado final del 20 de diciembre
+
+ADM16–ADM18 quedan cerrados en el alcance local descrito en el [cierre local de F](package-f-final.md). Las limitaciones de Google, IAM, TOTP, recuperación operativa y dispositivos físicos permanecen expresas. La campaña V2 retoma la fase 2.

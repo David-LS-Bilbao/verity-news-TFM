@@ -20,6 +20,7 @@ Registro actualizado: 2026-11-30. Hito 3 permanece cerrado técnicamente según 
 | TD-ADM-003 | Abierta, 15 de diciembre de 2026 | Respaldo y recuperación del registro de políticas y mantenimiento local de E. | Antes de depender de una restauración completa del perfil o alcanzar el límite de operaciones. |
 | TD-ADM-004 | Cierre técnico local · 18 de diciembre de 2026 | [Privacidad del panel](../v2-admin-dashboard/package-f-privacy-audit.md) en registros, errores y motivos. | Mantener la regresión de F-01 a F-03 sobre el commit definitivo. |
 | TD-ADM-005 | Aplazada por David el 20 de diciembre de 2026 | Verificar V2 y su panel en dispositivos físicos. | Tras el primer despliegue controlado de V2. Mantener pruebas locales de navegador y emulación. |
+| TD-ADM-006 | Abierta, P2 con mitigación en pruebas aisladas | [Sesiones en pestañas y tiempos de Firefox](../v2-admin-dashboard/package-f-final.md). | Repetir bajo concurrencia en fase 8 y con Google antes de liberar V2. |
 | TD-RSS-001 | Cierre técnico local con corpus estable, 9 de diciembre | Repetir regresión sobre la candidata final. | Desarrollo Verity; evidencia en fase 2. |
 | TD-RSS-003 | Abierta, 15 de diciembre de 2026 | Descubrimiento asistido de RSS fuera de catálogo en Verity y MBA. | Al habilitar la IA en la campaña local, antes de liberar la búsqueda asistida. |
 | TD-RSS-002 | Pendiente, validación de concurrencia | Acreditar continuidad si cambia el catálogo entre páginas. | Desarrollo Verity; diseño y ensayo en fase 8. |
@@ -234,6 +235,12 @@ El [paquete E](../v2-admin-dashboard/package-e-results.md) guarda cuotas, pausa 
 ## TD-ADM-004 — privacidad en el panel y los servidores
 
 La [auditoría de F](../v2-admin-dashboard/package-f-privacy-audit.md) detectó datos de solicitud en registros HTTP de Verity (F-01, P1), errores sin protección homogénea en Verity/MBA (F-02, P2) y riesgo de inclusión de datos personales en los motivos visibles en el historial (F-03, P2). Las tres incidencias se han corregido y [verificado de nuevo en local](../v2-admin-dashboard/package-f-privacy-audit.md#segunda-auditoría-local). El historial privado original se conserva. El filtro no identifica todo texto personal posible. Reabrir si cualquier marcador privado aparece en el registro general, telemetría o errores, o si un motivo rechazado llega al historial. Repetir sobre la candidata final.
+
+## TD-ADM-006 — varias pestañas y navegación concurrente
+
+**20 de diciembre de 2026.** El [informe de cierre de F](../v2-admin-dashboard/package-f-final.md) recoge los fallos de tiempo observados en Firefox y la corrección del almacenamiento de sesión. Se conservan las denegaciones ante fallos de identidad y el límite de solicitudes. Las pruebas largas deben separarse por entorno para distinguir una denegación 429 de un fallo de sesión. Registrar cada fallo, sin marcar como válida una ejecución que agote el tiempo.
+
+En la fase 8 repetir bajo carga los recorridos rápidos y los de red estable. Antes de liberar V2, comprobar con el propietario en Google que el detalle continúa al abrir otra pestaña y desaparece al cerrar sesión. Registrar navegador, tiempos, estado HTTP y resultados sin incluir información personal. Reabrir de inmediato la revisión de privacidad si reaparecen datos tras salir o al cambiar de cuenta.
 
 ## TD-ADM-005 — validación en dispositivos físicos
 

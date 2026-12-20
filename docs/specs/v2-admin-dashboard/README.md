@@ -1,6 +1,6 @@
 # Dashboard administrativo de Verity V2
 
-Estado al 20 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. [F en validación sobre la candidata local](package-f-candidate.md). El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
+Estado al 20 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. [F cerrado para la validación local](package-f-final.md). El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
 
 - Rama de feature: `feature/v2-admin-dashboard`.
 - Rama de regreso: `v2/local-validation`.
@@ -34,6 +34,7 @@ Unificar en `/admin` resumen, usuarios/accesos, planes/cuotas, noticias/RSS, MBA
 | [package-e-results.md](package-e-results.md) | Cuotas, pausa, copias, vista previa, auditoría y pruebas pendientes. |
 | [Primera validación de F](package-f-results.md) | Regresión, integración, navegadores y conformidad visual de David. |
 | [Candidata local de F](package-f-candidate.md) | Historial, privacidad, pruebas repetidas y condiciones de reintegración. |
+| [Cierre de F](package-f-final.md) | Sesiones reales, seguridad y retorno a la fase 2 local. |
 | [Auditoría de privacidad y seguridad](package-f-privacy-audit.md) | F-01 a F-03 corregidas y verificadas en local. Falta validar la candidata final. |
 | [Estado del proyecto](../../ESTADO_PROYECTO.md) | Comparación de ramas locales y remotas al cierre del trabajo de E. |
 | [AGENTS.md](AGENTS.md) | Reglas específicas para agentes. |
@@ -42,7 +43,7 @@ Leer también [AGENTS raíz](../../../AGENTS.md), la [campaña V2](../v2-local-v
 
 ## Estado y siguiente tarea
 
-A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. David confirmó el guardado en C. D añade gestión del catálogo efectivo, medios MBA y sincronización individual auditada. E incorpora cuotas mensuales versionadas, pausa de IA y mantenimiento local auditado. En F se completó la integración pendiente con PostgreSQL y la primera revisión del panel en tres motores de navegador. David dio su conformidad al recorrido visual y funcional del panel local el 18 de diciembre. Siguen pendientes los controles finales de F y la reintegración local.
+A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. David confirmó el guardado en C. D añade gestión del catálogo efectivo, medios MBA y sincronización individual auditada. E incorpora cuotas mensuales versionadas, pausa de IA y mantenimiento local auditado. En F se completó la integración pendiente con PostgreSQL y la primera revisión del panel en tres motores de navegador. David dio su conformidad al recorrido visual y funcional del panel local el 18 de diciembre. El [cierre local de F](package-f-final.md) documenta las comprobaciones de sesión y los límites pendientes.
 
 `owner` y `adminCapabilities` están implementados por política. La propiedad personal fue asignada por el procedimiento privilegiado autorizado; publicar código no concede autoridad. `tools/firebase/local-owner.cjs` prepara un procedimiento privilegiado de primer propietario, con plan inerte e inspección de solo lectura. El grant requiere aprobación explícita, perfil local activo, cuenta habilitada/verificada y ausencia de otro propietario. No se crean cuentas ni se modifica el plan.
 
@@ -56,7 +57,7 @@ A está cerrada en su alcance documental y de base, con evidencia en [preparatio
 
 ## Retorno al itinerario
 
-Feature transversal ADM, sin renumerar fases 0-10. Tras F y aceptación de David, reintegrar con revisión a `v2/local-validation`, retomar pendientes de fase 2 y continuar MBA, uso por roles, modelos/prompts, RAG, Observer, seguridad, dispositivos y candidata local. Despliegue fuera de alcance.
+La rama local `v2/local-validation` incorpora el dashboard. Se retoma la fase 2 con el catálogo RSS. Las fases 3 a 10 conservan su numeración y alcance. El despliegue queda fuera de esta campaña.
 
 
 ## Cierre de preparación A

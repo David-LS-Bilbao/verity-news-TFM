@@ -2,7 +2,7 @@
 
 20 de diciembre de 2026 · Rama `feature/v2-admin-dashboard` · [Criterios](acceptance.md) · [Primera revisión](package-f-results.md)
 
-**Validación parcial.** Código de referencia `e1c42ccaf9ecd4e4f239f3368782bb3e6d0c3bb3`. La revisión visual anterior sigue registrada. El cierre de ADM16–ADM18 y la reintegración en `v2/local-validation` permanecen pendientes.
+**Evidencia intermedia.** Código de referencia `e1c42cc`. El [cierre local de F](package-f-final.md) recoge las verificaciones posteriores de sesión, la aceptación y la reintegración.
 
 ## Historial del navegador y permisos
 
@@ -53,7 +53,7 @@ El lector usó la API real de MBA y datos sintéticos. Se verificaron el directo
 
 Al finalizar no quedaban recursos de Docker de estos tres proyectos ni puertos temporales ocupados. Los contenedores originales conservaron sus identificadores. Las pruebas no utilizaron V1 ni las bases persistentes de V2 en 55434 y 55435. Docker indicó que las dos bases de V2 estaban saludables y marcó `verity-news-chromadb` de V1 como `unhealthy`. No se investigó la causa ni se intervino sobre V1.
 
-## Antes de reintegrar
+## Pendientes en el corte intermedio
 
 1. Revisar la recarga en Firefox. Con la sesión de pruebas de V2, comprobar el cambio de identidad, el cierre de sesión seguido de Atrás y la recuperación de pestañas. Confirmar que no reaparecen datos, borradores ni permisos de la identidad anterior. Completar la [lista de revisión](package-f-results.md#comprobaciones-específicas-y-cierre-pendiente).
 2. Revisar la diferencia completa, documentar las incidencias y exigir cero P0/P1. Tras aceptación y reintegración revisada, retomar el catálogo RSS de la [fase 2](../v2-local-validation/README.md).
