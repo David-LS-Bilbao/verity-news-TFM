@@ -2,7 +2,10 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const reader=require('../../tools/ci/reader.cjs');
-const snapshot=()=>({version:'mba-reader-snapshot/v1',sha256:'synthetic-hash',tables:Array.from({length:8},(_,index)=>({name:'table_'+index,count:0,sha256:'empty'}))});
+const snapshot=()=>({version:'mba-reader-snapshot/v1',sha256:'synthetic-hash',tables:[
+ 'ai_model_pricing','ai_operation_runs','ai_prompt_versions','article_bias_analysis',
+ 'articles','countries','mba_feed_operations','outlets','rss_feeds',
+].map(name=>({name,count:0,sha256:'empty'}))});
 const network=()=>({providersDisabled:true,outboundFetchAttempts:0,outboundHttpAttempts:0,outboundHttpsAttempts:0});
 const browser=()=>({stats:{expected:5,unexpected:0,flaky:0,skipped:0},errors:[]});
 function fake(options={}){
@@ -41,6 +44,20 @@ test('reader requires full unchanged snapshots, exact browser count and no netwo
  for(const key of ['outboundFetchAttempts','outboundHttpAttempts','outboundHttpsAttempts'])assert.throws(()=>reader.verifyEvidence(value,value,{...network(),[key]:1},browser()));
  assert.throws(()=>reader.verifyEvidence(value,value,{...network(),providersDisabled:false},browser()));
  for(const stats of [{expected:4},{unexpected:1},{flaky:1},{skipped:1}])assert.throws(()=>reader.verifyEvidence(value,value,network(),{stats:{...browser().stats,...stats}}));
+});
+test('reader rejects incomplete or substituted tables even when both snapshots agree',()=>{
+ for(const substitute of [null,'outlets','unexpected_table']){
+  const value=snapshot();
+  const index=value.tables.findIndex(t=>t.name==='mba_feed_operations');
+  if(substitute)value.tables[index].name=substitute;
+  else value.tables.splice(index,1);
+  assert.throws(()=>reader.verifyEvidence(value,value,network(),browser()),/schema/);
+ }
+});
+test('reading the directory must leave the MBA feed operation history unchanged',()=>{
+ const after=snapshot();
+ after.tables.find(t=>t.name==='mba_feed_operations').sha256='changed';
+ assert.throws(()=>reader.verifyEvidence(snapshot(),after,network(),browser()),/database changed/);
 });
 test('remote Docker, existing project and occupied ports never start or remove resources',async()=>{
  for(const options of [{endpoint:'ssh://host'},{existing:'container'},{existing:'network'},{existing:'volume'},{portBusy:true}]){

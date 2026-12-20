@@ -16,10 +16,17 @@ function plan() {
    'five real browser flows', 'identical full snapshots and zero provider attempts', 'stop server and compose down'],
   exclusions: ['real Firebase', 'real AI', 'production data', 'deployment'] };
 }
+// Require the entire application schema, including the feed audit added in package D.
+const REQUIRED_TABLES = [
+ 'ai_model_pricing', 'ai_operation_runs', 'ai_prompt_versions', 'article_bias_analysis',
+ 'articles', 'countries', 'mba_feed_operations', 'outlets', 'rss_feeds',
+];
 function verifyEvidence(before, after, network, browser) {
  if (!before || !after || before.version !== 'mba-reader-snapshot/v1' ||
-     JSON.stringify(before) !== JSON.stringify(after) || !Array.isArray(before.tables) || before.tables.length !== 8)
-  throw Error('Reader database changed or expected snapshot missing');
+     !Array.isArray(before.tables) || before.tables.length !== REQUIRED_TABLES.length ||
+     REQUIRED_TABLES.some(name => !before.tables.some(table => table?.name === name)))
+  throw Error('Reader snapshot does not match the MBA application schema');
+ if (JSON.stringify(before) !== JSON.stringify(after)) throw Error('Reader database changed');
  if (network?.providersDisabled !== true || ['outboundFetchAttempts','outboundHttpAttempts','outboundHttpsAttempts'].some(key => network[key] !== 0))
   throw Error('Unexpected outbound provider attempt');
  if (browser?.stats?.expected !== 5 || browser.stats.unexpected !== 0 || browser.stats.flaky !== 0 || browser.stats.skipped !== 0 ||
