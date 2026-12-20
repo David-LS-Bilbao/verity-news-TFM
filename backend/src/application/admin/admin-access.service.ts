@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { isSafeReason, visibleReason } from '../../../../tools/admin/reason.cjs';
 import { ALL_CAPABILITIES, hasCapability, inspectAuthority } from '../../../../tools/admin/permissions.cjs';
 import type { AdminAccessAction, AdminAccessPayload, AdminAccessSnapshot, AdminAccessStore, AdminIdentity, AdminIdentityAccount, AdminIdentityWriter, AdminOperation, StoredAdminOperation } from './admin-access.types';
 import { AdminAccessError } from './admin-access.types';
@@ -31,7 +32,7 @@ function allowed(identity: AdminIdentity, action: AdminAccessAction, now: Date):
 export function parseAdminAccessMutation(action: AdminAccessAction, input: unknown): AdminAccessPayload {
   const value = object(input), common = ['expectedVersion', 'reason'];
   const fields = action === 'access' ? ['plan', 'deepAnalysis', 'startsAt', 'expiresAt'] : action === 'status' ? ['disabled'] : action === 'administration' ? ['admin', 'capabilities'] : [];
-  if (Object.keys(value).some(key => ![...common, ...fields].includes(key)) || typeof value.expectedVersion !== 'string' || !/^[a-f0-9]{64}$/.test(value.expectedVersion) || typeof value.reason !== 'string' || value.reason.trim() !== value.reason || value.reason.length < 10 || value.reason.length > 500 || /[\u0000-\u001f\u007f]/.test(value.reason)) throw new AdminAccessError(400, 'VALIDATION_ERROR');
+  if (Object.keys(value).some(key => ![...common, ...fields].includes(key)) || typeof value.expectedVersion !== 'string' || !/^[a-f0-9]{64}$/.test(value.expectedVersion) || !isSafeReason(value.reason)) throw new AdminAccessError(400, 'VALIDATION_ERROR');
   const parsed: AdminAccessPayload = { expectedVersion: value.expectedVersion, reason: value.reason };
   if (action === 'access') {
     if ((!Object.hasOwn(value, 'plan') && !Object.hasOwn(value, 'deepAnalysis')) || !iso(value.startsAt) || (value.expiresAt !== null && !iso(value.expiresAt)) || (typeof value.expiresAt === 'string' && Date.parse(value.expiresAt) <= Date.parse(value.startsAt))) throw new AdminAccessError(400, 'VALIDATION_ERROR');
@@ -47,7 +48,8 @@ export function parseAdminAccessMutation(action: AdminAccessAction, input: unkno
   return parsed;
 }
 export function publicAdminOperation(value: StoredAdminOperation): AdminOperation {
-  const { payloadHash: _hash, idempotencyKey: _key, ...selected } = value; return selected;
+  const { id, actorUid, targetUid, action, reason, status, createdAt, completedAt, resultCode, before, after } = value;
+  return { id, actorUid, targetUid, action, reason: visibleReason(reason), status, createdAt, completedAt, resultCode, before, after };
 }
 export class AdminAccessService {
   constructor(private readonly store: AdminAccessStore, private readonly identity: AdminIdentityWriter, private readonly now: () => Date = () => new Date(), private readonly externalTimeoutMs = 10000, private readonly wait: (milliseconds: number) => Promise<void> = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))) {

@@ -30,6 +30,13 @@ beforeEach(() => {
 afterEach(() => {vi.unstubAllEnvs();vi.unstubAllGlobals();});
 
 describe('feed proxy', () => {
+  it.each(['mba','verity'] as const)('rejects private text before forwarding to %s', async domain=>{
+    reply({});
+    const response=await feedProxy(request({...input,reason:'Contacto lector@example.invalid'}),domain);
+    expect(response.status).toBe(400);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(fetcher.mock.calls.every(([url])=>url.endsWith('/session'))).toBe(true);
+  });
   it.each([401,403,503])('stops at identity failure %s', async status => {
     fetcher.mockResolvedValue(Response.json({private:'PRIVATE'},{status}));
     const response = await feedProxy(request(input),'mba');

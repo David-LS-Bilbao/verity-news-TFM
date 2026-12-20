@@ -20,6 +20,13 @@ function fixture(owner=true, fresh=true, current=owner, caps:string[]=[], ready=
   return {app,uid,post,open,submit};
 }
 describe('operational policy',()=>{
+  it('rejects private audit text before opening local storage', async()=>{
+    const f=fixture();
+    const response=await f.post({...cmd,reason:'Contacto lector@example.invalid'});
+    expect(response.status).toBe(400);
+    expect(response.text).not.toContain('example.invalid');
+    expect(f.open).not.toHaveBeenCalled();
+  });
   it('refuses anonymous reads and nonowners, revoked owners and stale authentication before I/O',async()=>{
     for(const f of [fixture(false),fixture(true,true,false),fixture(true,false)]){
       expect((await request(f.app).get('/')).status).toBe(401);

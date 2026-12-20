@@ -1,3 +1,4 @@
+import { isSafeReason } from '../../../../../tools/admin/reason.cjs';
 import { z } from 'zod';
 
 export class FeedCommandError extends Error {
@@ -8,7 +9,7 @@ const text = (min: number, max: number) => z.string().trim().min(min).max(max)
   .refine(value => !/[\u0000-\u001f\u007f]/.test(value) && Array.from(value).length >= min);
 const id = z.uuid();
 const version = z.string().regex(/^[0-9a-f]{64}$/);
-const base = { reason: text(10, 500), id: id.nullable(), expectedVersion: version.nullable() };
+const base = { reason: text(10, 500).refine(isSafeReason), id: id.nullable(), expectedVersion: version.nullable() };
 const address = text(1, 2048);
 const input = z.discriminatedUnion('action', [
   z.strictObject({ ...base, action: z.literal('outlet'), countryId: id, name: text(2, 120), websiteUrl: address.nullable() }),

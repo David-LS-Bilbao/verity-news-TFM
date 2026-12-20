@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {randomUUID, createHash} = require('node:crypto');
+const {isSafeReason, visibleReason} = require('../admin/reason.cjs');
 const settings = require('./settings.cjs');
 const defaults = Object.freeze({freeAnalysis:500, freeChat:20, premiumAnalysis:5000, premiumChat:200, paused:false});
 const schema = 'verity-local-operations/v1';
@@ -56,13 +57,14 @@ function store(root) {
   }
   function summary(event) {
     const {id,actorUid,action,reason,version,before,after,startedAt,finishedAt,status}=event;
-    return {id,actorUid,action,reason,version,before,after,startedAt,finishedAt,status};
+    return {id,actorUid,action,reason:visibleReason(reason),version,before,after,startedAt,finishedAt,status};
   }
   function view() {
     const {version,policy,changedAt,events}=read();
     return {version,policy,changedAt,defaults,history:events.slice(-50).reverse().map(summary)};
   }
   function submit(actorUid,key,input,session) {
+    if (!isSafeReason(input?.reason)) throw issue('VALIDATION_ERROR');
     return locked(()=>{
       const state=read(), {action,reason,expectedVersion}=input;
       const fingerprint=digest(input);

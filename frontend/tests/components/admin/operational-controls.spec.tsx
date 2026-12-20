@@ -27,6 +27,17 @@ const click=async(name:string)=>fireEvent.click(await screen.findByRole('button'
 function reason(){fireEvent.change(screen.getByLabelText('Motivo de la operación'),{target:{value:'Revisión de prueba local'}});}
 afterEach(()=>vi.unstubAllGlobals());
 describe('operational controls',()=>{
+  it('warns before entering a reason and keeps private text out of confirmation',async()=>{
+    const post=setup('limits');
+    await click('Editar cuotas');
+    const field=screen.getByLabelText('Motivo de la operación');
+    expect(field).toHaveAccessibleDescription(/visible para otros administradores/);
+    fireEvent.change(field,{target:{value:'Contacto lector@example.invalid'}});
+    await click('Revisar operación');
+    expect(await screen.findByText(/Retira los datos personales/)).toBeVisible();
+    expect(screen.queryByRole('button',{name:'Confirmar operación'})).toBeNull();
+    expect(post).not.toHaveBeenCalled();
+  });
   it('shows the last verified result when returning to system without submitting a new request',async()=>{
     const post=setup('system',false,false,()=>result({policy:{...limits,paused:false},version:0,
       history:[{id:'ref123',action:'backup',status:'COMPLETED',startedAt:'2026-12-15T00:00:00Z'}]}));

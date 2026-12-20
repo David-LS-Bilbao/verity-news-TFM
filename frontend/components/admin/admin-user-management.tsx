@@ -1,4 +1,5 @@
 'use client';
+import { privateReason, reasonNotice, reasonWarning } from '@/lib/admin/reason';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
@@ -109,6 +110,7 @@ function AccessEditor({ access, authority: candidateAuthority, refresh }: { acce
     event.preventDefault(); setValidation(null);
     if (!action || sensitiveBlocked || !options.includes(action)) return;
     const trimmed = reason.trim(); if (trimmed.length < 10 || trimmed.length > 500) { setValidation('Explica el motivo con entre 10 y 500 caracteres.'); return; }
+    if (privateReason(trimmed)) { setValidation(reasonWarning); return; }
     const payload: Record<string, unknown> = { expectedVersion: access.version, reason: trimmed };
     if (action === 'access') {
       const from = new Date(start), until = end ? new Date(end) : null;
@@ -130,7 +132,8 @@ function AccessEditor({ access, authority: candidateAuthority, refresh }: { acce
       {action === 'revoke-sessions' && <p className="text-sm">Se revocarán las sesiones de esta cuenta. No se borran sus datos ni se cambia su plan.</p>}
       {action === 'administration' && <fieldset className="space-y-3"><legend className="font-medium">Administración delegada</legend><label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={admin} onChange={event => setAdmin(event.target.checked)} />Conceder administración</label>{admin && <div className="grid gap-2 sm:grid-cols-2">{ADMIN_CAPABILITIES.map(cap => <label key={cap} className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={caps.includes(cap)} onChange={event => setCaps(current => event.target.checked ? [...current, cap] : current.filter(value => value !== cap))} />{ADMIN_CAPABILITY_LABELS[cap]}</label>)}</div>}<p className="text-xs text-zinc-500">La propiedad no se asigna ni transfiere desde este formulario. Un alta requiere renovar la sesión del destinatario; una retirada se comprueba en su siguiente petición.</p></fieldset>}
       {sensitiveBlocked && <p role="alert" className="text-sm">{!fresh ? 'Vuelve a iniciar sesión antes de confirmar esta operación sensible.' : 'La delegación requiere un segundo factor TOTP verificado; el acceso con Google por sí solo no basta.'}</p>}
-      <label className="block text-sm font-medium">Motivo del cambio<textarea className={`${field} min-h-24`} value={reason} onChange={event => setReason(event.target.value)} minLength={10} maxLength={500} required /></label>
+      <label className="block text-sm font-medium">Motivo del cambio<textarea aria-describedby="access-reason-notice" className={`${field} min-h-24`} value={reason} onChange={event => setReason(event.target.value)} minLength={10} maxLength={500} required /></label>
+      <p id="access-reason-notice" className="text-sm">{reasonNotice}</p>
       {validation && <p role="alert" className="text-sm">{validation}</p>}
       <button className={`${primaryButton} w-full sm:w-auto`} type="submit" disabled={Boolean(sensitiveBlocked)}>Guardar cambios</button>
     </form>}

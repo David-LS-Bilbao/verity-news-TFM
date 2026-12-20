@@ -104,6 +104,8 @@ export class SentryStream extends Writable {
    * Filter out too noisy logs to avoid breadcrumb overflow
    */
   private shouldSkipLog(log: PinoLog): boolean {
+    // Local administrative audit fields must never become third-party breadcrumbs.
+    if (log.operation === 'administration' || (typeof log.event === 'string' && log.event.startsWith('admin.'))) return true;
     // Skip health check logs (too noisy)
     if (log.req?.url?.includes('/health')) {
       return true;

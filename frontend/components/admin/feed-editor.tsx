@@ -1,4 +1,5 @@
 'use client';
+import { privateReason, reasonNotice, reasonWarning } from '@/lib/admin/reason';
 
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -38,6 +39,11 @@ export function FeedEditor({ domain, data, initial, busy, error, onClose, onConf
     const fields = new FormData(event.currentTarget);
     const get = (field: string) => String(fields.get(field) ?? '').trim();
     const base = { id: initial.id, expectedVersion: initial.expectedVersion, reason: get('reason') };
+    if (privateReason(base.reason)) {
+      reason.current?.setCustomValidity(reasonWarning);
+      reason.current?.reportValidity();
+      return;
+    }
     if (Array.from(base.reason).length < 10) {
       reason.current?.setCustomValidity('Indica un motivo de al menos 10 caracteres sin contar los espacios exteriores.');
       reason.current?.reportValidity();
@@ -87,8 +93,9 @@ export function FeedEditor({ domain, data, initial, busy, error, onClose, onConf
             <label className="flex min-h-11 items-center gap-2"><input className="size-5" name="active" type="checkbox" defaultChecked={initial.active} />Fuente activa</label>
             <p>Desmarca la casilla para pausar futuras descargas. Los trabajos ya iniciados pueden terminar.</p>
           </>}
-          <label className="block">Motivo de la operación<input required className={input} ref={reason} name="reason" minLength={10} maxLength={500}
+          <label className="block">Motivo de la operación<input required className={input} ref={reason} aria-describedby="feed-reason-notice" name="reason" minLength={10} maxLength={500}
             placeholder="Entre 10 y 500 caracteres" onInput={event => event.currentTarget.setCustomValidity('')} /></label>
+          <p id="feed-reason-notice" className="text-sm">{reasonNotice}</p>
           <div className="flex flex-col gap-2 sm:flex-row">
             <button type="submit" className={primary}>{sync ? 'Revisar sincronización' : 'Revisar cambios'}</button>
             <button type="button" className={secondary} onClick={onClose}>Cancelar</button>

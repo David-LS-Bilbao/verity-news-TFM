@@ -1,12 +1,13 @@
 import { Router, type RequestHandler, type Response } from 'express';
 import { z } from 'zod';
+import { isSafeReason } from '../../../../../tools/admin/reason.cjs';
 import { inspectAuthority, hasCapability } from '../../../../../tools/admin/permissions.cjs';
 import { active, type Operations } from '../../../../../tools/local/admin-operations.cjs';
 import { requireAdministrator } from '../middleware/admin-auth.middleware';
 import { guardAdminOperation } from '../middleware/admin-operation.middleware';
 
 const base = {
-  reason: z.string().trim().min(10).max(500).regex(/^[^\x00-\x1f\x7f]+$/u).refine(s => [...s].length >= 10),
+  reason: z.string().trim().min(10).max(500).regex(/^[^\x00-\x1f\x7f]+$/u).refine(isSafeReason),
   expectedVersion: z.number().int().nonnegative(),
 };
 const limit = (max:number) => z.number().int().min(1).max(max);

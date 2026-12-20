@@ -25,6 +25,17 @@ beforeEach(()=>{
 });
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();});
 describe('operational proxy',()=>{
+  it('rejects private reasons and malformed bodies with a generic non-cacheable response',async()=>{
+    const template=req(cmd);
+    const bad=new NextRequest(template.url,{method:'POST',headers:template.headers,body:'{PRIVATE_MARKER'});
+    for(const input of [bad,req({...cmd,reason:'token: PRIVATE_MARKER'})]){
+      const res=await operationsProxy(input);
+      expect(res.status).toBe(400);
+      expect(res.headers.get('cache-control')).toContain('no-store');
+      expect(await res.text()).not.toContain('PRIVATE_MARKER');
+    }
+    expect(fetcher.mock.calls.every(([url])=>url.endsWith('/session'))).toBe(true);
+  });
   it('only forwards a typed command after checking origin',async()=>{
     expect((await operationsProxy(req(cmd,'https://other.invalid'))).status).toBe(403);
     expect((await operationsProxy(req({...cmd,path:'x'}))).status).toBe(400);

@@ -1,4 +1,5 @@
 import 'server-only';
+import { privateReason, visibleReason } from '@/lib/admin/reason';
 
 import { NextRequest, NextResponse } from 'next/server';
 import type { FeedDomain, FeedManagementData, FeedManagementRequest, FeedOperation } from '@/lib/admin/feed-management';
@@ -57,7 +58,7 @@ function command(value: unknown, domain: FeedDomain): FeedManagementRequest {
   const id = body.id === null ? null : text(body.id);
   const expectedVersion = body.expectedVersion === null ? null : text(body.expectedVersion);
   const reason = text(body.reason, 500).trim();
-  if ((id === null) !== (expectedVersion === null) || Array.from(reason).length < 10) invalid();
+  if ((id === null) !== (expectedVersion === null) || Array.from(reason).length < 10 || privateReason(reason)) invalid();
   const base = {id, expectedVersion, reason};
   let result: FeedManagementRequest;
   if (body.action === 'sync' && id) {
@@ -95,7 +96,7 @@ function catalogue(value: unknown, domain: FeedDomain, partial: boolean): FeedMa
     })),
     audit: rows(d.audit, 50).map(row => ({
       id: text(row.id), actorUid: text(row.actorUid), action: text(row.action, 32), target: text(row.target),
-      reason: text(row.reason, 500), status: status(row.status), startedAt: instant(row.startedAt),
+      reason: visibleReason(text(row.reason, 500)), status: status(row.status), startedAt: instant(row.startedAt),
     })),
   };
   if (domain === 'verity') {

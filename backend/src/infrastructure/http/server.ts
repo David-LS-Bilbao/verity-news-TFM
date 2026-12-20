@@ -28,6 +28,7 @@ import { createAdminAccessController } from '../admin/admin-access.factory';
 import { createAdminAccessRoutes } from './routes/admin-access.routes';
 import { firebaseAuth } from '../external/firebase.admin';
 import { errorHandler } from './middleware/error.handler';
+import { privateHttpError, protectPrivateHttp } from './middleware/private-http';
 import { requestLogger } from './middleware/request.logger';
 import { EntityNotFoundError } from '../../domain/errors/domain.error';
 
@@ -39,6 +40,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
   const container = { ...DependencyContainer.getInstance(), ...overrides };
 
   // Request Logger - PRIMERO para capturar todas las peticiones desde el inicio
+  app.use(protectPrivateHttp);
   app.use(requestLogger);
 
   // Security middleware
@@ -139,6 +141,7 @@ export function createServer(overrides: Partial<Pick<DependencyContainer, 'searc
 
   // 🔍 Sprint 15: Sentry error handler (v10+ API)
   // This captures errors and sends them to Sentry, also handles distributed tracing
+  app.use(privateHttpError);
   Sentry.setupExpressErrorHandler(app);
 
   // Global Error Handler - DEBE IR AL FINAL de todos los middlewares y rutas

@@ -79,6 +79,11 @@ describe('sentry monitoring', () => {
     expect(config.dsn).toBe('dsn');
     expect(config.tracesSampleRate).toBe(0.2);
     expect(config.profilesSampleRate).toBe(0.3);
+    const url = 'https://local.invalid/api/admin/users/PRIVATE_MARKER/access';
+    expect(config.beforeBreadcrumb({data:{url}})).toBeNull();
+    expect(config.beforeSend({request:{url}},{})).toBeNull();
+    expect(config.beforeSendTransaction({transaction:'POST /api/admin/users/:uid/access'})).toBeNull();
+    expect(config.beforeSendTransaction({transaction:'GET /health'})).toEqual({transaction:'GET /health'});
     expect(config.release).toBe('1.2.3');
     expect(config.integrations).toEqual(['profiling-integration', 'http-integration']);
 

@@ -13,6 +13,12 @@ function fixture(t) {
   const db=store(root);db.init();
   return {root,db,session:randomUUID(),actor:randomUUID(),key:randomUUID()};
 }
+test('private reasons never reach the local ledger',t=>{
+  const {db,key,actor,session}=fixture(t);
+  const initial=db.view();
+  assert.throws(()=>db.submit(actor,key,{...limits,reason:'Correo lector@example.invalid'},session),{code:'VALIDATION_ERROR'});
+  assert.deepEqual(db.view(),initial);
+});
 test('local policy is durable, bounded, versioned and idempotent',t=>{
   const {root,db,session,actor,key}=fixture(t);
   const initial=db.view();assert.deepEqual(initial.policy,initial.defaults);

@@ -9,6 +9,7 @@
  */
 
 import * as Sentry from '@sentry/nextjs';
+import { isAdminTelemetry } from './lib/admin/telemetry';
 
 export function initSentryServer() {
   const isDevelopment = process.env.NODE_ENV !== 'production';
@@ -26,6 +27,9 @@ export function initSentryServer() {
     // Environment tag
     environment: process.env.NODE_ENV || 'development',
 
+    beforeBreadcrumb: crumb => isAdminTelemetry(crumb.data?.url, crumb.data?.from, crumb.data?.to, crumb.message) ? null : crumb,
+    beforeSendTransaction: event => isAdminTelemetry(event.request?.url, event.transaction) ? null : event,
+    beforeSend: event => isAdminTelemetry(event.request?.url, event.transaction) ? null : event,
     // Performance monitoring
     tracesSampleRate: isDevelopment ? 1.0 : 0.1,
 

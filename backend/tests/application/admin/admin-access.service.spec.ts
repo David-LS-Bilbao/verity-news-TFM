@@ -2,7 +2,7 @@ import {describe,expect,it,vi} from 'vitest';
 import {randomUUID} from 'node:crypto';
 import {actor,fixture,now,reason} from './admin-access.fixture';
 import {AdminAccessError} from '../../../src/application/admin/admin-access.types';
-import {parseAdminAccessMutation} from '../../../src/application/admin/admin-access.service';
+import {parseAdminAccessMutation,publicAdminOperation} from '../../../src/application/admin/admin-access.service';
 import {resolveEffectiveAccess} from '../../../src/application/admin/admin-access.policy';
 const window={startsAt:now.toISOString(),expiresAt:new Date(now.getTime()+60000).toISOString()};
 const payload=(extra:object={})=>({expectedVersion:'a'.repeat(64),reason,...extra});
@@ -13,6 +13,19 @@ describe('administrative access policy',()=>{
  it.each([{startsAt:'invalid'},{expiresAt:'invalid'},{expiresAt:window.startsAt},{plan:'ENTERPRISE'},{deepAnalysis:'true'}])('corrupt persisted override fails closed: %j',v=>expect(resolveEffectiveAccess('PREMIUM',true,{plan:null,deepAnalysis:null,...window,...v} as never,now)).toEqual({plan:'FREE',deepAnalysis:false}));
 });
 describe('authorization and minimal reads',()=>{
+ it('rejects private reasons before storing an intent or touching Firebase',async()=>{
+   const f=fixture();
+   await expect(f.service.mutate(actor(),'access','reader',randomUUID(),payload({reason:'Contacto lector@example.invalid',plan:'FREE',...window}))).rejects.toMatchObject({status:400});
+   expect(f.operations.size).toBe(0);
+   expect(f.identity.getUser).not.toHaveBeenCalled();
+ });
+ it('hides unsafe historical text without editing the original or forwarding extra fields',()=>{
+   const value={reason:'Token: fixture-value',action:'access',payloadHash:'hidden',futureField:'hidden'};
+   const result=publicAdminOperation(value as never);
+   expect(result.reason).toBe('Motivo oculto por privacidad');
+   expect(value.reason).toBe('Token: fixture-value');
+   expect(JSON.stringify(result)).not.toContain('hidden');
+ });
  it('a basic administrator gets reads without implicitly acquiring writes',async()=>{const f=fixture(),a=actor(false,[]);f.accounts.set('actor',a.account);const r=await f.service.authority(a);expect(r.data).toMatchObject({owner:false,capabilities:[],writesAvailable:false});expect(r.meta.schemaVersion).toBe('verity-admin/v1');expect(f.operations.size).toBe(0);});
  it('reading an unprofiled identity does not create it',async()=>{const f=fixture();f.profiles.clear();await expect(f.access()).rejects.toMatchObject({status:404});expect(f.profiles.size).toBe(0);});
  it.each([undefined,false,'true',1])('invalid signed admin %s never reaches the directory',async claim=>{const f=fixture(),a=actor();a.token.admin=claim;await expect(f.service.access(a,'reader')).rejects.toMatchObject({status:403});expect(f.identity.getUser).not.toHaveBeenCalled();expect(f.store.getProfile).not.toHaveBeenCalled();});

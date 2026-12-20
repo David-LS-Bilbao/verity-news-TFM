@@ -1,5 +1,6 @@
 import type { Outlet, PrismaClient, RssFeed } from '@prisma/client';
 import { createHash } from 'node:crypto';
+import { visibleReason } from '../../../../../tools/admin/reason.cjs';
 import { validateRssUrl } from '../../../../../tools/admin/rss.cjs';
 
 const version = (row: unknown) => createHash('sha256').update(JSON.stringify(row)).digest('hex');
@@ -58,7 +59,7 @@ export async function readFeedManagement(db: PrismaClient) {
         return { ...outletView(row), sampleSize: sample?.sampleSize ?? 0,
           firstPublishedAt: sample?.firstPublishedAt ?? null, lastPublishedAt: sample?.lastPublishedAt ?? null };
       }),
-      feeds: feedList, history, audit,
+      feeds: feedList, history, audit: audit.map(row => ({ ...row, reason: visibleReason(row.reason) })),
     },
   };
 }

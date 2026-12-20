@@ -1,5 +1,6 @@
 import { Router, type RequestHandler, type Response } from 'express';
 import { z } from 'zod';
+import { isSafeReason } from '../../../../../tools/admin/reason.cjs';
 import { validateRssUrl } from '../../../../../tools/admin/rss.cjs';
 import { FeedError } from '../../../application/admin/feed-management';
 import { categories, type FeedStore } from '../../admin/feeds.store';
@@ -7,7 +8,7 @@ import { requireAdministrator, requireAdministrativeCapability } from '../middle
 import { guardAdminOperation } from '../middleware/admin-operation.middleware';
 
 const reason = z.string().trim().min(10).max(500).regex(/^[^\x00-\x1f\x7f]+$/u)
-  .refine(text => [...text].length >= 10);
+  .refine(isSafeReason);
 const id = z.string().regex(/^[a-f0-9]{24}$/);
 const version = z.string().regex(/^(0|[1-9][0-9]{0,9})$/);
 const url = z.string().max(1024).transform((raw, ctx) => {

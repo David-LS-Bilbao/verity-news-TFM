@@ -1,4 +1,5 @@
 import 'server-only';
+import { privateReason, visibleReason } from '@/lib/admin/reason';
 import { NextRequest, NextResponse } from 'next/server';
 import { actions, statuses, limits, type Operation, type Command, type OperationalView, type Limits } from '@/lib/admin/operational-policy';
 import { ensureAiUsageAuth } from '@/lib/server/ai-usage-admin';
@@ -28,13 +29,13 @@ function command(v:unknown):Command {
   const d=record(v),kind=action(d.action);
   const base={reason:text(d.reason,500).trim(),expectedVersion:number(d.expectedVersion)};
   const result=kind==='limits'?{...base,action:kind,...quota(d)} as const:kind==='pause'?{...base,action:kind,paused:bool(d.paused)} as const:{...base,action:kind} as const;
-  if([...base.reason].length<10 || Object.keys(d).some(k=>!Object.hasOwn(result,k))) invalid();
+  if([...base.reason].length<10 || privateReason(base.reason) || Object.keys(d).some(k=>!Object.hasOwn(result,k))) invalid();
   return result;
 }
 function operation(v:unknown):Operation {
   const d=record(v);
   if(!uuid.test(text(d.id)) || !Object.hasOwn(statuses,text(d.status)))invalid();
-  return {id:text(d.id),action:action(d.action),actorUid:text(d.actorUid),reason:text(d.reason,500),
+  return {id:text(d.id),action:action(d.action),actorUid:text(d.actorUid),reason:visibleReason(text(d.reason,500)),
     version:number(d.version),status:d.status as Operation['status'],startedAt:date(d.startedAt),
     finishedAt:d.finishedAt===null?null:date(d.finishedAt),before:d.before===null?null:policy(d.before),after:d.after===null?null:policy(d.after)};
 }

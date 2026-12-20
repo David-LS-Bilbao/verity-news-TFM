@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { DomainError } from '../../../domain/errors/domain.error';
 import { InfrastructureError, ExternalAPIError, AiDisabledError } from '../../../domain/errors/infrastructure.error';
 import { logger } from '../../logger/logger';
+import { isPrivateRequest, privateHttpError } from './private-http';
 import { ZodError } from 'zod';
 
 /**
@@ -37,6 +38,12 @@ export function errorHandler(
 ): void {
   // Evitar enviar respuesta si ya se envió
   if (res.headersSent) {
+    return;
+  }
+
+  // Keep standalone router mounts subject to the same privacy boundary.
+  if (isPrivateRequest(req)) {
+    privateHttpError(error, req, res, _next);
     return;
   }
 

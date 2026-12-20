@@ -51,3 +51,29 @@ for(const action of ['access','status','revoke-sessions','administration']) {
   expect(response.status()).toBe(401);expect(response.headers()['cache-control']).toContain('no-store');
  });
 }
+
+test('unsupported internal methods cannot be cached or echo request identifiers', async ({ request }) => {
+  const response = await request.put('/api/internal/admin/users/PRIVATE_MARKER/access', {
+    headers: { 'X-Request-ID': 'PRIVATE_MARKER' }, data: { reason: 'PRIVATE_MARKER' },
+  });
+  expect(response.status()).toBe(405);
+  expect(response.headers()['cache-control']).toContain('no-store');
+  expect(await response.text()).not.toContain('PRIVATE_MARKER');
+});
+
+// D/E must reject anonymous requests even when their body cannot be parsed.
+for (const resource of ['feed-management/verity', 'feed-management/mba', 'operational-policy']) {
+  for (const method of ['GET', 'POST']) {
+    test(`anonymous ${method} on ${resource} is private and denied before processing`, async ({ request }) => {
+      const response = await request.fetch('/api/internal/admin/' + resource, {
+        method,
+        ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, data: '{' } : {}),
+      });
+      expect(response.status()).toBe(401);
+      expect(response.headers()['cache-control']).toContain('no-store');
+      const body = await response.json();
+      expect(body.success).toBe(false);
+      expect(body).not.toHaveProperty('data');
+    });
+  }
+}

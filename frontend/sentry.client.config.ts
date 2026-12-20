@@ -10,6 +10,7 @@
  */
 
 import * as Sentry from '@sentry/nextjs';
+import { isAdminTelemetry } from './lib/admin/telemetry';
 
 export function initSentryClient() {
   const isDevelopment = process.env.NODE_ENV !== 'production';
@@ -27,6 +28,8 @@ export function initSentryClient() {
     // Environment tag for filtering
     environment: process.env.NODE_ENV || 'development',
 
+    beforeBreadcrumb: crumb => isAdminTelemetry(typeof window !== 'undefined' && window.location.pathname, crumb.data?.url, crumb.data?.from, crumb.data?.to, crumb.message) ? null : crumb,
+    beforeSendTransaction: event => isAdminTelemetry(typeof window !== 'undefined' && window.location.pathname, event.request?.url, event.transaction) ? null : event,
     // Performance monitoring sample rate
     // In production: 10% to avoid high cost
     // In development: 100% to see all traces
@@ -57,6 +60,7 @@ export function initSentryClient() {
 
     // Before sending event to Sentry
     beforeSend: (event, hint) => {
+      if (isAdminTelemetry(typeof window !== 'undefined' && window.location.pathname, event.request?.url, event.transaction)) return null;
       // Filter out expected client errors
       if (event.exception) {
         const error = hint.originalException;

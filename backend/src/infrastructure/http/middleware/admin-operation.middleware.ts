@@ -45,7 +45,7 @@ export function createAdminOperationGuard(options: { writesPerMinute?: number; c
       next(error);
     } finally {
       active -= 1;
-      logger.info({ event: 'admin.operation', actorUid: actor.uid, operation: req.method, resource: req.baseUrl + req.path, statusCode: res.statusCode }, 'Administrative operation completed');
+      logger.info({ event: 'admin.operation', actorUid: actor.uid, operation: req.method, resource: typeof req.route?.path === 'string' ? req.route.path : 'administration', statusCode: res.statusCode }, 'Administrative operation completed');
     }
   };
 }

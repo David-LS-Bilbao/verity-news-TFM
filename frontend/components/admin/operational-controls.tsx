@@ -1,4 +1,5 @@
 'use client';
+import { privateReason, reasonNotice, reasonWarning } from '@/lib/admin/reason';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -105,6 +106,7 @@ export function OperationalControls({scope,refresh}:{scope:Scope;refresh?:()=>vo
     const form=new FormData(event.currentTarget);
     const reason=String(form.get('reason')??'').trim();
     if([...reason].length<10){setError('Escribe un motivo de al menos 10 caracteres.');return;}
+    if(privateReason(reason)){setError(reasonWarning);return;}
     const base={reason,expectedVersion:edit.version};
     let command:Command;
     if(edit.action==='limits'){
@@ -170,7 +172,8 @@ export function OperationalControls({scope,refresh}:{scope:Scope;refresh?:()=>vo
           {edit.action==='limits' && <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(names) as (keyof Limits)[]).map(k=>
             <label key={k}>{names[k]}<input className={field} name={k} type="number" step={1} required min={1} max={limits[k]} defaultValue={edit.policy[k]} />
               <span className="text-xs">De 1 a {limits[k]} al mes</span></label>)}</div>}
-          <label className="block">Motivo de la operación<input className={field} name="reason" required minLength={10} maxLength={500} placeholder="Sin datos personales ni secretos" /></label>
+          <label className="block">Motivo de la operación<input className={field} aria-describedby="operation-reason-notice" name="reason" required minLength={10} maxLength={500} placeholder="Sin datos personales ni secretos" /></label>
+          <p id="operation-reason-notice" className="text-sm">{reasonNotice}</p>
           <button type="submit" className={primary}>Revisar operación</button>
         </form>
         {draft && <div className="space-y-3"><h4 ref={review} tabIndex={-1} className="font-semibold">Confirma la operación · {actions[draft.command.action]}</h4>

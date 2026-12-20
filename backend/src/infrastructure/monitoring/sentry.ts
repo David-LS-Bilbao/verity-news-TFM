@@ -12,6 +12,7 @@
  */
 
 import * as Sentry from '@sentry/node';
+import { isPrivateUrl } from '../http/middleware/private-http';
 import { nodeProfilingIntegration } from '@sentry/profiling-node';
 import { httpIntegration } from '@sentry/node';
 
@@ -80,8 +81,13 @@ export function initSentry(): void {
       'Forbidden',
     ],
 
-    // Before sending to Sentry, let's modify the event
+    beforeBreadcrumb: crumb => [crumb.data?.url, crumb.message].some(
+      value => typeof value === 'string' && isPrivateUrl(value)
+    ) ? null : crumb,
+    beforeSendTransaction: event =>
+      isPrivateUrl(event.request?.url ?? '') || isPrivateUrl(event.transaction ?? '') ? null : event,
     beforeSend: (event, hint) => {
+      if (isPrivateUrl(event.request?.url ?? '') || isPrivateUrl(event.transaction ?? '')) return null;
       // Filter out too noisy errors
       if (event.exception) {
         const error = hint.originalException;

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { UnsafeFeedUrlError } from '../network/safe-feed-reader';
 import express from 'express';
 import cors from 'cors';
@@ -8,6 +9,13 @@ export function createServer(checkDatabase: () => Promise<unknown> = () => prism
   const app = express();
 
   // Middleware básicos
+  // Protect early parser failures, legacy writes and denials as well as successful reads.
+  app.use((req, res, next) => {
+    if (/^\/api\/admin(?:\/|$)/i.test(req.path) || !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
+    next();
+  });
   app.use(express.json());
   app.use(cors());
 
@@ -29,6 +37,25 @@ export function createServer(checkDatabase: () => Promise<unknown> = () => prism
 
   // Error handler básico (Atrapando validaciones de Zod o errores controlados)
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction): void => {
+    const parserStatus = new Map([
+      ['entity.parse.failed', 400], ['request.aborted', 400], ['request.size.invalid', 400],
+      ['entity.too.large', 413], ['parameters.too.many', 413],
+      ['charset.unsupported', 415], ['encoding.unsupported', 415],
+    ]).get(err?.type);
+    if (parserStatus || /^\/api\/admin(?:\/|$)/i.test(_req.path)) {
+      if (res.headersSent) { res.end(); return; }
+      const invalid = err instanceof UnsafeFeedUrlError || err.name === 'ZodError';
+      const status = parserStatus ?? (invalid ? 400 : err.code === 'P2002' ? 409 : err.code === 'P1001' ? 503 : 500);
+      const requestId = randomUUID();
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Request-ID', requestId);
+      res.status(status).json({ success: false, error: {
+        code: status >= 500 ? 'SOURCE_UNAVAILABLE' : status === 400 ? 'VALIDATION_ERROR' : 'REQUEST_REJECTED',
+        message: status >= 500 ? 'No se pudo completar la operación.' : 'No se pudo procesar la solicitud.',
+        requestId,
+      } });
+      return;
+    }
     if (err instanceof UnsafeFeedUrlError) {
       res.status(400).json({ error: 'Unsafe feed URL' });
       return;

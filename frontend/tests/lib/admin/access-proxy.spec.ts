@@ -16,6 +16,17 @@ function reply(body:unknown,status=200){fetchMock.mockImplementation(async(url:s
 beforeEach(()=>{vi.stubGlobal('fetch',fetchMock);fetchMock.mockReset();vi.stubEnv('AI_USAGE_VERITY_API_URL','http://verity.test');});
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();});
 describe('administrative access proxy',()=>{
+ it('excludes private text from mutations and masks legacy history',async()=>{
+   const marker='Contacto lector@example.invalid';
+   reply(envelope({...operation(),reason:marker}));
+   const r=await adminAccessProxy(request('access','PATCH',{...input(),reason:marker}),'access','reader');
+   expect(r.status).toBe(400);
+   expect(r.headers.get('cache-control')).toContain('no-store');
+   expect(fetchMock.mock.calls.every(([url])=>url.endsWith('/session'))).toBe(true);
+   const detail=await adminAccessProxy(request('operations'),'operations',id);
+   expect(detail.status).toBe(200);
+   expect((await detail.json()).data.reason).toBe('Motivo oculto por privacidad');
+ });
  it('refuses an anonymous request before target, body or backend reads',async()=>{const r=new NextRequest('http://localhost/api/internal/admin/authority');expect((await adminAccessProxy(r,'authority')).status).toBe(401);expect(fetchMock).not.toHaveBeenCalled();});
  it.each([401,403,503])('identity response %s cannot dispatch a write',async status=>{fetchMock.mockResolvedValue(Response.json({private:'NEVER'},{status}));const r=await adminAccessProxy(request('access','PATCH',input()),'access','reader');expect(r.status).toBe(status);expect(fetchMock).toHaveBeenCalledOnce();expect(await r.text()).not.toContain('NEVER');});
  it('returns minimal authority and current target access with no-store',async()=>{for(const [resource,body,target]of [['authority',authority(),undefined],['access',snapshot(),'reader']]as const){reply(envelope(body));const r=await adminAccessProxy(request(resource),'access'===resource?'access':'authority',target);expect(r.status).toBe(200);expect(r.headers.get('cache-control')).toBe('no-store');expect(await r.text()).not.toContain('NEVER');}});

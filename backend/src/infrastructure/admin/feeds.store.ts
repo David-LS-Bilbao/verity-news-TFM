@@ -1,3 +1,4 @@
+import { visibleReason } from '../../../../tools/admin/reason.cjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { type Feed, type FeedAction, type Operation, FeedError, prepareFeed } from '../../application/admin/feed-management';
@@ -37,9 +38,9 @@ export class FeedStore {
         version::text AS "feedVersion", operation_id AS "operationId", started_at AS "startedAt",
         finished_at AS "finishedAt", status, valid, created, repeated, failed, error
         FROM rss_feed_attempts ORDER BY started_at DESC, id DESC LIMIT 100`;
-      const audit = await tx.$queryRaw`SELECT id, actor_uid AS "actorUid", action, target, reason,
+      const audit = await tx.$queryRaw<{ id: string; actorUid: string; action: string; target: string; reason: string; status: string; startedAt: Date }[]>`SELECT id, actor_uid AS "actorUid", action, target, reason,
         status, started_at AS "startedAt" FROM rss_feed_operations ORDER BY started_at DESC, id DESC LIMIT 50`;
-      return { categories, feeds, history, audit };
+      return { categories, feeds, history, audit: audit.map(row => ({ ...row, reason: visibleReason(row.reason) })) };
     }, { isolationLevel: 'RepeatableRead' });
   }
 
