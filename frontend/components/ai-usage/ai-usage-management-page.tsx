@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
@@ -127,12 +127,13 @@ function FilterSelect({
   emptyLabel: string;
   isLoading: boolean;
 }) {
+  const id = useId();
   const showEmptyState = options.length === 0;
 
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</label>
-      <select
+      <label htmlFor={id} className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</label>
+      <select id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm"
@@ -375,25 +376,25 @@ function AuthorizedAiUsageManagementPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[linear-gradient(180deg,#f6f8fb_0%,#ffffff_100%)]">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-6">
-          <Button variant="ghost" size="icon" onClick={() => router.back()}>
+    <div className="min-h-screen min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(180deg,#f6f8fb_0%,#ffffff_100%)]">
+      <header className="lg:sticky top-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-sm">
+        <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-3 sm:p-4 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:px-6">
+          <Button aria-label="Volver a la página anterior" className="size-11" variant="ghost" size="icon" onClick={() => router.back()}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge className="border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-50">
                 Interno
               </Badge>
-              <h1 className="text-2xl font-bold text-zinc-900">Gestión de uso de Inteligencia Artificial</h1>
+              <h2 className="text-lg font-bold text-zinc-900 sm:text-2xl">Gestión de uso de Inteligencia Artificial</h2>
             </div>
             <p className="mt-1 text-sm text-zinc-500">
               Consulta unificada de observabilidad IA para Verity y Media Bias Atlas.
             </p>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            <Button variant="outline" onClick={() => void handleRefresh()} disabled={isRefreshing}>
+          <div className="col-span-full flex flex-wrap items-center gap-2 lg:col-span-1 lg:flex-col lg:items-end">
+            <Button className="min-h-11" variant="outline" onClick={() => void handleRefresh()} disabled={isRefreshing}>
               <RefreshCw className={cn('mr-2 h-4 w-4', isRefreshing && 'animate-spin')} />
               {isRefreshing ? 'Actualizando...' : 'Refrescar'}
             </Button>
@@ -408,7 +409,7 @@ function AuthorizedAiUsageManagementPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6">
+      <div className="mx-auto flex min-w-0 max-w-7xl flex-col gap-6 py-6 sm:px-4 [&_section]:min-w-0 [&_[data-slot=card]]:min-w-0 [&_[data-slot=card-content]]:min-w-0">
         <Card className="border-zinc-200 bg-white/95">
           <CardHeader className="border-b border-zinc-100">
             <CardTitle className="text-base">Filtros operativos</CardTitle>
@@ -416,14 +417,14 @@ function AuthorizedAiUsageManagementPage() {
               La tabla y los agregados usan solo métricas reales persistidas. Si un proveedor no reporta tokens o coste, la UI lo muestra como dato ausente. Las opciones se cargan desde el histórico observado; si no hay runs todavía, el desplegable lo indica.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 pt-6 md:grid-cols-2 xl:grid-cols-7">
+          <CardContent className="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0 [&_input]:min-h-11 [&_select]:min-h-11 [&_select]:min-w-0">
             <div>
-              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Desde</label>
-              <Input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
+              <label htmlFor="observer-from" className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Desde</label>
+              <Input id="observer-from" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Hasta</label>
-              <Input type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
+              <label htmlFor="observer-to" className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Hasta</label>
+              <Input id="observer-to" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} />
             </div>
             <FilterSelect
               label="Módulo"
@@ -462,8 +463,8 @@ function AuthorizedAiUsageManagementPage() {
               isLoading={filtersAreLoading}
             />
             <div>
-              <label className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Estado</label>
-              <select
+              <label htmlFor="observer-status" className="mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-500">Estado</label>
+              <select id="observer-status"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter((event.target.value || '') as AiRunStatus | '')}
                 className="h-9 w-full rounded-md border border-zinc-200 bg-white px-3 text-sm"
@@ -632,8 +633,8 @@ function AuthorizedAiUsageManagementPage() {
               {runsCoverage && <CardDescription>Cobertura parcial. Ejecuciones disponibles de {runsCoverage}.</CardDescription>}
             </CardHeader>
             <CardContent className="pt-4">
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
+              <div role="region" aria-label="Ejecuciones de IA" tabIndex={0} className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-blue-600">
+                <table className="min-w-full text-sm [overflow-wrap:normal]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wide text-zinc-500">
                       <th className="px-3 py-2">Fecha</th>
@@ -701,7 +702,7 @@ function AuthorizedAiUsageManagementPage() {
           </Card>
         </section>
 
-        <section className="grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+        <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <Card className="border-zinc-200 bg-white/95">
             <CardHeader className="border-b border-zinc-100">
               <CardTitle className="text-base">Catálogo de prompts</CardTitle>
@@ -734,8 +735,8 @@ function AuthorizedAiUsageManagementPage() {
                   Inactivos
                 </Button>
               </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
+              <div role="region" aria-label="Versiones de prompts" tabIndex={0} className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-blue-600">
+                <table className="min-w-full text-sm [overflow-wrap:normal]">
                   <thead>
                     <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wide text-zinc-500">
                       <th className="px-3 py-2">Módulo</th>
@@ -843,7 +844,7 @@ function AuthorizedAiUsageManagementPage() {
             labelKey="model"
           />
         </section>
-      </main>
+      </div>
 
       <Sheet open={Boolean(selectedRun)} onOpenChange={(open) => !open && setSelectedRun(null)}>
         <SheetContent side="right" className="w-full sm:max-w-2xl">

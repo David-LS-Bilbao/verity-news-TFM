@@ -98,6 +98,20 @@ function showDashboard(
   render(<AiUsageManagementPage />);
 }
 
+it('exposes labeled filters and keyboard-accessible tables inside the admin layout', () => {
+  showDashboard(sources, 2, 1);
+  expect(screen.getByRole('button', { name: 'Volver a la página anterior' })).toBeVisible();
+  for (const name of ['Desde', 'Hasta', 'Módulo', 'Operación', 'Provider', 'Modelo', 'Estado']) {
+    expect(screen.getByLabelText(name)).toBeVisible();
+  }
+  for (const name of ['Ejecuciones de IA', 'Versiones de prompts']) {
+    const region = screen.getByRole('region', { name });
+    region.focus();
+    expect(region).toHaveFocus();
+    expect(within(region).getByRole('table')).toBeVisible();
+  }
+});
+
 function cardContaining(label: string) {
   const card = screen.getByText(label).closest<HTMLElement>('[data-slot="card"]');
   if (!card) throw new Error(`No card for ${label}`);
