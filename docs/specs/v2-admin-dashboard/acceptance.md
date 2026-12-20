@@ -1,6 +1,6 @@
 # Criterios de aceptación ADM
 
-Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). Las evidencias posteriores de [D](package-d-results.md) y [E](package-e-results.md) constan al final de esta matriz. F y la aceptación final siguen pendientes. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
+Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la feature completa. El alcance histórico de B se registra debajo y en [su informe](package-b-results.md); el avance posterior de C se registra en su propia sección y [evidencia](package-c-results.md). Las evidencias posteriores de [D](package-d-results.md) y [E](package-e-results.md) constan al final de esta matriz. [F en curso](package-f-results.md). La aceptación final está pendiente. Base consolidada `6487805b41094e1ccaa07a94ffcb06eef9aff056`; lote B desde `03a5a8d`, identificado finalmente por el commit que incorpora su evidencia.
 
 | ID | Paquete | Criterio y prueba mínima |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Fecha: 10 de diciembre de 2026. La tabla principal conserva los objetivos de la 
 | ADM13 | E | Ajustes enumerados/tipados/versionados/vigentes; conflicto 409 y readback. Sin ENTERPRISE/diarios implícitos, claves libres o editor de secretos. |
 | ADM14 | C/E | Intención auditada antes de mutar y resultado/motivo durables. Doble clic/reintento no duplica; misma clave/payload distinto 409. Parcial reconciliable sin rollback inventado. |
 | ADM15 | E | Ledger canónico de 4 EUR inalterable/reservas preservadas/IA offline bloqueada. Retención en preview sin borrar; 40 GiB lógico/margen de 5 GiB etiquetados. Copias exclusivas hasta terminar restore/rotación. |
-| ADM16 | B/F | Móvil/foco/teclado/táctil/errores/filtros/tablas usables; Chromium/Firefox y WebKit si disponible; registrar dimensiones/emulación frente a hardware. |
+| ADM16 | B/F | Móvil/foco/teclado/táctil/errores/filtros/tablas usables; Chromium/Firefox y WebKit si disponible; registrar dimensiones y emulación. Hardware real aplazado según [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos). |
 | ADM17 | F | Sin secretos ni contenidos privados en respuesta/log/caché/exportación; A→logout→B y CSV saneado. Sin SQL/shell/socket Docker/purge/restauración sobre activo/eliminación de usuarios. |
 | ADM18 | F | Gates al SHA final, sin P0/P1, revisión David y evidencia completa. Reintegración revisada/regreso fase 2; sin despliegue. |
 
@@ -79,5 +79,15 @@ Evidencia en [package-c-results.md](package-c-results.md), base `f9ba3d3` y comm
 | --- | --- | --- |
 | ADM13 | Versiones, cuotas efectivas, conflictos, límites y permisos en pruebas aisladas. | Aceptación por el propietario sin alterar sus cuotas por defecto. |
 | ADM14 | Intención persistente, idempotencia, exclusión y tratamiento de incertidumbre. | Recuperación supervisada y revisión transversal en F. |
-| ADM15 | Pausa en ambos módulos con dobles, presupuesto inalterado, retención sin borrado y [copia real verificada](package-e-results.md) mediante restauración aislada de ambas bases. | Repetir la integración desechable de Verity cuando esté libre el puerto 55432. |
+| ADM15 | Pausa en ambos módulos con dobles, presupuesto inalterado, retención sin borrado y [copia real verificada](package-e-results.md) mediante restauración aislada de ambas bases. | Integración desechable de Verity superada en F el 18 de diciembre. |
 | ADM16–ADM18 | Validación parcial de escritorio y móvil emulado. | Matriz completa y reintegración tras revisión en F. |
+
+## Primera revisión de F · 18 de diciembre de 2026
+
+Véase el [informe de resultados y la lista de aceptación](package-f-results.md). ADM16 tiene evidencia en tres motores con escritorio y móvil emulado. ADM17 incluye denegaciones, cambio de cuenta, una muestra de respuestas privadas y el CSV estático de D. El 18 de diciembre David dio su conformidad a la revisión visual y funcional del panel local. El 20 de diciembre se aplazó la comprobación en dispositivos físicos hasta después del despliegue de V2.
+
+## Dictamen de privacidad y seguridad · 18 de diciembre de 2026
+
+**ADM17 · F-01 a F-03 verificadas en local.** La [auditoría](package-f-privacy-audit.md) conserva el diagnóstico original y la repetición con registros activos, errores controlados y motivos filtrados. Las tres incidencias dejan de bloquear la candidata. Antes de certificarla, repetir el cambio de cuenta, el botón Atrás y la recuperación de pestañas sobre la compilación definitiva. No existe una exportación CSV del panel que se pueda certificar.
+
+**ADM18 sigue abierto.** Se mantiene la conformidad visual comunicada por David. Quedan la revisión del cambio completo, los controles sobre el commit definitivo y la reintegración revisada. La prueba en hardware real se sigue por separado como [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) y no bloquea la validación local.

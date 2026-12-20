@@ -1,6 +1,6 @@
 # Dashboard administrativo de Verity V2
 
-Estado al 15 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. F pendiente. El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
+Estado al 18 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. [F en curso](package-f-results.md). El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
 
 - Rama de feature: `feature/v2-admin-dashboard`.
 - Rama de regreso: `v2/local-validation`.
@@ -32,6 +32,8 @@ Unificar en `/admin` resumen, usuarios/accesos, planes/cuotas, noticias/RSS, MBA
 | [package-d-results.md](package-d-results.md) | Pruebas y límites de Verity RSS y MBA. |
 | [package-d-feed-checks.csv](package-d-feed-checks.csv) | Resultado por referencia RSS, con 61 completadas y 22 incidencias. |
 | [package-e-results.md](package-e-results.md) | Cuotas, pausa, copias, vista previa, auditoría y pruebas pendientes. |
+| [Primera validación de F](package-f-results.md) | Regresión, integración, navegadores y conformidad visual de David. |
+| [Auditoría de privacidad y seguridad](package-f-privacy-audit.md) | F-01 a F-03 corregidas y verificadas en local. Falta validar la candidata final. |
 | [Estado del proyecto](../../ESTADO_PROYECTO.md) | Comparación de ramas locales y remotas al cierre del trabajo de E. |
 | [AGENTS.md](AGENTS.md) | Reglas específicas para agentes. |
 
@@ -39,7 +41,7 @@ Leer también [AGENTS raíz](../../../AGENTS.md), la [campaña V2](../v2-local-v
 
 ## Estado y siguiente tarea
 
-A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. David confirmó el guardado en C. D añade gestión del catálogo efectivo, medios MBA y sincronización individual auditada. E incorpora cuotas mensuales versionadas, pausa de IA y mantenimiento local auditado. La verificación adicional con PostgreSQL quedó pendiente al estar ocupado el puerto 55432. El paquete F no se ha iniciado. Siguen pendientes la aceptación humana final y la reintegración local.
+A está cerrada en su alcance documental y de base, con evidencia en [preparation.md](preparation.md). B incorpora las nueve secciones en `/admin`, resumen Verity/MBA, cuentas paginadas, políticas mensuales, catálogo RSS, configuración y snapshots locales; reutiliza Observer. Los datos no medidos se indican explícitamente. C añade versiones/motivo/confirmación, concesiones temporales, bloqueo/reactivación, revocación y auditoría durable. David confirmó el guardado en C. D añade gestión del catálogo efectivo, medios MBA y sincronización individual auditada. E incorpora cuotas mensuales versionadas, pausa de IA y mantenimiento local auditado. En F se completó la integración pendiente con PostgreSQL y la primera revisión del panel en tres motores de navegador. David dio su conformidad al recorrido visual y funcional del panel local el 18 de diciembre. Siguen pendientes los controles finales de F y la reintegración local.
 
 `owner` y `adminCapabilities` están implementados por política. La propiedad personal fue asignada por el procedimiento privilegiado autorizado; publicar código no concede autoridad. `tools/firebase/local-owner.cjs` prepara un procedimiento privilegiado de primer propietario, con plan inerte e inspección de solo lectura. El grant requiere aprobación explícita, perfil local activo, cuenta habilitada/verificada y ausencia de otro propietario. No se crean cuentas ni se modifica el plan.
 

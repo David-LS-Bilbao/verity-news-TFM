@@ -18,6 +18,8 @@ Registro actualizado: 2026-11-30. Hito 3 permanece cerrado técnicamente según 
 | TD-ADM-001 | Abierta, P2; delegación denegada mientras falte TOTP | Verificar enrolamiento y prueba real TOTP antes de delegación administrativa amplia. | ADM C/F, entorno controlado; sin activar SMS/facturación por inferencia. |
 | TD-ADM-002 | Abierta, P2; escrituras fallan cerradas | Preparar recuperación privilegiada auditada de una operación incierta sin repetir SDK o borrar intención. | Antes de habilitación operativa amplia; nunca liberar barrera por antigüedad. |
 | TD-ADM-003 | Abierta, 15 de diciembre de 2026 | Respaldo y recuperación del registro de políticas y mantenimiento local de E. | Antes de depender de una restauración completa del perfil o alcanzar el límite de operaciones. |
+| TD-ADM-004 | Cierre técnico local · 18 de diciembre de 2026 | [Privacidad del panel](../v2-admin-dashboard/package-f-privacy-audit.md) en registros, errores y motivos. | Mantener la regresión de F-01 a F-03 sobre el commit definitivo. |
+| TD-ADM-005 | Aplazada por David el 20 de diciembre de 2026 | Verificar V2 y su panel en dispositivos físicos. | Tras el primer despliegue controlado de V2. Mantener pruebas locales de navegador y emulación. |
 | TD-RSS-001 | Cierre técnico local con corpus estable, 9 de diciembre | Repetir regresión sobre la candidata final. | Desarrollo Verity; evidencia en fase 2. |
 | TD-RSS-003 | Abierta, 15 de diciembre de 2026 | Descubrimiento asistido de RSS fuera de catálogo en Verity y MBA. | Al habilitar la IA en la campaña local, antes de liberar la búsqueda asistida. |
 | TD-RSS-002 | Pendiente, validación de concurrencia | Acreditar continuidad si cambia el catálogo entre páginas. | Desarrollo Verity; diseño y ensayo en fase 8. |
@@ -228,3 +230,24 @@ Timeout, crash, pérdida de conexión o fallo de readback conservan intención/r
 ## TD-ADM-003 — continuidad del registro operativo local
 
 El [paquete E](../v2-admin-dashboard/package-e-results.md) guarda cuotas, pausa e historial en el perfil local, fuera de los volcados PostgreSQL. La restauración verificada de Verity y MBA cubre sus bases. Queda por documentar y probar con datos aislados la recuperación conjunta del registro y las bases, así como la conservación de la auditoría al alcanzar las 2.000 operaciones. Hasta entonces, preservar el directorio según el [procedimiento local](../v2-local-validation/local-persistence.md). Ante un resultado incierto, revisar la evidencia sin borrar el registro, repetir la tarea ni liberar bloqueos por antigüedad.
+
+## TD-ADM-004 — privacidad en el panel y los servidores
+
+La [auditoría de F](../v2-admin-dashboard/package-f-privacy-audit.md) detectó datos de solicitud en registros HTTP de Verity (F-01, P1), errores sin protección homogénea en Verity/MBA (F-02, P2) y riesgo de inclusión de datos personales en los motivos visibles en el historial (F-03, P2). Las tres incidencias se han corregido y [verificado de nuevo en local](../v2-admin-dashboard/package-f-privacy-audit.md#segunda-auditoría-local). El historial privado original se conserva. El filtro no identifica todo texto personal posible. Reabrir si cualquier marcador privado aparece en el registro general, telemetría o errores, o si un motivo rechazado llega al historial. Repetir sobre la candidata final.
+
+## TD-ADM-005 — validación en dispositivos físicos
+
+**Decisión del 20 de diciembre de 2026.** David aplaza la prueba en hardware real hasta después del primer despliegue controlado de V2. Queda abierta fuera del cierre local de F y de la fase 9. La decisión no autoriza el despliegue, abrir puertos, modificar Firebase ni exponer el entorno local.
+
+**Mientras tanto.** Mantener en ADM16 y la fase 9 los recorridos de escritorio, móvil emulado, teclado, foco, tacto y anchos estrechos en los motores previstos. Marcar los dispositivos físicos como aplazados y registrar toda limitación de la emulación.
+
+**Cuándo y quién.** Desarrollo preparará el recorrido sobre la URL HTTPS de V2 una vez desplegada y David verificará los equipos disponibles. Priorizar Chrome en Android y Safari en iPhone. Documentar las plataformas que no se hayan podido probar.
+
+**Recorrido de aceptación**
+
+- Entrar con Google, verificar separación de roles, cerrar sesión, volver atrás, cambiar de cuenta y comprobar la recuperación tras bloquear el dispositivo.
+- Recorrer noticias, medio original, actualización, búsqueda, MBA y los estados de análisis y chat sin autorizar gasto adicional.
+- Verificar las nueve secciones del panel, formularios, selectores de fechas, filtros y tablas de AI Observer con la cuenta autorizada. Cancelar las operaciones de prueba antes de guardar.
+- Comprobar orientación, teclado virtual, desplazamiento táctil, zoom, legibilidad y tiempos de respuesta.
+
+**Cierre.** Vincular el commit desplegado y anotar fecha, modelo, SO, navegador, versión, tareas, resultado y evidencia sin datos personales. Corregir y repetir las tareas afectadas. Una plataforma pendiente debe quedar identificada hasta probarla o aceptar explícitamente su limitación. Registrar la conformidad de David en la matriz de dispositivos.

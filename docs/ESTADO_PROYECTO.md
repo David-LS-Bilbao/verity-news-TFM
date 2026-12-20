@@ -1,14 +1,14 @@
 # Estado del Proyecto - Verity News
 
-> **Última actualización del estado vigente** — 2026-12-15 · Fase 2 abierta. Dashboard hasta E. F sin iniciar.
+> **Última actualización del estado vigente** — 2026-12-20 · Fase 2 abierta. Dashboard en validación técnica de F.
 > Las secciones de sprints que siguen al resumen vigente son antecedentes de V1; sus etiquetas de producción, versiones y recuentos no certifican la candidata V2.
 > **Stack**: Next.js + Express + PostgreSQL + Prisma + Gemini AI + pgvector
 > **Arquitectura**: Clean Architecture (Hexagonal) + DDD
 
 
-## Estado vigente de Verity News V2 — 15 de diciembre de 2026
+## Estado vigente de Verity News V2 — 20 de diciembre de 2026
 
-**El dashboard está implementado en local hasta el paquete E. El paquete F no se ha iniciado.** La [campaña V2](specs/v2-local-validation/README.md) mantiene cerradas las fases 0 y 1 y abierta la fase 2. El [dashboard](specs/v2-admin-dashboard/README.md) es un trabajo transversal. La aceptación final y la reintegración en la rama de validación siguen pendientes. V1 y el VPS quedan fuera de esta revisión.
+**El dashboard está en la [primera validación de F](specs/v2-admin-dashboard/package-f-results.md).** La [campaña V2](specs/v2-local-validation/README.md) mantiene cerradas las fases 0 y 1 y abierta la fase 2. El [dashboard](specs/v2-admin-dashboard/README.md) es un trabajo transversal. La aceptación final y la reintegración en la rama de validación siguen pendientes. V1 y el VPS quedan fuera de esta revisión.
 
 | Paquete | Resultado comprobado | Evidencia |
 | --- | --- | --- |
@@ -20,11 +20,17 @@
 
 ### Comprobaciones y pendientes
 
-- **Pruebas de E.** Pasaron 3.731 pruebas en las tres baterías registradas, 845 de infraestructura, 2.156 del backend de Verity y 730 de interfaz. No se suman las repeticiones ni los subconjuntos. La integración adicional con PostgreSQL quedó pendiente al estar ocupado el puerto 55432 por UAT. El seguimiento del aviso de copia se corrigió y se verificó con la copia existente y una interrupción simulada.
+- **Pruebas de E.** Pasaron 3.731 pruebas en las tres baterías registradas, 845 de infraestructura, 2.156 del backend de Verity y 730 de interfaz. No se suman las repeticiones ni los subconjuntos. La integración con PostgreSQL quedó pendiente en E por ocupación del puerto 55432 y pasó en F. El seguimiento del aviso de copia se corrigió y se verificó con la copia existente y una interrupción simulada.
 - **Datos.** El [perfil persistente](specs/v2-local-validation/local-persistence.md) conserva noticias, cuentas y favoritos. Una copia manual de Verity y MBA se verificó mediante restauración aislada. El registro de políticas y mantenimiento queda fuera de los volcados PostgreSQL. Su respaldo y recuperación conjunta están pendientes en [TD-ADM-003](specs/verity-ecosystem/technical-debt.md#td-adm-003--continuidad-del-registro-operativo-local). Quedan pendientes el respaldo externo y la prueba de capacidad. El límite de 40 GiB es lógico y la retención de 30 días solo calcula candidatos.
-- **Acceso.** [Firebase de pruebas](specs/v2-local-validation/firebase-local-auth.md) está separado de V1. Se comprobó el acceso con Google. Quedan pendientes la entrega y el uso de correos de verificación y recuperación, TOTP real, la recuperación supervisada de operaciones inciertas y la revisión en otros navegadores y dispositivos físicos.
+- **Acceso.** [Firebase de pruebas](specs/v2-local-validation/firebase-local-auth.md) está separado de V1. Se comprobó el acceso con Google. Quedan pendientes la entrega y el uso de correos de verificación y recuperación, TOTP real, la recuperación supervisada de operaciones inciertas y la revisión en otros navegadores. Las pruebas sobre dispositivos físicos se registran en [TD-ADM-005](specs/verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos).
 - **Fuentes y MBA.** La [ronda de D](specs/v2-admin-dashboard/package-d-feed-checks.csv) cubrió 83 referencias de 11 categorías. Se completaron 61 y quedaron 22 incidencias. La [fase 2](specs/v2-local-validation/phase2-progress.md) conserva el seguimiento de fuentes, frescura e imágenes. MBA probó ingesta real en una base desechable y aún debe incorporar medios reales a su catálogo persistente.
 - **IA y planes.** IA desactivada y límite acumulado de 4 € sin ampliar. Las cuotas globales siguen en 500 análisis y 20 mensajes mensuales para FREE y 5.000 y 200 para PREMIUM. Los cambios globales se probaron en aislamiento. El descubrimiento de RSS fuera del catálogo mediante IA queda registrado como [TD-RSS-003](specs/verity-ecosystem/technical-debt.md) para cuando se autorice su activación.
+
+### Primera validación de F · 18 de diciembre de 2026
+
+La rama `feature/v2-admin-dashboard` parte para esta revisión de `bfdbc0d`, publicado y 16 commits por delante de `v2/local-validation` en `6487805`. Los ajustes de F son locales. No se ha reintegrado la rama.
+
+Pasaron 4.363 pruebas en varias ejecuciones y se omitieron dos casos opcionales de RAG. Se corrigieron la comprobación de tablas y la cobertura de MBA y el uso móvil de AI Observer. David confirmó el funcionamiento de las secciones revisadas en local el 18 de diciembre. El [informe de F](specs/v2-admin-dashboard/package-f-results.md) recoge su conformidad y las pruebas en Chromium, Firefox y WebKit. La [auditoría de privacidad y seguridad](specs/v2-admin-dashboard/package-f-privacy-audit.md) detectó un P1 en los registros de Verity y dos P2. **F-01, F-02 y F-03 corregidas y verificadas en local.** La segunda auditoría comprobó registros, respuestas de error y motivos de los cambios. La fase 2 sigue abierta. El 20 de diciembre David aplazó las pruebas en dispositivos físicos hasta después del despliegue de V2. Se mantienen los controles locales de navegación y sesión, la emulación móvil, la revisión sobre la candidata y la reintegración.
 
 ### Ramas antes de publicar · 15 de diciembre de 2026
 

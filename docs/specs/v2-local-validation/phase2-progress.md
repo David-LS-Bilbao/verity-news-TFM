@@ -239,4 +239,12 @@ La ronda del nuevo lector completó 61 de 83 referencias en 11 categorías. Se c
 
 El [buscador por nombre](../v2-admin-dashboard/package-d-contract.md#buscar-un-rss-por-nombre) se corrigió en `a132860`. Verity y MBA pueden localizar RSS conocidos con la IA desactivada. La búsqueda asistida de medios fuera de catálogo queda como [TD-RSS-003](../verity-ecosystem/technical-debt.md). Las coincidencias de directorio no certifican la disponibilidad de los feeds ni resuelven por sí mismas las 22 incidencias.
 
-El [paquete E](../v2-admin-dashboard/package-e-results.md) agregó controles de políticas y mantenimiento. Se verificó una copia de ambas bases mediante restauración aislada. Quedó pendiente la integración desechable de Verity al estar ocupado el puerto 55432. El [estado del proyecto y las ramas](../../ESTADO_PROYECTO.md) distingue la campaña de la rama administrativa. La fase 2 sigue abierta y F no se ha iniciado.
+El [paquete E](../v2-admin-dashboard/package-e-results.md) agregó controles de políticas y mantenimiento. Se verificó una copia de ambas bases mediante restauración aislada. Quedó pendiente la integración desechable de Verity al estar ocupado el puerto 55432. El [estado del proyecto y las ramas](../../ESTADO_PROYECTO.md) distingue la campaña de la rama administrativa. En esa fecha la fase 2 seguía abierta y F aún no se había iniciado.
+
+## Inicio del paquete F · 18 de diciembre de 2026
+
+La [primera validación del panel](../v2-admin-dashboard/package-f-results.md) completó la integración desechable de Verity y MBA, corrigió la comprobación de lectura y la cobertura de MBA y ajustó AI Observer para pantallas pequeñas. La fase 2 sigue abierta. David confirmó el recorrido visual del panel. Tras corregir los tres hallazgos de la [auditoría de F](../v2-admin-dashboard/package-f-privacy-audit.md) se repitieron pruebas locales de privacidad y de integración. Se mantienen pendientes las comprobaciones de la candidata y la reintegración.
+
+## Ajuste de alcance · 20 de diciembre de 2026
+
+David aplazó las pruebas en dispositivos físicos hasta después del despliegue de V2. Se registran en [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos). La campaña local sigue con escritorio y móvil emulado. Tras cerrar el panel se retoma la fase 2 con las incidencias de fuentes, frescura e imágenes.

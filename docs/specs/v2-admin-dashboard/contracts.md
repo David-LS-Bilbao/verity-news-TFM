@@ -75,3 +75,9 @@ Intención durable antes de escritura sensible o rechazar. Evento final: identif
 Sobre success:false y error:{code,message,requestId}, mensaje saneado. AUTH_REQUIRED 401, IDENTITY_INVALID 401, CAPABILITY_REQUIRED 403, REAUTH_REQUIRED 403, MFA_REQUIRED 403, VALIDATION_ERROR 400, NOT_FOUND 404 con permiso, VERSION_CONFLICT 409, IDEMPOTENCY_CONFLICT 409, OWNER_PROTECTED 409, RATE_LIMITED 429, IDENTITY_UNAVAILABLE 503, AUDIT_UNAVAILABLE 503, COORDINATION_UNAVAILABLE 503. Conservar códigos ya contratados del guard/presupuesto donde existan.
 
 Fuente caída puede dejar parcial después de autorizar. Una denegación401/403 de una fuente no se convierte en agregado parcial para mostrar sus datos. Ningún error muestra configuración privada.
+
+### Privacidad de las operaciones · Revisión de F
+
+Se acepta un motivo de 10 a 500 caracteres sin controles, direcciones de correo, teléfonos españoles reconocibles, DNI/NIE ni patrones identificables de credenciales. La validación del servidor es obligatoria aunque se omita la interfaz. El rechazo devuelve un error de validación sin reproducir el valor, antes de registrar la intención. Los administradores que ya podían consultar el historial del ámbito ven el motivo válido. Para los valores históricos detectados solo se muestra «Motivo oculto por privacidad». El registro durable se mantiene intacto.
+
+La API administrativa marca sus respuestas con `no-store`, incluidos los errores anteriores a la autorización. El registro HTTP general excluye rutas concretas, cuerpos, consultas y cabeceras. Los eventos autorizados de auditoría conservan los datos necesarios para atribución y conciliación. Ver [pruebas y límites](package-f-privacy-audit.md#segunda-auditoría-local).

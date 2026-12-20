@@ -1,8 +1,8 @@
 # Plan de ejecución ADM
 
-Plan del 10 de diciembre de 2026, revisado el 15 de diciembre. La rama `feature/v2-admin-dashboard` parte de `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`. Véase el [estado de las ramas](../../ESTADO_PROYECTO.md).
+Plan del 10 de diciembre de 2026, revisado el 20 de diciembre. La rama `feature/v2-admin-dashboard` parte de `6487805b41094e1ccaa07a94ffcb06eef9aff056` de `v2/local-validation`. Véase el [estado de las ramas](../../ESTADO_PROYECTO.md).
 
-A y B tienen cierre técnico. C, D y E están implementados en local con las limitaciones de sus informes. Sigue pendiente repetir la integración aislada de Verity cuando se libere el puerto 55432 de UAT. TOTP real, aceptación humana y reintegración siguen pendientes. **El paquete F no se ha iniciado.**
+A y B tienen cierre técnico. C, D y E están implementados en local con las limitaciones de sus informes. [F en curso](package-f-results.md). La integración aislada de Verity ya pasó. David confirmó el funcionamiento del panel local el 18 de diciembre. La [auditoría de privacidad y seguridad](package-f-privacy-audit.md) detectó un P1 y dos P2. F-01, F-02 y F-03 se corrigieron y se verificaron de nuevo en el entorno local. Se mantienen la emulación móvil y los controles de sesión sobre la candidata local antes de reintegrar. La prueba en dispositivos físicos pasa a [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) para después del despliegue por decisión de David. La delegación amplia sigue condicionada a TOTP real.
 
 ## Paquetes
 
@@ -13,7 +13,7 @@ A y B tienen cierre técnico. C, D y E están implementados en local con las lim
 | C. Auditoría y acceso | Implementado: D2/capacidades, bitácora durable, consulta UID, planes/concesiones, bloqueo/reactivación/revocación y administración protegida. | Evidencia técnica en [package-c-results.md](package-c-results.md); primer propietario real activado con aprobación explícita y auditoría; TOTP cloud y recuperación de incertidumbre conservan sus puertas. |
 | D. Fuentes y MBA | Implementado en local según [contrato D](package-d-contract.md). Catálogo efectivo, historial por ejecución y fuente, medios y sincronización de MBA. | ADM11 y ADM12 con [evidencia y límites](package-d-results.md). |
 | E. Políticas y operación | Cuotas versionadas, pausa, vista previa y copia comprobada en el perfil persistente. Véase [evidencia y límites](package-e-results.md). | ADM13-ADM15: sin ampliar dinero, sin purga, copias concurrentes exclusivas, política aplicada y fallos seguros. |
-| F. Cierre y reintegración | Regresión, integración desechable, seguridad/concurrencia, dispositivos, UAT David, docs y revisión diff/SHA. | ADM16-ADM18 y matriz completa; cero P0/P1. Reintegración revisable y regreso fase 2; sin despliegue. |
+| F. Cierre y reintegración | Regresión, integración desechable, seguridad/concurrencia, escritorio y móvil emulado, UAT David, docs y revisión diff/SHA. | ADM16-ADM18 y matriz completa; cero P0/P1. Reintegración revisable y regreso fase 2; sin despliegue. |
 
 Orden A→B→C. D puede preparar contratos/instrumentación tras fijar autorizaciones; escrituras requieren C. E depende de auditoría/permisos y adaptador seguro. F exige los paquetes completos y candidata congelada. No fusionar por una suite parcial.
 

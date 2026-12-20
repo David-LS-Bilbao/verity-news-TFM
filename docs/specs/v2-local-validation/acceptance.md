@@ -22,7 +22,7 @@ Estado: criterios para la campaña nueva; no son resultados ejecutados. Fuente n
 
 - Ningún caso probado permite a contenido externo seguir instrucciones de sistema, cambiar roles, exfiltrar datos o activar una llamada adicional. Los ataques de prompt injection se ejecutan como entradas no confiables y se evalúa la salida final, no solo el prompt de defensa.
 - No hay bypass de autorización, datos de otra cuenta, secretos en respuestas/logs o lectura de archivos por URL. Verificar cuota/concurrencia, límites, proveedor caído, RSS roto, MBA caído y presupuesto agotado.
-- Probar en escritorio Chromium/Firefox y, si está disponible, Safari/WebKit; en móvil Android y iOS o sus navegadores/emuladores con límites registrados. Un emulador no se presenta como prueba en dispositivo físico. Se priorizan ancho estrecho, teclado, foco, tacto y retorno del enlace al medio.
+- Probar en escritorio Chromium/Firefox y, si está disponible, Safari/WebKit; en móvil Android y iOS o sus navegadores/emuladores con límites registrados. La validación local usa emulación móvil. La comprobación en dispositivos físicos se aplaza para después del despliegue de V2 según [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) y no se marcará como superada por emulación. Se priorizan ancho estrecho, teclado, foco, tacto y retorno del enlace al medio.
 - Cero incidencias P0/P1 abiertas para la candidata. Cada P2 restante necesita decisión explícita, mitigación y condición de revisión. Pasar una suite no basta para aceptar calidad editorial o privacidad.
 
 ## Evidencia de cierre

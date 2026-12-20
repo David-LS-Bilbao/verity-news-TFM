@@ -33,4 +33,4 @@ Los casos positivos de acceso se acompañan de denegaciones directas en API para
 
 ## Dispositivos, accesibilidad y regresiones
 
-Registrar navegador, versión, SO, viewport y si es hardware real o emulación. Cubrir escritorio y anchos móviles, táctil y teclado, lectura de noticia, medio original, login/logout, análisis/chat, MBA, Observer admin y estados de error. Priorizar navegación y legibilidad móviles. Una corrección repite las tareas afectadas y las suites aplicables al SHA nuevo.
+Registrar navegador, versión, SO, viewport y si es hardware real o emulación. Por decisión del 20 de diciembre de 2026, la prueba en dispositivos físicos se ejecutará después del despliegue de V2 y se seguirá en [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos). Conservar la matriz local de escritorio y emulación. Cubrir escritorio y anchos móviles, táctil y teclado, lectura de noticia, medio original, login/logout, análisis/chat, MBA, Observer admin y estados de error. Priorizar navegación y legibilidad móviles. Una corrección repite las tareas afectadas y las suites aplicables al SHA nuevo.
