@@ -101,10 +101,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     // =========================================================================
-    // PASO 1: Esperar a que setPersistence complete antes de registrar listener
-    // Sprint 29 Fix: Evita race condition donde onAuthStateChanged se registra
-    // antes de que la persistencia esté configurada, causando que Firebase
-    // no detecte la sesión almacenada en IndexedDB.
+    // Esperar al estado inicial de Firebase antes de escuchar los cambios de sesión.
     // =========================================================================
     authReady.then(() => {
       if (disposed) return;
@@ -118,7 +115,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // =====================================================================
       // PASO 2: LISTENER onAuthStateChanged
       // - Se ejecuta cuando cambia el estado de autenticación (login/logout)
-      // - Firebase verifica IndexedDB para encontrar sesión persistente
+      // - Firebase verifica la sesión local para encontrar sesión persistente
       // - Si encuentra un token válido, currentUser se setea automáticamente
       // - Este proceso tarda ~100-300ms, por eso `loading` debe estar en true
       // =====================================================================
@@ -138,7 +135,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setUser(null);
         }
 
-        // CRÍTICO: Marcar como cargado SOLO después de verificar IndexedDB
+        // CRÍTICO: Marcar como cargado SOLO después de verificar la sesión inicial
         // Esto previene redirecciones prematuras a /login cuando hay token guardado
         setLoading(false);
         console.log('✅ AuthProvider inicializado. Loading = false');

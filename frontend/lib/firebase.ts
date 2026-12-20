@@ -15,7 +15,7 @@
  */
 
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
-import { getAuth, Auth, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { initializeAuth, type Auth, browserLocalPersistence, browserPopupRedirectResolver } from 'firebase/auth';
 
 type FirebaseClientConfig = {
   apiKey?: string;
@@ -174,23 +174,17 @@ export const firebaseApp = initializeFirebase();
  * await signOut(auth);
  * ```
  */
-export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
+// Choose one persistence store before reading the session. Moving an existing
+// session between IndexedDB and localStorage on startup signs out other tabs
+// transiently. Keep the popup resolver for the Google flow.
+export const auth: Auth | null = firebaseApp
+  ? initializeAuth(firebaseApp, typeof window === 'undefined' ? undefined : {
+      persistence: browserLocalPersistence,
+      popupRedirectResolver: browserPopupRedirectResolver,
+    })
+  : null;
 
-// =========================================================================
-// PERSISTENCIA: Configurar sesiones persistentes (Keep Me Logged In)
-// Sprint 29 Fix: Exportar promesa para que AuthContext espere antes de
-// registrar onAuthStateChanged. Evita race condition donde el listener
-// se registra antes de que la persistencia esté lista.
-// =========================================================================
-export const authReady: Promise<void> = auth
-  ? setPersistence(auth, browserLocalPersistence)
-      .then(() => {
-        console.log('✅ Firebase Auth: Persistencia LOCAL activada (sesiones permanentes)');
-      })
-      .catch((error) => {
-        console.error('❌ Error configurando persistencia de Firebase:', error);
-      })
-  : Promise.resolve();
+export const authReady: Promise<void> = auth?.authStateReady() ?? Promise.resolve();
 
 /**
  * Helper: Obtener token JWT del usuario actual
