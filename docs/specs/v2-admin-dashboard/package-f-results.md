@@ -76,6 +76,8 @@ La [auditoría de privacidad y seguridad](package-f-privacy-audit.md) está term
 
 La validación local mantiene las pruebas de navegación y sesiones, el escritorio y los móviles emulados. La deuda [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) recoge las comprobaciones en hardware real y sus criterios de cierre tras el despliegue de V2. No se contabilizan como pruebas realizadas.
 
+La [validación de la candidata](package-f-candidate.md) recoge por separado la corrección del historial del navegador, las pruebas con identidad simulada y los controles pendientes sobre una sesión real.
+
 ## Comprobaciones específicas y cierre pendiente
 
 - [ ] Entrar con Google como propietario en [Administración](http://127.0.0.1:3164/admin), recorrer las nueve secciones y volver al lector.

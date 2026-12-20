@@ -90,4 +90,6 @@ Véase el [informe de resultados y la lista de aceptación](package-f-results.md
 
 **ADM17 · F-01 a F-03 verificadas en local.** La [auditoría](package-f-privacy-audit.md) conserva el diagnóstico original y la repetición con registros activos, errores controlados y motivos filtrados. Las tres incidencias dejan de bloquear la candidata. Antes de certificarla, repetir el cambio de cuenta, el botón Atrás y la recuperación de pestañas sobre la compilación definitiva. No existe una exportación CSV del panel que se pueda certificar.
 
+El [informe de la candidata del 20 de diciembre](package-f-candidate.md) actualiza las pruebas de historial y permisos. Sigue pendiente comprobar el cambio de identidad y el cierre de sesión real.
+
 **ADM18 sigue abierto.** Se mantiene la conformidad visual comunicada por David. Quedan la revisión del cambio completo, los controles sobre el commit definitivo y la reintegración revisada. La prueba en hardware real se sigue por separado como [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) y no bloquea la validación local.

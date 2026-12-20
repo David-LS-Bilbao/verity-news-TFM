@@ -8,7 +8,7 @@
 
 ## Estado vigente de Verity News V2 — 20 de diciembre de 2026
 
-**El dashboard está en la [primera validación de F](specs/v2-admin-dashboard/package-f-results.md).** La [campaña V2](specs/v2-local-validation/README.md) mantiene cerradas las fases 0 y 1 y abierta la fase 2. El [dashboard](specs/v2-admin-dashboard/README.md) es un trabajo transversal. La aceptación final y la reintegración en la rama de validación siguen pendientes. V1 y el VPS quedan fuera de esta revisión.
+**El dashboard está en validación sobre la [candidata local de F](specs/v2-admin-dashboard/package-f-candidate.md).** La [campaña V2](specs/v2-local-validation/README.md) mantiene cerradas las fases 0 y 1 y abierta la fase 2. El [dashboard](specs/v2-admin-dashboard/README.md) es un trabajo transversal. La aceptación final y la reintegración en la rama de validación siguen pendientes. V1 y el VPS quedan fuera de esta revisión.
 
 | Paquete | Resultado comprobado | Evidencia |
 | --- | --- | --- |

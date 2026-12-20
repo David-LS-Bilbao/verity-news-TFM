@@ -1,6 +1,6 @@
 # Dashboard administrativo de Verity V2
 
-Estado al 18 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. [F en curso](package-f-results.md). El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
+Estado al 20 de diciembre de 2026: A/B cerrados técnicamente y C implementado, migrado y probado en local y con identidades efímeras de Firebase staging. D y E implementados en local. [F en validación sobre la candidata local](package-f-candidate.md). El primer propietario personal se activó tras autorización separada de David, con auditoría y lectura de confirmación el 14 de diciembre de 2026. La delegación amplia exige TOTP verificado y permanece bloqueada mientras falte. Evidencia: [B](package-b-results.md), [C](package-c-results.md), [D](package-d-results.md) y [E](package-e-results.md).
 
 - Rama de feature: `feature/v2-admin-dashboard`.
 - Rama de regreso: `v2/local-validation`.
@@ -33,6 +33,7 @@ Unificar en `/admin` resumen, usuarios/accesos, planes/cuotas, noticias/RSS, MBA
 | [package-d-feed-checks.csv](package-d-feed-checks.csv) | Resultado por referencia RSS, con 61 completadas y 22 incidencias. |
 | [package-e-results.md](package-e-results.md) | Cuotas, pausa, copias, vista previa, auditoría y pruebas pendientes. |
 | [Primera validación de F](package-f-results.md) | Regresión, integración, navegadores y conformidad visual de David. |
+| [Candidata local de F](package-f-candidate.md) | Historial, privacidad, pruebas repetidas y condiciones de reintegración. |
 | [Auditoría de privacidad y seguridad](package-f-privacy-audit.md) | F-01 a F-03 corregidas y verificadas en local. Falta validar la candidata final. |
 | [Estado del proyecto](../../ESTADO_PROYECTO.md) | Comparación de ramas locales y remotas al cierre del trabajo de E. |
 | [AGENTS.md](AGENTS.md) | Reglas específicas para agentes. |
