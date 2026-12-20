@@ -248,6 +248,8 @@ describe('ChatArticleUseCase - RAG System (ZONA CRÍTICA)', () => {
     it('RAG EXITOSO: debe inyectar documentos de ChromaDB en el prompt de Gemini', async () => {
       // ARRANGE
       const article = createMockArticle();
+      const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+      const details = vi.spyOn(console, 'info').mockImplementation(() => {});
       const userQuestion = 'What is the key information about this topic?';
       const mockEmbedding = [0.1, 0.2, 0.3];
       
@@ -287,6 +289,12 @@ describe('ChatArticleUseCase - RAG System (ZONA CRÍTICA)', () => {
         articleId: 'test-article-id-123',
         messages: createChatMessages(userQuestion),
       });
+
+      const recorded = JSON.stringify([output.mock.calls, details.mock.calls]);
+      expect(recorded).not.toContain(userQuestion);
+      expect(recorded).not.toContain(article.title);
+      expect(recorded).not.toContain('Relevant Article 1');
+      expect(recorded).not.toContain('Dato Clave A');
 
       // ASSERT - Verificar que se llamaron los servicios correctos
       expect(mockChromaClient.querySimilarWithDocuments).toHaveBeenCalledWith(mockEmbedding, 3);

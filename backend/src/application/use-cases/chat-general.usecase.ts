@@ -65,7 +65,7 @@ export class ChatGeneralUseCase {
     }
 
     console.log(`\n💬 [Chat General] Pregunta con historial (${messages.length} mensajes)`);
-    console.log(`   📝 Última pregunta: "${lastMessage.content.substring(0, 100)}..."`);
+    // Never print the conversation body, even in development.
 
     // Build system prompt for general chat (allows full knowledge access)
     const systemPrompt = buildGeneralChatSystemPrompt();
@@ -96,7 +96,7 @@ export class ChatGeneralUseCase {
     } catch (error) {
       // Map Gemini errors for observability (AI_RULES.md compliance)
       const mappedError = GeminiErrorMapper.toExternalAPIError(error);
-      console.error(`   ❌ Gemini chat response failed: ${mappedError.message}`);
+      console.error('Gemini chat response failed');
       throw mappedError;
     }
 

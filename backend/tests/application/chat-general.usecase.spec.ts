@@ -80,12 +80,14 @@ describe('ChatGeneralUseCase', () => {
   // ========================================================================
 
   it('genera respuesta usando conocimiento general de Gemini', async () => {
+    const output = vi.spyOn(console, 'log').mockImplementation(() => {});
     const userQuestion = '¿Qué es la fotosíntesis?';
     mockGeminiClient.generateGeneralResponse.mockResolvedValueOnce(
       'La fotosíntesis es el proceso por el cual las plantas convierten la luz solar en energía.'
     );
 
     const result = await useCase.execute({ messages: createChatMessages(userQuestion) });
+    expect(JSON.stringify(output.mock.calls)).not.toContain(userQuestion);
 
     expect(mockGeminiClient.generateGeneralResponse).toHaveBeenCalledTimes(1);
     expect(result.response).toBe(

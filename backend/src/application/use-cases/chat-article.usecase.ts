@@ -115,8 +115,8 @@ export class ChatArticleUseCase {
       throw new EntityNotFoundError('Article', articleId);
     }
 
-    console.log(`\n💬 [RAG Chat] Pregunta sobre: "${article.title}"`);
-    console.log(`   📝 Pregunta: "${userQuestion.substring(0, 100)}..."`);
+    console.log('[RAG Chat] Processing article question');
+    // Conversation text and retrieved document identifiers remain private.
 
     if (this.semantic) {
       const response = await this.semantic.answerArticle({ articleId: article.id, title: article.title,
@@ -169,7 +169,7 @@ export class ChatArticleUseCase {
     } catch (error) {
       // Map Gemini errors for observability (AI_RULES.md compliance)
       const mappedError = GeminiErrorMapper.toExternalAPIError(error);
-      console.error(`   ❌ Gemini chat response failed: ${mappedError.message}`);
+      console.error('Gemini chat response failed');
       throw mappedError;
     }
 
@@ -211,7 +211,7 @@ export class ChatArticleUseCase {
     } catch (error) {
       // Map Gemini errors for observability (AI_RULES.md compliance)
       const mappedError = GeminiErrorMapper.toExternalAPIError(error);
-      console.error(`   ❌ Gemini embedding failed: ${mappedError.message}`);
+      console.error('Gemini embedding failed');
       throw mappedError;
     }
 
@@ -223,29 +223,8 @@ export class ChatArticleUseCase {
     );
 
     // =========================================================================
-    // DETAILED RAG LOGGING (para memoria técnica TFM)
-    // =========================================================================
-    console.info(`\n📊 [RAG RETRIEVAL RESULTS]`);
-    console.info(`   topK solicitado: ${MAX_RAG_DOCUMENTS}`);
-    console.info(`   Chunks recuperados: ${results.length}`);
-
-    if (results.length > 0) {
-      console.info(`\n   📄 Chunks detallados:`);
-      results.forEach((result, index) => {
-        const score = 1 - (result.distance ?? 1); // Cosine similarity score
-        console.info(`\n   [Chunk ${index + 1}]`);
-        console.info(`     - chunkId: ${result.id}`);
-        console.info(`     - docId: ${result.id}`);
-        console.info(`     - score (similarity): ${score.toFixed(4)}`);
-        console.info(`     - distance (cosine): ${(result.distance ?? 1).toFixed(4)}`);
-        console.info(`     - source: ${result.metadata.source}`);
-        console.info(`     - publishedAt: ${result.metadata.publishedAt}`);
-        console.info(`     - title: ${result.metadata.title}`);
-        console.info(`     - contentLength: ${result.document.length} chars`);
-      });
-    }
-    console.info(`\n`);
-
+    // Only aggregate counts belong in the retrieval log.
+    console.info('[RAG] Retrieved chunks', results.length);
     // =========================================================================
     // GRACEFUL DEGRADATION (Sprint 29): Detectar preguntas fuera de contexto
     // =========================================================================
