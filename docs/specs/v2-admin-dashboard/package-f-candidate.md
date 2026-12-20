@@ -37,10 +37,25 @@ Se ejecutaron los dos primeros recorridos de `frontend/tests/e2e/admin-access.sp
 
 La referencia local `v2/local-validation` en `6487805` es ancestro de la candidata. El cambio del paquete F desde `bfdbc0d` pasa `git diff --check`. Frente a la rama base, Git marca 616 líneas por retornos de carro de Windows, frente a 618 antes de F. La comprobación con `core.whitespace=cr-at-eol` pasa. Se evita una conversión masiva de archivos en esta corrección.
 
+## Integración local de la candidata · 20 de diciembre de 2026
+
+Ejecución secuencial sobre `4ce8b6835b2ffdfab4fc844f87d2456df7da3306`. La diferencia respecto a `e1c42cc` solo afecta a documentación. Se utilizó Docker Desktop con PostgreSQL desechable en memoria. Cada ejecución creó y eliminó su propio contenedor y red.
+
+| Comando | Resultado | Destino de prueba |
+| --- | --- | --- |
+| `node tools/ci/integration.cjs run verity` | 166 superadas y 2 opcionales omitidas | Verity en 55432 |
+| `node tools/ci/integration.cjs run mba` | 19 de 19 superadas | MBA en 55433 |
+| `node tools/ci/reader.cjs run` | 5 de 5 recorridos superados | Otra base MBA en 55433, API en 3142 e interfaz en 3144 |
+
+Los dos servidores pasaron las comprobaciones de migración, copia, vista previa, aplicación de la retención, restauración y alertas con datos de prueba. Los dos casos opcionales de Verity son `rag-qualified-replay.spec.ts` y `rag-qualified-replay-v2.spec.ts`. Requieren habilitar expresamente la reproducción de vectores aprobados y siguen fuera de la batería estándar.
+
+El lector usó la API real de MBA y datos sintéticos. Se verificaron el directorio, las fichas, la comparación de muestras, los filtros al volver atrás, el acceso móvil emulado, los países sin datos, la denegación de escrituras anónimas y de acceso a AI Observer, y la distinción entre fechas de muestra y sincronización RSS. Las nueve tablas coincidieron antes y después, incluida `mba_feed_operations`. Huella SHA-256 de la instantánea de prueba `9d711fc1393162933a301713446b1f854d1a47cbb4f4770f16aa3e2a67fd11b3`. El servidor del lector registró cero intentos de conexión externa. El ensayo no autentica contra Firebase real.
+
+Al finalizar no quedaban recursos de Docker de estos tres proyectos ni puertos temporales ocupados. Los contenedores originales conservaron sus identificadores. Las pruebas no utilizaron V1 ni las bases persistentes de V2 en 55434 y 55435. Docker indicó que las dos bases de V2 estaban saludables y marcó `verity-news-chromadb` de V1 como `unhealthy`. No se investigó la causa ni se intervino sobre V1.
+
 ## Antes de reintegrar
 
-1. Repetir con Docker Desktop disponible los controles de integración en PostgreSQL desechable mediante `node tools/ci/integration.cjs run verity`, `node tools/ci/integration.cjs run mba` y el recorrido del lector con `node tools/ci/reader.cjs run`, de uno en uno. Los 166 y 19 casos del 18 de diciembre corresponden a la revisión anterior.
-2. Revisar la recarga en Firefox. Con la sesión de pruebas de V2, comprobar el cambio de identidad, el cierre de sesión seguido de Atrás y la recuperación de pestañas. Confirmar que no reaparecen datos, borradores ni permisos de la identidad anterior. Completar la [lista de revisión](package-f-results.md#comprobaciones-específicas-y-cierre-pendiente).
-3. Revisar la diferencia completa, documentar las incidencias y exigir cero P0/P1. Tras aceptación y reintegración revisada, retomar el catálogo RSS de la [fase 2](../v2-local-validation/README.md).
+1. Revisar la recarga en Firefox. Con la sesión de pruebas de V2, comprobar el cambio de identidad, el cierre de sesión seguido de Atrás y la recuperación de pestañas. Confirmar que no reaparecen datos, borradores ni permisos de la identidad anterior. Completar la [lista de revisión](package-f-results.md#comprobaciones-específicas-y-cierre-pendiente).
+2. Revisar la diferencia completa, documentar las incidencias y exigir cero P0/P1. Tras aceptación y reintegración revisada, retomar el catálogo RSS de la [fase 2](../v2-local-validation/README.md).
 
 Los dispositivos físicos quedan en [TD-ADM-005](../verity-ecosystem/technical-debt.md#td-adm-005--validación-en-dispositivos-físicos) para después del primer despliegue controlado de V2. Se mantiene la emulación local. Este trabajo no modificó V1, las bases persistentes, Firebase ni el VPS. No se hicieron llamadas de IA ni se publicó la rama.
