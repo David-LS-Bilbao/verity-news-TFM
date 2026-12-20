@@ -68,6 +68,54 @@ describe('administrative focus revalidation with the real shell and access hook'
     expect(screen.queryByRole('heading', { name: 'Acceso de Administrador de prueba' })).toBeNull(); await resolveFocus(pending); await screen.findByRole('heading', { name: 'Acceso administrativo' });
     expect(screen.queryByLabelText('Motivo del cambio')).toBeNull(); expect(screen.queryByRole('navigation', { name: 'Navegación administrativa' })).toBeNull(); expect(writes()).toHaveLength(0);
   });
+  it('preserves the working form on ordinary page and focus transitions', async () => {
+    await open();
+    edit();
+    const calls = sessionCalls().length;
+    act(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })); });
+    expectDraft();
+    expect(sessionCalls()).toHaveLength(calls);
+    expect(writes()).toHaveLength(0);
+  });
+
+  it.each([200, 403, 503])('clears private DOM before history caching and rechecks on restore (%s)', async status => {
+    await open();
+    edit();
+    const old = await beginFocus();
+    act(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); });
+    expect(screen.queryByLabelText('Motivo del cambio')).toBeNull();
+    expect(screen.queryByText('Administrador de prueba')).toBeNull();
+    await resolveFocus(old);
+    expect(screen.queryByRole('navigation', { name: 'Navegación administrativa' })).toBeNull();
+    const fresh = deferred();
+    nextSession = fresh.promise;
+    const calls = sessionCalls().length;
+    act(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+    await waitFor(() => expect(sessionCalls()).toHaveLength(calls + 1));
+    expect(screen.queryByRole('navigation', { name: 'Navegación administrativa' })).toBeNull();
+    await resolveFocus(fresh, status);
+    if (status === 200) await screen.findByRole('navigation', { name: 'Navegación administrativa' });
+    else await screen.findByRole('heading', { name: 'Acceso administrativo' });
+    expect(screen.queryByLabelText('Motivo del cambio')).toBeNull();
+    expect(writes()).toHaveLength(0);
+  });
+
+  it('does not re-open the previous account after logout and browser history restoration', async () => {
+    const view = await open();
+    edit();
+    act(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); });
+    auth.user = null;
+    view.rerender(tree());
+    act(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+    await screen.findByRole('heading', { name: 'Acceso administrativo' });
+    sessionStatus = 403;
+    auth.user = { uid: 'reader-after-logout' };
+    view.rerender(tree());
+    await screen.findByRole('heading', { name: 'Acceso administrativo' });
+    expect(screen.queryByLabelText('Motivo del cambio')).toBeNull();
+    expect(screen.queryByText('Administrador de prueba')).toBeNull();
+    expect(writes()).toHaveLength(0);
+  });
   it('does not restore detail from a late success after an explicit authorization denial', async () => {
     await open(); edit(); const pending = await beginFocus(); act(() => { window.dispatchEvent(new Event('verity:admin-access-denied')); });
     expect(screen.queryByRole('heading', { name: 'Acceso de Administrador de prueba' })).toBeNull(); await resolveFocus(pending); expect(screen.getByRole('heading', { name: 'Acceso administrativo' })).toBeVisible();

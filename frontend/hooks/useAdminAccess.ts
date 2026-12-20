@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAuth } from '@/context/AuthContext';
 
 /** UI hint only. Every protected API independently verifies the current role. */
@@ -11,10 +12,11 @@ export function useAdminAccess() {
   useEffect(() => { tokenGetter.current = getToken; }, [getToken]);
   const [state, setState] = useState<{ uid?: string; admin: boolean; pending: boolean; status?: number }>({ admin: false, pending: true });
   const generation = useRef(0);
+  const frozen = useRef(false);
   const invalidate = useCallback(() => { ++generation.current; }, []);
   const verify = useCallback(async () => {
     const attempt = ++generation.current;
-    if (!uid || loading) return;
+    if (!uid || loading || frozen.current) return;
     try {
       const token = await tokenGetter.current();
       if (attempt !== generation.current) return;
@@ -44,10 +46,31 @@ export function useAdminAccess() {
     void verify();
     const deny = () => { invalidate(); setState({ uid, admin: false, pending: false, status: 403 }); };
     const focus = () => { void check(); };
+    // A cached document can outlive the session in another tab. Unmount its
+    // private subtree synchronously before the browser freezes the document.
+    const clearForHistory = () => {
+      invalidate();
+      flushSync(() => setState({ uid, admin: false, pending: Boolean(uid) || loading }));
+    };
+    const hide = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      frozen.current = true;
+      clearForHistory();
+    };
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      frozen.current = false;
+      clearForHistory();
+      void verify();
+    };
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('pageshow', restore);
     window.addEventListener('focus', focus);
     window.addEventListener('verity:admin-access-denied', deny);
     return () => {
       invalidate();
+      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pageshow', restore);
       window.removeEventListener('focus', focus);
       window.removeEventListener('verity:admin-access-denied', deny);
     };

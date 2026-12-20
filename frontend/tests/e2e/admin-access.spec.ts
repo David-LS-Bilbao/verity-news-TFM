@@ -12,6 +12,32 @@ test('anonymous navigation never renders the administrative dashboard', async ({
   await expect(page.getByRole('button', { name: /Actualizar AI Observer/i })).toHaveCount(0);
 });
 
+test('guest history traversal, reload and a reopened tab never show administrative data', async ({ context, page }) => {
+  await context.route('**/*', route =>
+    new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  const reads: string[] = [];
+  context.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/internal/admin/')) reads.push(path);
+  });
+  const denied = async (tab: typeof page) => {
+    await expect(tab.getByRole('heading', { name: 'Acceso administrativo', exact: true })).toBeVisible();
+    await expect(tab.getByRole('navigation', { name: 'Navegación administrativa' })).toHaveCount(0);
+    await expect(tab.getByLabel('Motivo del cambio')).toHaveCount(0);
+  };
+  await page.goto('/admin/users');
+  await denied(page);
+  await page.goto('/login');
+  await page.goBack();
+  await denied(page);
+  await page.reload();
+  await denied(page);
+  const reopened = await context.newPage();
+  await reopened.goto('/admin/users');
+  await denied(reopened);
+  expect(reads).toEqual([]);
+});
+
 for (const endpoint of ['session','overview','runs','prompts','compare']) {
   test(`production ${endpoint} denies anonymous access even with the old bypass configured`, async ({ request }) => {
     const response = await request.get(`/api/internal/ai-usage/${endpoint}`);
